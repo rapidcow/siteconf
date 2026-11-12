@@ -20,3 +20,5 @@
 	permission = rwsx
 [shell "rapidcow@RCs-T480.local"]
 	permission = rwsx
+[shell "meng69@INFO-COL-A419.ad.wisc.edu"]
+	permission = rwx

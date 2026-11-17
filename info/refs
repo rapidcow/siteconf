@@ -1,4 +1,4 @@
-5f11e98d8d964b416149b320a4216c02ea808979	refs/heads/master
+fe2ef7b6294ecdc904b28e786d412b163a23558c	refs/heads/master
 b02c132ffbfb32b53a85431a6c6287af5c2c663a	refs/notes/amends
 cdc52cef8201e177e23a66b5141c298d250d92f6	refs/notes/commits
 e7df7b164875b27bf55fb5d1e3c5cbc869affeea	refs/tags/codesets/v0.00_00
@@ -45,12 +45,12 @@ a2a68cc629be0856d027aab26b80493e0c9734a8	refs/tags/genlib/v0.02_01^{}
 9dee36c022b6b43dcfe4d58898859dbb28e3d984	refs/tags/genlib/v0.02_02^{}
 dd4392397a4da4cfe04871cb30e04f04321b5671	refs/tags/genlib/v0.02_03
 19da62324cca6f32e71c2ee298a0a4836fd7b8e9	refs/tags/genlib/v0.02_03^{}
-1a506ebd52ef023b82f3b5940568f193b2cb3ebf	refs/tags/genlib/v0.03_00
-d55862bb7e0af9b038328c12dd1c240d742a3d83	refs/tags/genlib/v0.03_00^{}
-c99f08d652e6d89d546738ac8f97c2e30da7b091	refs/tags/siteconf-l10n/v0.00_00
-5f11e98d8d964b416149b320a4216c02ea808979	refs/tags/siteconf-l10n/v0.00_00^{}
-ea2dc2b2eee3718c9896a6f6bfb5ce8b77e5655b	refs/tags/siteconf/v0.03_00
-5f11e98d8d964b416149b320a4216c02ea808979	refs/tags/siteconf/v0.03_00^{}
+c6f1183af5e7ab6c4d032ee9654bd67d4fb64d1e	refs/tags/genlib/v0.03_00
+37c9feb59f8ef8ac133710e385882dec0a2dfa90	refs/tags/genlib/v0.03_00^{}
+d691dc4a68447726174b15c1a415ca62a677dac8	refs/tags/siteconf-l10n/v0.00_00
+fe2ef7b6294ecdc904b28e786d412b163a23558c	refs/tags/siteconf-l10n/v0.00_00^{}
+e16dd6aa66db3ad61a0bb3856d73bf5500c44fed	refs/tags/siteconf/v0.03_00
+1fb5f0cc8bfccfe8b9fcc4b1c9d7bdad81951682	refs/tags/siteconf/v0.03_00^{}
 6f4fc6ac0ada73a08517954446cb279adce580de	refs/tags/template-provider/v0.00_00
 ede04ac979f0dda5ec9edf635554e649349d3866	refs/tags/template-provider/v0.00_00^{}
 d647071753bfdcbda3af985f6bd5d59b34cc9ca3	refs/tags/textdomain/v0.00_00

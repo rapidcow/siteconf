@@ -1,5 +1,5 @@
 # pack-refs with: peeled fully-peeled sorted 
-d55862bb7e0af9b038328c12dd1c240d742a3d83 refs/heads/master
+5f11e98d8d964b416149b320a4216c02ea808979 refs/heads/master
 b02c132ffbfb32b53a85431a6c6287af5c2c663a refs/notes/amends
 cdc52cef8201e177e23a66b5141c298d250d92f6 refs/notes/commits
 e7df7b164875b27bf55fb5d1e3c5cbc869affeea refs/tags/codesets/v0.00_00
@@ -48,10 +48,10 @@ dd4392397a4da4cfe04871cb30e04f04321b5671 refs/tags/genlib/v0.02_03
 ^19da62324cca6f32e71c2ee298a0a4836fd7b8e9
 1a506ebd52ef023b82f3b5940568f193b2cb3ebf refs/tags/genlib/v0.03_00
 ^d55862bb7e0af9b038328c12dd1c240d742a3d83
-4d09961419cc769e6de8ffb4e04e8876d71d7a0c refs/tags/siteconf-l10n/v0.00_00
-^3ff2881b2a17ae47135cec276fe3191adaf524c8
-2ec5b4355ea29d258c2c990a3a05ba06d7627b79 refs/tags/siteconf/v0.03_00
-^d55862bb7e0af9b038328c12dd1c240d742a3d83
+c99f08d652e6d89d546738ac8f97c2e30da7b091 refs/tags/siteconf-l10n/v0.00_00
+^5f11e98d8d964b416149b320a4216c02ea808979
+ea2dc2b2eee3718c9896a6f6bfb5ce8b77e5655b refs/tags/siteconf/v0.03_00
+^5f11e98d8d964b416149b320a4216c02ea808979
 6f4fc6ac0ada73a08517954446cb279adce580de refs/tags/template-provider/v0.00_00
 ^ede04ac979f0dda5ec9edf635554e649349d3866
 d647071753bfdcbda3af985f6bd5d59b34cc9ca3 refs/tags/textdomain/v0.00_00

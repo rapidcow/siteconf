@@ -31,8 +31,8 @@ d44a0e9b829717c3f6d25ae3b5bf1c7f4944489b	refs/tags/gengenlib/v0.00_00^{}
 6bf5a51320fed60bcf4e04834425a5dbde94db6f	refs/tags/gengenlib/v0.00_02^{}
 875e3d59da3bbceade14d45ce0495b062c78104e	refs/tags/gengenlib/v0.00_03
 5ba64333b616c8f7fc2371c4c8e7f79845ad3aee	refs/tags/gengenlib/v0.00_03^{}
-3788bd27af518444330a6090a6de7b4df9f24caa	refs/tags/gengenlib/v0.01_00
-d199df94dbc3bdb9c6406a6a7962032fc77aa009	refs/tags/gengenlib/v0.01_00^{}
+b8b1c5c18294c59e58e4ee51b747e26d29456a52	refs/tags/gengenlib/v0.01_00
+cf36155c2773defd2f90e8f6f1c976d9ae7701b7	refs/tags/gengenlib/v0.01_00^{}
 be745b920cb61f2c7c2ffff9a278eb71cdf288c2	refs/tags/genlib/v0.00_00
 9ea0c4cf61a7dec11041deb3aca8c531ebcc7c93	refs/tags/genlib/v0.00_00^{}
 433ca50d87eb1bbe1d9b04be754024f3d724c08e	refs/tags/genlib/v0.01_00
@@ -47,10 +47,10 @@ dd4392397a4da4cfe04871cb30e04f04321b5671	refs/tags/genlib/v0.02_03
 19da62324cca6f32e71c2ee298a0a4836fd7b8e9	refs/tags/genlib/v0.02_03^{}
 287547714502f371026ab23f5f60f628d47b367f	refs/tags/genlib/v0.03_00
 d50743358bd6280d39830423e8bd37de7cf1cca0	refs/tags/genlib/v0.03_00^{}
-e656e87c77b1db0c3df30bda4d45052b3c746cf2	refs/tags/siteconf-l10n/v0.00_00
-885bedc1b87236794c3524fc7f35483cc7569ea6	refs/tags/siteconf-l10n/v0.00_00^{}
-872e3efbbed5a35032d22d99cce7f27236ec2ccb	refs/tags/siteconf/v0.03_00
-3230485f03b7b91d35e8acc609082ba83ac86ad7	refs/tags/siteconf/v0.03_00^{}
+3d7aae9c75402b0065978785d92da2abd8f4f438	refs/tags/siteconf-l10n/v0.00_00
+6e07bea6f8560781b8edcf94d5d41126c57a9aa9	refs/tags/siteconf-l10n/v0.00_00^{}
+5decb4cd424735ab5041199241be63443e39de2f	refs/tags/siteconf/v0.03_00
+29273dd70557761bec408fcafdd7d9099c6f46e2	refs/tags/siteconf/v0.03_00^{}
 c1ae3c86ffa696b20f66a0dc280e93519cd2b2b7	refs/tags/template-provider/v0.00_00
 3230485f03b7b91d35e8acc609082ba83ac86ad7	refs/tags/template-provider/v0.00_00^{}
 b7a405d4b4d91531924a52dfb90c7c6a1196051c	refs/tags/textdomain/v0.00_00

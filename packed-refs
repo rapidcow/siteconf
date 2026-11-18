@@ -1,5 +1,4 @@
 # pack-refs with: peeled fully-peeled sorted 
-d50743358bd6280d39830423e8bd37de7cf1cca0 refs/heads/claude
 d50743358bd6280d39830423e8bd37de7cf1cca0 refs/heads/master
 b02c132ffbfb32b53a85431a6c6287af5c2c663a refs/notes/amends
 3b12cdf465a893520ff28ab63ecd2e7d135a0a9e refs/notes/commits

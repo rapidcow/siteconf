@@ -1,5 +1,5 @@
 # pack-refs with: peeled fully-peeled sorted 
-62b10cc85904da1a1b1ff861efe505333f1f8054 refs/heads/master
+b85d1c548e820a01d71956bd3ba1810862eadd7b refs/heads/master
 573108ec1bad15de5b1295de38187077608649fd refs/notes/amends
 fc594153e9b984303f49c2f7d6e793f87b0d8603 refs/notes/commits
 52cfb349ca6a89ab8fc01576eb44634767b0eb3e refs/tags/codesets/v0.00_00
@@ -56,8 +56,8 @@ bfa5587ca80546135a96bb9ef1e16aa6b924081c refs/tags/siteconf-ninja/v0.03_00
 ^62b10cc85904da1a1b1ff861efe505333f1f8054
 4707b36a9223519be60f8f4be7db404c3bd7b0b6 refs/tags/siteconf-redo/v0.03_00
 ^62b10cc85904da1a1b1ff861efe505333f1f8054
-9b911eb840f6f9706f4a8c2a844005d703e27c0b refs/tags/siteconf/v0.03_00
-^62b10cc85904da1a1b1ff861efe505333f1f8054
+0c3465b762660ebd8d722a61bcae4253d706f337 refs/tags/siteconf/v0.03_00
+^b85d1c548e820a01d71956bd3ba1810862eadd7b
 713315d46c572aa96bf095388692852719ff2133 refs/tags/template-provider/v0.00_00
 ^62b10cc85904da1a1b1ff861efe505333f1f8054
 78cec8265f6db186da3306c5756e9a43f7a7f15b refs/tags/textdomain/v0.00_00

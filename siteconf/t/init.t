@@ -210,8 +210,8 @@ for my $case (
 	is(system($^X, 'defaults', '-q', '-DB=defaults-state'), 0, 'generated configure runs');
 	my %D = read_make('defaults-state/MY/config.mk');
 	my %O = read_make('defaults-state/MY/option.mk');
-	is_deeply([@D{qw(tailwind explicit chain separate)}], ['${.UNDEF}', '', 'a=b', '${.UNDEF}'], 'definition defaults');
-	is_deeply([@O{qw(theme empty message chain separate)}], ['${.UNDEF}', '', 'hello world', 'a=b', '${.UNDEF}'], 'option defaults');
+	is_deeply([@D{qw(tailwind explicit chain separate)}], [undef, '', 'a=b', undef], 'definition defaults');
+	is_deeply([@O{qw(theme empty message chain separate)}], [undef, '', 'hello world', 'a=b', undef], 'option defaults');
 	($status, $out) = invoke('init', '-o', 'defaults-repeat',
 		'-Dtailwind=old', '-Dtailwind', '-Otheme=old', '-Otheme', '-Otheme=new');
 	is($status, 0, 'repeated values accepted') or diag $out;
@@ -220,7 +220,7 @@ for my $case (
 	is(system($^X, 'defaults-repeat', '-q', '-DB=repeat-state'), 0, 'configure with repeated defaults');
 	%D = read_make('repeat-state/MY/config.mk');
 	%O = read_make('repeat-state/MY/option.mk');
-	is_deeply([$D{tailwind}, $O{theme}], ['${.UNDEF}', 'new'], 'last value wins, including a bare name');
+	is_deeply([$D{tailwind}, $O{theme}], [undef, 'new'], 'last value wins, including a bare name');
 	# ... and a value escapes characters that cannot appear literally, as in configure
 	($status, $out) = invoke('init', '-o', 'escaped', '-Dpath=evil path', '-Oraw=a${U+20}b',
 		"-Onl=a\nb", "-Ovuln= a b\t");

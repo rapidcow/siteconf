@@ -1,0 +1,81 @@
+$ ~/tree/utils/diff-range rpi/master 62 master
+ORIG = fa2fdc4ec56826470aa229f4e007f76820ab7b3c (rpi/master)
+HEAD = 6b22ce62ee722145b082b8d8bb4fdfc11dc3d9ba (master)
+ 0:  fa2fdc4 =  0:  6b22ce6 mark gengenlib 0.01_00 as VERY UNSTABLE
+ 1:  8264132 =  1:  aa4a42c permit different spellings of GenGenLib 0.01 in tests
+ 2:  63723de =  2:  fc1241d style fix + test fix
+ 3:  e1d95a6 =  3:  93fa5e8 RE^2-name mandatory to essential (and cleanups)
+ 4:  51c9234 =  4:  48aea8c Wrap very long lines
+ 5:  10065c9 =  5:  35fc5cc Codesets: change log
+ 6:  4b41d98 =  6:  28f318a read_deps: Fix and test line number check
+ 7:  37f8ef1 =  7:  f9f92f8 read_deps: actually, reinstate single-quote
+ 8:  9bd335d =  8:  a08111e read_deps: Support roff comments
+ 9:  6ffe2bf =  9:  3542a4c read_deps: Recognize comment label in Fortran/asm/D/ReST/Forth/m4...
+10:  d6d0243 = 10:  06a3663 Fixup genlib comments
+11:  dc780e4 = 11:  68846b3 read_deps: Require punct-space-only prefix
+12:  1f5877c = 12:  d731af7 read_deps: re-allow dep lists to be self-terminated
+13:  8b2ae1c = 13:  99392a7 read_deps: new sniff parameter
+14:  9f3a59c = 14:  c0b6aab read_deps: Restore the ellipsis here
+15:  6ab27fe = 15:  979bd42 Deep clean
+16:  e3b2168 = 16:  1b87860 Fix my lousy negative lookahed
+17:  86bb823 = 17:  606539d Revert from "illegal" to "bad"
+18:  668cb35 = 18:  06f31ef De-couple bad escape and rune errors in subs_deps too
+19:  c24de30 = 19:  4851bf1 Adopt plan9/Go terminology of a "rune"
+20:  606a620 = 20:  cf2233e this is the literal equivalent of being a client getting presented with the the thing with like product demo QvQ i can't lmao what
+21:  8d4a11d = 21:  945bda6 gengenlib: Harden overshot rune tests
+22:  a90ca01 = 22:  c0d4288 MAX_RUNE invalidation: with detailed messages?
+23:  df6f849 = 23:  4118761 Balance text wrapping (+ improve write_file)
+24:  6c82cc6 = 24:  cbf151c Raise GNU Make floor to 4.0, but only for \:
+25:  9389500 = 25:  23d29d1 Explain "why" make -v is insufficient.
+26:  2b461fb = 26:  d10bdb8 this is actually worse.
+27:  3287e69 = 27:  ad8f732 this was mine
+28:  c530a1f = 28:  69ffc25 paren is okay here!
+29:  21985fc = 29:  d50fd15 not necessary.
+30:  940fea2 = 30:  e0d652a Specify when
+31:  49b5ae9 = 31:  8cac7af Get rid of almost-all Claude-generated parentheticals
+32:  cac56ff = 32:  a6fedc2 partial revert
+33:  84e3840 = 33:  8eff934 reinforce style guide...
+34:  3af322d = 34:  117e430 WIP: clean up and better options?
+35:  f829374 = 35:  7d55b8f chmod with umask
+36:  6ea51b0 = 36:  3908789 fix in the wakes of the aftermath
+37:  8124a94 = 37:  fa56f61 nullable defaults
+38:  b74bef5 = 38:  1ffb25a now we can use perl-ish quotes for default
+39:  1ff4682 = 39:  20b2501 codesets: %Q mode (and remove diag_name)
+40:  8175194 = 40:  84b1dc7 Allow undef variables + make ${c} officially core
+41:  cbee601 = 41:  9409cf1 Remove SEE ALSO from configure
+42:  3617182 = 42:  d5d33a2 configure: Relax undef constraint
+43:  80f8fa3 = 43:  7c143db genlib: parse_base: mandate trailing slash
+44:  1d55f75 = 44:  a7a3705 genlib: Forbid absolute paths
+45:  13a486b = 45:  6f9305e rename update_file to write_file (more thoroughly)
+46:  93198ed = 46:  965649e Rename update_file to write_file
+47:  5fc589a = 47:  208ff6b Clarify semicolon rules
+48:  f5119e7 = 48:  33ee57d Require semicolon on almost-all blocks
+49:  75925d7 = 49:  afc30ef configure: Mask $@ only on actual missing modules
+50:  fb62dca = 50:  4f3815f Explicitly check core modules in configure
+51:  1561535 = 51:  e634b73 codify this
+52:  c21647c = 52:  ba6652d Add semicolons for all inline blocks
+53:  ea171c5 = 53:  fd998c1 Relax upper bound on all backend builders
+54:  dd58b1b = 54:  b575556 redo: Nicer messages
+55:  784d87e = 55:  aae7258 redo: accurate shell probe for multi-word cmd
+56:  e06ca86 = 56:  5ff16f6 task: don't even try running non-existent $cmd
+57:  7c9492f = 57:  b2a506d Merge ../siteconf-doit
+58:  5af2901 = 58:  5af2901 Unify HAVE mismatch diagnostic message
+59:  bbb62da = 59:  bbb62da template-provider: prefix prog on user messages
+60:  4ebe897 = 60:  4ebe897 doit: More common chdir prologues
+61:  18cecc8 = 61:  b7f5b95 redo: wait to ensure ctime is increased
+62:  74a0746 = 62:  38025c5 redo: Rename $o to $O
+63:  cac5a39 = 63:  459e0b0 redo: define $o to be the $@
+64:  f51e014 ! 64:  c02e6a1 redo: Spoof ${.TARGET} as $3 by default
+--- a/f51e014f04f14160b4a0b837c189d66ed469017b	2026-11-26 19:44:50
++++ b/c02e6a163eb64f9506c6a2a1a8d41367fd832af9	2026-11-26 19:44:50
+@@ -13,9 +13,9 @@
+ ${<} or do some non-trivial substitution like ${@:S/^//}.
+ 
+ This also assumes that $3 is in the same directory as
+ ${@}, which has been the case for all redo implementations
+-I can find.  It can be opted out with -Sliteral_target.]
++I can find.  It can be opted out with -Sliteral_target=1.]
+ 
+ A .do may not write its target: it writes $3, and redo
+ renames that to the target.  Until now the recipe wrote
+ the target, and the .do moved it to $3.  goredo 2.11.0

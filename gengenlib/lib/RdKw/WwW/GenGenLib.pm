@@ -99,6 +99,9 @@ C<${U+0020}> is a space and C<${$}> a C<$> (see L</unescape_vars>).
 Code points above U+10FFFF are accepted as-is; invalidate them if you care
 about only the valid Unicode code points.
 
+A value of exactly C<${.UNDEF}> is undef.  C<${.UNDEF}> anywhere
+else in a value is an error.
+
 Errors are prefixed with I<prog>, else C<'read_make'>.
 The I<prog> option and escaped values were added in 0.0100.
 
@@ -142,8 +145,13 @@ sub read_make
 			"%#q line %d: missing `='"), $file, $lineno));
 		$k =~ s/^[$SP]+|[$SP]+$//g;
 		$v =~ s/^[$SP]+|[$SP]+$//g;
-		my $text = unescape_vars($v);  # no $kwds
-		$O{$k} = $text;
+		if ($v eq '${.UNDEF}') {
+			$O{$k} = undef;
+			next;
+		}
+		index($v, '${.UNDEF}') < 0 or die _status 0, tagmsg($prog => diag(__(
+			"%#q line %d: %s must be the whole value"), $file, $lineno, '${.UNDEF}'));
+		$O{$k} = unescape_vars($v);  # no $kwds
 	}
 
 	close $fh;
@@ -154,7 +162,8 @@ sub read_make
 
 The reverse of L</read_make>, through L</write_file>.  Keys are
 sorted by length, then alphabetically.  Values are escaped by
-L</escape_vars>.  There is no header: I<prog> is only for errors.
+L</escape_vars>, and an undef value is written C<${.UNDEF}>.
+There is no header: I<prog> is only for errors.
 
 Errors are prefixed with I<prog>, else C<'write_make'>.
 The I<prog> option and escaped values were added in 0.0100.
@@ -484,7 +493,7 @@ sub load_state
 
 sub parse_opts
 {
-	my ($Ov, $arg, $s, $Od, %opt) = @_;
+	my ($O, $arg, $s, $Od, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
 	my $me = "-$s";
 	# -S -D -O is a full RESET.
@@ -493,8 +502,8 @@ sub parse_opts
 		return $me;
 	}
 	my ($name, $value) = split(/=/, $arg, 2);
-	$name =~ /\A\w+(?:[.\/]\w+)*\z/ or die $cs->tagmsg($prog
-		=> $cs->diag(__("%s: bad identifier", %s)));
+	$name =~ /\A\w+(?:[.\/]\w+)*\z/ or die _status 0, tagmsg($prog
+		=> diag(__("%s: bad identifier %q"), $me, $name));
 	$name =~ tr|.|/|;
 	# Fast path: setting on an existing key
 	if (defined $O->{$name} && defined $value) {
@@ -513,13 +522,13 @@ sub parse_opts
 	}
 	foreach (_o_parents($name), _o_kids($name, $O, $Od)) {
 		defined $O->{$_} and
-			die $cs->tagmsg($prog => $cs->diag(__(
-				"%s: %q conflicts with defined name %q",
-				$me, $name, $_)));
+			die _status 0, tagmsg($prog => diag(__(
+				"%s: %q conflicts with defined name %q"),
+				$me, $name, $_));
 		exists $Od->{$_} and
-			die $cs->tagmsg($prog => $cs->diag(__(
-				"%s: %q conflicts with reserved name %q",
-				$me, $name, $_)));
+			die _status 0, tagmsg($prog => diag(__(
+				"%s: %q conflicts with reserved name %q"),
+				$me, $name, $_));
 	}
 	$O->{$name} = $value;
 	return "$me$name=$value";
@@ -532,7 +541,6 @@ sub _o_parents
 	while ($name =~ s/\/[^\/]+\z//) {
 		push @parents, $name;
 	}
-	push @parents, $name if @parents;
 	@parents;
 }
 

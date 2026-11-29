@@ -149,9 +149,7 @@ sub read_make
 			$O{$k} = undef;
 			next;
 		}
-		index($v, '${.UNDEF}') < 0 or die _status 0, tagmsg($prog => diag(__(
-			"%#q line %d: %s must be the whole value"), $file, $lineno, '${.UNDEF}'));
-		$O{$k} = unescape_vars($v);  # no $kwds
+		$O{$k} = unescape_vars($v, $kwds);
 	}
 
 	close $fh;

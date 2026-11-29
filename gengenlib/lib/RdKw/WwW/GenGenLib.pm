@@ -161,7 +161,6 @@ sub read_make
 The reverse of L</read_make>, through L</write_file>.  Keys are
 sorted by length, then alphabetically.  Values are escaped by
 L</escape_vars>, and an undef value is written C<${.UNDEF}>.
-There is no header: I<prog> is only for errors.
 
 Errors are prefixed with I<prog>, else C<'write_make'>.
 The I<prog> option and escaped values were added in 0.0100.

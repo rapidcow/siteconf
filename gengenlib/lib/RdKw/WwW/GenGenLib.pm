@@ -490,7 +490,7 @@ sub load_state
 
 sub parse_opts
 {
-	my ($O, $arg, $s, $Od, %opt) = @_;
+	my ($O, $Ok, $arg, $s, $Od, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
 	my $me = "-$s";
 	# -S -D -O is a full RESET.
@@ -499,36 +499,42 @@ sub parse_opts
 		return $me;
 	}
 	my ($name, $value) = split(/=/, $arg, 2);
-	$name =~ /\A\w+(?:[.\/]\w+)*\z/ or die _status 0, tagmsg($prog
-		=> diag(__("%s: bad identifier %q"), $me, $name));
-	$name =~ tr|.|/|;
+	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!])\z/)
+		or die _status 0, tagmsg($prog => diag(__(
+			"%s: bad identifier %q"), $me, $name));
+	$key =~ tr|.|/|;
+	my $cmd;
 	# Fast path: setting on an existing key
-	if (defined $O->{$name} && defined $value) {
-		$O->{$name} = $value;
-		return "$me$name=$value";
+	if (defined $O->{$key} && defined $value) {
+		$O->{$key} = $value;
+		$cmd = "$me$key=$value";
+		goto ok;
 	}
 	if (!defined $value) {
-		foreach (_o_kids($name, $O), $name) {
+		foreach (_o_kids($key, $O), $key) {
 			if (exists $Od->{$_}) {
 				undef $O->{$_};
 			} else {
 				delete $O->{$_};
 			}
 		}
-		return "$me$name";
+		$cmd = "$me$key";
+		goto ok;
 	}
-	foreach (_o_parents($name), _o_kids($name, $O, $Od)) {
+	foreach (_o_parents($key), _o_kids($key, $O, $Od)) {
 		defined $O->{$_} and
 			die _status 0, tagmsg($prog => diag(__(
 				"%s: %q conflicts with defined name %q"),
-				$me, $name, $_));
+				$me, $key, $_));
 		exists $Od->{$_} and
 			die _status 0, tagmsg($prog => diag(__(
 				"%s: %q conflicts with reserved name %q"),
-				$me, $name, $_));
+				$me, $key, $_));
 	}
-	$O->{$name} = $value;
-	return "$me$name=$value";
+	$cmd = $O->{$key} = $value;
+ok:
+	$mod eq '@' ? $Ok->{$key} = 1 : delete $Ok->{$key} if defined $mod;
+	$cmd;
 }
 
 sub _o_parents

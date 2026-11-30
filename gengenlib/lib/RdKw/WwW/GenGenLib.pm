@@ -493,7 +493,7 @@ sub load_state
 Parse a single option argument and updates the
 option hash I<O> with the option sidecar I<Ok>.
 
-=back
+=cut
 
 sub parse_opts
 {

@@ -69,11 +69,14 @@ for my $bad ([], [':moduel', 'T::L10N'], [':module'], [':module', 'T::L10N', 'x'
 
 # --- without Locale::Messages, as it is written
 {
-	my $code = 'BEGIN { unshift @INC, sub { die "hidden\n" if $_[1] eq "Locale/Messages.pm"; return } }'
-		. ' package P; use RdKw::L10N::TextDomain "test", $ARGV[0];'
-		. ' binmode STDOUT, ":encoding(UTF-8)";'
-		. ' print join "|", __("hello"), __n("one file", "%d files", 2), N__("x"),'
-		. ' eval { require Locale::Messages; 1 } ? "has" : "hasnot"';
+	my $code = <<\CODE;
+BEGIN { unshift @INC, sub { die "hidden\n" if $_[1] eq "Locale/Messages.pm"; return; }; }
+package P;
+use RdKw::L10N::TextDomain "test", $ARGV[0];
+binmode STDOUT, ":encoding(UTF-8)";
+print join "|", __("hello"), __n("one file", "%d files", 2), N__("x"),
+	eval { require Locale::Messages; 1 } ? "has" : "hasnot";
+CODE
 	my @inc = map { "-I$_" } grep { !ref } @INC;
 	my $out = `"$^X" @inc -e '$code' '$mo'`;
 	is($?, 0, 'without Locale::Messages: loads');

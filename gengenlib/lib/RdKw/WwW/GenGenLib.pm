@@ -539,7 +539,7 @@ sub parse_opts
 				"%q conflicts with reserved name %q"),
 				$key, $_)));
 	}
-	if ($opt->{closed} && !exists $Od->{$key}) {
+	if ($opt{closed} && !exists $Od->{$key}) {
 		die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 			"illegal name: %q"), $key)));
 	}

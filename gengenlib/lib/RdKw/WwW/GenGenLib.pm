@@ -515,7 +515,7 @@ sub parse_opts
 	# Fast path: setting on an existing key
 	if (defined $O->{$key} && defined $value) {
 		$O->{$key} = $value;
-		$cmd = "$me$key=$value";
+		$cmd = "${mr}${key}${mod}=${value}";
 		goto ok;
 	}
 	if (!defined $value) {
@@ -526,7 +526,7 @@ sub parse_opts
 				delete $O->{$_};
 			}
 		}
-		$cmd = "$mr$key";
+		$cmd = "${mr}${key}${mod}";
 		goto ok;
 	}
 	foreach (_o_parents($key), _o_kids($key, $O, $Od)) {
@@ -544,9 +544,9 @@ sub parse_opts
 			"illegal name: %q"), $key)));
 	}
 	$O->{$key} = $value;
-	$cmd = "$mr$name=$value";
+	$cmd = "${mr}${key}${mod}=${value}";
 ok:
-	$mod eq '@' ? ($Ok->{$key} = 1) : delete $Ok->{$key} if defined $mod;
+	$mod eq '@' ? ($Ok->{$key} = 1) : delete $Ok->{$key} if $mod;
 	$cmd;
 }
 

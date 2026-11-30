@@ -120,12 +120,12 @@ my $STRING = qr/\$\{"(?:[^"\\]|\\.)*"\}/s;
 # character, and none of `: # % $ \'; and no hyphen to begin with
 my $GOAL = qr/\A(?!-)[^\s\p{Cc}\p{Cf}:#%\$\\]+\z/;
 
-=item B<read> \%D, I<file>[, { prog => 'read_manifest' }]
+=item B<read> I<\%D>, I<file>[, { B<prog> => 'read_manifest' }]
 
 Reads I<file>, either a path encoded according to L<RdKw::I18N::CodeSets>
 or a reference to manifest text.  Text references use F<MANIFEST> as
 the input name in diagnostics.  L<RdKw::WwW::GenGenLib/read_manifest> is the same.
-C<\%D> is a required map of variable definitions, as for
+I<\%D> is a required map of variable definitions, as for
 L<RdKw::WwW::GenGenLib/walk_deps>: it is substituted in the paths of
 C<INCLUDE>, and nowhere else.  The current directory is taken to be
 the project root, C<${A}>, so a caller gives C<A> as C<.>, or leaves

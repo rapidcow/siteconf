@@ -38,9 +38,9 @@ are not here.
 
 =item B<diag>( I<format>, I<arg>, ... )
 
-=item B<diag_name>( I<name>, inner => 0 )
+=item B<diag_name>( I<name>, B<soft> => 0, B<perl> => 0 )
 
-=item B<tagmsg>( I<prog>, I<mesg> )
+=item B<tagmsg>( I<prog>, I<mesg>[, B<fmt> => "%#q: "] )
 
 L<RdKw::I18N::CodeSets/diag>, L<RdKw::I18N::CodeSets/diag_name> and
 L<RdKw::I18N::CodeSets/tagmsg>.
@@ -80,16 +80,16 @@ L<RdKw::I18N::CodeSets/decode_argv>.
 
 =item B<setenv>( I<name> => I<value>, ...[, { I<option> => I<value>, ... }] )
 
-=item B<unsetenv>( I<name>, ...[, { prog => I<prog> }] )
+=item B<unsetenv>( I<name>, ...[, { B<prog> => I<prog> }] )
 
 L<RdKw::I18N::CodeSets/getenv>, L<RdKw::I18N::CodeSets/setenv> and
 L<RdKw::I18N::CodeSets/unsetenv>.
 
-=item B<initstd>([ I<file> => I<fallback>, ... ][, { prog => I<prog> }])
+=item B<initstd>([ I<file> => I<fallback>, ... ][, { B<prog> => I<prog> }])
 
 L<RdKw::I18N::CodeSets/initstd>.
 
-=item B<reinitstd>([ I<file> => I<fallback>, ... ][, { prog => I<prog> }])
+=item B<reinitstd>([ I<file> => I<fallback>, ... ][, { B<prog> => I<prog> }])
 
 L<RdKw::I18N::CodeSets/reinitstd>.
 

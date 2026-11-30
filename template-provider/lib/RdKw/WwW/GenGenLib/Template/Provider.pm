@@ -37,7 +37,7 @@ L<RdKw::I18N::CodeSets> (L<RdKw::I18N::CodeSets/filesys>
 of C<< RdKw::I18N::CodeSets->locale >>): template names are character
 strings, and one that cannot be encoded there is an error, not a guess.
 
-And it knows what the source declares.  The header of I<SOURCE> (see
+And it knows what the source declares.  The header of B<SOURCE> (see
 L<RdKw::WwW::GenGenLib/read_deps>) names what it C<NEED>s and C<WANT>s (and
 what it C<JUST-NEED>s and C<JUST-WANT>s, which are declared too, but not
 read), and those name theirs, and so on (see
@@ -50,7 +50,7 @@ what is not declared need not be loaded at all (L</CHECK_DEPS>).
 What C<INCLUDE>, C<PROCESS>, C<WRAPPER> and C<INSERT> are given is
 taken as it is, and naively: a name that is absolute, or begins with
 C<./> or C<../>, is that file, and any other is the first file of that
-name in I<INCLUDE_PATH> (an undeclared file earlier in the path is not
+name in B<INCLUDE_PATH> (an undeclared file earlier in the path is not
 skipped to find a declared one after it).  That file, as
 normalized by L<File::Spec/canonpath>, is compared with the declared
 dependencies, normalized the same way after their variables are
@@ -58,28 +58,28 @@ substituted.  Local C<BLOCK>s are not files.
 
 =head1 OPTIONS
 
-Besides those of L<Template::Provider>, whose C<ABSOLUTE> and
-C<RELATIVE> are for what is not declared (or, without L</ALLOW_DEPS>,
+Besides those of L<Template::Provider>, whose B<ABSOLUTE> and
+B<RELATIVE> are for what is not declared (or, without L</ALLOW_DEPS>,
 for everything):
 
 =over
 
-=item C<PROG>
+=item B<PROG>
 
 The program name used in diagnostics. Defaults to C<E>.
 
-=item C<SOURCE>
+=item B<SOURCE>
 
 The name of the template that is processed, as it is given to
 C<process>.  Required.  It may always be loaded.
 
-=item C<DEFINITION>
+=item B<DEFINITION>
 
 The definitions (F<MY/config.mk>), for the variables in the headers.
 C<${A}> is the project root, C<.>, as it is to siteconf.  A variable
 that is not defined is an error.
 
-=item C<PREFIXES>
+=item B<PREFIXES>
 
 The symbolic prefixes used to abbreviate paths in diagnostics
 (as a header would name it, and as it is also known): by default
@@ -91,9 +91,9 @@ those that are as long, by the first in the list (list C<${B}/${c}>
 before C<${B}/${b}> to call a file by that where the two are the
 same).  A prefix that expands to C<.> has every relative name under
 it, but is the shortest of all; one with a variable not in
-I<DEFINITION> is none at all.
+B<DEFINITION> is none at all.
 
-=item C<ALLOW_PREFIXES>
+=item B<ALLOW_PREFIXES>
 
 The symbolic roots (see L<RdKw::WwW::GenGenLib/split_dep>) that a
 declaration may have, such as C<${a}> or C<${B}/${b}>; by default,
@@ -102,18 +102,18 @@ whole (C<${a}> is not C<${a}/${x}>); the empty string is no root at
 all, for C<x>, C<../x> and C</x>.  A declaration with another root
 is not declared, nor are its own declarations followed.
 
-=item C<ALLOW_DEPS>
+=item B<ALLOW_DEPS>
 
-True (the default) to load a declared dependency even if C<ABSOLUTE>
-or C<RELATIVE> would refuse its name: this is how a build that is
+True (the default) to load a declared dependency even if B<ABSOLUTE>
+or B<RELATIVE> would refuse its name: this is how a build that is
 out of the tree may load what it has made, by the name it has.
 
-=item C<CHECK_DEPS>
+=item B<CHECK_DEPS>
 
 True to load only what is declared.  False (the default) to load what
 is not declared, too, as L<Template::Provider> would.
 
-=item C<RELATIVE_DEPS>, C<ABSOLUTE_DEPS>
+=item B<RELATIVE_DEPS>, B<ABSOLUTE_DEPS>
 
 Whether a declaration may leave the project root (or the directory
 its variables make), and so be declared: with a C<..> in it
@@ -125,13 +125,13 @@ see L<RdKw::WwW::GenGenLib/split_dep>), is as it is configured, and is
 not checked; what follows is, once its variables are substituted.  This
 is about the header only; what a template is given is taken as it is.
 
-=item C<CHECK_HAVE>
+=item B<CHECK_HAVE>
 
-True to require a C<HAVE> declaration in the header of I<SOURCE>
-that resolves to I<SOURCE>.  False (the default) to leave that to siteconf,
+True to require a C<HAVE> declaration in the header of B<SOURCE>
+that resolves to B<SOURCE>.  False (the default) to leave that to siteconf,
 which checks it when it writes the build file.
 
-=item C<GRAPH>, C<FOLLOW>
+=item B<GRAPH>, B<FOLLOW>
 
 For L<RdKw::WwW::GenGenLib/walk_deps>: the graph to cache headers in,
 and which dependencies to follow (by default C<follow_ok>, which does
@@ -140,7 +140,7 @@ not follow what is built, nor what leaves the project root).
 =back
 
 No header is read unless L</ALLOW_DEPS>, L</CHECK_DEPS> or
-L</CHECK_HAVE> asks for it.  C<COMPILE_DIR> and C<COMPILE_EXT> are not
+L</CHECK_HAVE> asks for it.  B<COMPILE_DIR> and B<COMPILE_EXT> are not
 supported: those write files by paths whose encoding this provider does not control.
 
 =cut
@@ -176,11 +176,11 @@ my %default = (
 
 =over
 
-=item B<new> \%options
+=item B<new> I<\%options>
 
-See L</OPTIONS>.  Dies if I<SOURCE> cannot be found, or its header
-(or what it declares, and so on) names a variable not in I<DEFINITION>, or
-(with L</CHECK_HAVE>) its C<HAVE> is not I<SOURCE>.
+See L</OPTIONS>.  Dies if B<SOURCE> cannot be found, or its header
+(or what it declares, and so on) names a variable not in B<DEFINITION>, or
+(with L</CHECK_HAVE>) its C<HAVE> is not B<SOURCE>.
 
 =cut
 
@@ -380,7 +380,7 @@ sub _entry
 
 The file that L</fetch> and L</load> would load for I<name> (by the
 rules in L</DESCRIPTION>: absolute, C<./> or C<../> as it is, and any
-other the first in I<INCLUDE_PATH>), and whether they may: in list
+other the first in B<INCLUDE_PATH>), and whether they may: in list
 context, the path (absolute, resolved by L<Cwd/abs_path>) and
 C<undef>, or C<undef> and what is wrong.  Both are C<undef> if there
 is no such file.

@@ -149,7 +149,7 @@ sub new
 	$self;
 }
 
-=item I<cs>->B<parse>( I<spec>, ...[, { prog => I<prog> }] )
+=item I<cs>->B<parse>( I<spec>, ...[, { B<prog> => I<prog> }] )
 
 Sets I<cs> itself from what C<-C> was told, and returns it: each
 I<spec> is a I<category>B<:>I<encoding>; a I<category> alone, which means
@@ -232,7 +232,7 @@ sub parse
 	$self;
 }
 
-=item I<cs>->B<parse_from_env>( I<name>[, prog => I<prog> ] )
+=item I<cs>->B<parse_from_env>( I<name>[, B<prog> => I<prog> ] )
 
 As L</parse>, from the value of environment variable I<name>, if it
 is set; I<cs> is returned.  Dies (and leaves I<cs> as it was) if it
@@ -241,7 +241,7 @@ makes no sense, prefixing the error with I<prog> and I<name>:
     $cs->parse_from_env('SITECONF_CODESETS', prog => 'E');
     # E: SITECONF_CODESETS: unknown category or encoding "nope"
 
-=item I<cs>->B<parse_from_argv>( I<array>[, prog => I<prog> ] )
+=item I<cs>->B<parse_from_argv>( I<array>[, B<prog> => I<prog> ] )
 
 As L</parse>, from the C<-C> I<spec>s (or C<-C>I<spec>, glued) that
 I<array> (C<\@ARGV>) starts with.  They
@@ -555,7 +555,7 @@ sub diag_mode
 	_is_ascii($self->encoding('stderr')) ? 'ascii' : 'unicode';
 }
 
-=item I<cs>->B<initstd>([ I<file> => I<fallback>, ... ][, { prog => I<prog> }])
+=item I<cs>->B<initstd>([ I<file> => I<fallback>, ... ][, { B<prog> => I<prog> }])
 
 Configures the standard files (L</stdin>, L</stdout> and L</stderr>) to
 use the current code sets, in place of whatever layers they had.  A
@@ -563,7 +563,7 @@ I<fallback> is what L<PerlIO::encoding> does with what cannot be encoded
 (C<$PerlIO::encoding::fallback>, which is left as it is for the rest).
 Dies if one cannot be.
 
-=item I<cs>->B<reinitstd>([ I<file> => I<fallback>, ... ][, { prog => I<prog> }])
+=item I<cs>->B<reinitstd>([ I<file> => I<fallback>, ... ][, { B<prog> => I<prog> }])
 
 The same as L</initstd> except that streams without an explicit
 encoding setting are left unchanged.
@@ -620,7 +620,7 @@ unless told to.  The options are:
 =item B<prog> => I<prog>
 
 The program name prefixed to the error (C<prog: cannot encode file
-name ...>): the method's name (L</to_fs> or L</un_fs>) unless given;
+name ...>): the method's name (B<to_fs> or B<un_fs>) unless given;
 undef or empty omits the prefix.  The L<Encode> error follows, with
 its Perl source location removed.
 
@@ -683,7 +683,7 @@ What the first argument is called (C<0>).
 =item B<prog> => I<prog>
 
 The program name prefixed to the error (C<prog: cannot decode argv 1:
-...>): the method's name (L</un_argv> or L</to_argv>) unless given;
+...>): the method's name (B<un_argv> or B<to_argv>) unless given;
 undef or empty omits the caller.
 
 =item B<check> => I<check>
@@ -739,8 +739,8 @@ sub _argv
 Decodes C<@ARGV> (as L</argv>), or encodes it, as L</un_argv> and
 L</to_argv> would from L</argv> C<1>; or dies, leaving it as it was, if
 one argument cannot be, as L<Encode::Locale/decode_argv> does.  The
-options are theirs, but for L</start>: L</prog> (here L</decode_argv> or
-L</encode_argv> unless given) and L</check>.
+options are theirs, but for B<start>: B<prog> (here B<decode_argv> or
+B<encode_argv> unless given) and B<check>.
 
 =cut
 
@@ -773,8 +773,8 @@ sub _argv_opt
 The values of the environment variables (L</env>) by those names,
 undef for each that is not set; the first one, in scalar context.
 Dies if a name or value cannot be encoded, identifying that input and
-including the L<Encode> error.  L</prog> sets the error prefix, which
-defaults to the method name; undef or empty omits the prefix.  L</check>
+including the L<Encode> error.  B<prog> sets the error prefix, which
+defaults to the method name; undef or empty omits the prefix.  B<check>
 controls conversion of values; a name is always encoded
 as it is, or not at all.
 
@@ -784,7 +784,7 @@ Sets the environment variables; a I<value> of undef unsets it.  Sets
 none of them if one cannot be encoded.  The options are those of
 L</getenv>.
 
-=item I<cs>->B<unsetenv>( I<name>, ...[, { prog => I<prog> }] )
+=item I<cs>->B<unsetenv>( I<name>, ...[, { B<prog> => I<prog> }] )
 
 Unsets them.
 
@@ -898,7 +898,7 @@ sub _code
 	}
 }
 
-=item I<cs>->B<diag_name>( I<name>, soft => 0, perl => 0 )
+=item I<cs>->B<diag_name>( I<name>, B<soft> => 0, B<perl> => 0 )
 
 I<name>, for diagnostics C<`name'> if it is all printable ASCII
 but for C<`> and C<'> (which would confuse the quotes), and
@@ -908,8 +908,8 @@ printable ASCII; under C<unicode>, it is only controls, separators
 and the like (C<\p{C}> and C<\p{Z}>, but for the ASCII space), and
 characters L</stderr> cannot encode.
 
-If C<soft> is true, whole words are interpolated verbatim without
-quoting.  If C<perl> is true, a perl-ish qq string is returned as
+If B<soft> is true, whole words are interpolated verbatim without
+quoting.  If B<perl> is true, a perl-ish qq string is returned as
 a fallback.
 
 =cut
@@ -1019,7 +1019,7 @@ sub diag
 	sprintf $out . _perlqq($enc, substr($format, pos $format)), @out;
 }
 
-=item I<cs>->B<tagmsg>( I<prog>, I<mesg>[, I<fmt> => "%#q: "] )
+=item I<cs>->B<tagmsg>( I<prog>, I<mesg>[, B<fmt> => "%#q: "] )
 
 Prepend each line of the message with C<< diag("%#q: ", I<prog>) >>,
 and end it with a newline (just one: a newline already at the end of
@@ -1028,7 +1028,7 @@ special method.
 
 If I<prog> is missing or empty, return the message itself
 (terminated by a newline).  The format may be overridden
-by supplying a custom I<fmt>.
+by supplying a custom B<fmt>.
 
 Since I<mesg> is chomped, consecutive calls to B<tagmsg> can be
 chained to prepend more messages.

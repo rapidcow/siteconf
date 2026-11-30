@@ -506,20 +506,20 @@ sub _words
 	$s =~ /([^$SP]+)/go;
 }
 
-=item B<new> B =E<gt> I<dir>[, D =E<gt> { ... }, S =E<gt> { ... }, quiet =E<gt> 1, strict =E<gt> 1 ]
+=item B<new> B<B> =E<gt> I<dir>[, B<D> =E<gt> { ... }, B<S> =E<gt> { ... }, B<goals> =E<gt> [ ... ], B<quiet> =E<gt> 1, B<strict> =E<gt> 1 ]
 
 I<dir> is the build directory, as seen from the current directory.
 F<MY/config.mk> there must exist.  Warnings are not printed when
-I<quiet> is true.  When I<strict> is true, a C<WANT> that cannot be
-had is an error (reported even if I<quiet>), as it is for a C<NEED>,
+B<quiet> is true.  When B<strict> is true, a C<WANT> that cannot be
+had is an error (reported even if B<quiet>), as it is for a C<NEED>,
 except that the build is still planned and written without it, and
-L</failed> returns true afterwards.  I<D> overrides F<MY/config.mk> parameters.
+L</failed> returns true afterwards.  B<D> overrides F<MY/config.mk> parameters.
 (C<F> and C<R>, whether from here or from there, are paths from the
-current directory, not from the project root.)  I<S> sets the options of
+current directory, not from the project root.)  B<S> sets the options of
 the generator (C<-S> of C<siteconf -g>): a name, and a value that may be
 undef.  They are not kept anywhere.
 
-C<goals =E<gt> [ ... ]> selects manifest goals, in the order given,
+B<goals> =E<gt> [ ... ] selects manifest goals, in the order given,
 as C<goal>, C<NEED:goal> (both keep NEED and WANT as declared), or
 C<WANT:goal> (all files are wanted).  A repeated goal keeps its first
 position and its last mode.  Each may be a comma-separated list.  An
@@ -628,7 +628,7 @@ sub _held
 
 =item B<failed>
 
-True if the C<strict> build left out a C<WANT> (see L</new>), so that
+True if the B<strict> build left out a C<WANT> (see L</new>), so that
 whoever runs us should exit with a failure status; always false
 otherwise.
 
@@ -2280,7 +2280,7 @@ redo, the names of many files)).  The F</dev/null>
 I<file> suppresses writing.  The files that would not change are
 left intact, inode and mtime.
 
-The options of the generator are those supplied in C<S> to L</new>.
+The options of the generator are those supplied in B<S> to L</new>.
 Each generator knows some (see its own page); one that it does not
 know is reported as unused, if it has a value.
 
@@ -2310,7 +2310,7 @@ Optional.  True if the generator supplies its own recipe output path
 for its target; I<options> are those of C<options>.  Then C<${@}> and
 C<${@:Q}> (and C<${.TARGET}>) in a recipe are not text: each is a run
 C<[ target =E<gt> >I<name>C<, >I<where>C<, >I<quoted>C< ]>, which the
-generator expands with the C<target> option of
+generator expands with the B<target> option of
 L<RdKw::WwW::SiteConf::Builder/recipe_to_make>.  With any
 other modifier, C<${@}> is the target's own name.  A node whose recipe
 has such a run has C<recipe_target> in the plan: what C<${@}> is (the

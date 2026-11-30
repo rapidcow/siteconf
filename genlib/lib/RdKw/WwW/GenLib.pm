@@ -107,12 +107,12 @@ on demand.
 
 =over
 
-=item B<locate> \%O, I<base>, I<spec>...
+=item B<locate> I<\%O>, I<base>, I<spec>...
 
 A link from the page at I<base> to I<spec>.  This is the C<locate>
 function of the web preset's renderer (see
 L<RdKw::WwW::SiteConf::Render/WEB PRESET>), which passes the options
-as C<\%O> and the page's location as I<base>.
+as I<\%O> and the page's location as I<base>.
 
 I<base> and I<spec> are URI paths, so a character that is not ASCII
 must be escaped (L</file2uri> does this).  I<base> is from the root of
@@ -338,7 +338,7 @@ COMP:		while (@path) {
 	join '/', @base;
 }
 
-=item B<file2uri> I<file>[, os => 'Unix', prog => 'file2uri' ]
+=item B<file2uri> I<file>[, B<os> => 'Unix', B<prog> => 'file2uri' ]
 
 Write the relative file path I<file> as a URI.  I<file> is
 a Unicode string (not the octets the file system uses), and
@@ -346,7 +346,7 @@ its characters are written as UTF-8 escapes: C<r\x{e9}> gives
 C<r%C3%A9>.  It dies if I<file> cannot be encoded as UTF-8
 (e.g. a lone surrogate) or if it is an absolute path.
 
-I<os> is the system whose file names I<file> follows, as
+B<os> is the system whose file names I<file> follows, as
 in L<URI::file>; it defaults to C<'Unix'>; pass C<$^O>
 or C<undef> if you explicitly want it in your operating system's
 representation (though this may break various parts of GenGenLib).
@@ -380,14 +380,14 @@ sub file2uri
 	URI::file->new($octets, $os)->as_string;
 }
 
-=item B<uri2file> I<uri>[, os => 'Unix', prog => 'uri2file' ]
+=item B<uri2file> I<uri>[, B<os> => 'Unix', B<prog> => 'uri2file' ]
 
 Reverse operation of L</file2uri>: the file name, as a Unicode
-string, that I<uri> names on I<os> (default C<'Unix'> like
+string, that I<uri> names on B<os> (default C<'Unix'> like
 L</file2uri>.  Pass C<$^O> or C<undef> if you explicitly want it
 in your operating system's representation.)
 Escapes are decoded as UTF-8, in either case of hex digits.
-Die if I<uri> names no file on I<os> (e.g. C<a%2Fb>, a name
+Die if I<uri> names no file on B<os> (e.g. C<a%2Fb>, a name
 with a slash in it), if the escapes are not UTF-8 (e.g. C<r%E9>),
 or if the file path is absolute.
 
@@ -412,14 +412,14 @@ sub uri2file
 	$file;
 }
 
-=item B<parse_base> \%O[, prog => 'parse_base' ]
+=item B<parse_base> I<\%O>[, B<prog> => 'parse_base' ]
 
 Sanitize, normalize, and whine about user-supplied
-I<base_url> and I<site_url>.
+C<base_url> and C<site_url>.
 
-Optionally I<prog> supplies a prefix for error messages,
+Optionally B<prog> supplies a prefix for error messages,
 which was previously hard-coded to the string C<'parse_base'>.
-The I<prog> option was added in 0.0300.
+The B<prog> option was added in 0.0300.
 
 =cut
 

@@ -200,8 +200,8 @@ to C<$$>.
 C<${@}> or C<${@:Q}>, if the generator supplies its own path for the
 target (see C<recipe_target> of L<RdKw::WwW::SiteConf/generate>).  The
 run has a fourth element, which is true for C<${@:Q}>.  The option
-C<target>, a function, is given the name and that element, and returns
-what to write, in the syntax of the result.  Without C<target>, the
+B<target>, a function, is given the name and that element, and returns
+what to write, in the syntax of the result.  Without B<target>, the
 name is written as C<text> is, or as C<word> is if it is quoted.
 
 =item C<fold>
@@ -235,17 +235,17 @@ I<where> of the run:
 
 =over
 
-=item C<encode>
+=item B<encode>
 
-For C<text>, and for C<word> unless C<word> is given.  The file system
+For C<text>, and for C<word> unless B<word> is given.  The file system
 encoding by default.
 
-=item C<word>
+=item B<word>
 
-For C<word>, and for a quoted C<target> without C<target>.  By default,
-the value that C<encode> returns, quoted for the shell.
+For C<word>, and for a quoted C<target> without B<target>.  By default,
+the value that B<encode> returns, quoted for the shell.
 
-=item C<target>
+=item B<target>
 
 As in L</recipe_to_make>, but what it returns is in the syntax of the
 shell.

@@ -83,9 +83,9 @@ my $SP = '\t\n\cK\f\r ';
 
 =over
 
-=item B<read_make> I<file>[, prog => 'read_make']
+=item B<read_make> I<file>[, B<prog> => 'read_make']
 
-This reads user-configured B<MY/*.mk> files.
+This reads user-configured F<MY/*.mk> files.
 They're kind of like DOS-INI / GNU libconfini, but
 well... dumber.  Namely, there is no line continuation,
 and whitespaces are heartlessly stripped.  And
@@ -102,8 +102,8 @@ about only the valid Unicode code points.
 A value of exactly C<${.UNDEF}> is undef.  C<${.UNDEF}> anywhere
 else in a value is an error.
 
-Errors are prefixed with I<prog>, else C<'read_make'>.
-The I<prog> option and escaped values were added in 0.0100.
+Errors are prefixed with B<prog>, else C<'read_make'>.
+The B<prog> option and escaped values were added in 0.0100.
 
 =cut
 
@@ -154,14 +154,14 @@ sub read_make
 	%O;
 }
 
-=item B<write_make> I<file>, \%vars[, prog => 'write_make']
+=item B<write_make> I<file>, I<\%vars>[, B<prog> => 'write_make']
 
 The reverse of L</read_make>, through L</write_file>.  Keys are
 sorted by length, then alphabetically.  Values are escaped by
 L</escape_vars>, and an undef value is written C<${.UNDEF}>.
 
-Errors are prefixed with I<prog>, else C<'write_make'>.
-The I<prog> option and escaped values were added in 0.0100.
+Errors are prefixed with B<prog>, else C<'write_make'>.
+The B<prog> option and escaped values were added in 0.0100.
 
 =cut
 
@@ -187,7 +187,7 @@ sub write_make
 
 =item B<escape_var> I<value>
 
-I<value> as one line of a B<MY/*.mk> file can hold it, which is as it is
+I<value> as one line of a F<MY/*.mk> file can hold it, which is as it is
 but for what a line, a shell reading it, or a person reading it could
 take for something else.  A character that is a control, a format
 character (a zero-width joiner, a bidirectional override), a private use
@@ -283,7 +283,7 @@ sub unescape_var
 	$text;
 }
 
-=item B<scan_string> I<text>[, prog => 'scan_string']
+=item B<scan_string> I<text>[, B<prog> => 'scan_string']
 
 If I<text> starts with a string literal, return its characters and what
 follows its closing quote; else return nothing.  A string is in double
@@ -349,7 +349,7 @@ sub scan_string
 	($s, substr($text, $end));
 }
 
-=item B<write_file> I<file>, I<text>[, prog => I<prog>, encoding => "UTF-8", mode => 0666, raw => 1]
+=item B<write_file> I<file>, I<text>[, B<prog> => I<prog>, B<encoding> => "UTF-8", B<mode> => 0666, B<raw> => 1]
 
 Replace I<file> with I<text> (characters, written as UTF-8) -- but
 only if that would change its content or its mode.  Preserving the
@@ -357,13 +357,13 @@ mtime means a reconfiguration that changes nothing will not rebuild
 the world.
 Return 2 if the file is created, 1 if updated, and 0 if not modified.
 
-The I<encoding> option sets the Perl IO layer to that encoding.
-The I<mode> option sets the file mode via L<perlfunc/chmod>,
+The B<encoding> option sets the Perl IO layer to that encoding.
+The B<mode> option sets the file mode via L<perlfunc/chmod>,
 after applying the current process's umask.  For File::Temp 0.2310
 or newer, this is passed to L<perlfunc/sysopen> directly.  A file
 with the same content but another mode is replaced too.
 
-With C<< raw => 1 >>, I<text> is bytes.  They are written as they are.
+With B<raw> => 1, I<text> is bytes.  They are written as they are.
 Use this for a Makefile: its names are encoded by
 L<RdKw::I18N::CodeSets/to_fs>, and make reads them as bytes.
 
@@ -371,7 +371,7 @@ This function is not compatible with the original B<update_file>
 in genlib 0.0000; use
 C<< $r > 1 ? 'created' : $r ? 'updated' : 'unchanged' >>.
 
-The I<prog>, I<raw>, and I<encoding> options were added in 0.0100.
+The B<prog>, B<raw>, and B<encoding> options were added in 0.0100.
 
 =cut
 
@@ -449,17 +449,17 @@ sub _file_mode
 	@st ? $st[2] & 07777 : -1;
 }
 
-=item B<load_state> I<B>[, prog => 'load_state']
+=item B<load_state> I<B>[, B<prog> => 'load_state']
 
 Read F<${B}/MY/config.mk> and F<${B}/MY/option.mk> and return
-an associative map of hashes, keyed by I<config> and I<option>.
+an associative map of hashes, keyed by C<config> and C<option>.
 Dies kindly if you have not configured.
 
 This function is not compatible with the original B<load_state>
 in genlib 0.0000.  Namely, you must obtain C<\%D> and C<\%O>
 by name.
 
-The I<prog> option was added in 0.0100.
+The B<prog> option was added in 0.0100.
 
 =cut
 
@@ -582,7 +582,7 @@ sub write_mdir
 	...;
 }
 
-=item B<read_deps> I<file>[, forgive_missing => 0, prog => 'read_deps', lines => \%lines, sniff => 31]
+=item B<read_deps> I<file>[, B<forgive_missing> => 0, B<prog> => 'read_deps', B<lines> => \%lines, B<sniff> => 31]
 
 This is an ambitious one.  Essentially, we're trying
 to propose a framework for a lean, but robust build
@@ -594,19 +594,19 @@ conceptually a I<dependency graph>.  Here's how.
 
 =item *
 
-We have the reflexive node name called B<HAVE>.
+We have the reflexive node name called C<HAVE>.
 This is a unique value; you cannot be Heisenberg.
 
 =item *
 
-Dependency B<NEED> is just normal dependency.
+Dependency C<NEED> is just normal dependency.
 Its absence would cause any attempts at building
 the target explode on the spot.  Such fellas are
 called hard-dependency retronymically due to...
 
 =item *
 
-Soft-dependency B<WANT> conceptually means that the
+Soft-dependency C<WANT> conceptually means that the
 transformation rule responsible for producing some
 target from this node I<can> utilize this resource
 but will degrade accordingly if it is absent.  In
@@ -616,16 +616,16 @@ dependency list, optionally emitting a warning.
 
 =item *
 
-B<JUST-NEED> and B<JUST-WANT> are the same two, but what they name
+C<JUST-NEED> and C<JUST-WANT> are the same two, but what they name
 is only a name: its own header is not read, and what it declares
 is not followed.  They are for files that are not text (for example,
 a serialized binary file), or whose header is none of our business.
-B<JUST> is an alias for B<JUST-NEED>.
+C<JUST> is an alias for C<JUST-NEED>.
 Added in 0.0100.
 
 =item *
 
-B<PATH> takes one name, as B<HAVE> does, and is returned the same
+C<PATH> takes one name, as C<HAVE> does, and is returned the same
 way (a string, not a list).  More than one is an error.
 
 =back
@@ -687,7 +687,7 @@ becomes
 But you may use L</norm_deps> and L</subs_deps> to
 interpret those.
 
-The scan for header goes on for a while (see I<sniff> below)
+The scan for header goes on for a while (see B<sniff> below)
 but stops at the first line that is malformed UTF-8.
 This means that B<read_deps> is safe to call on binary
 files.  (Prior to 0.0001, B<read_deps> would choke on
@@ -697,25 +697,25 @@ I<file> is a character string (see L</DESCRIPTION>);
 one that cannot be encoded for the file system is an error,
 forgiven or not.
 
-I<forgive_missing> is an optional boolean that decides
+B<forgive_missing> is an optional boolean that decides
 whether a file that cannot be opened to begin with can
 be forgiven.  Defaults to 0 (false; do not forgive).
 
-C<lines> is an optional reference to a hash, which is filled with
+B<lines> is an optional reference to a hash, which is filled with
 the line numbers of what is read, in the shape of the result: a
 number for C<HAVE>, and for each other field a list as long as its
 names, the line of each.  For example, a C<NEED> of two names on
 line 3 and one on line 4 gives C<< NEED => [3, 3, 4] >>.  What it
 held before is gone.
 
-I<sniff> is the number of lines that may come before a header.
-A header that begins on line I<sniff> + 1 or earlier is read; after
+B<sniff> is the number of lines that may come before a header.
+A header that begins on line B<sniff> + 1 or earlier is read; after
 that, the scan gives up.  A header that has begun is read to its end,
 however long.  Defaults to 31, so a header may begin as late as line
-32.  A I<sniff> of 0 has no limit.
+32.  A B<sniff> of 0 has no limit.
 
-The I<forgive_missing> option was added in 0.0002.
-The I<prog>, I<lines>, and I<sniff> options were added in 0.0100.
+The B<forgive_missing> option was added in 0.0002.
+The B<prog>, B<lines>, and B<sniff> options were added in 0.0100.
 
 =cut
 
@@ -950,9 +950,9 @@ sub uproot
 	return;
 }
 
-=item B<norm_dep> I<spec>, [ strict => 0, pass_thru => 0 ]
+=item B<norm_dep> I<spec>, [ B<strict> => 0, B<pass_thru> => 0 ]
 
-=item B<norm_deps> I<spec>... { strict => 0, pass_thru => 0 }
+=item B<norm_deps> I<spec>... { B<strict> => 0, B<pass_thru> => 0 }
 
 Symbolically normalize dependency specification,
 as read by L</read_deps>.  Variables are demarcated
@@ -977,18 +977,18 @@ C<${"...">C<}>, is escaped with the same rules as L</escape_deps>:
 C<${"hello world"}> is C<hello${U+0020}world>.  Any
 other C<$> is malformed: a trailing one, an unterminated C<${>,
 an empty C<${}>, a C<${U+>I<hex>C<}> that is no code point, a C<$>
-before a C<}> or a C<.>, and so on.  The optional C<strict>
+before a C<}> or a C<.>, and so on.  The optional B<strict>
 option decides whether to die on malformed input, or to
 replace unpaired dollar signs
-with literal dollar signs.  Defaults to C<< strict => 0 >>.
+with literal dollar signs.  Defaults to B<strict> => 0.
 
-With C<< pass_thru => 1 >>, unrecognized dollar signs are
+With B<pass_thru> => 1, unrecognized dollar signs are
 left unchanged, for example C<$@>, rather than escaped.
 Recognized variables and the project root are still normalized.
-C<strict> takes precedence: malformed input still dies even
-with C<pass_thru> enabled.  Defaults to C<< pass_thru => 0 >>.
+B<strict> takes precedence: malformed input still dies even
+with B<pass_thru> enabled.  Defaults to B<pass_thru> => 0.
 
-Added in 0.0002.  The option C<pass_thru> was added in 0.0003,
+Added in 0.0002.  The option B<pass_thru> was added in 0.0003,
 and the C<${U+>I<hex>C<}> escapes were added in 0.0100.
 
 =cut
@@ -1087,9 +1087,9 @@ sub norm_dep
 	scalar norm_deps($spec, \%kwds);
 }
 
-=item B<subs_dep> \%D, I<spec>, [ strict => 0, on_missing => 'vanish' ]
+=item B<subs_dep> I<\%D>, I<spec>, [ B<strict> => 0, B<on_missing> => 'vanish' ]
 
-=item B<subs_deps> \%D, I<spec>... { strict => 0, on_missing => 'vanish' }
+=item B<subs_deps> I<\%D>, I<spec>... { B<strict> => 0, B<on_missing> => 'vanish' }
 
 Substitute dependency specifications with
 the given definitions.  L</norm_deps> is
@@ -1097,8 +1097,8 @@ called to normalize the specification (and
 is given the options, if any).  The map is
 optional since 0.0100, so this could be an
 inverse operation of L</escape_deps>.
-C<strict> is passed to L</norm_deps>.
-The C<on_missing> option (added in 0.0100) may be one of:
+B<strict> is passed to L</norm_deps>.
+The B<on_missing> option (added in 0.0100) may be one of:
 
 =over
 
@@ -1226,9 +1226,9 @@ sub subs_dep
 	scalar subs_deps($D, $spec, \%opt);
 }
 
-=item B<escape_deps> I<name>... { unicode => 0, unicode_space => 0 }
+=item B<escape_deps> I<name>... { B<unicode> => 0, B<unicode_space> => 0 }
 
-=item B<escape_dep> I<name>, [ unicode => 0, unicode_space => 0 ]
+=item B<escape_dep> I<name>, [ B<unicode> => 0, B<unicode_space> => 0 ]
 
 Quote a literal name as a spec that is read as that name and
 nothing else: L</subs_deps> (without definitions, or with any)
@@ -1246,10 +1246,10 @@ not it means anything where the name is going: C<;>, C<#>, C<:>,
 C<%>, quotes, globs, braces and the like.  It is uglier than it has
 to be, but it does not need to know where it is going.
 
-With C<< unicode => 1 >>, what is above C<~> is safe too, but for
+With B<unicode> => 1, what is above C<~> is safe too, but for
 controls (C<DEL> and the C1s), surrogates, the line and
 paragraph separators, and white space (such as the no-break
-space).  C<< unicode_space => 1 >> leaves that white space alone
+space).  B<unicode_space> => 1 leaves that white space alone
 as well, though there is little good in a name that looks like
 it is two; a space, tab or vertical space is escaped regardless.
 
@@ -1311,23 +1311,23 @@ sub split_dep
 	($root, $rest);
 }
 
-=item B<walk_deps> \%D, I<spec>... { graph => \%G, follow => \&ok, essential => 0, terminal => 0 }
+=item B<walk_deps> I<\%D>, I<spec>... { B<prog> => 'walk_deps', B<graph> => I<\%G>, B<follow> => \&follow_ok, B<essential> => 0, B<terminal> => 0 }
 
-An optional C<prog> names the program in file and header diagnostics.
+An optional B<prog> names the program in file and header diagnostics.
 
 Enumerate all dependencies of a path specification.
-C<\%D> is a required map of variable definitions.
-C<\%G> is an optional map for normalized path
+I<\%D> is a required map of variable definitions.
+I<\%G> is an optional map for normalized path
 specifications associated with their header values.
 Every specification is normalized (see L</norm_deps>)
 on its way in, so the list returned and the keys of
-C<\%G> are normalized too, and C<$a/x> and C<${a}/x>
+I<\%G> are normalized too, and C<$a/x> and C<${a}/x>
 are the same entry.
 
 Return the dependencies (NEEDs, JUST-NEEDs, WANTs and
 JUST-WANTs) of the given path specifications pooled,
 recursively with the dependents of all relative
-non-build dependents, and update C<\%G> as a side-effect.
+non-build dependents, and update I<\%G> as a side-effect.
 This list is deduplicated symbolically, and files that
 are either not regular files, are build dependents, or
 lack headers are returned without their dependents.
@@ -1336,15 +1336,15 @@ Note that build dependents are solely identified
 symbolically by the C<${B}> prefix.
 
 A C<JUST-NEED> or C<JUST-WANT> lists the file without
-opening it or adding it to C<\%G>.  An ordinary dependency
+opening it or adding it to I<\%G>.  An ordinary dependency
 on the same file can still expand it.
-With C<< essential => 1 >>, C<WANT> and C<JUST-WANT>
-lines are dropped.  With C<< terminal => 1 >>, only
+With B<essential> => 1, C<WANT> and C<JUST-WANT>
+lines are dropped.  With B<terminal> => 1, only
 leaf nodes are returned.  These are nodes with no outgoing
 edges in the walk, including files reached only through
 C<JUST-NEED> or C<JUST-WANT>.
 
-Every specification reached for expansion is a key of C<\%G>,
+Every specification reached for expansion is a key of I<\%G>,
 so the graph is a negative cache too.  Its value is:
 
 =over
@@ -1363,7 +1363,7 @@ the list, and is not looked for again);
 
 =item *
 
-C<undef>, for what C<follow> denied: it is listed, but
+C<undef>, for what B<follow> denied: it is listed, but
 was never read (see L</follow_ok>).
 
 =back
@@ -1373,12 +1373,12 @@ whether it was read is whether the value is defined.
 A graph passed to another walk is taken as it is, and
 what it holds is not read or followed again.
 
-Added in 0.0002.  The options C<essential> and C<terminal>
+Added in 0.0002.  The options B<essential> and B<terminal>
 were added in 0.0100.
 
-=item B<follow_ok> \%D, I<spec>
+=item B<follow_ok> I<\%D>, I<spec>
 
-Default implementation of the C<follow> option.
+Default implementation of the B<follow> option.
 Entries denied this way are permanently cached
 as C<undef> in the graph.
 
@@ -1480,18 +1480,18 @@ sub _words
 	@w;
 }
 
-=item B<read_manifest> \%D, I<file>[, { prog => 'read_manifest' }]
+=item B<read_manifest> I<\%D>, I<file>[, { B<prog> => 'read_manifest' }]
 
 The goals in I<file> (a name, or a reference to the text), as an
 L<RdKw::WwW::GenGenLib::Manifest>, which documents the manifest format.
 The names in it are unescaped, as L</subs_dep> does without definitions:
-C<${U+0020}> is a space, and C<${$}> a C<$>.  C<\%D> is required, as
+C<${U+0020}> is a space, and C<${$}> a C<$>.  I<\%D> is required, as
 for L</walk_deps>, and is substituted in the paths of C<INCLUDE> only;
 those are opened from the current directory, which is taken to be
 C<${A}>.  An empty map reads a manifest that includes nothing that
 needs a definition.
 
-Errors are prefixed with I<prog>, else C<'read_manifest'>.
+Errors are prefixed with B<prog>, else C<'read_manifest'>.
 
 Added in 0.0100.
 

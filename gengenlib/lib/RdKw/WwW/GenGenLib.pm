@@ -529,7 +529,7 @@ sub parse_opts
 		# $O and $Ok is mutated depending on the
 		# modifier's presence: branch accordingly.
 		goto CHMOD if $mod;
-		_o_purge($O, $Od, _o_kids($key, $O), $key);
+		_o_reset($O, $Od, $key, _o_kids($key));
 		_o_write($opt{spec}, $key, 1) if $opt{spec};
 		return;
 	}
@@ -559,10 +559,10 @@ CHMOD:
 		$val = 0;
 		$Ok->{$key} = 0;
 	} else {
-		undef $val;
-		_o_purge($Ok, $OK, $key);
+		$val = undef;
+		_o_reset($Ok, $OK, $key);
 	}
-	_o_purge($Ok, {}, _o_kids($key, $Ok));
+	_o_reset($Ok, $OK, _o_kids($key, $O));
 	_o_write($opt{spec}, $key, 0, $val) if $opt{spec};
 	return;
 }
@@ -589,11 +589,11 @@ sub _o_kids
 	}
 }
 
-sub _o_purge
+sub _o_reset
 {
-	my ($O, $Od) = splice @_, 0, 2;
+	my ($O, $Od, $key) = splice @_, 0, 2;
 	foreach (@_) {
-		exists $Od->{$_} ? undef $O->{$_} : delete $O->{$_} foreach @_;
+		exists $Od->{$_} ? $O->{$_} = $Od->{$_} : delete $O->{$_};
 	}
 }
 
@@ -602,13 +602,11 @@ sub _o_write
 	my ($ocmd, $key, $ind, $val) = @_;
 	$ocmd->{$key} ||= [undef, undef];
 	$ocmd->{$key}[$ind] = $val;
-	unless (defined $val) {
-		my @kids = _o_kids($key, $ocmd);
-		foreach (@kids, $key) {
-			unless ($ocmd->{$_}) {
-				undef $ocmd->{$_}[$ind];
-				grep { defined } @{$ocmd->{$_}} or delete $ocmd->{$_};
-			}
+	my @kids = _o_kids($key, $ocmd);
+	foreach (@kids, $key) {
+		unless ($ocmd->{$_}) {
+			undef $ocmd->{$_}[$ind];
+			grep { defined } @{$ocmd->{$_}} or delete $ocmd->{$_};
 		}
 	}
 }

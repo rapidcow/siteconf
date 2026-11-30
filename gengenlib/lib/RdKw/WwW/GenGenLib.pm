@@ -108,7 +108,7 @@ The I<prog> option and escaped values were added in 0.0100.
 =cut
 
 {
-	my $nil = +{};
+	my $nil = {};
 
 	sub _getkwds
 	{
@@ -1154,12 +1154,12 @@ sub subs_deps
 	# pass_thru is not for us :)  Unpaired $s
 	# will round-trip when we substitute them.
 	if ($kwds->{pass_thru}) {
-		$kwds = +{ %$kwds };
+		$kwds = { %$kwds };
 		delete $kwds->{pass_thru};
 	}
 	my $fb;
 	if (defined $kwds->{on_missing}) {
-		$kwds = +{ %$kwds };
+		$kwds = { %$kwds };
 		my $missing = delete $kwds->{on_missing};
 		if (ref($missing) eq 'CODE') {
 			$fb = $missing;
@@ -1407,7 +1407,7 @@ sub walk_deps
 {
 	my $kwds = _getkwds(\@_);
 	my $D = shift;
-	my $G = $kwds->{graph} || +{};
+	my $G = $kwds->{graph} || {};
 	my $ok = $kwds->{follow} || \&follow_ok;
 	# Put NEEDs before WANTs.  (The fields are
 	# listed in reverse since @todo is a FIFO.)

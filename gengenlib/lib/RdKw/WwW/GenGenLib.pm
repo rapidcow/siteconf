@@ -522,15 +522,12 @@ sub parse_opts
 	# Canonical command-line delimiter is `.'
 	(my $ckey = $key) =~ tr|/|.|;
 
-	my @kids;
-
 	if (!defined $val) {
 		# In the absence of `=', exactly one of
 		# $O and $Ok is mutated depending on the
 		# modifier's presence: branch accordingly.
-		@kids = _o_kids($key, $O);
 		goto CHMOD if $mod;
-		_o_purge($O, $Od, @kids, $key);
+		_o_purge($O, $Od, _o_kids($key, $O), $key);
 		_o_write($opt{spec}, $key, 1) if $opt{spec};
 		return;
 	}
@@ -563,7 +560,7 @@ CHMOD:
 		undef $val;
 		_o_purge($Ok, $OK, $key);
 	}
-	_o_purge($Ok, $OK, @kids);
+	_o_purge($Ok, {}, _o_kids($key, $Ok));
 	_o_write($opt{spec}, $key, 0, $val) if $opt{spec};
 	return;
 }

@@ -511,11 +511,12 @@ sub parse_opts
 		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 			"bad name: %q"), $name)));
 	$key =~ tr|.|/|;
+	(my $ckey = $key) =~ tr|/|.|;
 	my $cmd;
 	# Fast path: setting on an existing key
 	if (defined $O->{$key} && defined $value) {
 		$O->{$key} = $value;
-		$cmd = "${mr}${key}${mod}=${value}";
+		$cmd = "${mr}${ckey}${mod}=${value}";
 		goto ok;
 	}
 	if (!defined $value) {
@@ -526,7 +527,7 @@ sub parse_opts
 				delete $O->{$_};
 			}
 		}
-		$cmd = "${mr}${key}${mod}";
+		$cmd = "${mr}${ckey}${mod}";
 		goto ok;
 	}
 	foreach (_o_parents($key), _o_kids($key, $O, $Od)) {
@@ -544,7 +545,7 @@ sub parse_opts
 			"illegal name: %q"), $key)));
 	}
 	$O->{$key} = $value;
-	$cmd = "${mr}${key}${mod}=${value}";
+	$cmd = "${mr}${ckey}${mod}=${value}";
 ok:
 	$mod eq '@' ? ($Ok->{$key} = 1) : delete $Ok->{$key} if $mod;
 	$cmd;

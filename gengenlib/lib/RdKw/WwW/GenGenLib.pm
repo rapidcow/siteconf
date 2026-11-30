@@ -488,11 +488,19 @@ sub load_state
 	%S;
 }
 
+=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<s>, I<Od>, prog => 'parse_opts', closed => 0]
+
+Parse a single option argument and updates the
+option hash I<O> with the option sidecar I<Ok>.
+
+=back
+
 sub parse_opts
 {
 	my ($O, $Ok, $arg, $s, $Od, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
-	my $me = "-$s";
+	my $me = defined $s ? "-$s" : undef;
+	$Od or $Od = map {( $_ => undef )} keys %$O;
 	# -S -D -O is a full RESET.
 	if (!length $arg) {
 		%$O = map {( $_ => undef )} keys %$Od;
@@ -500,8 +508,8 @@ sub parse_opts
 	}
 	my ($name, $value) = split(/=/, $arg, 2);
 	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!])\z/)
-		or die _status 0, tagmsg($prog => diag(__(
-			"%s: bad identifier %q"), $me, $name));
+		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
+			"bad name: %q"), $me, $name)));
 	$key =~ tr|.|/|;
 	my $cmd;
 	# Fast path: setting on an existing key
@@ -523,15 +531,20 @@ sub parse_opts
 	}
 	foreach (_o_parents($key), _o_kids($key, $O, $Od)) {
 		defined $O->{$_} and
-			die _status 0, tagmsg($prog => diag(__(
-				"%s: %q conflicts with defined name %q"),
-				$me, $key, $_));
+			die _status 0, tagmsg($prog => tagmsg($me => diag(__(
+				"%q conflicts with defined name %q"),
+				$me, $key, $_)));
 		exists $Od->{$_} and
-			die _status 0, tagmsg($prog => diag(__(
-				"%s: %q conflicts with reserved name %q"),
-				$me, $key, $_));
+			die _status 0, tagmsg($prog => tagmsg($me => diag(__(
+				"%q conflicts with reserved name %q"),
+				$key, $_)));
 	}
-	$cmd = $O->{$key} = $value;
+	if ($closed && !exists $Od->{$key}) {
+		die _status 0, tagmsg($prog => tagmsg($me => diag(__(
+			"illegal name: %q"), $key)));
+	}
+	$O->{$key} = $value;
+	$cmd = "$me$name=$value";
 ok:
 	$mod eq '@' ? $Ok->{$key} = 1 : delete $Ok->{$key} if defined $mod;
 	$cmd;

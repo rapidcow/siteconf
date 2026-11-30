@@ -24,3 +24,5 @@
 	permission = rwx
 [shell "emeng@cs.wisc.edu"]
 	permission = rwx
+[shell "meng69@INFO-COL-A2086.cs.wisc.edu"]
+	permission = rwx

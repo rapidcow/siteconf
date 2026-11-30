@@ -515,7 +515,7 @@ sub parse_opts
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
 	$OK or $OK = {};
 
-	my ($name, $val) = split(/=/, $arg, 2);
+	my ($name, $val) = length $arg ? split(/=/, $arg, 2) : ('');
 	my ($key, $mod) = ($name =~ /\A(\w+(?:[.\/]\w+)*|)([@!~]?)\z/)
 		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 			"bad name: %q"), $name)));

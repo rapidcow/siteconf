@@ -486,12 +486,12 @@ sub load_state
 	%S;
 }
 
-=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<f>, I<Od>, I<OK>, B<prog> => 'parse_opts', B<closed> => 0, B<spec> => \%S]
+=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<name>, I<Od>, I<OK>, B<prog> => 'parse_opts', B<closed> => 0, B<spec> => \%S]
 
 Parse a single option argument and updates the
 option hash I<O> with the option sidecar I<Ok>.
 
-Optionally, the option name with I<f>; option
+Optionally, the option name with I<name>; option
 defaults with I<Od> (as a read-only allowlist);
 and sidecar defaults I<OK>.
 
@@ -499,48 +499,47 @@ If B<closed>, new keys not found in I<OK> may not
 be added.  The default is not B<closed>, meaning
 new keys may materialize freely.
 
+B<spec> is an optional hash reference to store
+the canonical command-line specifications, for
+display purposes.
+
 =cut
 
 sub parse_opts
 {
-	my ($O, $Ok, $arg, $f, $Od, $OK, %opt) = @_;
+	my ($O, $Ok, $arg, $flag, $Od, $OK, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
-	my ($me, $mr) = defined $f ? ("-$f", "-$f") : (undef, "");
+	my $me = defined $flag ? "-$flag" : undef;
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
-	# -S -D -O is a full RESET.
-	if (!length $arg) {
-		%$O = map {( $_ => undef )} keys %$Od;
-		return $mr;
-	}
-	my ($name, $value) = split(/=/, $arg, 2);
-	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!~]?)\z/)
+	$OK or $OK = {};
+
+	my ($name, $val) = split(/=/, $arg, 2);
+	my ($key, $mod) = ($name =~ /\A(\w+(?:[.\/]\w+)*|)([@!~]?)\z/)
 		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 			"bad name: %q"), $name)));
+	# Canonical hash map key delimiter is `/'
 	$key =~ tr|.|/|;
+	# Canonical command-line delimiter is `.'
 	(my $ckey = $key) =~ tr|/|.|;
-	my $cmd;
-	# Fast path: setting on an existing key
-	if (defined $O->{$key} && defined $value) {
-		$O->{$key} = $value;
-		$cmd = "${mr}${ckey}${mod}=${value}";
-		goto ok;
-	}
-	if (!defined $value) {
-		foreach (_o_kids($key, $O), $key) {
-			if (exists $Od->{$_}) {
-				undef $O->{$_};
-			} else {
-				delete $O->{$_};
-			}
-		}
-		$cmd = "${mr}${ckey}${mod}";
-		goto ok;
+
+	my @kids;
+
+	if (!defined $val) {
+		# In the absence of `=', exactly one of
+		# $O and $Ok is mutated depending on the
+		# modifier's presence: branch accordingly.
+		@kids = _o_kids($key, $O);
+		goto CHMOD if $mod;
+		_o_purge($O, $Od, @kids, $key);
+		_o_write($opt{spec}, $key, 1) if $opt{spec};
+		return;
 	}
 	foreach (_o_parents($key), _o_kids($key, $O, $Od)) {
 		defined $O->{$_} and
 			die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 				"%q conflicts with defined name %q"),
 				$key, $_)));
+		delete $O->{$_};
 		exists $Od->{$_} and
 			die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 				"%q conflicts with reserved name %q"),
@@ -550,11 +549,23 @@ sub parse_opts
 		die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 			"illegal name: %q"), $key)));
 	}
-	$O->{$key} = $value;
-	$cmd = "${mr}${ckey}${mod}=${value}";
-ok:
-	$mod eq '@' ? ($Ok->{$key} = 1) : delete $Ok->{$key} if $mod;
-	$cmd;
+	$O->{$key} = $val;
+	_o_write($opt{spec}, $key, 1, $val) if $opt{spec};
+	return unless $mod;
+CHMOD:
+	if ($mod eq '@') {
+		$val = 1;
+		$Ok->{$key} = 1;
+	} elsif ($mod eq '!') {
+		$val = 0;
+		$Ok->{$key} = 0;
+	} else {
+		undef $val;
+		_o_purge($Ok, $OK, $key);
+	}
+	_o_purge($Ok, $OK, @kids);
+	_o_write($opt{spec}, $key, 0, $val) if $opt{spec};
+	return;
 }
 
 sub _o_parents
@@ -571,8 +582,36 @@ sub _o_kids
 {
 	my $name = shift;
 	my %once;
-	# Help keep %once small!
-	grep { /\A\Q$name\E\// && !$once{$_}++ } map { keys %$_ } @_;
+	if (length $name) {
+		# Help keep %once small!
+		grep { /\A\Q$name\E\// && !$once{$_}++ } map { keys %$_ } @_;
+	} else {
+		grep { !$once{$_}++ } map { keys %$_ } @_;
+	}
+}
+
+sub _o_purge
+{
+	my ($O, $Od) = splice @_, 0, 2;
+	foreach (@_) {
+		exists $Od->{$_} ? undef $O->{$_} : delete $O->{$_} foreach @_;
+	}
+}
+
+sub _o_write
+{
+	my ($ocmd, $key, $ind, $val) = @_;
+	$ocmd->{$key} ||= [undef, undef];
+	$ocmd->{$key}[$ind] = $val;
+	unless (defined $val) {
+		my @kids = _o_kids($key, $ocmd);
+		foreach (@kids, $key) {
+			unless ($ocmd->{$_}) {
+				undef $ocmd->{$_}[$ind];
+				grep { defined } @{$ocmd->{$_}} or delete $ocmd->{$_};
+			}
+		}
+	}
 }
 
 sub write_mdir

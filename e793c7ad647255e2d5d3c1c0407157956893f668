@@ -1,0 +1,95 @@
+missing a subject :x
+
+(i know some projects (like OpenBSD i think?) have
+a different convention, where it isn't necessarily
+a subject in the first line of the commit body...
+but they have CVS; i am a git peasant.)
+
+$ ~/tree/utils/diff-range rdk/master 59 master
+ORIG = 390d0d3ae95c8fdca4c61be1f331657a4c762253 (rdk/master)
+HEAD = 732a74a60eae25e74ed6f6cffff7c03e5f989b78 (master)
+ 0:  390d0d3 =  0:  732a74a uniform typography by man page conventions
+ 1:  d2126af =  1:  67f7502 try out new documentation style
+ 2:  90ac135 =  2:  99e6609 Remove forced-anon-hash paranoia
+ 3:  89b4060 =  3:  5e55e43 Declare $VERSION as a simple assignment on its own line
+ 4:  c58a970 =  4:  d840d1f It is not necessary to localize anymore
+ 5:  959b17c =  5:  d6311f4 fixup: tidy up preserve tests as t/globals.t
+ 6:  05cdef1 !  6:  b1eb07c Preserve caller globals in translation and diagnostic functions
+--- a/05cdef19b697ee69192564cfd23b58b0e0e0b3be	2026-11-30 18:08:46
++++ b/b1eb07c2efbd933ba33dd718dae46d399c779f74	2026-11-30 18:08:46
+@@ -11,9 +11,9 @@
+ how it is really evaluated; plus this would be an
+ implementation detail by the standards of some other
+ languages (like ANSI C, iirc.)), $. is reset to 0
+ before it can be serialized as string, in
+-28f318ac086dff94466cba21f36d3459d414a56b, by
++84aef0bab0254a8aac2334b274b4625dffc739e0, by
+ capturing $. in a lexical variable.
+ 
+ This is, i think, ultimately a bug with `__', which
+ like tagmsg and diag_* functions, should be respectful
+ 7:  229751c =  7:  73f8629 Implicit test termination
+ 8:  90aa2fe =  8:  3a52c2c Reinforce semicolon in inner code
+ 9:  020f769 =  9:  487076c more spec...
+10:  72d0bd5 = 10:  5063cde Re-canonicalize for command option string
+11:  25d9821 = 11:  9a456ae drop me again
+12:  31bd0e8 = 12:  189f0ef keep modifiers
+13:  f8a0ea2 = 13:  f7924d4 Me suitable for interpolation context
+14:  8680ac6 = 14:  1f020c5 hash ref + forget me
+15:  296daa0 = 15:  d218277 $opt{ not $opt->{
+16:  fcc3499 = 16:  cfba44c cut not back
+17:  c7e8551 = 17:  f966461 undefined variable fix
+18:  a23da7d = 18:  b067a5b parse_opts: closed mode for -S flags
+19:  a961fad = 19:  c99e54e parse_opts: parse @! modifiers
+20:  a434218 = 20:  f16b268 init.t should expect real undef out of read_make
+21:  3b39b79 = 21:  94383cc and yes, we can tell `prog' is for errors
+22:  a6ce346 = 22:  e73f2a7 Unnecessary
+23:  7250097 = 23:  8eef64f gengenlib: read ${.UNDEF} back as undef; make parse_opts compile
+24:  b2d6c13 = 24:  0b62a92 parse_opts sketch
+25:  30b6e66 = 25:  fba8740 gengenlib: it's parse_defs
+26:  763622c = 26:  0251040 Revert "Delete nosy tests"
+27:  5aca611 = 27:  99d278b Delete nosy tests
+28:  0b0a2dc = 28:  fed134c please the tests
+29:  3264fdc = 29:  c311cf3 reorganize import & tidy -V output
+30:  c08c3c3 = 30:  88e77c8 codesets: Extend/generalize tagmsg
+31:  d1a4211 = 31:  0c198a9 Move to the front
+32:  d5e714c = 32:  097a41f Separate Builder methods and utilities in a new module
+33:  0b68663 = 33:  1126f5b redo: Ask perl for where sh lives
+34:  163c8b7 = 34:  9ef29c8 even more foreach replacements
+35:  23ecf43 = 35:  67303ff More foreach???
+36:  7fbaa7f = 36:  4aa7ad7 fix my typos, as claude instructed
+37:  20c62d6 = 37:  1216e3b do line wrap + improve comment/POD
+38:  6b22ce6 = 38:  a64707e mark gengenlib 0.01_00 as VERY UNSTABLE
+39:  aa4a42c = 39:  abde618 permit different spellings of GenGenLib 0.01 in tests
+40:  fc1241d = 40:  2c5e467 style fix + test fix
+41:  93fa5e8 = 41:  32cac73 RE^2-name mandatory to essential (and cleanups)
+42:  48aea8c = 42:  4cb2a63 Wrap very long lines
+43:  35fc5cc = 43:  8841e09 Codesets: change log
+44:  28f318a = 44:  84aef0b read_deps: Fix and test line number check
+45:  f9f92f8 = 45:  4ad0e9b read_deps: actually, reinstate single-quote
+46:  a08111e = 46:  453be6e read_deps: Support roff comments
+47:  3542a4c = 47:  3774f26 read_deps: Recognize comment label in Fortran/asm/D/ReST/Forth/m4...
+48:  06a3663 = 48:  9867d62 Fixup genlib comments
+49:  68846b3 = 49:  c768572 read_deps: Require punct-space-only prefix
+50:  d731af7 = 50:  f8c8479 read_deps: re-allow dep lists to be self-terminated
+51:  99392a7 = 51:  af57f56 read_deps: new sniff parameter
+52:  c0b6aab = 52:  c15d55b read_deps: Restore the ellipsis here
+53:  979bd42 = 53:  ba0d173 Deep clean
+54:  1b87860 = 54:  b8b0796 Fix my lousy negative lookahed
+55:  606539d = 55:  5ecd125 Revert from "illegal" to "bad"
+56:  06f31ef = 56:  413f57b De-couple bad escape and rune errors in subs_deps too
+57:  4851bf1 = 57:  beea68f Adopt plan9/Go terminology of a "rune"
+58:  cf2233e ! 58:  0ac1c7a this is the literal equivalent of being a client getting presented with the the thing with like product demo QvQ i can't lmao what
+--- a/cf2233e2af3c321f50f89720e19ec582a83f0091	2026-11-28 14:08:43
++++ b/0ac1c7ad76e4e40e7f8b339ef8217f324eeb259c	2026-11-28 14:08:43
+@@ -2,8 +2,10 @@
+ parent 945bda651e9effd08456fff8c24c16095092fd69
+ author Claude Opus 5.5 <claude@anthropic.com> 1795874923 -0600
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1795874923 -0600
+ 
++tidy up escape error msg
++
+ this is the literal equivalent of being a
+ client getting presented with the the thing
+ with like product demo QvQ i can't lmao what
+ 

@@ -486,7 +486,7 @@ sub load_state
 	%S;
 }
 
-=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<f>, I<Od>, I<OK>, prog => 'parse_opts', closed => 0]
+=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<f>, I<Od>, I<OK>, B<prog> => 'parse_opts', B<closed> => 0, B<spec> => \%S]
 
 Parse a single option argument and updates the
 option hash I<O> with the option sidecar I<Ok>.
@@ -495,8 +495,9 @@ Optionally, the option name with I<f>; option
 defaults with I<Od> (as a read-only allowlist);
 and sidecar defaults I<OK>.
 
-If I<closed>, new keys not found in I<OK> may not
-be added.
+If B<closed>, new keys not found in I<OK> may not
+be added.  The default is not B<closed>, meaning
+new keys may materialize freely.
 
 =cut
 

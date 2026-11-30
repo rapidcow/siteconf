@@ -36,8 +36,9 @@ Messages are character strings on input and output.  The domain is bound
 to UTF-8 regardless of C<OUTPUT_CHARSET> or the locale encoding.  Message
 IDs are encoded before calling gettext, and its results are decoded.
 Both conversions are strict: invalid UTF-8 in a catalog is an error.
-B<$!> and B<$^E> are preserved, so a failed catalog lookup cannot replace
-the error later formatted by C<%m> in L<RdKw::I18N::CodeSets/diag>.
+B<$!>, B<$^E>, B<$@>, B<$?>, B<$.>, B<$_> and B<$/> are preserved
+across gettext calls.  A failed catalog lookup cannot replace the error
+later formatted by C<%m> in L<RdKw::I18N::CodeSets/diag>.
 
 =over
 
@@ -146,12 +147,16 @@ sub _subs
 		1;
 	}) {
 		$sub{__} = sub {
-			local ($!, $^E);
+			local ($!, $^E, $@, $?, $.);
+			local $_ = $_;
+			local $/ = $/;
 			Encode::decode('UTF-8', Locale::Messages::dgettext($domain,
 				Encode::encode('UTF-8', $_[0], $CHECK)), $CHECK);
 		};
 		$sub{__n} = sub {
-			local ($!, $^E);
+			local ($!, $^E, $@, $?, $.);
+			local $_ = $_;
+			local $/ = $/;
 			Encode::decode('UTF-8', Locale::Messages::dngettext($domain,
 				Encode::encode('UTF-8', $_[0], $CHECK),
 				Encode::encode('UTF-8', $_[1], $CHECK), $_[2]), $CHECK);

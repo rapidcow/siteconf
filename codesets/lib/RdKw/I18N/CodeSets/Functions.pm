@@ -119,6 +119,9 @@ sub diag_name   { RdKw::I18N::CodeSets->locale->diag_name(@_); }
 sub tagmsg      { RdKw::I18N::CodeSets->locale->tagmsg(@_); }
 sub qq_ascii    { RdKw::I18N::CodeSets::qq_ascii(@_); }
 sub qq_unicode  {
+	local ($!, $^E, $@, $?, $.);
+	local $_ = $_;
+	local $/ = $/;
 	@_ > 1 ? RdKw::I18N::CodeSets::qq_unicode(@_)
 		: RdKw::I18N::CodeSets::qq_unicode($_[0], RdKw::I18N::CodeSets->locale->encoding('stderr'));
 }

@@ -376,7 +376,9 @@ while, and no longer:
 sub locale
 {
 	# Preserve error status for diagnostics that include the system error.
-	local ($!, $^E);
+	local ($!, $^E, $@, $?, $.);
+	local $_ = $_;
+	local $/ = $/;
 	my $class = shift;
 	if (@_) {
 		my ($cs) = @_;
@@ -914,6 +916,9 @@ a fallback.
 
 sub diag_name
 {
+	local ($!, $^E, $@, $?, $.);
+	local $_ = $_;
+	local $/ = $/;
 	my ($self, $name, %opt) = @_;
 	return undef unless defined $name;
 	if ($opt{soft}) {
@@ -969,7 +974,9 @@ sub diag
 	my $errno = 0 + $!;
 	# local restores $! and $^E when we return,
 	# so a die after us exits with errno.
-	local ($!, $^E);
+	local ($!, $^E, $@, $?, $.);
+	local $_ = $_;
+	local $/ = $/;
 	my $enc = $self->encoding('stderr');
 	# Expand %m and %% before sprintf, and number the remaining conversions.
 	# Give each conversion its own argument because %1$q and %1$s format
@@ -1030,6 +1037,8 @@ chained to prepend more messages.
 
 sub tagmsg
 {
+	local ($!, $^E, $@, $?, $.);
+	local $_ = $_;
 	local $/ = "\n";
 	my ($self, $prog, $mesg, %opt) = @_;
 	my $fmt = defined $opt{fmt} ? $opt{fmt} : "%#q: ";
@@ -1120,6 +1129,9 @@ character is preserved.  Return undef if I<string> is undef.
 # (This is inspired by Python str.isprintable())
 sub qq_unicode
 {
+	local ($!, $^E, $@, $?, $.);
+	local $_ = $_;
+	local $/ = $/;
 	my ($s, $enc) = @_;
 	return undef unless defined $s;
 	(my $q = $s) =~ s{((?! )[\p{C}\p{Z}]|["\\\$\@])|([^\x00-\x7f])}{

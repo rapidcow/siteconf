@@ -6,7 +6,7 @@ use warnings;
 
 use version;
 our $VERSION = '0.03_00';
-$VERSION = version->parse($VERSION);
+$VERSION = version->parse( $VERSION );
 
 =head1 NAME
 

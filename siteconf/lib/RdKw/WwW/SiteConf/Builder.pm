@@ -8,7 +8,7 @@ use warnings;
 # way to avoid circular dependency).
 use version;
 our $VERSION = '0.03_00';
-$VERSION = version->parse($VERSION);
+$VERSION = version->parse( $VERSION );
 
 =encoding UTF-8
 

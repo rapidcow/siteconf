@@ -5,7 +5,8 @@ use strict;
 use warnings;
 
 use version;
-our $VERSION = version->parse('0.03_00');
+our $VERSION = '0.03_00';
+$VERSION = version->parse( $VERSION );
 
 use RdKw::WwW::SiteConf::Builder::Make ();
 our @ISA = qw( RdKw::WwW::SiteConf::Builder::Make );

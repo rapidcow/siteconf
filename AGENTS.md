@@ -32,7 +32,8 @@ use strict;    # REQUIRED
 use warnings;  # REQUIRED
 
 use version;
-our $VERSION = version->parse('0.03_00');
+our $VERSION = '0.03_00';
+$VERSION = version->parse( $VERSION );
 
 # When inheriting version of another package:
 # (ONLY do this in the same dist.)

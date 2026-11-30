@@ -1,7 +1,11 @@
 #!perl
+#
+# t/globals.t - global state preservation
+
 use 5.008;
 use strict;
 use warnings;
+
 use Test::More tests => 6;
 use Errno qw( EACCES ENOENT );
 use RdKw::L10N::TextDomain ();

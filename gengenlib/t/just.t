@@ -102,4 +102,3 @@ is_deeply(walk('proj/two', { terminal => 1 }), [ 'proj/behind' ], '... and is no
 }
 
 chdir '/' or die;
-done_testing;

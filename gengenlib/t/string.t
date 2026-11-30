@@ -47,5 +47,3 @@ ok(!eval { norm_dep('${"\x{110000}"}', strict => 1); 1; }, 'strict: bad rune in 
 like($@, qr/\Anorm_deps: cannot normalize .\$\{"\\x\{110000\}"\}.: bad rune: U\+110000\n\z/, '... identifies the invalid input');
 ok(!eval { norm_dep('${"abc', strict => 1); 1; }, 'strict: not closed is an error');
 like(norm_dep('${"abc'), qr/\A\$\{\$\}\{"abc\z/, 'not strict: preserved as literal text');
-
-done_testing;

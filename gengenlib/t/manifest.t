@@ -164,5 +164,3 @@ bad("MAKE a\nNEED x\${U+0000}\n", qr/has a NUL/, 'NUL');
 	ok(!eval { parse("MAKE \${\"a\"} b\nNEED a\n"); 1; }, 'so are two words');
 	ok(!eval { parse("MAKE \${\"a#b\"}\nNEED a\n"); 1; }, '... and a # or a $');
 }
-
-done_testing;

@@ -529,7 +529,7 @@ sub parse_opts
 		# $O and $Ok is mutated depending on the
 		# modifier's presence: branch accordingly.
 		goto CHMOD if $mod;
-		_o_reset($O, $Od, $key, _o_kids($key));
+		_o_reset($O, $Od, $key, _o_kids($key, $O));
 		_o_write($opt{spec}, $key, 1) if $opt{spec};
 		return;
 	}
@@ -562,7 +562,7 @@ CHMOD:
 		$val = undef;
 		_o_reset($Ok, $OK, $key);
 	}
-	_o_reset($Ok, $OK, _o_kids($key, $O));
+	_o_reset($Ok, $OK, _o_kids($key, $Ok));
 	_o_write($opt{spec}, $key, 0, $val) if $opt{spec};
 	return;
 }
@@ -602,9 +602,8 @@ sub _o_write
 	my ($ocmd, $key, $ind, $val) = @_;
 	$ocmd->{$key} ||= [undef, undef];
 	$ocmd->{$key}[$ind] = $val;
-	my @kids = _o_kids($key, $ocmd);
-	foreach (@kids, $key) {
-		unless ($ocmd->{$_}) {
+	foreach (_o_kids($key, $ocmd)) {
+		if ($ocmd->{$_}) {
 			undef $ocmd->{$_}[$ind];
 			grep { defined } @{$ocmd->{$_}} or delete $ocmd->{$_};
 		}

@@ -222,8 +222,10 @@ sub escape_var
 	for my $i (0 .. $n - 1) {
 		my $c = substr $v, $i, 1;
 		if ($c eq ' ') {
-			$out .= $i > 0 && $i < $n - 1
-				&& substr($v, $i - 1, 1) ne ' ' && substr($v, $i + 1, 1) ne ' '
+			$out .= $i > 0
+				&& $i < $n - 1
+				&& substr($v, $i - 1, 1) ne ' '
+				&& substr($v, $i + 1, 1) ne ' '
 				? ' ' : '${U+0020}';
 		} elsif ($c eq '$') {
 			$out .= substr($v, $i + 1, 1) eq '{' ? '${$}' : '$';

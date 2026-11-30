@@ -500,14 +500,14 @@ sub parse_opts
 	my ($O, $Ok, $arg, $s, $Od, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
 	my $me = defined $s ? "-$s" : undef;
-	$Od or $Od = map {( $_ => undef )} keys %$O;
+	$Od or $Od = { map {( $_ => undef )} keys %$O };
 	# -S -D -O is a full RESET.
 	if (!length $arg) {
 		%$O = map {( $_ => undef )} keys %$Od;
 		return $me;
 	}
 	my ($name, $value) = split(/=/, $arg, 2);
-	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!])\z/)
+	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!]?)\z/)
 		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 			"bad name: %q"), $me, $name)));
 	$key =~ tr|.|/|;
@@ -533,7 +533,7 @@ sub parse_opts
 		defined $O->{$_} and
 			die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 				"%q conflicts with defined name %q"),
-				$me, $key, $_)));
+				$key, $_)));
 		exists $Od->{$_} and
 			die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 				"%q conflicts with reserved name %q"),

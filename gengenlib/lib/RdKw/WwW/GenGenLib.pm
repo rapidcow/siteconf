@@ -488,18 +488,25 @@ sub load_state
 	%S;
 }
 
-=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<s>, I<Od>, prog => 'parse_opts', closed => 0]
+=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<f>, I<Od>, I<OK>, prog => 'parse_opts', closed => 0]
 
 Parse a single option argument and updates the
 option hash I<O> with the option sidecar I<Ok>.
+
+Optionally, the option name with I<f>; option
+defaults with I<Od> (as a read-only allowlist);
+and sidecar defaults I<OK>.
+
+If I<closed>, new keys not found in I<OK> may not
+be added.
 
 =cut
 
 sub parse_opts
 {
-	my ($O, $Ok, $arg, $s, $Od, %opt) = @_;
+	my ($O, $Ok, $arg, $f, $Od, $OK, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
-	my ($me, $mr) = defined $s ? ("-$s", "-$s") : (undef, "");
+	my ($me, $mr) = defined $f ? ("-$f", "-$f") : (undef, "");
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
 	# -S -D -O is a full RESET.
 	if (!length $arg) {
@@ -507,7 +514,7 @@ sub parse_opts
 		return $mr;
 	}
 	my ($name, $value) = split(/=/, $arg, 2);
-	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!]?)\z/)
+	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!~]?)\z/)
 		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
 			"bad name: %q"), $name)));
 	$key =~ tr|.|/|;

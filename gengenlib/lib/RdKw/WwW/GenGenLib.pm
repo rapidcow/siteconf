@@ -139,10 +139,8 @@ sub read_make
 	while (<$fh>) {
 		next if /^\s*#/ or /^\s*$/;
 		my ($k, $v) = split /=/, $_, 2;
-		# The first call to __ may read a file and change $.
-		my $lineno = $.;
 		defined $v or die _status 0, tagmsg($prog => diag(__(
-			"%#q line %d: missing `='"), $file, $lineno));
+			"%#q line %d: missing `='"), $file, $.));
 		$k =~ s/^[$SP]+|[$SP]+$//g;
 		$v =~ s/^[$SP]+|[$SP]+$//g;
 		if ($v eq '${.UNDEF}') {
@@ -841,11 +839,9 @@ sub read_deps
 			# JUST is short for JUST-NEED, as it is in Makefile.in.
 			$type = 'JUST-NEED' if $type eq 'JUST';
 
-			# The first call to __ may read a file and change $.
-			my $lineno = $.;
 			if ($type eq 'PATH') {
 				die _status 0, tagmsg($prog => diag(__(
-					"%#q line %d: more than one PATH"), $file, $lineno))
+					"%#q line %d: more than one PATH"), $file, $.))
 					if @list > 1 or exists $I{$type};
 				$I{PATH} = $list[0];
 				$L->{PATH} = $.;
@@ -857,7 +853,7 @@ sub read_deps
 					# in... "you HAVE too many.  The hell are
 					# you tryin' to be, the whole universe?"
 					# Like that.
-					"%#q line %d: You HAVE too many."), $file, $lineno))
+					"%#q line %d: You HAVE too many."), $file, $.))
 					if @list > 1 or exists $I{$type};
 				$I{HAVE} = $list[0];
 				$L->{HAVE} = $.;

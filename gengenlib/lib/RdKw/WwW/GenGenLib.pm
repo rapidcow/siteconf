@@ -499,12 +499,12 @@ sub parse_opts
 {
 	my ($O, $Ok, $arg, $s, $Od, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
-	my $me = defined $s ? "-$s" : undef;
+	my ($me, $mr) = defined $s ? ("-$s", "-$s") : (undef, "");
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
 	# -S -D -O is a full RESET.
 	if (!length $arg) {
 		%$O = map {( $_ => undef )} keys %$Od;
-		return $me;
+		return $mr;
 	}
 	my ($name, $value) = split(/=/, $arg, 2);
 	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!]?)\z/)
@@ -526,7 +526,7 @@ sub parse_opts
 				delete $O->{$_};
 			}
 		}
-		$cmd = "$me$key";
+		$cmd = "$mr$key";
 		goto ok;
 	}
 	foreach (_o_parents($key), _o_kids($key, $O, $Od)) {
@@ -544,9 +544,9 @@ sub parse_opts
 			"illegal name: %q"), $key)));
 	}
 	$O->{$key} = $value;
-	$cmd = "$me$name=$value";
+	$cmd = "$mr$name=$value";
 ok:
-	$mod eq '@' ? $Ok->{$key} = 1 : delete $Ok->{$key} if defined $mod;
+	$mod eq '@' ? ($Ok->{$key} = 1) : delete $Ok->{$key} if defined $mod;
 	$cmd;
 }
 

@@ -56,15 +56,7 @@ foreach my $this (`git rev-list --all`) {
 }
 
 my %refs = map { chomp; split } split /^/, <<MAP;
-5c48cc49ef19e5dc3e1ffdb4f1b29e5d7abf5739 refs/heads/claude
-62c48ebfc7fa01064eaf4fbfed5f874a0bfe4065 refs/heads/master
-e7df7b164875b27bf55fb5d1e3c5cbc869affeea refs/tags/codesets/v0.00_00
-40b94f42fff01ca7be107091042d2fed3a2f5106 refs/tags/gengenlib/v0.01_00
-3edeb29bbca9c6053f1517befa5fe053274286e3 refs/tags/genlib/v0.03_00
-233749f5c02d72d8e9f61aba186a322e4a235d77 refs/tags/siteconf-l10n/v0.00_00
-85d23de60cdd5086b8a09b9cb859d50cd8555fc4 refs/tags/siteconf/v0.03_00
-6f4fc6ac0ada73a08517954446cb279adce580de refs/tags/template-provider/v0.00_00
-037f65bc797888491fdf936c7c60e60ca522451e refs/tags/textdomain/v0.00_00
+390d0d3ae95c8fdca4c61be1f331657a4c762253 refs/heads/master
 MAP
 # Annotated tags are their own object (tagger/message/etc.) pointing
 # at a commit via an "object" header, unlike branches and lightweight
@@ -214,15 +206,22 @@ my $i = 1; foreach (@walk) {
 		}
 	}
 
-	if ($this eq 'd94132744858543211e67fbba6650afd12f94ba4') {
+	if ($this eq 'cf2233e2af3c321f50f89720e19ec582a83f0091') {
 		replace_content($tempfh, \$mem,
-			# make this read more clearly
-			<<EOM
-let undef through
+			<<\EOM
+tidy up escape error msg
 
-GIGO.... it helps under the warnings pragma
-anyway >n> way less so if it just passed as
-"undef" the string.
+this is the literal equivalent of being a
+client getting presented with the the thing
+with like product demo QvQ i can't lmao what
+
+  scan_string: `ab\qrr': illegal escape: q
+  scan_string: `a\x{110000}b': illegal code point: U+110000
+  unescape_vars: `${U+110000}': illegal code point: U+110000
+
+it's the tedious clean-up work i swear....
+we'll get to the more ``fun'' stuff later.
+i'm sure i will... (right???)
 EOM
 		);
 	}

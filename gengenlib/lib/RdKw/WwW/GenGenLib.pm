@@ -509,7 +509,7 @@ sub parse_opts
 	my ($name, $value) = split(/=/, $arg, 2);
 	(my ($key, $mod) = $name =~ /\A(\w+(?:[.\/]\w+)*)([@!]?)\z/)
 		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
-			"bad name: %q"), $me, $name)));
+			"bad name: %q"), $name)));
 	$key =~ tr|.|/|;
 	my $cmd;
 	# Fast path: setting on an existing key

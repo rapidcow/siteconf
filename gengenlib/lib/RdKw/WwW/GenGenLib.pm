@@ -70,7 +70,6 @@ our @EXPORT_OK = qw(
 	escape_deps escape_dep
 	unescape_vars unescape_var
 	scan_string
-	unescape_deps unescape_deps
 	split_dep walk_deps follow_ok
 	enroot uproot
 	read_manifest

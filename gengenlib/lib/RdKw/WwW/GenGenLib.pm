@@ -577,6 +577,7 @@ sub _o_parents
 	while ($name =~ s/\/[^\/]+\z//) {
 		push @parents, $name;
 	}
+	push @parents, '' unless $name eq '';
 	@parents;
 }
 
@@ -614,7 +615,7 @@ sub _o_write
 	}
 }
 
-=item B<write_mdir> I<mdir>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'write_mdir', B<publish> => \&publish ]
+=item B<write_mdir> I<md>, I<mf>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'write_mdir', B<publish> => \&publish ]
 
 Materialize defined options selected by the sidecar policy.  Overrides
 in I<Ok> take precedence over defaults in I<OK>, including inherited
@@ -636,7 +637,7 @@ sub _o_keep
 {
 	my ($key, @maps) = @_;
 	foreach my $map (@maps) {
-		foreach ($key, _o_parents($key), '') {
+		foreach ($key, _o_parents($key)) {
 			return $map->{$_} if exists $map->{$_};
 		}
 	}
@@ -645,10 +646,11 @@ sub _o_keep
 
 sub write_mdir
 {
-	my ($mdir, $O, $oO, $Ok, $OK, %opt) = @_;
+	my ($md, $mf, $O, $oO, $Ok, $OK, %opt) = @_;
 	my $prog = _getprog(\%opt, 'write_mdir');
 	my $kwds = { prog => $prog };
-	my $journal = "$mdir.pending";
+
+	my $journal = "$md.old";
 	my $jfs = to_fs($journal, $kwds);
 	my %pending = -e $jfs ? read_make($journal, prog => $prog) : ();
 	my %all = map { $_ => 1 } keys %pending, keys %$O, keys %$oO;
@@ -657,35 +659,52 @@ sub write_mdir
 	foreach my $key (keys %all) {
 		$key =~ /\A\w+(?:\/\w+)*\z/ or die tagmsg($prog => diag(__(
 			"bad name: %q"), $key));
-		$paths{$key} = to_fs("$mdir/$key", $kwds);
-		next unless defined $O->{$key} && _o_keep($key, $Ok, $OK);
-		my $bytes = eval { Encode::encode($enc, $O->{$key} . "\n",
+		$paths{$key} = to_fs(File::Spec->catfile($md, split('/', $key)), $kwds);
+		_o_keep($key, $Ok, $OK) or next;
+		my $value = defined $O->{$key} ? "$O->{$key}\n" : "";
+		# XXX: there should be a to_env / un_env
+		my $bytes = eval { Encode::encode($enc, $value,
 			Encode::FB_CROAK() | Encode::LEAVE_SRC()) };
-		$want{$key} = defined $bytes ? $bytes : '';
+		$want{$key} = defined $bytes ? $bytes : die "env encode($enc) fail: $@";
 	}
 	write_make($journal, \%all, prog => $prog);
-	$opt{publish}->() if $opt{publish};
 
-	# Remove obsolete leaves before creating new ones: a former leaf
-	# may now be a directory, or vice versa.
+	# Publish the manifest (*.mk).
+	write_make($mf, $O, prog => $prog);
+
+	# Remove obsolete leaves before creating new ones:
+	# a former leaf may now be a directory, or vice versa.
 	foreach my $key (sort { length($b) <=> length($a) || $a cmp $b } keys %all) {
 		next if exists $want{$key};
 		my $path = $paths{$key};
 		unless (-d $path && !-l $path) {
-			unlink $path or $! == ENOENT || $! == ENOTDIR
-				or die tagmsg($prog => diag(__("cannot remove %q: %m"), "$mdir/$key"));
+			if (unlink $path) {
+				$opt{report}->($key, -1) if $opt{report};
+			} else {
+				$! == ENOENT || $! == ENOTDIR
+					or die tagmsg($prog => diag(__(
+					"cannot remove %q: %m"), $path));
+			}
 		}
 		foreach my $parent ($key, _o_parents($key)) {
-			my $dir = to_fs("$mdir/$parent", $kwds);
-			next unless -d $dir && !-l $dir;
-			rmdir $dir or $! == ENOTEMPTY || $! == EEXIST || $! == ENOENT
-				or die tagmsg($prog => diag(__("cannot remove %q: %m"), "$mdir/$parent"));
+			my $dir = File::Spec->catdir($md, split('/', $parent));
+			my $dir_fs = to_fs($dir, $kwds);
+			next unless -d $dir_fs && !-l $dir_fs;
+			if (rmdir $dir_fs) {
+				$opt{report}->("$key/", -1) if $opt{report};
+			} else {
+				$! == ENOTEMPTY || $! == EEXIST || $! == ENOENT
+					or die tagmsg($prog => diag(__(
+					"cannot remove %q: %m"), $dir));
+			}
 		}
 	}
 	foreach my $key (sort keys %want) {
-		my $file = "$mdir/$key";
-		File::Path::mkpath(dirname($paths{$key}));
-		write_file($file, $want{$key}, raw => 1, prog => $prog);
+		my $file = File::Spec->catfile($md, split('/', $key));
+		# XXX: Port the old --mkpath error aggregator here
+		File::Path::make_path(dirname($paths{$key}));
+		my $res = write_file($file, $want{$key}, raw => 1, prog => $prog);
+		$opt{report}->($key, $res) if $opt{report};
 	}
 	unlink $jfs or die tagmsg($prog => diag(__("cannot remove %q: %m"), $journal));
 	return;

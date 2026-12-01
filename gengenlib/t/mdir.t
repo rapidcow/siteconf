@@ -10,7 +10,7 @@ use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_mdir read_make );
 
 my $dir = tempdir(CLEANUP => 1) . '/opt';
-my $journal = "$dir.pending";
+my $journal = "$dir.old";
 sub content
 {
 	open my $fh, '<', $_[0] or die "$!: $_[0]";
@@ -24,6 +24,7 @@ my %O = ( 'www/title' => 'hello', 'www/url' => '', absent => undef );
 my %Ok = ( www => 1, 'www/url' => 0 );
 my %OK = ( 'www/url' => 1, absent => 1 );
 write_mdir($dir, \%O, {}, \%Ok, \%OK);
+system 'sh', -c => 'tree "$1" | sed s/^/# /g >&2', 'sh', $dir;
 is(content("$dir/www/title"), "hello\n", 'enabled value with LF');
 is(-e "$dir/www/url" ? 1 : 0, 0, 'override beats default');
 is(-e "$dir/absent" ? 1 : 0, 0, 'undefined value absent');

@@ -626,8 +626,8 @@ its Perl source location removed.
 
 =item B<check> => I<check>
 
-What to do with what cannot be encoded, as L<Encode> takes it
-(C<FB_CROAK>).  The source is never modified, regardless of the flags.
+Optional L<Encode> fallback (defaults to L<Encode/FB_CROAK>).
+L<Encode/LEAVE_SRC> is always implied.
 
 =back
 
@@ -688,8 +688,7 @@ undef or empty omits the caller.
 
 =item B<check> => I<check>
 
-What to do with what cannot be encoded, as L<Encode> takes it
-(C<FB_CROAK>).
+Optional L<Encode> fallback (defaults to L<Encode/FB_CROAK>).
 
 =back
 
@@ -701,16 +700,16 @@ What to do with what cannot be encoded, as L<Encode> takes it
 sub un_argv
 {
 	my $self = shift;
-	$self->_argv(\&Encode::decode, decode => un_argv => @_);
+	$self->_code_argv(\&Encode::decode, decode => un_argv => @_);
 }
 
 sub to_argv
 {
 	my $self = shift;
-	$self->_argv(\&Encode::encode, encode => to_argv => @_);
+	$self->_code_argv(\&Encode::encode, encode => to_argv => @_);
 }
 
-sub _argv
+sub _code_argv
 {
 	my ($self, $code, $what, $sub, @args) = @_;
 	my $opt = _opt($sub => \@args, qw( start prog check ));
@@ -790,6 +789,35 @@ Unsets them.
 
 =cut
 
+sub to_env
+{
+	my ($self, @args) = @_;
+	$self->_code_env(\&Encode::encode, 'decode' => to_env => @args);
+}
+
+sub un_env
+{
+	my ($self, @args) = @_;
+	$self->_code_env(\&Encode::decode, 'decode' => to_env => @args);
+}
+
+sub _code_env
+{
+	my ($self, $code, $verb, $subname, @args) = @_;
+	my $kwds = _opt($subname => \@args, qw( prog check ));
+	my $prog = _who($kwds, $subname);
+	my $enc = $self->encoding('env');
+	my @new;
+	foreach my $name (@args) {
+		my ($new, $err) = _code($code, $enc, $name, $kwds->{check});
+		defined $new or die _status 0, $prog
+			. "cannot $verb environment value @{[ qq_ascii($name) ]}"
+			. " in @{[ $self->_say_encoding('env') ]}: $err\n";
+		push @new, $new;
+	}
+	wantarray ? @new : $new[0];
+}
+
 sub getenv
 {
 	my ($self, @names) = @_;
@@ -830,7 +858,6 @@ sub setenv
 		}
 		$set{$key} = $value;
 	}
-	# All or none
 	while (my ($key, $value) = each %set) {
 		if (defined $value) { $ENV{$key} = $value; }
 		else { delete $ENV{$key}; }
@@ -1064,7 +1091,7 @@ sub _strerror
 }
 
 # Whether the encoding can represent all of the string
-sub _spellable
+sub _ok
 {
 	my ($enc, $s) = @_;
 	defined((_code(\&Encode::encode, $enc, $s))[0]);
@@ -1074,8 +1101,8 @@ sub _spellable
 sub _perlqq
 {
 	my ($enc, $s) = @_;
-	return $s if $s =~ /\A[\x00-\x7f]*\z/ || _spellable($enc, $s);
-	$s =~ s/([^\x00-\x7f])/_spellable($enc, $1) ? $1 : sprintf('\x{%x}', ord $1)/ge;
+	return $s if $s =~ /\A[\x00-\x7f]*\z/ || _ok($enc, $s);
+	$s =~ s/([^\x00-\x7f])/_ok($enc, $1) ? $1 : sprintf('\x{%x}', ord $1)/ge;
 	$s;
 }
 
@@ -1135,9 +1162,11 @@ sub qq_unicode
 	my ($s, $enc) = @_;
 	return undef unless defined $s;
 	(my $q = $s) =~ s{((?! )[\p{C}\p{Z}]|["\\\$\@])|([^\x00-\x7f])}{
-		defined $1 ? _qq_char($1)
-			: !defined $enc || _spellable($enc, $2)
-			? $2 : _qq_char($2)
+		defined $1
+			? _qq_char($1)
+			: !defined $enc || _ok($enc, $2)
+			? $2
+			: _qq_char($2)
 	}ge;
 	qq{"$q"};
 }

@@ -58,7 +58,7 @@ use constant HAS_PERMS => eval { File::Temp->VERSION('0.2310'); 1; };
 
 # Import locale and set up gettext.
 use RdKw::I18N::CodeSets qw( MAX_RUNE );
-use RdKw::I18N::CodeSets::Functions qw( diag to_fs tagmsg );
+use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_env to_fs );
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 sub _status { $! = 0; $? = shift; @_; }
@@ -662,10 +662,7 @@ sub write_mdir
 		$paths{$key} = to_fs(File::Spec->catfile($md, split('/', $key)), $kwds);
 		_o_keep($key, $Ok, $OK) or next;
 		my $value = defined $O->{$key} ? "$O->{$key}\n" : "";
-		# XXX: there should be a to_env / un_env
-		my $bytes = eval { Encode::encode($enc, $value,
-			Encode::FB_CROAK() | Encode::LEAVE_SRC()) };
-		$want{$key} = defined $bytes ? $bytes : die "env encode($enc) fail: $@";
+		$want{$key} = to_env($value);
 	}
 	write_make($journal, \%all, prog => $prog);
 

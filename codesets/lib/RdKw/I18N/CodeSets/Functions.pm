@@ -73,8 +73,12 @@ L<RdKw::I18N::CodeSets/to_fs> and L<RdKw::I18N::CodeSets/un_fs>.
 =item B<decode_argv>({ I<option> => I<value>, ... })
 
 L<RdKw::I18N::CodeSets/to_argv>, L<RdKw::I18N::CodeSets/un_argv>,
-L<RdKw::I18N::CodeSets/encode_argv> and
+L<RdKw::I18N::CodeSets/encode_argv>, and
 L<RdKw::I18N::CodeSets/decode_argv>.
+
+=item B<to_env>( I<name>, ...[, { I<option> => I<value>, ... }] )
+
+=item B<un_env>( I<name>, ...[, { I<option> => I<value>, ... }] )
 
 =item B<getenv>( I<name>, ...[, { I<option> => I<value>, ... }] )
 
@@ -82,7 +86,8 @@ L<RdKw::I18N::CodeSets/decode_argv>.
 
 =item B<unsetenv>( I<name>, ...[, { B<prog> => I<prog> }] )
 
-L<RdKw::I18N::CodeSets/getenv>, L<RdKw::I18N::CodeSets/setenv> and
+L<RdKw::I18N::CodeSets/to_env>, L<RdKw::I18N::CodeSets/un_env>,
+L<RdKw::I18N::CodeSets/getenv>, L<RdKw::I18N::CodeSets/setenv>, and
 L<RdKw::I18N::CodeSets/unsetenv>.
 
 =item B<initstd>([ I<file> => I<fallback>, ... ][, { B<prog> => I<prog> }])
@@ -104,7 +109,7 @@ our @EXPORT_OK = qw(
 	qq_ascii qq_unicode
 	to_fs un_fs
 	to_argv un_argv encode_argv decode_argv
-	getenv setenv unsetenv
+	to_env un_env getenv setenv unsetenv
 	initstd reinitstd
 );
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
@@ -132,6 +137,8 @@ sub to_argv     { RdKw::I18N::CodeSets->locale->to_argv(@_); }
 sub un_argv     { RdKw::I18N::CodeSets->locale->un_argv(@_); }
 sub encode_argv { RdKw::I18N::CodeSets->locale->encode_argv(@_); }
 sub decode_argv { RdKw::I18N::CodeSets->locale->decode_argv(@_); }
+sub to_env      { RdKw::I18N::CodeSets->locale->to_env(@_); }
+sub un_env      { RdKw::I18N::CodeSets->locale->un_env(@_); }
 sub getenv      { RdKw::I18N::CodeSets->locale->getenv(@_); }
 sub setenv      { RdKw::I18N::CodeSets->locale->setenv(@_); }
 sub unsetenv    { RdKw::I18N::CodeSets->locale->unsetenv(@_); }

@@ -683,7 +683,7 @@ sub write_mdir
 				$opt{report}->("$key/", -1) if $opt{report};
 			} else {
 				system "tree '$dir_fs' | sed 's/^/# tree: /' 1>&2\n";
-				$!{EEXIST} || $!{ENOENT}
+				$!{ENOTEMPTY} || $!{EEXIST} || $!{ENOENT}
 					or die tagmsg($prog => diag(__(
 					"cannot remove %q: %m"), $dir));
 			}

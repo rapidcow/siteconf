@@ -280,12 +280,13 @@ sub uproot
 #
 # (We can accept leading zeros provided that
 # they don't overflow a 32-bit int.)
-sub _code_point
+sub _rune
 {
 	my ($name) = @_;
 	# 8 hex digits caps this at 0xFFFFFFFF, i.e. it always
 	# fits in an unsigned 32-bit int; Unicode validity is
 	# not our concern here, so nothing above this is checked.
+	# XXX: dang it, check it here!
 	return unless $name =~ /\A[Uu]\+0*([0-9A-Fa-f]{1,8})\z/;
 	hex $1;
 }
@@ -306,7 +307,7 @@ sub norm_deps
 				# Unicode character, not a variable.
 				# (I never liked variables with + anyways. >:P)
 				my $name = $1;
-				my $n = _code_point($name);
+				my $n = _rune($name);
 				if (defined $n) {
 					$out .= sprintf '${U+%04X}', $n;
 				} else {

@@ -334,23 +334,21 @@ msgstr "缺少源文件 %q。"
 #. anyone.  The (aka %q) is the expanded HAVE path
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:432
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:517
-#, fuzzy
 msgid ""
 "%#q: You HAVE %q (aka %q),\n"
 "but I got %q?"
 msgstr ""
 "%#q：你 HAVE %q（又名 %q），\n"
-"但我需要的是 %q？"
+"但我拿到的是 %q？"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:434
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:519
-#, fuzzy
 msgid ""
 "%#q: You HAVE %q,\n"
 "but I got %q?"
 msgstr ""
 "%#q：你 HAVE %q，\n"
-"但我需要的是 %q？"
+"但我拿到的是 %q？"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:443
 #, perl-format
@@ -414,26 +412,24 @@ msgstr ""
 #. HEY!  The first %q is the file we make, and the %s
 #. where it is wanted (`Makefile.in' line 3).
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:584
-#, fuzzy
 msgid "%q (WANTed in %s)"
-msgstr "%s 中的 WANT:"
+msgstr "%q（在 %s 中被 WANT）"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:585
 msgid "%q (NEEDed in %s)"
-msgstr ""
+msgstr "%q（在 %s 中被 NEED）"
 
 #. HEY!  %s is where the rule for it is (`Makefile.in' line 5)
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:587
 #, perl-format
 msgid "(made by %s)"
-msgstr ""
+msgstr "（由 %s 生成）"
 
 #. HEY!  This is the %s of the two above: %q is the
 #. file containing the header reference, and %d the line.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:600
-#, fuzzy
 msgid "header of %q line %d"
-msgstr "在 %q 的头部第 %d 行"
+msgstr "%q 头部第 %d 行"
 
 #. HEY!  This is where a NEED (or a WANT) was declared, and is
 #. printed in parentheses after the dependency: %q is the file,
@@ -445,22 +441,20 @@ msgstr "在 %q 的头部第 %d 行"
 #. HEY!  As above, for a tool of the rule; the last %s
 #. is where the rule is (`file' line 3)
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:696
-#, fuzzy
 msgid ""
 "%#q: You HAVE %q (aka %q),\n"
 "but I got %q from the rule for %q (%s)?"
 msgstr ""
 "%1$#q：你 HAVE %2$q（又名 %3$q），\n"
-"但 %5$q 的规则（%6$s）需要的是 %4$q？"
+"但我从 %5$q 的规则（%6$s）拿到的是 %4$q？"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:699
-#, fuzzy
 msgid ""
 "%#q: You HAVE %q,\n"
 "but I got %q from the rule for %q (%s)?"
 msgstr ""
 "%1$#q：你 HAVE %2$q，\n"
-"但 %4$q 的规则（%5$s）需要的是 %3$q？"
+"但我从 %4$q 的规则（%5$s）拿到的是 %3$q？"
 
 #. HEY!  These three are where a goal declares what it NEEDs (or
 #. WANTs), in parentheses after it: %s is `file' line 3, and
@@ -502,11 +496,11 @@ msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:851
 msgid "cannot NEED/WANT a file we make:"
-msgstr ""
+msgstr "不能 NEED/WANT 我们生成的文件："
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:855
 msgid "Please use JUST-NEED or JUST-WANT instead."
-msgstr ""
+msgstr "请改用 JUST-NEED 或 JUST-WANT。"
 
 #. HEY!  "no soup for you!" (Seinfeld) but with Makefile
 #. Claude contributed this wording.
@@ -603,9 +597,8 @@ msgstr "生成器名有误：%q"
 #. HEY!  %q is the name of the non-core generator
 #. (like redo), and %s is its module identifier.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:383
-#, fuzzy
 msgid "unknown generator: %q (is %s installed?)"
-msgstr "未知的生成器 %q（未安装 %s）"
+msgstr "未知的生成器：%q（%s 安装了吗？）"
 
 #. HEY!  %s is the option, as -Sarg_max=lots
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:431
@@ -852,9 +845,8 @@ msgstr "GNU make 无法表示 %q（它会被当成归档成员）"
 #. HEY!  the second %s is the value, which has a line
 #. terminator.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:296
-#, fuzzy
 msgid "%s: make cannot represent a line terminator in %q (it ends a command)"
-msgstr "%s：make 无法表示 %q 中的换行（换行会结束命令）"
+msgstr "%s：make 无法表示 %q 中的行结束符（它会结束命令）"
 
 #. HEY!  the first %s is the option (-Scmd_rm_f), the second
 #. a character (U+000A).
@@ -903,20 +895,17 @@ msgid "%#q: no recipe to make it"
 msgstr "%#q：没有生成它的配方"
 
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:156
-#, fuzzy
 msgid "%#q: empty recipe"
-msgstr "%s：路径为空"
+msgstr "%#q：配方为空"
 
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:160
-#, fuzzy
 msgid "%#q: vertical space in recipe"
-msgstr "%s：%s 放错了地方（不在配方中）"
+msgstr "%#q：配方中有垂直空白"
 
 #. HEY!  %s is a Unicode character (e.g., U+000A)
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:229
-#, fuzzy
 msgid "ninja cannot represent %q (with inescapable %s)"
-msgstr "ninja 无法表示 %q（其中有 %s）"
+msgstr "ninja 无法表示 %q（其中有无法转义的 %s）"
 
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:319
 msgid "%#q: no recipe to make it (and redo has no way to make nothing)"
@@ -974,9 +963,9 @@ msgstr "%s：没有要运行的解释器"
 
 #. HEY!  %s is the option, as -Ssh; #! is the first line of a script.
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:499
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s: the line of #! cannot contain a line terminator"
-msgstr "%s：#! 这一行不能有换行"
+msgstr "%s：#! 这一行不能含有行结束符"
 
 #. HEY!  %s is the name of a target, or a goal.
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:559
@@ -985,25 +974,21 @@ msgstr "redo 无法命名 %q：它不在构建目录里"
 
 #. HEY!  %s is the option, as -Sarg_prefix=1x.
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:642
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s: a prefix should a letter or `_' followed by letters, digits, or `_'"
-msgstr "%s：前缀以字母或 `_' 开头，后面是字母、数字和 `_'"
+msgstr "%s：前缀应以字母或 `_' 开头，后接字母、数字或 `_'"
 
 #. HEY!  %s is a target name.
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:670
-#, fuzzy
 msgid "redo cannot encode %q: argument encoding cannot represent it"
-msgstr "redo 无法命名 %q：参数的编码无法表示它"
+msgstr "redo 无法编码 %q：参数编码无法表示它"
 
 #. HEY!  %s is a target name.  The encoding of arguments
 #. and the encoding of file names give it different bytes.
 #. Arguments are what is typed after redo.
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:678
-#, fuzzy
-msgid ""
-"redo cannot encode %q: argument and file name encodings disagree on "
-"representation"
-msgstr "redo 无法命名 %q：参数和文件名对它的拼写不同"
+msgid "redo cannot encode %q: argument and file name encodings disagree on representation"
+msgstr "redo 无法编码 %q：参数编码与文件名编码对它的表示不一致"
 
 #: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:218
 msgid ""
@@ -1028,14 +1013,14 @@ msgid ""
 msgstr "%#q：task 无法运行它的配方：配方不是 UTF-8，而 Taskfile.yml 是 UTF-8"
 
 #: ../siteconf/share/configure.in:89
-#, fuzzy, perl-format
+#, perl-format
 msgid "missing module %s"
-msgstr "缺少 %s"
+msgstr "缺少模块 %s"
 
 #: ../siteconf/share/configure.in:90
 #, perl-format
 msgid "failed to load %s: %s"
-msgstr ""
+msgstr "无法加载 %s：%s"
 
 #: ../siteconf/share/configure.in:95
 #, perl-format
@@ -1081,7 +1066,6 @@ msgid "Directory marker"
 msgstr "目录标记"
 
 #: ../siteconf/share/configure.in:166
-#, fuzzy
 msgid "Code set overrides (see I18N::CodeSets)"
 msgstr "字符集覆盖（见 I18N::CodeSets）"
 
@@ -1163,9 +1147,8 @@ msgid "cannot mkdir %q: %m"
 msgstr "无法创建目录 %q：%m"
 
 #: ../siteconf/share/configure.in:366
-#, fuzzy
 msgid "Removing %#q"
-msgstr "正在删除 %q"
+msgstr "正在删除 %#q"
 
 #. HEY!  %s is a command.
 #: ../siteconf/share/configure.in:386
@@ -1179,28 +1162,24 @@ msgstr "缺少 %q 选项"
 
 #: ../siteconf/share/presets/tem.render:77
 #: ../siteconf/share/presets/web.render:81
-#, fuzzy
 msgid "need one or two arguments"
-msgstr "需要恰好两个参数"
+msgstr "需要一个或两个参数"
 
 #. HEY!  %s is the option, as -v name, and %q a built-in variable.
 #: ../siteconf/share/presets/tem.render:88
 #: ../siteconf/share/presets/web.render:92
 msgid "%s should not name the built-in variable %q"
-msgstr ""
+msgstr "%s 不应指定内置变量 %q"
 
 #. HEY!  Leave the ${...}s, -v, GIVE and PAVE alone.
 #: ../siteconf/share/presets/web.render:144
 #, perl-brace-format
-msgid ""
-"%#q should be under ${a}, ${B}/${b} or ${B}/${c}, or have a GIVE or PAVE, or "
-"be given -v path or -v file."
-msgstr ""
+msgid "%#q should be under ${a}, ${B}/${b} or ${B}/${c}, or have a GIVE or PAVE, or be given -v path or -v file."
+msgstr "%#q 应位于 ${a}、${B}/${b} 或 ${B}/${c} 之下，或者带有 GIVE 或 PAVE，或者用 -v path 或 -v file 指定。"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:338 ../genlib/lib/RdKw/WwW/GenLib.pm:378
-#, fuzzy
 msgid "absolute path"
-msgstr "包含路径"
+msgstr "绝对路径"
 
 #. HEY! %#q is the operating system.
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:374
@@ -1238,18 +1217,16 @@ msgstr ""
 "因为后者的路径为空"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:458
-#, fuzzy
 msgid "base_url lacks a trailing slash"
-msgstr "base_url 必须以斜杠开头"
+msgstr "base_url 缺少末尾的斜杠"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:138
 msgid "%#q line %d: missing `='"
 msgstr "%#q 第 %d 行：缺少 `='"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:143
-#, fuzzy
 msgid "%#q line %d: bad name: %q"
-msgstr "write_make: 非法变量名：%q"
+msgstr "%#q 第 %d 行：名称有误：%q"
 
 #. HEY!  The name is bad because it has a character
 #. other than a letter, a digit, `_', or `/' between
@@ -1268,17 +1245,17 @@ msgstr "名称有误：%q"
 #. `www' and `www/title'.
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:208
 msgid "%q should not have a value, because %q is under it"
-msgstr ""
+msgstr "%q 不应有值，因为 %q 在它之下"
 
 #. HEY!  %s is the name of an argument: tree.
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:223
 #, perl-format
 msgid "%s should be a hash reference"
-msgstr ""
+msgstr "%s 应为哈希引用"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:244
 msgid "%q should be a string, undef, or a hash reference"
-msgstr ""
+msgstr "%q 应为字符串、undef 或哈希引用"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:318
 msgid "unterminated string: %q"
@@ -1289,23 +1266,20 @@ msgid "cannot rename %q to %q: %m"
 msgstr "无法将 %q 重命名为 %q：%m"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:419
-#, fuzzy
 msgid "missing variable %q"
-msgstr "%#q：缺少目标 %q"
+msgstr "缺少变量 %q"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:423
-#, fuzzy
 msgid "undefined variable %q"
-msgstr "%s：未定义的变量：%s"
+msgstr "未定义的变量 %q"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:446
-#, fuzzy
 msgid "missing option %q"
-msgstr "缺少 %q 选项"
+msgstr "缺少选项 %q"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:450
 msgid "undefined option %q"
-msgstr ""
+msgstr "未定义的选项 %q"
 
 #. HEY!  Keep a winky face in the translation ;)
 #. This message is likely to get seen by newbies,
@@ -1322,35 +1296,32 @@ msgstr ""
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:481
 #, perl-format
 msgid "%s should be an array reference"
-msgstr ""
+msgstr "%s 应为数组引用"
 
 #. HEY!  %s is the name of an option of the function:
 #. optional or nullable.
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:504
 #, perl-format
 msgid "%s should be a boolean or an array reference"
-msgstr ""
+msgstr "%s 应为布尔值或数组引用"
 
 #. HEY!  %s is optional or nullable, and %q a name
 #. that it lists.
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:510
 msgid "%s: %q should be one of the picked names"
-msgstr ""
+msgstr "%s：%q 应为选中的名称之一"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:586
-#, fuzzy
 msgid "%q conflicts with defined name %q"
-msgstr "%q：%q 中有记录分隔符（%s）"
+msgstr "%q 与已定义的名称 %q 冲突"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:591
-#, fuzzy
 msgid "%q conflicts with reserved name %q"
-msgstr "%q：%q 中有记录分隔符（%s）"
+msgstr "%q 与保留名称 %q 冲突"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:596
-#, fuzzy
 msgid "illegal name: %q"
-msgstr "名称有误：%q"
+msgstr "名称不合法：%q"
 
 #. HEY!  Keep the second-person pronoun.
 #. It's mildly sarcastic (with that period
@@ -1366,9 +1337,8 @@ msgstr "%#q 第 %d 行：你 HAVE 太多了。(ಠ_ಠ)"
 #. "you give too much; have some dignity for
 #. yourself..."
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:226
-#, fuzzy
 msgid "%#q line %d: You GIVE too much."
-msgstr "%#q 第 %d 行：你 HAVE 太多了。(ಠ_ಠ)"
+msgstr "%#q 第 %d 行：你 GIVE 得太多了。(ಠ_ಠ)"
 
 #. HEY!  This was originally going to be GIVE-PATH;
 #. but I figured PAVE would be more fun, because you
@@ -1378,10 +1348,9 @@ msgstr "%#q 第 %d 行：你 HAVE 太多了。(ಠ_ಠ)"
 #. but two to us is goddamn *two* many!  (Only if
 #. there's actually two paths though.)
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:240
-#, fuzzy
 msgid "%#q line %d: two many PAVEments"
 msgid_plural "%#q line %d: too many PAVEments"
-msgstr[0] "%#q 第 %d 行：你 HAVE 太多了。(ಠ_ಠ)"
+msgstr[0] "%#q 第 %d 行：PAVE 的路太多了"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:324
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:340
@@ -1484,11 +1453,8 @@ msgid "source %q not found"
 msgstr "找不到源文件 %q"
 
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:233
-#, fuzzy
 msgid "%#q: You HAVE %q, but I got %s"
-msgstr ""
-"%#q：你 HAVE %q，\n"
-"但我需要的是 %q？"
+msgstr "%#q：你 HAVE %q，但我拿到的是 %s"
 
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:272
 msgid "%q: no such variable %s"

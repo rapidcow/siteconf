@@ -77,12 +77,12 @@ sub _blame
 }
 
 # Paths come in two frames: the project root (header paths, see
-# _expand in SiteConf.pm), and the build directory (generated
-# Makefile paths, and what we can open from here).  This is the way over.  Whatever is absolute
-# stays that way, unless it is in the build directory (as ${B}/${b}/x
-# is when B is absolute, whether written as configured or as it really
-# is); then it is seen from there like the rest, or we would not know
-# it for something we make.
+# B<_expand> in F<SiteConf.pm>), and the build directory (generated
+# Makefile paths, and what we can open from here).  This is the way
+# over.  Whatever is absolute stays that way, unless it is in the build
+# directory (as ${B}/${b}/x is when B is absolute, whether written as
+# configured or as it really is); then it is seen from there like the
+# rest, or we would not know it for something we make.
 sub _to_build
 {
 	my ($self, $path) = @_;

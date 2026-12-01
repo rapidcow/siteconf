@@ -299,7 +299,7 @@ sub _check_recipe
 	}
 }
 
-# Split a command of -S (see RdKw::WwW::SiteConf::Builder/parse_cmd_option)
+# Split a command of -S (see L<RdKw::WwW::SiteConf::Builder/parse_cmd_option>)
 # into two parts.  The first part is the prefix of `@', `-' and `+' that
 # make reads in front of a recipe line, with the blanks removed; the
 # caller puts it at the start of the recipe line.  The second part is the

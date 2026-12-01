@@ -174,7 +174,7 @@ sub read_rules
 }
 
 # Makefile.in with the `${...}'s (and `$x's) in `line' replaced.  The
-# modifiers (see RdKw::WwW::SiteConf::Modifiers) come after the name.
+# modifiers (see L<RdKw::WwW::SiteConf::Modifiers>) come after the name.
 # `node' is the name of the target (relative to its tree), and `src'
 # that of its source (relative to `a'); the latter is only known
 # once all prerequisites have been read, so prerequisites cannot reference it.
@@ -185,9 +185,11 @@ sub read_rules
 #                                after it is encoded as bytes
 #   [ target => $name, $where, $quoted ]
 #                                ${@} (or ${@:Q}, $quoted), if the
-#                                backend supplies it (recipe_target)
+#                                backend supplies it (see
+#                                L<RdKw::WwW::SiteConf::Builder/recipe_target>)
 # A :Q is only a mark: it must be the last modifier, in a recipe, and
-# the backend quotes the word (see recipe_to_make in Builder.pm).
+# the backend quotes the word (see
+# L<RdKw::WwW::SiteConf::Builder/recipe_to_make>).
 # Elsewhere it is an
 # error, which identifies the location (`noquote' is that, as in `a prerequisite').
 # Without `runs' we return the line.
@@ -256,7 +258,7 @@ sub _subst
 			# is still $$.
 			$val = $runs && !defined $mods ? '$$' : '$';
 		} elsif ($x =~ /\A[Uu]\+/) {
-			# a character, as in a header (see _expand in SiteConf.pm)
+			# a character, as in a header (see B<_expand> in F<SiteConf.pm>)
 			$x =~ /\A[Uu]\+([0-9A-Fa-f]{1,8})\z/
 				and hex($1) <= MAX_RUNE()
 				or _die("%s: %s",
@@ -270,9 +272,10 @@ sub _subst
 				$where, "\${$x}");
 			$val = $node;
 			# In a recipe, the backend may specify the file to write itself
-			# (see recipe_target of generate in SiteConf.pm): ${@} and
-			# ${@:Q} are a run of their own, for it to substitute.  With any other modifier, it
-			# is the target's own name, which has different semantics.
+			# (see L<RdKw::WwW::SiteConf::Builder/recipe_target>):
+			# ${@} and ${@:Q} are a run of their own, for it to substitute.
+			# With any other modifier, it is the target's own name, which
+			# has different semantics.
 			if ($runs && $self->{recipe_target}
 				&& (!defined $mods || $mods eq 'Q')) {
 				push @$runs, [ target => $node, $where, defined $mods ? 1 : 0 ];
@@ -641,7 +644,7 @@ sub _rule_line
 			# It is JUST only if every word that lists it is JUST.
 			$rule->{ $just ? 'j' : 'nj' }{$built} = 1;
 			# Note also where it first appears without JUST, if it
-			# does: a file we make cannot, see _made in SiteConf.pm.
+			# does: a file we make cannot, see B<_made> in F<SiteConf.pm>.
 			$rule->{plain_at}{$kind}{$built} ||= $where unless $just;
 		}
 	}

@@ -192,7 +192,7 @@ NINJA
 	$out;
 }
 
-# A command of -S (see RdKw::WwW::SiteConf::Builder/parse_cmd_option),
+# A command of -S (see L<RdKw::WwW::SiteConf::Builder/parse_cmd_option>),
 # with each `$' doubled to `$$', so that ninja expands no variable in it.
 # A command of build.ninja is one line.
 sub _cmd

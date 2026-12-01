@@ -243,7 +243,7 @@ sub _expand
 	# (as ${a} may be), which a leading `./' would prevent.
 	$spec =~ s{\A\$(?:\{A\}|A)(?:/+|\z)}{} and !length $spec and $spec = '.';
 	# $$ (or ${$}) is a $, and ${U+hex} the character of that code
-	# point, as they are to GenGenLib (see escape_dep)
+	# point, as they are to GenGenLib (see L<RdKw::WwW::GenGenLib/escape_dep>)
 	my $out = '';
 	for (;;) {
 		if ($spec =~ /\G([^\$]+)/gc) {
@@ -332,7 +332,8 @@ other special character or rejects it; POSIX make rejects most of them.
 
 sub read_manifest { RdKw::WwW::SiteConf::Manifest::read_manifest(@_); }
 
-# Makefile.in => { target => rule } (see RdKw::WwW::SiteConf::Makefile)
+# Makefile.in => { target => rule }
+# (see L<RdKw::WwW::SiteConf::Makefile/read_rules>)
 sub _read_rules
 {
 	my ($self) = @_;
@@ -1158,7 +1159,7 @@ sub generate
 	}
 	local $self->{S} = \%S;
 	# Ask the backend whether ${@} and ${@:Q} in a recipe become
-	# `target' runs (see recipe_target above).
+	# `target' runs (see L<RdKw::WwW::SiteConf::Builder/recipe_target>).
 	local $self->{recipe_target} = $builder->can('recipe_target')
 		? $builder->recipe_target(\%S) : undef;
 	my $plan = $self->plan;
@@ -1170,10 +1171,11 @@ sub generate
 	$self->_report('MY/MANIFEST', write_file("$My/MANIFEST",
 		join("\n", map { $self->manifest_text($_) } @{ $plan->{goals} })));
 
-	# Record the command line for the header (see header_comment): the
-	# program and generator in `prog', and the options in `args'.  The
-	# header leaves out -o, because the output is the same file whatever
-	# its name, and the file may be moved.
+	# Record the command line for the header (see
+	# L<RdKw::WwW::SiteConf::Builder/header_comment>): the program and
+	# generator in `prog', and the options in `args'.  The header leaves
+	# out -o, because the output is the same file whatever its name, and
+	# the file may be moved.
 	$plan->{prog} = "$self->{prog} -g -G $G";
 	$plan->{args} = [
 		($self->{strict} ? '-A' : ()),

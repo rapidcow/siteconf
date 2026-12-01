@@ -51,7 +51,8 @@ The arguments (L</un_argv>, L</to_argv>).
 
 =item B<env>
 
-The environment (L</getenv>, L</setenv>, L</unsetenv>).
+The environment (L</to_env>, L</un_env>, L</getenv>, L</setenv>,
+L</unsetenv>).
 
 =item B<filesys>
 
@@ -766,6 +767,33 @@ sub _argv_opt
 	exists $opt{prog} or $opt{prog} = $who;
 	%opt;
 }
+
+=item I<cs>->B<to_env>( I<string>, ...[, { I<option> => I<value>, ... }] )
+
+=item I<cs>->B<un_env>( I<bytes>, ...[, { I<option> => I<value>, ... }] )
+
+The I<string>s, character strings, encoded with the environment
+encoding (L</env>), or the other way around; the first one, in scalar
+context.  They convert names and values without reading or changing
+C<%ENV>.  Dies if one cannot be converted, identifying that input and
+including the L<Encode> error.  The options are:
+
+=over
+
+=item B<prog> => I<prog>
+
+The program name prefixed to the error (C<prog: cannot encode
+environment value ...>): the method's name (B<to_env> or B<un_env>)
+unless given; undef or empty omits the prefix.
+
+=item B<check> => I<check>
+
+Optional L<Encode> fallback (defaults to L<Encode/FB_CROAK>).
+
+=back
+
+    my $bytes = $cs->to_env($value, { prog => $prog });
+    my @values = $cs->un_env(@ENV{qw( HOME PATH )});
 
 =item I<cs>->B<getenv>( I<name>, ...[, { I<option> => I<value>, ... }] )
 

@@ -405,7 +405,7 @@ sub locale
 
 Returns the code set of a category, by its canonical name in
 L<Encode> (C<UTF-8> is C<utf-8-strict>), or undef if it is not set.
-Given an I<encoding>, sets it first; undef or C<locale> unsets it.
+Given an I<encoding>, sets it first; undef or C<"locale"> unsets it.
 
 A category that is not set follows the locale I<of that category>,
 so copying an unset one does not copy its encoding:

@@ -1,12 +1,12 @@
 #!perl
 #
-# t/make.t - make file serialization and MY/*.mk state tests
+# t/make.t - make file serialization
 
 use utf8;
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 17 + 21 + 6;
+use Test::More tests => 17 + 16 + 3;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -16,7 +16,6 @@ use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw(
 	read_make write_make write_file
 	escape_vars unescape_vars
-	load_state
 );
 
 my $dir = tempdir(CLEANUP => 1);
@@ -112,32 +111,14 @@ is(unescape_vars('a${U+0020}b${$}{x}'), 'a b${x}', 'unescape_vars');
 ok(!eval { unescape_vars('${U+FFFFFFFF}'); 1; }, 'unescape_vars: no such code point');
 like($@, qr/\Aunescape_vars: .\$\{U\+FFFFFFFF\}.: bad rune\n\z/, '... identifies the invalid input');
 
-# --- load_state
-{
-	mkdir "$dir/MY" or die;
-	ok(!eval { load_state($dir); 1; }, 'unconfigured');
-	like($@, qr/not configured/, '... reports the error');
-	write_make("$dir/MY/config.mk", { a => 'html' }, prog => 't');
-	write_make("$dir/MY/option.mk", { base_url => '/' }, prog => 't');
-	my ($D, $O) = @{+{ load_state($dir) }}{ qw(config option) };
-	is($D->{a}, 'html', 'D from config.mk');
-	is($O->{base_url}, '/', 'O from option.mk');
-	ok(!exists $D->{base_url}, 'namespaces are separate');
-}
-
 # --- flat options: prefixes, forwarding, and byte output
 {
-	ok(!eval { load_state("$dir/missing", prog => 'state-test'); 1; },
-		'load_state: flat prog option');
-	like($@, qr/^state-test:/, 'load_state: chosen prefix');
 	my $f = "$dir/raw";
 	cmp_ok(write_file($f, "\xFF", raw => 1, prog => 'raw-test'), '==', 2,
 		'write_file: flat raw and prog options');
 	open my $fh, '<:raw', $f or die $!;
 	is(do { local $/; <$fh>; }, "\xFF", 'write_file: bytes unchanged');
 	close $fh;
-	ok(eval { load_state($dir, prog => 'state-test'); 1; },
-		'load_state: flat options with configured state');
 	ok(!eval { read_make("$dir/missing.mk", prog => 'read-test'); 1; }
 		&& $@ =~ /^read-test:/, 'read_make: chosen prefix');
 }

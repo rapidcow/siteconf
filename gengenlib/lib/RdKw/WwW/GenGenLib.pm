@@ -17,11 +17,17 @@ WwW::GenGenLib - general-purpose generation utilities
 
 =head1 SYNOPSIS
 
-    use RdKw::WwW::GenGenLib qw( load_state );
+    use RdKw::WwW::GenGenLib qw(
+        read_make write_make load_vars load_opts
+        escape_vars escape_var unescape_vars unescape_var scan_string
+        write_file parse_opts write_mdir
 
-    my %S = load_state($B);        # ${B}/MY/{config,option}.mk
-    my $D = $S{config};
-    my $O = $S{option};
+        read_deps norm_deps norm_dep subs_deps subs_dep
+        escape_deps escape_dep split_dep walk_deps follow_ok
+        enroot uproot
+
+        read_manifest
+    );
 
 =head1 DESCRIPTION
 
@@ -194,19 +200,47 @@ The B<prog>, B<raw>, and B<encoding> options were added in 0.0100.
 
 =item B<load_opts> I<B>[, B<prog> => 'load_opts', B<pick> => [...], B<optional> => 0, B<nullable> => 0 ]
 
-Read F<${B}/MY/config.mk> and F<${B}/MY/option.mk> respectively.
-Dies kindly if you have not configured.
+B<load_vars> returns the variables of F<${B}/MY/config.mk>, and
+B<load_opts> the options of F<${B}/MY/option.mk>, as a list of names
+and values (see L</read_make>).  I<B> defaults to C<.>.  If the file is
+not there, they die kindly: you have not configured.
 
-If B<pick> is specified, boldly peer under F<${B}/MY/var> and
-F<${B}/MY/opt> first and grabbing what is there.  You must
-enumerate all leaf nodes explicitly; no wildcards.  The nodes
-you enumerate will be all you got, even if the C<*.mk> files
-are used as a fallback.
+With B<pick>, a reference to a list of names, they return those names
+alone.  B<load_vars> reads each name first from its own file under
+F<${B}/MY/var>, and B<load_opts> from its own file under F<${B}/MY/opt>,
+as L</write_mdir> writes them.  The name C<www/title> is the file
+F<www/title> there.  The file holds the value in the environment
+encoding, and a line feed at the end, which is not part of the value.
+An empty file is undef.  A name without such a regular file is read from
+the make file, and the make file is read only if a name needs it.  A
+name is a leaf: there are no wildcards, and a name of a directory is
+read from the make file.  A name is letters, digits, and C<_>, in parts
+joined by C</>.
 
-B<optional> and B<nullable> are policies regarding the permitted
-state of each variable's value: the former relaxes existence, and
-the latter relaxes undef.  The default for both is 0 (deny all
-missing and undefined variables).
+A picked name must exist, and its value must be defined.
+B<optional> relaxes the first rule, and B<nullable> the second:
+
+=over
+
+=item a false value (the default)
+
+The rule holds for every picked name.
+
+=item a true value that is not a reference
+
+The rule is relaxed for every picked name.
+
+=item a reference to a list of names
+
+The rule is relaxed for the names in the list.  Each must be picked.
+
+=back
+
+A name that is missing and optional is left out of the result, so that
+C<exists> tells it from a name whose value is undef.  B<optional> and
+B<nullable> have no effect without B<pick>.
+
+Errors are prefixed with B<prog>, else C<'load_vars'> or C<'load_opts'>.
 
 Added in 0.0100.
 

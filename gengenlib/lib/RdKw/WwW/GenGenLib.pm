@@ -18,7 +18,7 @@ WwW::GenGenLib - general-purpose generation utilities
 =head1 SYNOPSIS
 
     use RdKw::WwW::GenGenLib qw(
-        read_make write_make load_vars load_opts
+        read_make write_make fancify_vars dullify_vars load_vars load_opts
         escape_vars escape_var unescape_vars unescape_var scan_string
         write_file parse_opts write_mdir
 
@@ -54,7 +54,8 @@ C<< RdKw::I18N::CodeSets->locale >>; for example:
 # documentation and the version, which they inherit.
 my %FROM = (
 	Core => [ qw(
-		read_make write_make write_file load_vars load_opts
+		read_make write_make fancify_vars dullify_vars
+		write_file load_vars load_opts
 		parse_opts write_mdir
 		escape_vars escape_var
 		unescape_vars unescape_var
@@ -103,17 +104,56 @@ C<${U+0020}> is a space and C<${$}> a C<$> (see L</unescape_vars>).
 A value of exactly C<${.UNDEF}> is undef.  C<${.UNDEF}> anywhere
 else in a value is an error.
 
+A name is letters, digits, and C<_>, in parts joined by C<.>, as in
+C<www.title>.  Any other name is an error.  The name that is returned
+has its parts joined by C</> instead, as in C<www/title>, which is how
+the other functions here name it.  A name never begins with a dot, so
+names such as C<.UNDEF> stay ours.
+
 Errors are prefixed with B<prog>, else C<'read_make'>.
 The B<prog> option and escaped values were added in 0.0100.
 
 =item B<write_make> I<file>, I<\%vars>[, B<prog> => 'write_make']
 
-The reverse of L</read_make>, through L</write_file>.  Keys are
-sorted by length, then alphabetically.  Values are escaped by
-L</escape_vars>, and an undef value is written C<${.UNDEF}>.
+The reverse of L</read_make>, through L</write_file>.  A name of
+I<\%vars> is letters, digits, and C<_>, in parts joined by C</>, and
+it is written with the parts joined by C<.>.  Any other name is an
+error.  The names are sorted part by part: a shorter part first, then
+by characters, and a name before the names under it.  Values are
+escaped by L</escape_vars>, and an undef value is written C<${.UNDEF}>.
 
 Errors are prefixed with B<prog>, else C<'write_make'>.
 The B<prog> option and escaped values were added in 0.0100.
+
+=item B<fancify_vars> I<name>, I<value>, ...[, { B<prog> => 'fancify_vars' }]
+
+The names and values that L</load_vars> or L</load_opts> returns, as a
+reference to a hash of hashes: the name C<www/title> is
+C<< $tree->{www}{title} >>.  This is how L<Template> looks up
+C<www.title>:
+
+    my %v = (
+        D => fancify_vars(load_vars($B)),
+        O => fancify_vars(load_opts($B)),
+    );
+
+A name that has a value cannot also have names under it, so C<www> and
+C<www/title> together are an error.  A name is as for L</write_make>.
+
+Errors are prefixed with B<prog>, else C<'fancify_vars'>.
+
+Added in 0.0100.
+
+=item B<dullify_vars> I<\%tree>[, B<prog> => 'dullify_vars']
+
+The reverse of L</fancify_vars>: the names and values in I<\%tree>, as
+a list, sorted as L</write_make> sorts them.  A value that is a hash
+reference holds the names under its own.  An empty hash has no names,
+and so is gone.  Any other reference is an error.
+
+Errors are prefixed with B<prog>, else C<'dullify_vars'>.
+
+Added in 0.0100.
 
 =item B<escape_vars> I<value>, ...
 
@@ -497,6 +537,9 @@ is given the options, if any).  The map is
 optional since 0.0100, so this could be an
 inverse operation of L</escape_deps>.
 B<strict> is passed to L</norm_deps>.
+A dot in the name of a variable is a C</> in the name looked up, so
+C<${www.title}> is the definition of C<www/title>, as
+L</read_make> returns it.
 The B<on_missing> option (added in 0.0100) may be one of:
 
 =over

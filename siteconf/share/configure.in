@@ -230,6 +230,9 @@ sub setter
 		length $k or die status 0, $cs->tagmsg($prog =>
 			# HEY!  %s is the option, -D or -O.
 			$cs->diag(__("%s: empty name."), "-$S"));
+		# The parts of a name are joined by `.' on the command line
+		# and by `/' in memory (see write_make).
+		$k =~ tr|.|/|;
 		$H->{$k} = $v;
 	};
 }

@@ -6,7 +6,7 @@ use utf8;
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 162;
+use Test::More tests => 164;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -478,6 +478,9 @@ is(subs_deps({ a => 'site' }, '${a}/Main$$Inner.class'), 'site/Main$Inner.class'
 is(subs_deps({ stuff => '.' }, 'good-${stuff}/times.html'), 'good-./times.html', 'dot in the middle of a segment kept');
 is(subs_deps({ a => '.' }, 'x/${a}/y'), 'x/y', 'useless dot dropped mid-path');
 is(subs_deps({}, 'a${}b$}c$'), 'a${}b$}c$', 'malformed is literal, not a variable');
+is(subs_deps({ 'www/title' => 't' }, '${www.title}/x'), 't/x',
+	'a dot in a variable is a slash in the name looked up');
+is(subs_deps({ 'www/title' => 't' }, '${www/title}/x'), 't/x', '... as is a slash');
 
 # a whole directory is planted like enroot does; anything else is just text
 is(subs_deps({ B => 'build/' }, '$B/abc'), 'build/abc', 'directory keeps one trailing slash');

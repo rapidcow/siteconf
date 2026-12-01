@@ -429,7 +429,9 @@ SSS:		while ($spec =~ /\G([^\$]*)\$\{([^}]+)\}/gc) {
 				$seg = $c eq '/';
 				next SSS;
 			}
-			my $value = $D ? $D->{$name} : undef;
+			# ${www.title} is the name www/title, as a make file writes it.
+			(my $key = $name) =~ tr|.|/|;
+			my $value = $D ? $D->{$key} : undef;
 			# Undefined = empty to us.
 			unless (defined $value) {
 				$value = $fb ? $fb->($name) : '';

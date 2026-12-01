@@ -6,7 +6,7 @@ use utf8;
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 17 + 16 + 3;
+use Test::More tests => 17 + 16 + 14 + 14 + 3;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -14,7 +14,7 @@ use TestConsole;
 use File::Temp qw( tempdir );
 
 use RdKw::WwW::GenGenLib qw(
-	read_make write_make write_file
+	read_make write_make write_file fancify_vars dullify_vars
 	escape_vars unescape_vars
 );
 
@@ -110,6 +110,60 @@ is(escape_vars(undef), undef, 'escape_vars: undef is undef');
 is(unescape_vars('a${U+0020}b${$}{x}'), 'a b${x}', 'unescape_vars');
 ok(!eval { unescape_vars('${U+FFFFFFFF}'); 1; }, 'unescape_vars: no such code point');
 like($@, qr/\Aunescape_vars: .\$\{U\+FFFFFFFF\}.: bad rune\n\z/, '... identifies the invalid input');
+
+# Two tests: the code dies, and the error matches `re'.
+sub dies
+{
+	my ($code, $re, $name) = @_;
+	is(eval { $code->(); 1; }, undef, "$name: dies");
+	like($@, $re, "$name: reports the reason");
+}
+
+# --- names: parts joined by `/' in memory, and by `.' in a make file
+{
+	my $f = "$dir/names.mk";
+	my %H = ( a => 1, 'www/title' => 'T', 'www/base_url' => '/',
+		'www/sub/x' => 'x', site_url => 'u' );
+	write_make($f, \%H);
+	open my $fh, '<:raw', $f or die $!;
+	is(do { local $/; <$fh>; },
+		"a=\t1\nwww.sub.x=\tx\nwww.title=\tT\nwww.base_url=\t/\nsite_url=\tu\n",
+		'write_make: dots, sorted part by part, a name before those under it');
+	close $fh;
+	is_deeply(+{ read_make($f) }, \%H, 'read_make: slashes, as written');
+	foreach my $name ('a.b', 'a//b', '.TARGET', 'a-b') {
+		dies(sub { write_make($f, { $name => 1 }); }, qr/\Awrite_make: bad name: /,
+			"write_make: $name");
+	}
+	foreach my $line ("a/b=\t1\n", ".UNDEF=\t1\n") {
+		write_file($f, "# ok\n$line");
+		dies(sub { read_make($f); }, qr/ line 2: bad name: /,
+			"read_make: a name of the line $line");
+	}
+}
+
+# --- fancify_vars and dullify_vars
+{
+	my %flat = ( a => 1, 'www/title' => 'T', 'www/url' => undef );
+	my $tree = { a => 1, www => { title => 'T', url => undef } };
+	is_deeply(fancify_vars(%flat), $tree, 'fancify_vars: a hash for each part');
+	is_deeply([ dullify_vars($tree) ], [ a => 1, 'www/url' => undef, 'www/title' => 'T' ],
+		'dullify_vars: the names and values, sorted as write_make sorts them');
+	is_deeply(+{ dullify_vars(fancify_vars(%flat)) }, \%flat, 'dullify_vars: the reverse');
+	is_deeply([ dullify_vars({ a => {} }) ], [], 'dullify_vars: an empty hash is gone');
+	dies(sub { fancify_vars(www => 'x', 'www/title' => 'T'); },
+		qr/\Afancify_vars: .www. should not have a value, because .www\/title. is under it\n\z/,
+		'fancify_vars: a name with a value and a name under it');
+	dies(sub { fancify_vars('a-b' => 1, { prog => 'p' }); }, qr/\Ap: bad name: /,
+		'fancify_vars: a bad name, with a chosen prefix');
+	dies(sub { dullify_vars({ a => [ 1 ] }); },
+		qr/\Adullify_vars: .a. should be a string, undef, or a hash reference\n\z/,
+		'dullify_vars: an array');
+	dies(sub { dullify_vars('x', prog => 'p'); },
+		qr/\Ap: tree should be a hash reference\n\z/, 'dullify_vars: not a hash');
+	dies(sub { dullify_vars({ www => { 'a.b' => 1 } }); },
+		qr/\Adullify_vars: bad name: .www\/a\.b.\n\z/, 'dullify_vars: a bad part');
+}
 
 # --- flat options: prefixes, forwarding, and byte output
 {

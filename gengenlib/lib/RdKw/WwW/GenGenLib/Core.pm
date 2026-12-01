@@ -26,6 +26,14 @@ See L<RdKw::WwW::GenGenLib/read_make>.
 
 See L<RdKw::WwW::GenGenLib/write_make>.
 
+=item B<fancify_vars>
+
+See L<RdKw::WwW::GenGenLib/fancify_vars>.
+
+=item B<dullify_vars>
+
+See L<RdKw::WwW::GenGenLib/dullify_vars>.
+
 =item B<escape_vars>
 
 See L<RdKw::WwW::GenGenLib/escape_vars>.
@@ -90,6 +98,26 @@ use constant HAS_PERMS => eval { File::Temp->VERSION('0.2310'); 1; };
 # (This is the same character set used in SiteConf.pm)
 my $SP = '\t\n\cK\f\r ';
 
+# A name is letters, digits, and `_', in parts.  In memory the parts are
+# joined by `/', and in a make file by `.'.  A name never begins with a
+# dot, so names such as .TARGET and .UNDEF stay ours.
+my $NAME = qr/\A\w+(?:\/\w+)*\z/;
+my $MAKE_NAME = qr/\A\w+(?:\.\w+)*\z/;
+
+# Order names part by part: a shorter part first, then by characters,
+# and a name before the names under it.
+sub _cmp_names
+{
+	my @a = split /\//, $_[0], -1;
+	my @b = split /\//, $_[1], -1;
+	while (@a && @b) {
+		my ($x, $y) = (shift @a, shift @b);
+		my $c = length($x) <=> length($y) || $x cmp $y;
+		return $c if $c;
+	}
+	@a <=> @b;
+}
+
 sub read_make
 {
 	local ($_, $.);
@@ -110,6 +138,9 @@ sub read_make
 			"%#q line %d: missing `='"), $file, $.));
 		$k =~ s/^[$SP]+|[$SP]+$//g;
 		$v =~ s/^[$SP]+|[$SP]+$//g;
+		$k =~ $MAKE_NAME or die _status 0, tagmsg($prog => diag(__(
+			"%#q line %d: bad name: %q"), $file, $., $k));
+		$k =~ tr|.|/|;
 		if ($v eq '${.UNDEF}') {
 			$O{$k} = undef;
 			next;
@@ -128,15 +159,90 @@ sub write_make
 	# Quote with $cs->diag in case $prog contains
 	# a newline, and breaks the whole file for us.
 	my $text = "";
-	foreach my $k (sort { length($a) <=> length($b) || $a cmp $b } keys %$H) {
-		$k =~ /\A[^\s=#]+\z/ or die _status 0, tagmsg(
-			# HEY!  The variable name is name because it
-			# contains whitespace or a make metacharacter.
+	foreach my $k (sort { _cmp_names($a, $b) } keys %$H) {
+		$k =~ $NAME or die _status 0, tagmsg(
+			# HEY!  The name is bad because it has a character
+			# other than a letter, a digit, `_', or `/' between
+			# parts, or an empty part.
 			$prog => diag(__("bad name: %q"), $k));
+		(my $name = $k) =~ tr|/|.|;
 		my $s = defined $H->{$k} ? escape_vars($H->{$k}) : '${.UNDEF}';
-		$text .= "$k=\t" . $s . "\n";  # no $opt
+		$text .= "$name=\t" . $s . "\n";  # no $opt
 	}
 	write_file($file, $text, prog => $prog);
+}
+
+sub fancify_vars
+{
+	my $opt = _getkwds(\@_);
+	my $prog = _getprog($opt, 'fancify_vars');
+	my %flat = @_;
+	my %tree;
+	# A name comes before the names under it, so that a conflict is
+	# always found at a part on the way to the longer name.
+	foreach my $name (sort { _cmp_names($a, $b) } keys %flat) {
+		$name =~ $NAME or die _status 0, tagmsg($prog => diag(__(
+			"bad name: %q"), $name));
+		my @part = split /\//, $name;
+		my $leaf = pop @part;
+		my $node = _fancify_branch(\%tree, \@part, $name, $prog);
+		$node->{$leaf} = $flat{$name};
+	}
+	\%tree;
+}
+
+# The hash at the end of the parts `part' of `name', made as needed.
+# A part that already holds a value cannot also hold names.
+sub _fancify_branch
+{
+	my ($node, $part, $name, $prog) = @_;
+	my @seen;
+	foreach my $p (@$part) {
+		push @seen, $p;
+		if (exists $node->{$p} && ref $node->{$p} ne 'HASH') {
+			die _status 0, tagmsg($prog => diag(__(
+				# HEY!  The first %q is a name that has a value,
+				# and the second a name under it, as in
+				# `www' and `www/title'.
+				"%q should not have a value, because %q is under it"),
+				join('/', @seen), $name));
+		}
+		$node = $node->{$p} ||= {};
+	}
+	$node;
+}
+
+sub dullify_vars
+{
+	my ($tree, %opt) = @_;
+	my $prog = _getprog(\%opt, 'dullify_vars');
+	ref $tree eq 'HASH'
+		or die _status 0, tagmsg($prog => diag(__(
+			# HEY!  %s is the name of an argument: tree.
+			"%s should be a hash reference"), 'tree'));
+	my @flat;
+	_dullify_node($tree, undef, \@flat, $prog);
+	@flat;
+}
+
+# Append the names and values under the hash `node' to `flat'.  The
+# names begin with `prefix', the name of `node', unless it is undef.
+sub _dullify_node
+{
+	my ($node, $prefix, $flat, $prog) = @_;
+	foreach my $part (sort { _cmp_names($a, $b) } keys %$node) {
+		my $name = defined $prefix ? "$prefix/$part" : $part;
+		$part =~ /\A\w+\z/ or die _status 0, tagmsg($prog => diag(__(
+			"bad name: %q"), $name));
+		my $value = $node->{$part};
+		if (ref $value eq 'HASH') {
+			_dullify_node($value, $name, $flat, $prog);
+			next;
+		}
+		ref $value and die _status 0, tagmsg($prog => diag(__(
+			"%q should be a string, undef, or a hash reference"), $name));
+		push @$flat, $name, $value;
+	}
 }
 
 sub escape_vars
@@ -371,7 +477,7 @@ sub _load_pick
 			# HEY!  %s is the name of an option of the function: pick.
 			"%s should be an array reference"), 'pick'));
 	foreach my $key (@$pick) {
-		defined $key && $key =~ /\A\w+(?:\/\w+)*\z/
+		defined $key && $key =~ $NAME
 			or die _status 0, tagmsg($prog => diag(__(
 				"bad name: %q"), defined $key ? $key : ''));
 	}
@@ -573,7 +679,7 @@ sub write_mdir
 	my %all = map { $_ => 1 } keys %pending, keys %$O, keys %$oO;
 	my (%paths, %want);
 	foreach my $key (keys %all) {
-		$key =~ /\A\w+(?:\/\w+)*\z/ or die tagmsg($prog => diag(__(
+		$key =~ $NAME or die tagmsg($prog => diag(__(
 			"bad name: %q"), $key));
 		$paths{$key} = to_fs(File::Spec->catfile($md, split('/', $key)), $kwds);
 		exists $O->{$key} && _o_keep($key, $Ok, $OK) or next;

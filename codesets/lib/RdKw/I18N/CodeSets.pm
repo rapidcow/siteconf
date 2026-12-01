@@ -772,48 +772,81 @@ sub _argv_opt
 
 =item I<cs>->B<un_env>( I<bytes>, ...[, { I<option> => I<value>, ... }] )
 
-The I<string>s, character strings, encoded with the environment
-encoding (L</env>), or the other way around; the first one, in scalar
-context.  They convert names and values without reading or changing
-C<%ENV>.  Dies if one cannot be converted, identifying that input and
-including the L<Encode> error.  The options are:
+B<to_env> encodes each I<string> (a character string) with the
+environment encoding (L</env>) and returns the resulting byte strings.
+B<un_env> decodes each of the I<bytes> with the same encoding and
+returns the resulting character strings.  In scalar context, each
+method returns only the result for the first argument.  Neither method
+reads or changes C<%ENV>.  Use them for names and values that do not
+go through L</getenv> or L</setenv>.
+
+Each method dies if it cannot convert an argument.  The message
+contains the argument and the L<Encode> error.  The options are:
 
 =over
 
 =item B<prog> => I<prog>
 
-The program name prefixed to the error (C<prog: cannot encode
-environment value ...>): the method's name (B<to_env> or B<un_env>)
-unless given; undef or empty omits the prefix.
+The program name that starts the error message (C<prog: cannot encode
+environment value ...>).  It defaults to the method name (B<to_env> or
+B<un_env>).  An undef or empty I<prog> omits the prefix.
 
 =item B<check> => I<check>
 
-Optional L<Encode> fallback (defaults to L<Encode/FB_CROAK>).
+The I<check> argument for L<Encode/encode> or L<Encode/decode>.  It
+defaults to L<Encode/FB_CROAK>.  L<Encode/LEAVE_SRC> is always implied.
 
 =back
 
-    my $bytes = $cs->to_env($value, { prog => $prog });
-    my @values = $cs->un_env(@ENV{qw( HOME PATH )});
+    my $bytes = $cs->to_env($text, { prog => $prog });
+    my @text = $cs->un_env(@bytes);
 
 =item I<cs>->B<getenv>( I<name>, ...[, { I<option> => I<value>, ... }] )
 
-The values of the environment variables (L</env>) by those names,
-undef for each that is not set; the first one, in scalar context.
-Dies if a name or value cannot be encoded, identifying that input and
-including the L<Encode> error.  B<prog> sets the error prefix, which
-defaults to the method name; undef or empty omits the prefix.  B<check>
-controls conversion of values; a name is always encoded
-as it is, or not at all.
+Returns the value of each environment variable I<name>, in the same
+order.  Each I<name> is a character string.  The method encodes it with
+the environment encoding (L</env>) to find the variable, and decodes
+the value with the same encoding.  A variable that is not set gives
+undef.  In scalar context, the method returns only the first value.
+
+The method dies if it cannot encode a I<name> or decode a value.  The
+message contains the I<name> and the L<Encode> error.  It always
+encodes a I<name> with L<Encode/FB_CROAK>.  The options are:
+
+=over
+
+=item B<prog> => I<prog>
+
+The program name that starts the error message.  It defaults to
+C<getenv>.  An undef or empty I<prog> omits the prefix.
+
+=item B<check> => I<check>
+
+The I<check> argument for L<Encode/decode>, which the method applies to
+values only.  It defaults to L<Encode/FB_CROAK>.  L<Encode/LEAVE_SRC>
+is always implied.
+
+=back
 
 =item I<cs>->B<setenv>( I<name> => I<value>, ...[, { I<option> => I<value>, ... }] )
 
-Sets the environment variables; a I<value> of undef unsets it.  Sets
-none of them if one cannot be encoded.  The options are those of
-L</getenv>.
+Sets each environment variable I<name> to the I<value>.  Both are
+character strings.  The method encodes them with the environment
+encoding (L</env>).  An undef I<value> removes the variable.
+
+The method dies if it cannot encode a I<name> or a I<value>, and then
+it changes no variable.  The message contains the I<name> and the
+L<Encode> error.  The options are the same as for L</getenv>, except
+that B<check> is the I<check> argument for L<Encode/encode> and applies
+to values only.  The method always encodes a I<name> with
+L<Encode/FB_CROAK>.  The default B<prog> is C<setenv>.
 
 =item I<cs>->B<unsetenv>( I<name>, ...[, { B<prog> => I<prog> }] )
 
-Unsets them.
+Removes each environment variable I<name>.  This is the same as
+calling L</setenv> with an undef value for each I<name>.  The method
+accepts only the B<prog> option, because it encodes no values.  The
+default B<prog> is C<unsetenv>.
 
 =cut
 
@@ -1001,16 +1034,57 @@ sub diag_name
 
 =item I<cs>->B<diag>( I<format>, I<arg>, ... )
 
-The I<format>, as L<perlfunc/sprintf> would have it, with each C<%q>
-replaced by the L</diag_name> of its I<arg>, each C<%s> by its I<arg>
-as it is (or nothing, if it is undef), C<%d>, C<%i>, C<%u>, C<%o>,
-C<%x> and C<%X> as in sprintf, each C<%m> by C<$!> (as it was when
-we were called; it takes no I<arg>), and each C<%%> by C<%>.  An
-I<arg> may be selected by position (C<%2$s %1$q>, for a translation that
-reorders them), and the others are taken in order, as
-sprintf takes them; and flags, widths and precisions are as sprintf
-specifies (C<%-10q>).  Dies on any other C<%>, or an I<arg> that is not
-there.
+Returns the I<format> with each conversion replaced by text for the
+next I<arg>.  The format follows L<perlfunc/sprintf>, with these
+conversions:
+
+=over
+
+=item C<%q>
+
+The L</diag_name> of the I<arg>.  The result is a quoted string such as
+C<`foo bar'>, or a Perl string with escapes if the I<arg> contains
+characters that do not show.  Use C<%q> for names of files, programs,
+and other values that an error message quotes.
+
+=item C<%#q>
+
+The same as C<%q>, except that an I<arg> made only of letters, digits,
+and the characters C<_.-\/> is not quoted (the B<soft> option of
+L</diag_name>).  With L</diag_mode> C<ascii>, only ASCII letters and
+digits count.
+
+=item C<%Q>, C<%#Q>
+
+The same as C<%q> and C<%#q>, except that the result is a Perl string
+in double quotes, and never C<`...'> (the B<perl> option of
+L</diag_name>).  With C<#>, an I<arg> that needs no quoting is still
+left as it is.
+
+=item C<%s>
+
+The I<arg> as it is, or an empty string if the I<arg> is undef.
+
+=item C<%d>, C<%i>, C<%u>, C<%o>, C<%x>, C<%X>
+
+The I<arg> formatted as L<perlfunc/sprintf> formats it.
+
+=item C<%m>
+
+The message for C<$!>, as it was when B<diag> was called.  This
+conversion takes no I<arg>.
+
+=item C<%%>
+
+A C<%> character.
+
+=back
+
+A conversion may name its I<arg> by position, as in C<%2$s %1$q>, so
+that a translation can reorder the arguments.  Conversions without a
+position take the next I<arg> in order, as in sprintf.  Flags, widths,
+and precisions work as in sprintf (C<%-10q>).  B<diag> dies on any
+other conversion, and on a conversion that has no I<arg>.
 
 C<$!> is formatted in the locale language, as Perl formats it in the
 scope of C<use locale> (from 5.22; before, always), and is decoded
@@ -1102,12 +1176,11 @@ sub tagmsg
 	"$mesg$/";
 }
 
-# $! of `errno' as a string, in the language of the locale, as perl
-# formats it in the scope of `use locale' (since 5.22; prior to this
-# the localized string is always returned), and
-#  XXX: i can't fix this.  wtf is this sentence saying
-# decoded from the locale's code set if perl has not (which it does
-# only from 5.22, and only if that is UTF-8)
+# The message for errno, in the language of the locale.  Perl 5.22 and
+# later localize it only under `use locale'; earlier Perls always do.
+# Perl 5.22 and later return a character string only if the locale uses
+# UTF-8.  In every other case the message is bytes in the locale's code
+# set, so we decode it here.
 sub _strerror
 {
 	local $!;

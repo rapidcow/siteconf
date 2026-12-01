@@ -518,7 +518,8 @@ sub def_recorder
 	sub {
 		# The empty name is the root of all names: it may be reset,
 		# but may not have a value.
-		$_[1] =~ /\A[\@!~]?=/ and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+		$_[1] =~ /\A[\@!~]?=/ and die _status 0,
+			$cs->tagmsg($prog => $cs->diag(__(
 			"%s: empty name."), "-$kind"));
 		push @{ $opt{defs} }, [ $kind, $_[1] ];
 		$opt{$kind}{$_[1]} = 1 unless $kind eq 'S';
@@ -544,8 +545,8 @@ GetOptions(
 			$opt{S_empty} = 1;
 		}
 	},
-	'D=s'      => def_recorder('D'),
-	'O=s'      => def_recorder('O'),
+	'D:s'      => def_recorder('D'),
+	'O:s'      => def_recorder('O'),
 	'F=s'      => \$opt{F},
 	'R=s'      => \$opt{R},
 	't=s'      => $opt{t},

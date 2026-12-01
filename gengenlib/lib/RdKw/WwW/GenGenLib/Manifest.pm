@@ -101,6 +101,7 @@ Errors use the format C<read_manifest: >I<file>C< line >I<n>C<: ...>.
 use Cwd qw( abs_path );
 use Encode ();
 use RdKw::WwW::GenGenLib qw( subs_deps );
+use RdKw::WwW::GenGenLib::Misc qw( _getkwds _getprog _decode_string _words );
 
 use RdKw::I18N::CodeSets::Functions qw( diag to_fs tagmsg );
 # Use the same gettext domain as our parent GenGenLib.pm.
@@ -146,11 +147,11 @@ sub _where { _blame($_[0]{input}, $_[0]{line}); }
 
 sub read
 {
-	my $kwds = RdKw::WwW::GenGenLib::_getkwds(\@_);
+	my $kwds = _getkwds(\@_);
 	# Usually read_manifest delegates to us;
 	# so we are them.
 	my ($class, $D, $file) = @_;
-	my $prog = RdKw::WwW::GenGenLib::_getprog($kwds, 'read_manifest');
+	my $prog = _getprog($kwds, 'read_manifest');
 	my $name = ref $file ? 'MANIFEST' : $file;
 	# What is read so far: the goals, and the last MAKE (an INCLUDE
 	# shares both); how many lines; and the files that are open.
@@ -223,7 +224,7 @@ sub _read_line
 	if ($text =~ /\$\{"/) {
 		# String literals may be present:  upgrade
 		# to the same stateful lexer read_deps uses.
-		($kw, @arg) = RdKw::WwW::GenGenLib::_words($text, blank => $SP, hash => 1);
+		($kw, @arg) = _words($text, blank => $SP, hash => 1);
 	} else {
 		$text =~ s/(?:^|[$SP])#.*//so;
 		($kw, @arg) = $text =~ /([^$SP]+)/go;
@@ -251,7 +252,7 @@ sub _read_line
 		# A string literal is the only escape allowed in a goal name.
 		# Its decoded characters must form a valid goal name.
 		(my $name = $arg[0]) =~ s{($STRING)}{
-			my $d = RdKw::WwW::GenGenLib::_decode_string(substr $1, 3, -2);
+			my $d = _decode_string(substr $1, 3, -2);
 			defined $d ? $d : $1 }ge;
 		$name =~ /$GOAL/
 			or die _status 0, tagmsg($prog => diag(__("%s: bad goal name %q"),

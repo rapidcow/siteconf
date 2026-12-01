@@ -129,7 +129,10 @@ pot :
 		$(SITECONF)/share/presets/*.render \
 		$(GENLIB)/lib/RdKw/WwW/GenLib.pm \
 		$(GENGENLIB)/lib/RdKw/WwW/GenGenLib.pm \
+		$(GENGENLIB)/lib/RdKw/WwW/GenGenLib/Core.pm \
+		$(GENGENLIB)/lib/RdKw/WwW/GenGenLib/Deps.pm \
 		$(GENGENLIB)/lib/RdKw/WwW/GenGenLib/Manifest.pm \
+		$(GENGENLIB)/lib/RdKw/WwW/GenGenLib/Misc.pm \
 		$(PROVIDER)/lib/RdKw/WwW/GenGenLib/Template/Provider.pm
 
 update-po : pot

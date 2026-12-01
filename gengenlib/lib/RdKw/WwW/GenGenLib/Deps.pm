@@ -1,0 +1,575 @@
+package RdKw::WwW::GenGenLib::Deps;
+
+use 5.008;
+use strict;
+use warnings;
+
+use RdKw::WwW::GenGenLib ();
+our $VERSION = $RdKw::WwW::GenGenLib::VERSION;
+
+=head1 NAME
+
+WwW::GenGenLib::Deps - dependency specifications and headers
+
+=head1 DESCRIPTION
+
+L<RdKw::WwW::GenGenLib> exports and documents these functions.
+
+=over
+
+=item B<read_deps>
+
+See L<RdKw::WwW::GenGenLib/read_deps>.
+
+=item B<enroot>
+
+See L<RdKw::WwW::GenGenLib/enroot>.
+
+=item B<uproot>
+
+See L<RdKw::WwW::GenGenLib/uproot>.
+
+=item B<norm_deps>
+
+See L<RdKw::WwW::GenGenLib/norm_deps>.
+
+=item B<norm_dep>
+
+See L<RdKw::WwW::GenGenLib/norm_dep>.
+
+=item B<subs_deps>
+
+See L<RdKw::WwW::GenGenLib/subs_deps>.
+
+=item B<subs_dep>
+
+See L<RdKw::WwW::GenGenLib/subs_dep>.
+
+=item B<escape_deps>
+
+See L<RdKw::WwW::GenGenLib/escape_deps>.
+
+=item B<escape_dep>
+
+See L<RdKw::WwW::GenGenLib/escape_dep>.
+
+=item B<split_dep>
+
+See L<RdKw::WwW::GenGenLib/split_dep>.
+
+=item B<walk_deps>
+
+See L<RdKw::WwW::GenGenLib/walk_deps>.
+
+=item B<follow_ok>
+
+See L<RdKw::WwW::GenGenLib/follow_ok>.
+
+=back
+
+=cut
+
+use Encode ();
+use IO::Handle ();
+use RdKw::WwW::GenGenLib::Misc qw( _status _getkwds _getprog _decode_string _words );
+
+# I18N
+use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_fs );
+# Use the same gettext domain as GenGenLib.pm.
+use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
+
+# A header line, as read_deps sees it: a comment, then a field
+# name and a colon.  What other tools put in their headers looks like
+# this too, and should, so that the one does not end the other's.
+my $header_field = qr{
+	\A
+	(?:
+	# BASIC and MS-DOS batch script REM...
+	[ \t]*			# leading whitespace only
+	(?: [0-9]+ [ \t]+ )?	# optional BASIC line number + mandatory space
+	(?:
+	\@? (?i:rem)		# REM (optional @ for batch)
+	| '			# GW-BASIC
+	) |
+	# Other non-punct comment labels.
+	[ \t]*
+	(?:
+	| NB\.			# J
+	| BTW			# LOLCODE
+	) |
+	# ... everybody else.
+	[\t !-/:-\@\[-`\{-~]*?	# Only blanks and ASCII punctuation
+				# come before the comment, as in `[%- #'.
+				# Code does not, so `x = 1  # NEED: ...'
+				# is not a header line.  The \{ keeps the
+				# qr{} balanced.
+				#
+				# The first comment that works is the one,
+				# so we're not chasing the comments after
+				# this comment.
+	(?:
+		\#		# UNIX sh, scripting languages
+	|	;		# BIND zone, DOS-INI, Lisp, ledger
+	|	\*		# C89/ANSI/K&R /* ... */
+	|	//		# C++, Java, C99 line-comment
+	|	--		# lua, SQL (also covers SGML!)
+	|	"		# pre-Vim9 Vimscript (and roff .\")
+	|	'		# BASIC; and Spin (documentation comments)
+	|	%		# TeX, lilypond
+	|	::		# DOS batch, the empty label?
+				# This one is powerful beyond DOS,
+		# actually, since you can end with the same sequence at the
+		# end; so this gives you symmetry on even the esoteric block
+		# comments not listed here!  e.g.:
+		#
+		#    {-:: HAVE: file.hs  ::-}     Haskell
+		#    #=:: HAVE: file.jl  ::=#     Julia
+		#    #|:: HAVE: file.scm ::|#     Scheme
+		#
+		# (Of course, you could also just use the line comment
+		# syntax in those respective languages. ;)
+	|	!		# Fortran 90 (no fixed-form C, sorry :c)
+	|	\@		# 32-bit ARM assembly
+	|	\+		# D (via /+ ... +/)
+	|	\\		# Forth
+	|	dnl		# m4 (dnl = ``delete to new line'')
+	|	\.\.		# ReStructured Text
+	|	NB[.]		# J
+	|	\x{235D}	# APL (U+235D)
+	))
+	[\t ]+			# Blanks are necessary both due to my
+				# subjective aesthetics and preventing
+				# false positives (e.g. a quoted string or
+				# part of a word, in the case of REMember.)
+	(?: (?:I|ME) [ \t+] )?	# Optional English first-person pronouns.
+	([A-Za-z._-]+)		# The field: any name, in any case (ours
+				# are HAVE, PATH, NEED, WANT, JUST and
+				# JUST-NEED/WANT, and only so)
+	[\t ]* :		# ... mandatory starting with ":"
+	(?=			# with exceptions for:
+	$			#   * EOL termination;
+	| :			#   * Explicit self-termination (e.g. `WANT::');
+	| [\t ]			# ... require mandatory space forecast
+	)			# the start of this dependency list.
+}x;
+
+sub read_deps
+{
+	local ($_, $.);
+	my ($file, %opt) = @_;
+	my $missing_ok = $opt{forgive_missing};
+	my $prog = _getprog(\%opt, 'read_deps');
+	my $onit = 0;
+	my $nosy = defined $opt{sniff} ? $opt{sniff} : 31;
+	my %I = ();
+	my $L = $opt{lines} || {};
+	%$L = ();
+
+	# An unencodable path is an error, even when missing files are allowed.
+	open (my $fh, '<', to_fs($file, { prog => $prog })) or ($missing_ok
+		? return ()
+		: die tagmsg($prog => diag(__("cannot open file %q: %m"), $file)));
+
+	while (<$fh>) {
+		# Not UTF-8 is not text, and so has no header: give up on the
+		# spot, and quietly (the :encoding layer would warn per line).
+		# A line break is never inside a character, so this is safe.
+		eval { $_ = Encode::decode('UTF-8', $_, Encode::FB_CROAK()); 1; }
+			or last;
+		# (a CR of a CRLF is not part of the last name)
+		s/\r?\n\z//;
+		if (/$header_field/gc) {
+			my $type = $1;
+			# What is not ours (USE:, vim:, NEED-ONLY: for now,
+			# and HAVE in any other case) is skipped: it does not
+			# end the header, nor does it begin one.
+			unless ($type =~ /\A(?:HAVE|PATH|WANT|NEED|JUST|JUST-WANT|JUST-NEED)\z/) {
+				last if !$onit && ($nosy && $. > $nosy);
+				next;
+			}
+			# Names are split at blanks (space and tab), and only
+			# at blanks: anything else is part of a name, but for
+			# a colon, which ends them (as it does a vim modeline),
+			# so that what closes a comment is not one.
+			my @list = /\$\{"/
+				? _words(substr($_, pos), blank => '\t ', colon => 1)
+				: /\G[\t ]*([^\t :]+)/gc;
+			$onit = 1;
+			next unless @list;
+			# JUST is short for JUST-NEED, as it is in Makefile.in.
+			$type = 'JUST-NEED' if $type eq 'JUST';
+
+			if ($type eq 'PATH') {
+				die _status 0, tagmsg($prog => diag(__(
+					"%#q line %d: more than one PATH"), $file, $.))
+					if @list > 1 or exists $I{$type};
+				$I{PATH} = $list[0];
+				$L->{PATH} = $.;
+			} elsif ($type eq 'HAVE') {
+				die _status 0, tagmsg($prog => diag(__(
+					# HEY!  Keep the second-person pronoun.
+					# It's mildly sarcastic (with that period
+					# at the end) -- imagine a "wtf" stare as
+					# in... "you HAVE too many.  The hell are
+					# you tryin' to be, the whole universe?"
+					# Like that.
+					"%#q line %d: You HAVE too many."), $file, $.))
+					if @list > 1 or exists $I{$type};
+				$I{HAVE} = $list[0];
+				$L->{HAVE} = $.;
+			} else {
+				push @{$I{$type}}, @list;
+				push @{$L->{$type}}, ($.) x @list;
+			}
+			next;
+		}
+		# Not a header line: that is the end of it,
+		# or we never found one, and it is a long
+		# way down to look for one.
+		last if $onit || ($nosy && $. > $nosy);
+	}
+
+	if ($fh->error()) {
+		die tagmsg($prog => diag(__("cannot read file %q: %m"), $file));
+	}
+
+	close $fh;
+	%I;
+}
+
+sub enroot
+{
+	my ($path, @path) = @_;
+	@path or @path = ("");
+	foreach my $comp (@path) {
+		if ($path eq '' || $path eq '.') {
+			unless ($comp =~ /\A\//) {
+				$path = $comp;
+				next;
+			}
+			$path = '.';
+		}
+		$path =~ s/\/\z//;
+		$path .= '/' . $comp;
+	}
+	return $path;
+}
+
+sub uproot
+{
+	my ($base, $path) = @_;
+	if ($base eq '' || $base eq '.') {
+		return $path unless $path =~ /\A\//;
+		return;
+	}
+	$base =~ s/\/\z//;
+	# The lone root slash "/" may be mistaken for a
+	# courteous trailing slash, but it's really not.
+	if ($base eq '' && $path !~ /\A\//) {
+		return;
+	}
+	return "" if ($path eq $base);
+	if ($path =~ s/\A\Q$base\E\///) {
+		return $path;
+	}
+	return;
+}
+
+# The code point that `U+hex' is, if it is one
+#
+# (We can accept leading zeros provided that
+# they don't overflow a 32-bit int.)
+sub _code_point
+{
+	my ($name) = @_;
+	# 8 hex digits caps this at 0xFFFFFFFF, i.e. it always
+	# fits in an unsigned 32-bit int; Unicode validity is
+	# not our concern here, so nothing above this is checked.
+	return unless $name =~ /\A[Uu]\+0*([0-9A-Fa-f]{1,8})\z/;
+	hex $1;
+}
+
+sub norm_deps
+{
+	my $kwds = _getkwds(\@_);
+	my $prog = _getprog($kwds, 'norm_deps');
+	my $keep = $kwds->{pass_thru};
+	my (@ret);
+	foreach (@_) {
+		my $out = '';
+		pos($_) = 0;
+		for (;;) {
+			if (/\G([^\$]+)/gc) {
+				$out .= $1;
+			} elsif (/\G\$\{([Uu]\+[^}]*)\}/gc) {
+				# Unicode character, not a variable.
+				# (I never liked variables with + anyways. >:P)
+				my $name = $1;
+				my $n = _code_point($name);
+				if (defined $n) {
+					$out .= sprintf '${U+%04X}', $n;
+				} else {
+					$kwds->{strict} and die _status 0, tagmsg($prog => diag(__(
+						"cannot normalize %q: %s"),
+						$_, diag(__('bad rune: %s'), "\${$name}")));
+					$out .= ($keep ? '$' : '${$}') . "{$name}";
+				}
+			} elsif (/\G\$\{("(?:[^"\\]|\\.)*")\}/gc) {
+				# string literal
+				my $str = $1;
+				my $s = _decode_string(substr $str, 1, -1);
+				if (defined $s) {
+					# Typically these guys are good citizens
+					# with occasional dangerous characters,
+					# so give them a second chance and only
+					# re-escape the specials and wide chars.
+					$out .= escape_deps($s);
+				} else {
+					$kwds->{strict} and die _status 0, tagmsg($prog => diag(__(
+						"cannot normalize %q: %s"), $_, $@));
+					$out .= ($keep ? '$' : '${$}') . "{$str}";
+				}
+			} elsif (/\G\$\{"/gc) {
+				# Runaway string literal?
+				$kwds->{strict} and die _status 0, tagmsg($prog => diag(__(
+					"cannot normalize %q: bad string after \${"), $_));
+				$out .= ($keep ? '$' : '${$}') . '{"';
+			} elsif (/\G\$\{([^}]+)\}/gc) {
+				$out .= "\${$1}";
+			} elsif (/\G\$([\w\$])/gc) {
+				# includes "$$"
+				$out .= "\${$1}";
+			} elsif (/\G\$/gc) {
+				# Anything else is not a variable we recognize.
+				if ($kwds->{strict}) {
+					die _status 0, tagmsg($prog => diag(__(
+						"cannot normalize %q: trailing \$"), $_))
+						if /\G\z/gc;
+					die _status 0, tagmsg($prog => diag(__(
+						"cannot normalize %q: unterminated or empty \${"), $_))
+						if /\G\{/gc;
+					die _status 0, tagmsg($prog => diag(__("stray \$ in %q"), $_));
+				}
+				$out .= ($keep ? '$' : '${$}');
+			} else {
+				last;
+			}
+		}
+		my $path = uproot('${A}', $out);
+		$out = $path if defined $path;
+		return $out unless wantarray;
+		push @ret, $out;
+	}
+	@ret;
+}
+
+sub norm_dep
+{
+	my ($spec, %kwds) = @_;
+	scalar norm_deps($spec, \%kwds);
+}
+
+sub _bad_subs
+{
+	my ($prog) = @_;
+	sub {
+		# HEY!  A substitution is ``bad'' if its variable is undefined,
+		# or if only escapes are allowed and it references a variable.
+		die _status 0, tagmsg($prog, diag(__("bad substitution: %s"), "\${$_[0]}"));
+	};
+}
+
+sub subs_deps
+{
+	my $kwds = _getkwds(\@_);
+	my $prog = _getprog($kwds, 'subs_deps');
+	my $D = shift;
+	# pass_thru is not for us :)  Unpaired $s
+	# will round-trip when we substitute them.
+	if ($kwds->{pass_thru}) {
+		$kwds = { %$kwds };
+		delete $kwds->{pass_thru};
+	}
+	my $fb;
+	if (defined $kwds->{on_missing}) {
+		$kwds = { %$kwds };
+		my $missing = delete $kwds->{on_missing};
+		if (ref($missing) eq 'CODE') {
+			$fb = $missing;
+		} elsif ($missing eq 'croak') {
+			$fb = _bad_subs($prog);
+		} else {
+			# $missing could be "vanish"
+			# but i don't really care.
+		}
+	}
+	my @ret;
+	foreach my $spec (norm_deps(@_, $kwds)) {
+		my $out = '';
+		# Whether we are at the start of a path segment
+		my $seg = 1;
+		# Normalized: every "$" that is left is followed by "{name}"
+SSS:		while ($spec =~ /\G([^\$]*)\$\{([^}]+)\}/gc) {
+			my $name = $2;
+			if (length $1) {
+				$out .= $1;
+				$seg = ($1 =~ /\/\z/);
+			}
+			if ($name eq '$') {
+				# "$$" escapes "$"
+				$out .= $name;
+				$seg = 0;
+				next SSS;
+			}
+			if ($name =~ /\AU\+([0-9A-F]+)\z/) {
+				# a character (normalized: it is a code point)
+				my $c = chr hex $1;
+				$out .= $c;
+				$seg = $c eq '/';
+				next SSS;
+			}
+			my $value = $D ? $D->{$name} : undef;
+			# Undefined = empty to us.
+			unless (defined $value) {
+				$value = $fb ? $fb->($name) : '';
+			}
+			if ($seg && $spec =~ /\G\//gc) {
+				# Perform naive directory concatenation.
+				# The unary version of enroot(ROOT)
+				# vanishes on current directories and
+				# appends a trailing slash otherwise.
+				$out .= enroot($value);
+				next SSS;
+			}
+			# Anything else is just text
+			$out .= $value;
+			$seg = 0;
+		}
+		$out .= substr($spec, pos($spec) || 0);
+		return $out unless wantarray;
+		push @ret, $out;
+	}
+	@ret;
+}
+
+sub subs_dep
+{
+	my ($D, $spec, %opt) = @_;
+	scalar subs_deps($D, $spec, \%opt);
+}
+
+# What is left as it is: what a file name is made of, and nothing
+# that means anything to a shell, make or a header line
+my $ESCAPE = qr/[^A-Za-z0-9\/._+\@-]/;
+
+sub _escape_char
+{
+	my ($c, $opt) = @_;
+	return '${$}' if $c eq '$';
+	return $c if $opt->{unicode} && ord($c) > 0x7E
+		&& $c !~ /[\p{Cc}\p{Cs}\x{2028}\x{2029}]/
+		&& ($opt->{unicode_space} || $c !~ /\p{Space}/);
+	sprintf '${U+%04X}', ord $c;
+}
+
+sub escape_deps
+{
+	my $opt = ref($_[-1]) eq 'HASH' ? pop : {};
+	my @s = @_;
+	s/($ESCAPE)/_escape_char($1, $opt)/ge for @s;
+	wantarray ? @s : $s[0];
+}
+
+sub escape_dep
+{
+	my ($s, %opt) = @_;
+	scalar escape_deps($s, \%opt);
+}
+
+sub split_dep
+{
+	my $spec = norm_deps($_[0]);
+#	pos($spec) = 0;
+	my $root = '';
+	# (an escaped $, ${$}, is no variable, and so no root; nor
+	# is any other character, ${U+...})
+	while ($spec =~ /\G(\$\{(?!\$\}|U\+)[^}]+\})(\/|\z)/gc) {
+		$root .= '/' if length($root);
+		$root .= $1;
+	}
+	my $rest = substr($spec, pos($spec) || 0);
+	($root, $rest);
+}
+
+sub follow_ok
+{
+	my ($D, $spec) = @_;
+	my ($root, $path) = split_dep($spec);
+	# Build dependents are terminal
+	return if $root =~ /\A\$\{B\}(?:\/|\z)/;
+	my $name = subs_deps($D, $path);
+	# Nor does a path that has left the root lead anywhere safe,
+	# however it got there: not just "/etc" but also ${a}//etc
+	return if $name =~ m{\A/};
+	# Directory traversal is bad: this part we must
+	# also expand fully ahead of time, since it may be
+	# concatenated from seemingly innocent components
+	# For example, ${A}${A} may expand to ".." when ${A} is ".".
+	return if $name =~ /(?:\A|\/)\.\.(?:\/|\z)/;
+	1;
+}
+
+sub walk_deps
+{
+	my $kwds = _getkwds(\@_);
+	my $D = shift;
+	my $G = $kwds->{graph} || {};
+	my $ok = $kwds->{follow} || \&follow_ok;
+	# Put NEEDs before WANTs.  (The fields are
+	# listed in reverse since @todo is a FIFO.)
+	#
+	# And non-JUST before JUST, since they are
+	# typically non-derivative / binary assets.
+	my @fields = reverse qw( NEED JUST-NEED ),
+		($kwds->{essential} ? () : qw( WANT JUST-WANT ));
+
+	# Everything is kept in normalized form, so that $a/x and ${a}/x
+	# are one and the same node, regardless of the path used in a header.
+	# A spec is listed (in @pool) once, but it is expanded (read, and
+	# its own deps followed) the first time it is met as anything but
+	# a JUST: it may be met as one first, and as a NEED later.
+	my (@pool, %pool, %expanded, %inner);
+	my @todo = map { [ $_, 0 ] } reverse norm_deps(@_);
+
+	while (@todo) {
+		my ($spec, $term) = @{ pop @todo };
+		push @pool, $spec unless $pool{$spec}++;
+		next if $term or $expanded{$spec}++;
+		my $Imap = do {
+			if (exists $G->{$spec}) {
+				$G->{$spec};
+			} elsif ($ok->($D, $spec)) {
+				# Only a regular file has a header to read: a directory
+				# opens fine but cannot be read, and a FIFO would hang
+				my $file = subs_deps($D, $spec);
+				$G->{$spec} = -f to_fs($file, { prog => _getprog($kwds, 'walk_deps') })
+					? { read_deps($file, forgive_missing => 1, prog => _getprog($kwds, 'read_deps')) }
+					: {};
+			} else {
+				$G->{$spec} = undef;
+			}
+		};
+		if (defined $Imap) {
+			for my $field (@fields) {
+				my @dep = norm_deps(@{ $Imap->{$field} || [] }) or next;
+				$inner{$spec} = 1;
+				my $just = ($field =~ /\AJUST-/);
+				push @todo, map { [ $_, $just ] } reverse @dep;
+			}
+		}
+	}
+
+	$kwds->{terminal} ? grep({ !$inner{$_}; } @pool) : @pool;
+}
+
+1;

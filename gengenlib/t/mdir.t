@@ -44,12 +44,12 @@ write_mdir($dir, $mkf, { 'www/child' => 'child' }, { www => 'leaf' }, { '' => 1 
 is(content("$dir/www/child"), "child\n", 'leaf becomes directory');
 
 # Interrupt after a sidecar has actually been published, twice.
-my $write = \&RdKw::WwW::GenGenLib::write_file;
+my $write = \&RdKw::WwW::GenGenLib::Core::write_file;
 foreach my $key (qw( first second )) {
 	my $success;
 	{
 		no warnings 'redefine';
-		local *RdKw::WwW::GenGenLib::write_file = sub {
+		local *RdKw::WwW::GenGenLib::Core::write_file = sub {
 			my $result = $write->(@_);
 			die "interrupted\n" if $_[0] eq "$dir/$key";
 			$result;

@@ -4,6 +4,10 @@ use 5.008;
 use strict;
 use warnings;
 
+use version;
+our $VERSION = '0.01_00';
+$VERSION = version->parse( $VERSION );
+
 # Core.pm and Deps.pm import from this module while GenGenLib.pm loads
 # them.  The exports are set at compile time, so that the imports also
 # work when this module is loaded first and loads GenGenLib.pm below.
@@ -13,9 +17,6 @@ BEGIN {
 	@ISA = qw( Exporter );
 	@EXPORT_OK = qw( _status _getkwds _getprog _decode_string _words );
 }
-
-use RdKw::WwW::GenGenLib ();
-our $VERSION = $RdKw::WwW::GenGenLib::VERSION;
 
 =head1 NAME
 

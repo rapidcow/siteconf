@@ -35,12 +35,6 @@ use version;
 our $VERSION = '0.03_00';
 $VERSION = version->parse( $VERSION );
 
-# When inheriting version of another package:
-# (ONLY do this in the same dist.)
-use Parent ();
-our $VERSION = $Parent::VERSION;
-our @ISA = qw( Parent );
-
 # Inheritance (e.g., Exporter)
 use Exporter ();
 our @ISA = qw( Exporter );

@@ -89,12 +89,12 @@ Like L</__n>, but for I<msgid> in the context I<msgctxt>.
 
 =item B<N__>( I<msgid> )
 
-I<msgid>, as it is, but marked for B<xgettext>(1) (C<-kN__>) to know of,
+I<msgid>, as it is, but marked for L<xgettext(1)> (C<-kN__>) to know of,
 for a message that will be translated later by L</__>.
 
 =back
 
-The keywords for B<xgettext>(1) are
+The keywords for L<xgettext(1)> are
 C<-k__ -k__n:1,2 -k__p:1c,2 -k__np:1c,2,3 -kN__>.
 
 =cut

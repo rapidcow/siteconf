@@ -334,7 +334,7 @@ foreach (qw( b c )) {
 $D{e} =~ m!/! and die status 0, $cs->tagmsg(E => $cs->diag(__(
 	'${%s} may not contain a slash.'), 'e'));
 
-# Whether two maps (as read_make reads them) are the same
+# Are these maps (as read by read_make) the same?
 sub same_map
 {
 	my ($x, $y) = @_;
@@ -349,11 +349,11 @@ sub same_map
 
 -d 'MY' or mkdir 'MY' or die $cs->tagmsg(E => $cs->diag(__(
 	"cannot mkdir %q: %m"), 'MY'));
-foreach my $f (
+foreach (
 	[ config => 'var', \%D, \%oD, \%Dk, \%DK ],
 	[ option => 'opt', \%O, \%oO, \%Ok, \%OK ],
 ) {
-	my ($name, $dir, $H, $oH, $Hk, $HK) = @$f;
+	my ($name, $dir, $H, $oH, $Hk, $HK) = @$_;
 	my $mf = "MY/$name.mk";
 	my $what = !-f $mf ? 2 : same_map($oH, $H) ? 0 : 1;
 	write_mdir("MY/$dir", $mf, $H, $oH, $Hk, $HK, prog => $prog,

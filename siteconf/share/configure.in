@@ -166,7 +166,7 @@ our @VARHELP = (
 our @OPTHELP = (
 @OPTHELP@);
 our @FLAGHELP = (
-	[ '-C', N__("Code sets overrides (see I18N::CodeSets)") ],
+	[ '-C', N__("Code set overrides (see I18N::CodeSets)") ],
 	[ '-h', N__('This help message'), undef, '--help, -?' ],
 	[ '--reset', N__('Clear all configuration at this point') ],
 	[ '-q', N__('Disable tips'), undef, '--quiet' ],
@@ -210,7 +210,7 @@ my $usage = do {
 	# My screen isn't that wide; make it wider if yours is...
 	my $w = 11;
 	$cs->diag(__("usage: %s"), $cs->diag("%#q %s", $prog =>
-	'[-C codeset ...] [-Dvar=val ...] [-Ovar=val ...] [--reset] [-hq]'))
+	'[-C spec ...] [-Dvar=val ...] [-Ovar=val ...] [--reset] [-hq]'))
 	. "\n\n" . __("The following variables may be defined:") . "\n\n"
 	. section($w, @VARHELP)
 	. (@OPTHELP ? "\n" . __("Options with defaults:") . "\n\n" . section($w, @OPTHELP) : '')

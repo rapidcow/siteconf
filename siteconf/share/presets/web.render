@@ -17,14 +17,11 @@
 #       cd -- ${A:Q} && ${^X:Q} @PATH_Q@ -B ${B:Q} -- \
 #          ${a:Q}/${.IMPSRC:Q} ${B:Q}/${b:Q}/${.TARGET:Q}
 #
-# (Multiple files are okay!)
+# (Multiple files are okay!)  Without the last argument,
+# the page is written to the standard output.
 #
-# GenLib is used solely for implementing [% locate(PATH) %]
-# (and, since GenLib 0.0300, for writing the location as a
-# URI path with file2uri).  If you prefer not to use it,
-# simply remove the module import line and exclude it from
-# %v (and set location to $target).  The script works fine
-# without it. ;)
+# GenLib implements [% locate(SPEC) %], and converts between
+# file names and URI paths ([% path(FILE) %], [% file(PATH) %]).
 #
 # More information about Template Toolkit here:
 # https://template-toolkit.org/
@@ -35,15 +32,21 @@ use strict;
 use warnings;
 
 use Encode ();
+use File::Spec ();
 use RdKw::I18N::CodeSets ();
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 use Getopt::Long qw( GetOptions );
-use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_state
-	norm_deps subs_deps uproot );
-@USE_GENLIB@
+use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
+	subs_deps uproot check_have escape_dep fancify_vars );
+use RdKw::WwW::GenLib 0.03_00 qw( parse_base locate file2uri uri2file );
 use Template;
-@USE_TT_EXC@@USE_PROVIDER@
+@USE_PROVIDER@
+# The definitions and options this renderer reads, and so what
+# templates see as D and O.  Add the names that your templates use.
+my @VARS = qw( A a B b c );
+my @OPTS = qw( www/site_url www/base_url );
+
 my $cs = RdKw::I18N::CodeSets->locale;
 # Command-line arguments are decoded via the
 # argv codeset, though this may be altered by
@@ -59,79 +62,134 @@ my $prog = $cs->un_argv($0, { check => Encode::FB_PERLQQ(), prog => $0 });
 
 sub status { $! = 0; $? = shift; @_; }
 
+# -v name=value sets a template variable.  Its parts are joined by `.'
+# on the command line, as in -v slug.cat=x, and by `/' here.
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
 my $B = '.';
+my %vopt;
 GetOptions(
 	'B=s' => \$B,
+	'v=s%' => sub { (my $k = $_[1]) =~ tr|.|/|; $vopt{$k} = $_[2]; },
 	# Reject misplaced -C arguments
 	'C:s' => sub { die status 0, $cs->tagmsg($prog => __("too late to -C now.")); },
 )
 # The usage may be altered, so we only translate the "usage:" part.
 	or die status 0, $cs->diag(__("usage: %s"), $cs->diag("%#q %s\n",
-		$prog => '[-B dir] apath bpath'));
-# HEY!  The usage is `./render apath bpath', which is two arguments.
-@ARGV == 2 or die status 0, $cs->tagmsg($prog => __("need exactly two arguments"));
+		$prog => '[-B dir] [-v name=value ...] apath [bpath]'));
+# HEY!  The usage is `./render apath [bpath]', which is one or two arguments.
+@ARGV == 1 || @ARGV == 2
+	or die status 0, $cs->tagmsg($prog => __("need one or two arguments"));
 my ($apath, $bpath) = @ARGV;
+
+# path and file may be set; the other built-in names may not be, nor
+# may any name under a built-in one.
+foreach my $k (sort keys %vopt) {
+	next if $k eq 'path' || $k eq 'file';
+	my ($top) = split m!/!, $k;
+	$top =~ /\A(?:path|file|setpath|setfile|locate|escape|D|O)\z/
+		and die status 0, $cs->tagmsg($prog => $cs->diag(__(
+		# HEY!  %s is the option, as -v name, and %q a built-in variable.
+		"%s should not name the built-in variable %q"),
+		do { (my $n = $k) =~ tr|/|.|; "-v $n"; }, $top));
+}
+my %vpath = map { exists $vopt{$_} ? ($_ => delete $vopt{$_}) : () } qw( path file );
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %S = load_state($B);
-my ($D, $O) = @S{qw( config option )};
+my %D = load_vars($B, pick => \@VARS, prog => $prog);
+my %O = load_opts($B, pick => \@OPTS, optional => 1, nullable => 1, prog => $prog);
+eval { parse_base($O{'www/site_url'}, $O{'www/base_url'}, prog => $prog); 1; }
+	or die status 0, $cs->tagmsg(E => $@);
 
 #
-# Locate the page from its HAVE declaration.  Accept either a symbolic
-# ${a} prefix or the configured source directory.
+# The source must HAVE itself.  Its GIVE (a file name) and PAVE (a URI
+# path) may name the page; their escapes are characters, and any
+# variable is an error.
 #
-my %I = read_deps($apath);
-defined $I{HAVE} or die status 0, $cs->tagmsg(E => $cs->diag(__(
-	"%q: HAVE declaration not found"), $apath));
-# relapath doesn't do well with the leading slash,
-# though people may have a habit of including it...
-(my $target = do {
-	my ($name, $norm, $real);
-	# Try symbolic prefix
-	if (defined ($name = uproot('${a}',
-		$norm = norm_deps($I{HAVE}))))
-		{ subs_deps($D, $name); }
-	# Try literal prefix
-	elsif (defined ($name = uproot($D->{a},
-		$real = subs_deps($D, $norm))))
-		{ $name; }
-	else
-	{
-		die status 0, $cs->tagmsg(E => $real ne $I{HAVE}
-		# HEY!  The first %q is the symbolic form,
-		# and (aka %q) is expanded form.
-		? $cs->diag(__('%#q: Your HAVE %q (aka %q) is not under ${a} (aka %q)'),
-			$apath, $I{HAVE}, $real, $D->{a})
-		: $cs->diag(__('%#q: Your HAVE %q is not under ${a} (aka %q)'),
-			$apath, $I{HAVE}, $D->{a}));
+my %I = read_deps($apath, prog => $prog);
+check_have(\%D, $apath, $I{HAVE}, prog => $prog);
+my %head;
+foreach (qw( GIVE PAVE )) {
+	defined $I{$_} or next;
+	$head{$_} = subs_deps({}, $I{$_}, { on_missing => 'croak',
+		prog => $cs->diag('%#q: %s', $apath, $_) });
+}
+
+# The file of the page, as the source is under ${a}, ${B}/${b} or
+# ${B}/${c}.  There may be none.
+my $inferred;
+{
+	my $real = File::Spec->canonpath($apath);
+	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
+		my $rel = uproot(File::Spec->canonpath($root), $real);
+		if (defined $rel && length $rel) {
+			$inferred = $rel;
+			last;
+		}
 	}
-}) =~ s/\A\/+//;
-@LOCATION@
+}
+
+# The page's file name, and its URI path, which every path that
+# locate returns is relative to.
+my $file = defined $vpath{file} ? $vpath{file}
+	: defined $head{GIVE} ? $head{GIVE}
+	: $inferred;
+my $path = defined $vpath{path} ? $vpath{path}
+	: defined $vpath{file} ? file2uri($vpath{file}, prog => $prog)
+	: defined $head{PAVE} ? $head{PAVE}
+	: defined $head{GIVE} ? file2uri($head{GIVE}, prog => $prog)
+	: defined $inferred ? file2uri($inferred, prog => $prog)
+	: die status 0, $cs->tagmsg(E => $cs->diag(__(
+		# HEY!  Leave the ${...}s, -v, GIVE and PAVE alone.
+		'%#q should be under ${a}, ${B}/${b} or ${B}/${c}, '
+		. "or have a GIVE or PAVE, or be given -v path or -v file."),
+		$apath));
+$path =~ s/\A\/+//;
+
 #
 # Define Template variables (see also Template::Stash
 # if you want access to these from a plugin/filter).
 #
 my %v = (
-	D => $D,
-	O => $O,
-@V_LOCATE@);
+	%{ fancify_vars(%vopt, { prog => $prog }) },
+	D => fancify_vars(%D, { prog => $prog }),
+	O => fancify_vars(%O, { prog => $prog }),
+	path => sub { @_ ? file2uri($_[0], prog => $prog) : $path; },
+	file => sub { @_ ? uri2file($_[0], prog => $prog) : $file; },
+	setpath => sub { $path = $_[0]; ''; },
+	setfile => sub { $file = $_[0]; ''; },
+	locate => sub { locate($O{'www/site_url'}, $O{'www/base_url'}, $path, @_); },
+	# Options come as a list or, from a template, as a hash.
+	escape => sub {
+		my ($s, @opt) = @_;
+		@opt = %{ $opt[0] } if @opt == 1 && ref $opt[0] eq 'HASH';
+		escape_dep($s, @opt);
+	},
+);
 
 #
 # Specify UTF-8 on both ends of Template Toolkit's I/O:
 #
 #   * ENCODING for $apath (input), as well as any fetched
 #     files via INCLUDE / INSERT / PROCESS / WRAPPER.
-#   * binmode for $bpath (output).
+#   * binmode for $bpath (output), or the standard output.
 #
 # By nature of UTF-8, files should be able to round-trip
 # as opaque octets... but it's nice to have text decoded
 # when you need to do cool stuff with it. ;D
 #
 @TT_NEW@
-$tt->process(@APATH_FS@, \%v, $cs->to_fs($bpath, { prog => 'E' }),
-	{ binmode => ':encoding(UTF-8)' })
+my @out;
+if (defined $bpath) {
+	@out = ($cs->to_fs($bpath, { prog => 'E' }), { binmode => ':encoding(UTF-8)' });
+} else {
+	binmode STDOUT;
+	binmode STDOUT, ':encoding(UTF-8)';
+	@out = (\*STDOUT);
+}
+$tt->process(@APATH_FS@, \%v, @out)
 	or die status 0, "[TT] ", $tt->error(), "\n";
+defined $bpath or close STDOUT
+	or die status 0, $cs->tagmsg($prog => $cs->diag(__("cannot write to stdout: %m")));
 
 exit 0;  # goodbye!

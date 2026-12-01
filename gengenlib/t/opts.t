@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 47 + 8 + 14 + 12 + 12;
+use Test::More tests => 47 + 8 + 16 + 12 + 12;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -207,6 +207,18 @@ my $dir = tempdir(CLEANUP => 1);
 	write_mdir("$dir/MY/opt", "$dir/MY/option.mk", \%O, {}, { '' => 1 }, {});
 	is_deeply(+{ load_opts($dir, pick => [ sort keys %O ], nullable => 1) }, \%O,
 		'pick: what write_mdir writes, read back');
+	my @report;
+	write_mdir("$dir/MY/opt", "$dir/MY/option.mk", { 'x/title' => 'bye' }, \%O,
+		{ '' => 1 }, {}, report => sub { push @report, [ @_ ]; });
+	is_deeply([ sort { $a->[0] cmp $b->[0] } @report ],
+		[ [ 'x/none', -1 ], [ 'x/title', 1 ], [ 'x/url', -1 ] ],
+		'report: what is removed, and what is updated');
+	@report = ();
+	write_mdir("$dir/MY/opt", "$dir/MY/option.mk", {}, { 'x/title' => 'bye' },
+		{ '' => 1 }, {}, report => sub { push @report, [ @_ ]; });
+	is_deeply(\@report, [ [ 'x/title', -1 ], [ 'x/', -1 ] ],
+		'report: each directory once, by its own name');
+	write_mdir("$dir/MY/opt", "$dir/MY/option.mk", \%O, {}, { '' => 1 }, {});
 	unlink "$dir/MY/opt/x/title" or die $!;
 	write_make("$dir/MY/option.mk", { 'x/title' => 'from mk' }, prog => 't');
 	is_deeply(+{ load_opts($dir, pick => [ 'x/title', 'x/url' ]) },

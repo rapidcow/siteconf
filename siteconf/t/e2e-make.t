@@ -20,14 +20,14 @@ use File::Temp qw( tempdir );
 my $script = E2E::setup();
 my $make = E2E::make();
 
-plan tests => 68;
+plan tests => 69;
 
-run('siteconf -i', $^X, $script, qw( -i -P web -Osite_url=https://example.test -SB=build
+run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build
 	-MRdKw::WwW::GenLib=0 ));
 ok(-x 'configure', 'configure is executable');
 my $text = slurp('configure');
 my $again = do { run('siteconf -i again', $^X, $script,
-	qw( -i -P web -Osite_url=https://example.test -SB=build
+	qw( -i -P web -Owww.site_url=https://example.test/ -SB=build
 	-MRdKw::WwW::GenLib=0 -o configure.2 ));
 	slurp('configure.2'); };
 is($again, $text, 'configure is generated deterministically');
@@ -60,7 +60,7 @@ like(run('./configure', $^X, './configure'), qr/Writing (?:`MY\/config\.mk'|MY\/
 my $quiet = run('./configure again', $^X, './configure');
 unlike($quiet, qr/Writing|Updating/, 'reconfiguring changes nothing');
 like(slurp('build/MY/config.mk'), qr/^A=\t\.\.$/m, 'A seen from build');
-like(slurp('build/MY/option.mk'), qr/^site_url=\thttps:\/\/example\.test$/m, 'O');
+like(slurp('build/MY/option.mk'), qr/^www.site_url=\thttps:\/\/example\.test$/m, 'O');
 unlike(slurp('build/MY/option.mk'), qr/^[abAB]=/m, 'O has no D');
 
 # A is seen from where configure is run, not from where it lives
@@ -106,7 +106,9 @@ run('make basic', $make, '-C', 'build', 'basic');
 ok(-f 'build/site/sub/index.html', 'basic: sub built');
 ok(!-e 'build/site/robots.txt', 'basic: only the subset');
 ok(-f 'build/site/style.css', 'basic: and what index.html needs from ${b}');
-like(slurp('build/site/sub/index.html'), qr/location=sub\/index\.html/, 'location');
+like(slurp('build/site/sub/index.html'), qr/path=sub\/index\.html/, 'path');
+like(slurp('build/site/sub/index.html'),
+	qr/rel="canonical" href="https:\/\/example\.test\/sub\/index\.html"/, 'locate from path');
 like(slurp('build/site/index.html'), qr/out=site .*site=https:\/\/example\.test/s, 'D and O');
 like(slurp('build/site/sub/index.html'), qr/href="\.\.\/index\.html"/, 'locate');
 
@@ -119,7 +121,7 @@ unlike($nothing, qr/\brender\b|\bcp\b|\bmkdir\b/, 'incremental');
 
 # an option changes => the pages are rendered anew; a definition is not.
 sleep 1;
-run('reconfigure', $^X, './configure', '-Osite_url=https://other.test');
+run('reconfigure', $^X, './configure', '-Owww.site_url=https://other.test/');
 run('make after -O', $make, '-C', 'build');
 like(slurp('build/site/index.html'), qr/other\.test/, 'options reach the pages');
 

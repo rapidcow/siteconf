@@ -14,7 +14,7 @@ use Cwd qw( getcwd abs_path );
 use File::Temp qw( tempdir );
 
 eval { require Template; 1; } or plan skip_all => 'Template is not installed';
-plan tests => 87;
+plan tests => 91;
 require RdKw::WwW::GenGenLib::Template::Provider;
 Template::Constants->import(qw( STATUS_ERROR STATUS_DECLINED ));
 my $P = 'RdKw::WwW::GenGenLib::Template::Provider';
@@ -35,10 +35,16 @@ sub spew
 }
 
 my %D = ( A => '../..', B => 'B', a => 'site', b => 'public', c => 'public', inc => 'include' );
+# CHECK_DEPS and CHECK_HAVE are on by default.  Most tests here turn
+# them off, so that each test can turn on only what it is about.
+# An option given as undef is left out, so that it has its default.
 sub provider
 {
-	$P->new({ SOURCE => 'entry', INCLUDE_PATH => [qw( site include )],
-		DEFINITION => \%D, ENCODING => 'UTF-8', @_ });
+	my %opt = ( SOURCE => 'entry', INCLUDE_PATH => [qw( site include )],
+		DEFINITION => \%D, ENCODING => 'UTF-8',
+		CHECK_DEPS => 0, CHECK_HAVE => 0, @_ );
+	defined $opt{$_} or delete $opt{$_} foreach keys %opt;
+	$P->new(\%opt);
 }
 
 # Process site/entry, with these header lines and this body
@@ -57,10 +63,21 @@ my @strict = (undef, CHECK_DEPS => 1);
 spew('include/allowed', 'allowed');
 spew('include/secret', 'secret');
 
-# --- by default: what is declared is allowed, and what is not is as
-# Template::Provider would have it
-my ($ok, $out, $err) = render('', '[% INCLUDE secret %]');
-is($out, 'secret', 'by default, what is not declared is loaded') or diag $err;
+# --- by default: only what is declared, and HAVE must be the source
+my ($ok, $out, $err) = render('', '[% INCLUDE secret %]', {}, CHECK_DEPS => undef);
+like("$err", qr/undeclared dependency: `include\/secret'/,
+	'by default, what is not declared is refused (CHECK_DEPS)');
+spew('site/entry', "[%#\n# HAVE: elsewhere\n-%]\n");
+ok(!eval { provider(CHECK_HAVE => undef) },
+	'by default, a HAVE that is not the source is an error (CHECK_HAVE)');
+like($@, qr/You HAVE `elsewhere'/, '... which reports the error');
+ok(!eval { $P->new({ SOURCE => 'site/entry', DEFINITION => \%D }) },
+	'... without any options as well');
+
+# --- without CHECK_DEPS: what is declared is allowed, and what is not
+# is as Template::Provider would have it
+($ok, $out, $err) = render('', '[% INCLUDE secret %]');
+is($out, 'secret', 'without CHECK_DEPS, what is not declared is loaded') or diag $err;
 spew("$top/out/public/gen.html", 'made');
 ($ok, $out, $err) = render('', '[% INCLUDE "$top/out/public/gen.html" %]', { top => $top });
 like("$err", qr/absolute paths are not allowed \(ABSOLUTE is unset\)/,
@@ -144,7 +161,8 @@ like("$err", qr/absent: not found/, '... and not found, used');
 	is(provider(PREFIXES => [ qw( ${A} ${a} ) ])->_alias('site/x'), '${a}/x',
 		'... and ${A}, if it is given, only if nothing else is');
 	is(provider()->_alias('B/public/x'), '${B}/${b}/x', 'by default, ${a} ${B}/${b} ${B}/${c}');
-	is($P->new({ SOURCE => 'site/entry' })->_alias('site/x'), undef,
+	is($P->new({ SOURCE => 'site/entry', CHECK_DEPS => 0, CHECK_HAVE => 0 })
+		->_alias('site/x'), undef,
 		'... and none, without the variables');
 }
 
@@ -252,7 +270,7 @@ is($out, 'secret', '... and it is a Template::Provider') or diag $err;
 
 # --- what a header may specify
 spew('site/entry', "[%#\n# HAVE: elsewhere\n-%]\n");
-ok(eval { provider() }, 'HAVE is not ours to check') or diag $@;
+ok(eval { provider() }, 'HAVE is not ours to check without CHECK_HAVE') or diag $@;
 ok(!eval { provider(CHECK_HAVE => 1) }, '... unless CHECK_HAVE');
 like($@, qr/You HAVE `elsewhere', but I got `site\/entry' \(aka `\$\{a\}\/entry'\)$/, '... which reports the error (and as a header would)');
 ok(!eval { provider(CHECK_HAVE => 1, ALLOW_DEPS => 0) }, '... with nothing else, too');

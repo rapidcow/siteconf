@@ -17,7 +17,7 @@ my $ninja = ninja_cmd();
 system("$ninja --version >/dev/null 2>&1") == 0 or plan skip_all => "no ninja";
 plan tests => 13;
 
-run('siteconf -i', $^X, $script, qw( -i -P web -Osite_url=https://example.test -SB=build -q
+run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
 mkdir 'build' or die "mkdir: $!";
 run('./configure', $^X, './configure', '-q');
@@ -26,7 +26,7 @@ run('siteconf -g -G ninja', $^X, $script, qw( -g -q -G ninja -B build -t all -t 
 run('ninja basic', $ninja, '-C', 'build', 'basic');
 ok(-f 'build/site/sub/index.html', 'ninja basic: sub built');
 ok(!-e 'build/site/robots.txt', 'ninja basic: only the subset');
-like(slurp('build/site/sub/index.html'), qr/location=sub\/index\.html/, 'ninja: O.location');
+like(slurp('build/site/sub/index.html'), qr/path=sub\/index\.html/, 'ninja: path');
 like(run('ninja again', $ninja, '-C', 'build', 'basic'), qr/no work to do/, 'ninja: incremental');
 run('ninja (default goal)', $ninja, '-C', 'build');
 ok(-f 'build/site/robots.txt', 'ninja all');

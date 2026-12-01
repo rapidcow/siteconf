@@ -6,7 +6,7 @@ use utf8;
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 17 + 16 + 14 + 14 + 3;
+use Test::More tests => 17 + 16 + 16 + 14 + 3;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -140,6 +140,12 @@ sub dies
 		dies(sub { read_make($f); }, qr/ line 2: bad name: /,
 			"read_make: a name of the line $line");
 	}
+	write_make($f, { '' => 1, www => 0 });
+	open $fh, '<:raw', $f or die $!;
+	is(do { local $/; <$fh>; }, ".ROOT=\t1\nwww=\t0\n",
+		'write_make: the empty name is .ROOT, and first');
+	close $fh;
+	is_deeply(+{ read_make($f) }, { '' => 1, www => 0 }, 'read_make: .ROOT is the empty name');
 }
 
 # --- fancify_vars and dullify_vars

@@ -17,59 +17,24 @@ RdKw::WwW::GenLib - static web site generation library
 
 =head1 SYNOPSIS
 
-    # in a `render' script...
-    use RdKw::WwW::GenGenLib 0.0002 qw(
-        read_deps load_state
-        norm_deps subs_deps uproot );
-    use RdKw::WwW::GenLib 0.0203 qw(
-        parse_base locate );
-    use Template;
+    use RdKw::WwW::GenGenLib 0.01_00 qw( load_opts );
+    use RdKw::WwW::GenLib 0.03_00 qw(
+        parse_base locate file2uri uri2file );
 
-    # The parser is omitted.
-    my ($Bdir, $apath, $bpath) = parse(@ARGV);
+    my %O = load_opts($Bdir, pick => [ 'www/site_url', 'www/base_url' ],
+        optional => 1, nullable => 1);
+    # Usually this is checked at `./configure' time,
+    # but it doesn't hurt to check again...
+    parse_base($O{'www/site_url'}, $O{'www/base_url'});
 
-    my %S = load_state($Bdir);
-    my ($D, $O) = @S{qw( config option )};
-
-    # Usually this is checked at `./configure -O'
-    # time, but it doesn't hurt to check again...
-    parse_base($O);
-
-    my %I = read_deps($apath);
-    # relapath doesn't do well with the leading slash,
-    # though people may have a habit of including it...
-    (my $target = do {
-        my ($name, $norm, $real);
-        # Try symbolic prefix
-        if (defined ($name = uproot('${a}',
-            $norm = norm_deps($I{HAVE}))))
-            { subs_deps($D, $name); }
-        # Try literal prefix
-        elsif (defined ($name = uproot($D->{a},
-            $real = subs_deps($D, $norm))))
-            { $name; }
-        else
-        {
-            my $aka = $real eq $I{HAVE} ? "" : " (aka `$real')";
-            die "E: $apath: HAVE `$I{HAVE}'$aka not "
-                . "under \${a} (aka `$D->{a}')\n";
-        }
-    }) =~ s/\A\/+//;
-
-    my %v = (
-        D => $D,
-        O => $O,
-        locate => sub { locate($O, $target, @_); },
-        location => $target,
-    );
-    my $tt = Template->new({
-        ENCODING => 'UTF-8',
-        INCLUDE_PATH => [ '.', $D->{a} ],
-    })
-        or die "[TT] ", $Template::ERROR, "\n";
-    $tt->process($apath, \%v, $bpath,
-        { binmode => ':encoding(UTF-8)' })
-        or die "[TT] ", $tt->error();
+    # The page html/blog/r\x{e9}sum\x{e9}.html, below ${a}
+    my $path = file2uri("blog/r\x{e9}sum\x{e9}.html");
+    locate($O{'www/site_url'}, $O{'www/base_url'}, $path, 'index.html');
+        # ../index.html
+    locate($O{'www/site_url'}, $O{'www/base_url'}, $path, '//');
+        # https://example.org/~me/
+    uri2file($path);
+        # blog/r\x{e9}sum\x{e9}.html
 
 =head1 DESCRIPTION
 
@@ -107,12 +72,15 @@ on demand.
 
 =over
 
-=item B<locate> I<\%O>, I<base>, I<spec>...
+=item B<locate> I<site_url>, I<base_url>, I<base>, I<spec>...
 
 A link from the page at I<base> to I<spec>.  This is the C<locate>
 function of the web preset's renderer (see
 L<RdKw::WwW::SiteConf::Render/WEB PRESET>), which passes the options
-as I<\%O> and the page's location as I<base>.
+C<www.site_url> and C<www.base_url>, and the page's path as I<base>.
+I<site_url> and I<base_url> are as L</parse_base> leaves them.  An
+undef I<site_url> is the empty string, and an undef I<base_url> is
+C</>.
 
 I<base> and I<spec> are URI paths, so a character that is not ASCII
 must be escaped (L</file2uri> does this).  I<base> is from the root of
@@ -124,7 +92,8 @@ how it begins:
 =item C<x> (none of the below)
 
 From the root of the site.  The result is relative to I<base>:
-C<locate($O, 'blog/post.html', 'index.html')> is C<../index.html>.
+C<locate($site, $base, 'blog/post.html', 'index.html')> is
+C<../index.html>.
 
 =item C<./x> or C<../x>
 
@@ -153,43 +122,41 @@ C<index.html>.
 
 When I<spec> is I<base> itself, the result is the empty string.  That
 is a link to the same page, and it stays one when a query or a
-fragment follows it: C<locate($O, $here, $here) . '?page=2'> is
+fragment follows it: C<locate($site, $base, $here, $here) . '?page=2'> is
 C<?page=2>, which asks this page again with another query, wherever
 the page is.  A page with a form, or one made by a CGI script, can link
 to itself this way.
 
 More than one I<spec> are joined in order: each is resolved against
 the one before it, as a relative link would be.  So C<a/>, C<b> is
-C<a/b>, while C<a>, C<b> is C<b>, and C<locate($O, $base, '//',
-'blog/')> is the URL of F<blog/>.
+C<a/b>, while C<a>, C<b> is C<b>, and C<locate($site, $base, $here,
+'//', 'blog/')> is the URL of F<blog/>.
 
 Relative specifications are preserved since 0.0202.  Variadic
 specifications, an optional options hash (defaulting C<site_url>
 to the empty string and C<base_url> to C</>), and relative components following an absolute
 or site-relative specification are supported since 0.0203.
 
+Since 0.03_00, I<site_url> and I<base_url> are the first two arguments,
+in place of the options hash.
+
 =cut
 
-sub locate {
-	my ($O, $base, $spec, @spec) = @_;
+sub locate
+{
+	my ($site_url, $base_url, $base, $spec, @spec) = @_;
 	defined $spec or $spec = '';
 
 	if ($spec =~ s!\A/(/?)!!) {
 		my $slash = !!$1;
-		# aurl = absolute
-		# burl = base URL
-		my ($aurl, $burl);
-		defined ($burl = $O ? $O->{base_url}
-			: undef) or $burl = "/";
-		$burl =~ s/\A\///;
+		defined $base_url or $base_url = '/';
+		(my $burl = $base_url) =~ s/\A\///;
 		my $path = '/' . joinpath($burl, '.')
 			. joinpath(($spec =~ /\A\.\.?(?:\/|\z)/)
 				? ($base, $spec, @spec)
 				: ($spec, @spec));
 		if ($slash) {
-			defined ($aurl = $O ? $O->{site_url}
-				: undef) or $aurl = "";
-			return $aurl . $path;
+			return (defined $site_url ? $site_url : '') . $path;
 		}
 		return $path;
 	}
@@ -412,89 +379,87 @@ sub uri2file
 	$file;
 }
 
-=item B<parse_base> I<\%O>[, B<prog> => 'parse_base' ]
+=item B<parse_base> I<site_url>, I<base_url>[, B<prog> => 'parse_base' ]
 
 Sanitize, normalize, and whine about user-supplied
-C<base_url> and C<site_url>.
+I<site_url> and I<base_url>, such as the options
+C<www.site_url> and C<www.base_url>.
+Both arguments are replaced with their normal forms:
+
+    parse_base($O{'www/site_url'}, $O{'www/base_url'});
+
+I<site_url> is a URL with a scheme (C<https://example.org/~me/>), or the
+empty string, for links that are relative to the origin, whatever it is.
+It may not be undef, nor a path without a scheme: for that, give the
+empty I<site_url> and the path as I<base_url>.  Its normal form has no
+path, query or fragment.
+
+I<base_url> is a path that begins and ends with a slash.  If the path of
+I<site_url> is not empty, I<base_url> must be that path.  An empty or
+undef I<base_url> is the path of I<site_url>, which then must not be
+empty.
 
 Optionally B<prog> supplies a prefix for error messages,
 which was previously hard-coded to the string C<'parse_base'>.
 The B<prog> option was added in 0.0300.
 
+Since 0.03_00, I<site_url> and I<base_url> are the first two arguments,
+in place of the options hash.  I<site_url> may be empty, and a
+I<base_url> of C</> is a path like any other: it is no longer taken from
+I<site_url>.
+
 =cut
 
 sub parse_base
 {
-	my ($D, %kwds) = @_;
+	my (undef, undef, %kwds) = @_;
 	my $prog = exists $kwds{prog} ? $kwds{prog} : 'parse_base';
-	my ($base_url, $site_url);
+	my ($site_in, $base_in) = @_[0, 1];
 
-	# site_url cannot be derived, so it is required.
-	defined $D->{site_url} and $D->{site_url} ne ''
+	defined $site_in
 		or die _status 0, tagmsg($prog => __("missing site_url"));
-	$site_url = URI->new($D->{site_url});
+	my ($site_url, $site_path) = ('', '');
+	if ($site_in ne '') {
+		my $uri = URI->new($site_in);
+		# Any scheme will do (http, file, gemini, ...),
+		# but there must be one.
+		defined $uri->scheme
+			or die _status 0, tagmsg($prog => diag(__(
+			"site_url has no URI scheme: %q"),
+			$site_in));
+		$site_path = $uri->path;
+		$uri->fragment(undef);
+		$uri->query(undef);
+		$uri->path('');
+		$site_url = $uri->as_string;
+	}
 
-	# Any scheme will do (http, file, gemini, ...),
-	# but there must be one.
-	defined $site_url->scheme
-		or die _status 0, tagmsg($prog => diag(__(
-		"site_url has no URI scheme: %q"),
-		$D->{site_url}));
-
-	# There is basically no way to see an empty base_url
-	# (given how `configure' usually provides a default),
-	# so we treat the case of -Obase_url=/ as a request
-	# from the user to explicitly inherit from site_url.
-	#
-	# We lose the check on domain-wide hosts, but I think
-	# it is worth the convenience.
-	if (defined $D->{base_url} and $D->{base_url} ne ''
-		and $D->{base_url} ne '/'
-	) {
-		$base_url = $D->{base_url};
-		unless ($base_url =~ m!^/!) {
-			die _status 0, tagmsg($prog => __("base_url must begin with a slash"));
-		}
-		unless ($site_url->path eq '' or $base_url eq $site_url->path) {
-			# This is probably one of the more grave cases;
-			# so report it thoroughly to the console.
-			die _status 0, tagmsg($prog => diag(__(
+	my $base_url;
+	if (defined $base_in && $base_in ne '') {
+		$base_url = $base_in;
+		$base_url =~ m!\A/!
+			or die _status 0, tagmsg($prog => __("base_url must begin with a slash"));
+		$site_path eq '' or $site_path eq $base_url
+			or die _status 0, tagmsg($prog => diag(__(
 				# HEY!  the first %q is the path of site_url, and the
 				# second is base_url
 				"site_url has a nonempty path (%q), and\n"
 				. "is inconsistent with base_url (%q)"),
-				$site_url->path, $base_url));
-		}
+				$site_path, $base_url));
 	} else {
-		# An empty site_url path leaves nothing to inherit,
-		# which is an error -- unless base_url is literally `/',
-		# the one value that is both a request to inherit and
-		# a perfectly good answer on its own.  Anything else
-		# that lands here (unset, or empty) has no such excuse.
-		$base_url = $site_url->path;
-		if ($base_url eq '') {
-			defined $D->{base_url} and $D->{base_url} eq '/'
-				or die _status 0, tagmsg($prog => __(
-					"base_url cannot be inferred from site_url,\n"
-					. "as the latter has an empty path"));
-			$base_url = '/';
-		}
+		$base_url = $site_path;
+		$base_url ne '' or die _status 0, tagmsg($prog => __(
+			"base_url cannot be inferred from site_url,\n"
+			. "as the latter has an empty path"));
 	}
 
-	# I have been lax about this, but I realized
-	# I never should have been since this breaks
-	# relative paths beyond a doubt.
+	# A base_url without the slash breaks relative paths.
 	$base_url =~ /\/\z/ or die _status 0, tagmsg($prog => __(
 		"base_url lacks a trailing slash"));
 
-	$site_url->fragment(undef);
-	$site_url->query(undef);
-	$site_url->path('');
-
-	# unbless site_url.  (This is a bit paranoid
-	# coming from Claude, but whatever I guess >n>)
-	$D->{base_url} = $base_url;
-	$D->{site_url} = $site_url->as_string;
+	# The caller's variables get the normal forms, as plain strings.
+	$_[0] = $site_url;
+	$_[1] = $base_url;
 	# All is well
 	1;
 }

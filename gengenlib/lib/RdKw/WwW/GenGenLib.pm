@@ -24,7 +24,7 @@ WwW::GenGenLib - general-purpose generation utilities
 
         read_deps norm_deps norm_dep subs_deps subs_dep
         escape_deps escape_dep split_dep walk_deps follow_ok
-        enroot uproot
+        check_have enroot uproot
 
         read_manifest
     );
@@ -64,7 +64,7 @@ my %FROM = (
 		read_deps norm_deps norm_dep subs_deps subs_dep
 		escape_deps escape_dep
 		split_dep walk_deps follow_ok
-		enroot uproot ) ],
+		check_have enroot uproot ) ],
 );
 
 our @EXPORT_OK = ( (map { @$_ } values %FROM), 'read_manifest' );
@@ -108,7 +108,9 @@ A name is letters, digits, and C<_>, in parts joined by C<.>, as in
 C<www.title>.  Any other name is an error.  The name that is returned
 has its parts joined by C</> instead, as in C<www/title>, which is how
 the other functions here name it.  A name never begins with a dot, so
-names such as C<.UNDEF> stay ours.
+names such as C<.UNDEF> stay ours.  The name C<.ROOT> is the empty
+name, which is the root of all names to L</parse_opts> and
+L</write_mdir>.
 
 Errors are prefixed with B<prog>, else C<'read_make'>.
 The B<prog> option and escaped values were added in 0.0100.
@@ -118,7 +120,8 @@ The B<prog> option and escaped values were added in 0.0100.
 The reverse of L</read_make>, through L</write_file>.  A name of
 I<\%vars> is letters, digits, and C<_>, in parts joined by C</>, and
 it is written with the parts joined by C<.>.  Any other name is an
-error.  The names are sorted part by part: a shorter part first, then
+error, but for the empty name, which is written C<.ROOT>.  The names
+are sorted part by part: a shorter part first, then
 by characters, and a name before the names under it.  Values are
 escaped by L</escape_vars>, and an undef value is written C<${.UNDEF}>.
 
@@ -301,7 +304,7 @@ B<spec> is an optional hash reference to store
 the canonical command-line specifications, for
 display purposes.
 
-=item B<write_mdir> I<md>, I<mf>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'write_mdir', B<publish> => \&publish ]
+=item B<write_mdir> I<md>, I<mf>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'write_mdir', B<report> => \&report ]
 
 Materialize defined options selected by the sidecar policy.  Overrides
 in I<Ok> take precedence over defaults in I<OK>, including inherited
@@ -314,9 +317,14 @@ records the union of potentially materialized names before any sidecar
 is changed.  A subsequent call can recover from an interrupted call
 without walking the directory.  The caller must serialize writers and
 retain the previous configuration until this function has recorded it.
-The optional B<publish> callback publishes the new configuration after
-the journal is written and before sidecars are changed.  This is not a
-power-loss durability guarantee.
+The manifest I<mf> is written after the journal and before the
+sidecars are changed.  This is not a power-loss durability guarantee.
+
+The optional B<report> callback is called with a name and a result
+for each change to I<md>: C<-1> for what is removed, and otherwise
+what L</write_file> returns for a leaf (C<2> created, C<1> updated,
+C<0> unchanged).  A directory is named with a trailing C</>, and I<md>
+itself, when it is empty and removed, is C</>.
 
 =item B<read_deps> I<file>[, B<forgive_missing> => 0, B<prog> => 'read_deps', B<lines> => \%lines, B<sniff> => 31]
 
@@ -688,6 +696,17 @@ Entries denied this way are permanently cached
 as C<undef> in the graph.
 
 Added in 0.0002.
+
+=item B<check_have> I<\%D>, I<apath>, I<have>[, B<prog> => 'check_have']
+
+Check that I<have>, the C<HAVE> of I<apath> (see L</read_deps>), names
+I<apath>.  I<have> is expanded as L</subs_deps> does, with I<\%D> and
+C<${A}> as C<.>; a variable that is not in I<\%D> is an error.  Both
+paths are compared after L<File::Spec/canonpath>, so I<apath> is
+from the project root, as C<HAVE> is.  Die if I<have> is undef or
+names another file.  Return the expanded I<have>.
+
+Added in 0.01_00.
 
 =item B<read_manifest> I<\%D>, I<file>[, { B<prog> => 'read_manifest' }]
 

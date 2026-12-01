@@ -27,13 +27,29 @@ default F<render> in the project root (see
 L<RdKw::WwW::SiteConf::Configure/OUTPUT LOCATIONS>).  It is a Perl
 script for L<Template> (Template Toolkit):
 
-    render [-B dir] apath bpath
+    render [-B dir] [-v name=value ...] apath [bpath]
 
-It processes the template I<apath> and writes the result to I<bpath>.
-Both are read and written as UTF-8.  I<dir> is the build directory
-(default C<.>), where it reads F<MY/config.mk> and F<MY/option.mk>.
-Templates see the definitions as C<D> and the options as C<O>, as in
-C<[% D.a %]> and C<[% O.title %]>.
+It processes the template I<apath> and writes the result to I<bpath>,
+or to the standard output without I<bpath>.  Both are read and written
+as UTF-8.  I<dir> is the build directory (default C<.>), where it reads
+F<MY/config.mk> and F<MY/option.mk> (see
+L<RdKw::WwW::GenGenLib/load_vars>).
+
+Templates see the definitions as C<D> and the options as C<O>, with
+the parts of a name as keys, as in C<[% D.a %]> and
+C<[% O.www.site_url %]>.  The renderer reads only the names that it
+lists near its top, in C<@VARS> and C<@OPTS>:
+
+    my @VARS = qw( A a B b c );
+    my @OPTS = qw( www/site_url www/base_url );
+
+The tem renderer lists no options.  Add the names that your templates
+use.
+
+C<-v name=value> sets the template variable I<name>.  Its parts are
+joined by C<.>, as in C<-v slug.cat=x>, which is C<[% slug.cat %]>.  A
+name may not be one of the renderer's own (see L</WEB PRESET> and
+L</TEM PRESET>), nor be under one, except as those sections say.
 
 The renderer's own header declares C<NEED: ${B}/MY/option.mk>.  Every rule
 with the renderer as a prerequisite inherits that, so pages are made
@@ -72,16 +88,61 @@ C<${A}/${a}/x.html>, C<$a/x.html>, and C<html/x.html> when C<a> is
 C<html>.  Other definitions may appear too, as in
 C<${a}/${sub}/x.html>.
 
-Both renderers need a C<HAVE> under C<${a}>, and stop without one,
-or with one that is elsewhere.  For the web renderer, the
-part of C<HAVE> below C<${a}> is the page's place in the site: a
-C<HAVE> of C<${a}/blog/post.html> gives C<blog/post.html>.  This
-place is C<target> and C<location> (see L</WEB PRESET>), and every
-path that C<locate> returns is relative to it.  The renderer does not
-read the place from I<bpath>.  A page rendered by hand, to any output
-file, links as it would on the site.  If a rule makes a target with
-another name than its source, the links of that page are relative to
-the source's name.
+Both renderers check it too (see L<RdKw::WwW::GenGenLib/check_have>):
+they stop without a C<HAVE>, or with one that does not name I<apath>.
+A C<HAVE> may use only the definitions that the renderer reads.
+
+=head2 GIVE and PAVE
+
+C<GIVE> is the page's file name in the site, and C<PAVE> is its URI
+path.  Each names one file.  Their escapes (C<${U+0020}>, C<${$}>) are
+characters, and any variable is an error:
+
+    [%
+    # HAVE: ${a}/drafts/post-3.html
+    # GIVE: blog/r${U+00E9}sum${U+00E9}.html
+    -%]
+
+=head2 The page's path and file
+
+The web renderer gives a page a I<path>, its URI path in the site,
+which every path that C<locate> returns is relative to.  Both
+renderers give it a I<file>, its file name in the site, which may be
+undefined.  The first of these that is there is the path:
+
+=over
+
+=item 1. C<-v path=PATH>
+
+=item 2. C<-v file=FILE>, as a URI path (L<RdKw::WwW::GenLib/file2uri>)
+
+=item 3. C<PAVE>
+
+=item 4. C<GIVE>, as a URI path
+
+=item 5. I<apath> under C<${a}>, C<${B}/${b}> or C<${B}/${c}>, in this
+order, as a URI path
+
+=back
+
+If none is, the web renderer stops.  The first of these that is there
+is the file:
+
+=over
+
+=item 1. C<-v file=FILE>
+
+=item 2. C<GIVE>
+
+=item 3. I<apath> under C<${a}>, C<${B}/${b}> or C<${B}/${c}>, in this order
+
+=back
+
+So F<html/blog/post.html>, with C<a> C<html>, is C<blog/post.html>.
+The renderer does not read the path from I<bpath>.  A page rendered by
+hand, to any output file, links as it would on the site.  If a rule
+makes a target with another name than its source, give the page a
+C<GIVE>.
 
 =head2 NEED and WANT
 
@@ -117,7 +178,7 @@ the wrapper only, not in the page's text:
     [%# skel/layout.html -%]
     <!DOCTYPE html>
     <title>[% title | html %]</title>
-    <link rel="canonical" href="[% locate('//' _ location) %]">
+    <link rel="canonical" href="[% locate('//' _ path) %]">
     [% content -%]
 
 =head2 Declared dependencies only
@@ -130,15 +191,13 @@ made again when that file changes.
 With C<-MRdKw::WwW::GenGenLib::Template::Provider>, as in C<siteconf
 -i -P web -MRdKw::WwW::GenGenLib::Template::Provider>, either preset
 writes a renderer that loads templates through
-L<RdKw::WwW::GenGenLib::Template::Provider>.  Add C<CHECK_DEPS
-=E<gt> 1> to its options in the renderer:
+L<RdKw::WwW::GenGenLib::Template::Provider>:
 
     my $provider = RdKw::WwW::GenGenLib::Template::Provider->new({
     	SOURCE => $apath,
-    	DEFINITION => $D,
+    	DEFINITION => \%D,
     	ENCODING => 'UTF-8',
-    	INCLUDE_PATH => [ '.', $D->{a} ],
-    	CHECK_DEPS => 1,
+    	INCLUDE_PATH => [ '.', $D{a} ],
     })
 
 Then a template can load only what its header (or the header of
@@ -148,8 +207,8 @@ F<${a}/inc/nav.html>, the C<INCLUDE> above fails:
     [TT] file error - `inc/nav.html': undeclared dependency:
     `html/inc/nav.html' (aka `${a}/inc/nav.html')
 
-C<CHECK_HAVE =E<gt> 1> makes the renderer check that C<HAVE> names
-I<apath>, as C<siteconf -g> does.  The provider's page lists its other options.
+Add C<CHECK_DEPS =E<gt> 0> to its options to load what is not
+declared, too.  The provider's page lists its other options.
 
 =head2 Declared dependencies outside Template
 
@@ -167,7 +226,7 @@ string that changes when the file changes:
     sub get_version
     {
         my ($name) = @_;    # For example, '${B}/${b}/style.css'.
-    	my $path = File::Spec->canonpath(subs_deps($D, $name, { strict => 1 }));
+    	my $path = File::Spec->canonpath(subs_deps(\%D, $name, { strict => 1 }));
     	my $error;
     	($path, $error) = $provider->access($path);
     	defined $error and die "get_version: $error\n";
@@ -198,7 +257,7 @@ Without it:
     `build/site/style.css' (aka `${B}/${b}/style.css')
 
 The function goes in the renderer, which already has the names it
-uses: C<$provider>, C<$D> (the definitions), C<$cs> (the
+uses: C<$provider>, C<%D> (the definitions), C<$cs> (the
 L<RdKw::I18N::CodeSets> object that encodes file names), and
 C<subs_deps> from L<RdKw::WwW::GenGenLib>, which expands the
 variables in a name (with C<strict>, an undefined one is an error).
@@ -212,42 +271,52 @@ C<O>:
 
 =over
 
-=item C<target>
+=item C<path>, C<path(FILE)>
 
-The page's place in the site, as a file name: the C<HAVE> path
-below C<${a}>, such as C<blog/post.html>.
+The page's path (see L</The page's path and file>), as a URI path:
+C<blog/r%C3%A9sum%C3%A9.html> for F<blog/résumé.html>.  With an
+argument, I<FILE> as a URI path (L<RdKw::WwW::GenLib/file2uri>).
 
-=item C<location>
+=item C<file>, C<file(PATH)>
 
-The same place as a URI path, from C<file2uri(target)>:
-C<blog/r%C3%A9sum%C3%A9.html> for F<blog/résumé.html>.
+The page's file name, which may be undefined.  With an argument,
+I<PATH> as a file name (L<RdKw::WwW::GenLib/uri2file>).
+
+=item C<setpath(PATH)>, C<setfile(FILE)>
+
+Change the page's path or file name, for what follows.  Each leaves
+the other as it is.
 
 =item C<locate(spec, ...)>
 
-A path to I<spec> from this page.  See below, and
+A path to I<spec> from the page's path.  See below, and
 L<RdKw::WwW::GenLib/locate>.
 
-=item C<file2uri(file)>, C<uri2file(uri)>
+=item C<escape(name, ...)>
 
-L<RdKw::WwW::GenLib/file2uri> and L<RdKw::WwW::GenLib/uri2file>.
+I<name> as a header writes it (L<RdKw::WwW::GenGenLib/escape_dep>).
+The options follow, as in C<escape(name, unicode =E<gt> 1)>.
 
 =back
+
+C<-v path=PATH> and C<-v file=FILE> change what C<path> and C<file>
+give; they are still functions.
 
 =head2 Links with locate
 
 C<locate> takes URI paths and returns a URI path.  Each example
 below is for the page F<blog/post.html>, configured with
-C<-Osite_url=https://example.org -Obase_url=/~me/>:
+C<-Owww.site_url=https://example.org -Owww.base_url=/~me/>:
 
     [% locate('index.html') %]       ../index.html
     [% locate('blog/') %]            .
     [% locate('blog') %]             ../blog
     [% locate('') %]                 ..
-    [% locate(location) %]           (the empty string)
+    [% locate(path) %]               (the empty string)
 
 A path without a leading C</>, C<./> or C<../> is from the root of the
 site.  The result is relative to the page, so the built site works at
-any C<base_url>, and from a C<file:> URL.
+any C<www.base_url>, and from a C<file:> URL.
 
 A path that begins with C<./> or C<../> is from the page, and passes
 through as a relative path.  Use it for a file next to the page whose
@@ -257,17 +326,18 @@ directory:
     [% locate('./pic.png') %]        pic.png
     [% locate('../x.css') %]         ../x.css
 
-A path that begins with C</> is from C<base_url>, and one that begins
-with C<//> is from C<site_url> and C<base_url>:
+A path that begins with C</> is from C<www.base_url>, and one that
+begins with C<//> is from C<www.site_url> and C<www.base_url>:
 
     [% locate('/') %]                /~me/
     [% locate('//') %]               https://example.org/~me/
-    [% locate('//' _ location) %]    https://example.org/~me/blog/post.html
+    [% locate('//' _ path) %]        https://example.org/~me/blog/post.html
 
-Use C<locate('//' _ location)> for a canonical URL, and C<locate('//')>
-for the URL of the site.  C<O.site_url _ O.base_url> gives the same
-string as C<locate('//')>, because L<RdKw::WwW::GenLib/parse_base>
-removes the path from C<site_url> and starts C<base_url> with a C</>.
+Use C<locate('//' _ path)> for a canonical URL, and C<locate('//')>
+for the URL of the site.  C<O.www.site_url _ O.www.base_url> gives the
+same string as C<locate('//')>, because L<RdKw::WwW::GenLib/parse_base>
+removes the path from C<www.site_url> and starts C<www.base_url> with a
+C</>.
 With C<locate>, a renderer that rewrites paths (below) rewrites
 these too.
 
@@ -278,24 +348,24 @@ not ASCII passes through as it is:
 
     [% locate('résumé.html') %]             ../résumé.html
 
-Give it the URI path instead.  C<file2uri> writes a file name as one,
+Give it the URI path instead.  C<path(FILE)> writes a file name as one,
 with each character in UTF-8 escapes:
 
-    [% locate(file2uri('résumé.html')) %]   ../r%C3%A9sum%C3%A9.html
+    [% locate(path('résumé.html')) %]       ../r%C3%A9sum%C3%A9.html
 
 or write the escapes yourself:
 
     [% locate('r%C3%A9sum%C3%A9.html') %]   ../r%C3%A9sum%C3%A9.html
 
-C<location> is already escaped this way, so C<locate('//' _
-location)> is a URL for F<résumé.html> too.
+C<path> is already escaped this way, so C<locate('//' _ path)> is a
+URL for F<résumé.html> too.
 
 =head2 Paths for a web server
 
 Many web servers serve F<x.html> as F<x>, and F<dir/index.html> as
 F<dir/>.  The renderer can rewrite what C<locate> returns to match.
-This function does that when C<site_url> is C<http> or C<https>.  A
-build configured with a C<file:> C<site_url>, to be read from the disk,
+This function does that when C<www.site_url> is C<http> or C<https>.  A
+build configured with a C<file:> C<www.site_url>, to be read from the disk,
 keeps the F<.html> names:
 
     # Written for a web server that serves "x.html" as "x" and
@@ -305,7 +375,7 @@ keeps the F<.html> names:
     sub rewrite
     {
     	my ($uri) = @_;
-    	if ($O->{site_url} =~ m{^https?://}i) {
+    	if ($O{'www/site_url'} =~ m{^https?://}i) {
     		# Go to "." only if we removed something and nothing is
     		# left.  An empty string from locate means "this page".
     		$uri = '.' if $uri =~ s{([^/]+)\.html$}
@@ -317,19 +387,23 @@ keeps the F<.html> names:
 
 To use it, change C<locate> in C<%v>:
 
-    locate => sub { rewrite(locate($O, $location, @_)); },
+    locate => sub { rewrite(locate($O{'www/site_url'}, $O{'www/base_url'}, $path, @_)); },
 
 Templates still name the files that they mean (C<usage.html>), the
-same names that their headers and the rulebook use.  C<locate('//' _ location)> then
+same names that their headers and the rulebook use.  C<locate('//' _ path)> then
 gives the canonical URL as represented by the server:
 C<https://example.org/~me/blog/post> for F<blog/post.html>, and
 C<https://example.org/~me/blog/> for F<blog/index.html>.
 
 =head1 TEM PRESET
 
-The tem renderer gives templates C<D> and C<O>, and nothing else.  It
-checks C<HAVE> (see L</HAVE>), but has no C<locate>, C<location> or
-C<target>.
+The tem renderer gives templates C<D>, C<O>, C<file>, C<setfile> and
+C<escape>, as the web renderer does, except that C<file> takes no
+argument: C<file(PATH)> is the page's file name, as C<file> is.  It
+does not need L<RdKw::WwW::GenLib>.  It checks C<HAVE> (see
+L</HAVE>), but has no C<path>, C<setpath> or C<locate>, and so
+C<-v path>, C<-v setpath> and C<-v locate> set ordinary variables.  It
+needs no path, and does not read C<PAVE>.
 Including files, and the C<NEED> and C<WANT> of L</THE HEADER>, work
 as they do for the web preset.
 

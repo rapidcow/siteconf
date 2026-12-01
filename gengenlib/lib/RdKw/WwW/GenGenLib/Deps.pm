@@ -66,11 +66,16 @@ See L<RdKw::WwW::GenGenLib/walk_deps>.
 
 See L<RdKw::WwW::GenGenLib/follow_ok>.
 
+=item B<check_have>
+
+See L<RdKw::WwW::GenGenLib/check_have>.
+
 =back
 
 =cut
 
 use Encode ();
+use File::Spec ();
 use IO::Handle ();
 use RdKw::WwW::GenGenLib::Misc qw( _status _getkwds _getprog _decode_string _words );
 
@@ -492,6 +497,27 @@ sub escape_dep
 {
 	my ($s, %opt) = @_;
 	scalar escape_deps($s, \%opt);
+}
+
+sub check_have
+{
+	my ($D, $apath, $have, %opt) = @_;
+	my $prog = _getprog(\%opt, 'check_have');
+	defined $have
+		or die _status 0, tagmsg($prog => diag(__(
+			"%#q: missing HAVE"), $apath));
+	# ${A} is the project root, which is where we are.
+	my $real = File::Spec->canonpath(subs_deps({ %$D, A => '.' },
+		$have, { on_missing => 'croak', prog => $prog }));
+	my $want = File::Spec->canonpath($apath);
+	$real eq $want or die _status 0, tagmsg($prog => $real ne $have
+		? diag(__(
+			# HEY!  Keep the question mark: we are as puzzled as
+			# anyone.  The (aka %q) is the expanded HAVE path
+			"%#q: You HAVE %q (aka %q),\nbut I got %q?"),
+			$apath, $have, $real, $want)
+		: diag(__("%#q: You HAVE %q,\nbut I got %q?"), $apath, $have, $want));
+	$real;
 }
 
 sub split_dep

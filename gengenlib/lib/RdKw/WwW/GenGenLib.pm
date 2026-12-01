@@ -700,10 +700,9 @@ sub write_mdir
 		}
 	}
 	foreach my $key (sort keys %want) {
-		my $file = File::Spec->catfile($md, split('/', $key));
 		# XXX: Port the old --mkpath error aggregator here
 		File::Path::make_path(dirname($paths{$key}));
-		my $res = write_file($file, $want{$key}, raw => 1, prog => $prog);
+		my $res = write_file($paths{$key}, $want{$key}, raw => 1, prog => $prog);
 		$opt{report}->($key, $res) if $opt{report};
 	}
 	unlink $jfs or die tagmsg($prog => diag(__("cannot remove %q: %m"), $journal));

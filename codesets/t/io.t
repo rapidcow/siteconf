@@ -6,7 +6,7 @@ use utf8;
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 98;
+use Test::More tests => 116;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -155,6 +155,30 @@ like($@, qr/\Ato_fs: cannot encode file name "\\x\{e9\}"/, '... identifies the i
 	$lat->setenv(CS_TWO => 1);
 	$lat->unsetenv('CS_TWO', "CS_\x{e9}");
 	ok(!exists $ENV{CS_TWO} && !exists $ENV{"CS_\xe9"}, 'unsetenv');
+}
+
+# --- to_env, un_env
+{
+	is_deeply([ $lat->to_env('résumé', 'x') ], ["r\xe9sum\xe9", 'x'], 'to_env: a list');
+	is_deeply([ $lat->un_env("r\xe9sum\xe9", 'x') ], ['résumé', 'x'], 'un_env: and back');
+	is(scalar $lat->to_env('é', 'x'), "\xe9", 'to_env: the first in scalar context');
+	is(scalar $lat->un_env("\xe9", 'x'), 'é', 'un_env: the first in scalar context');
+	is_deeply([ $lat->to_env ], [], 'to_env: nothing');
+	is_deeply([ $lat->un_env ], [], 'un_env: nothing');
+	ok(!eval { $asc->to_env('x', 'é'); 1; }, 'to_env: cannot encode one');
+	like($@, qr/\Ato_env: cannot encode environment value "\\x\{e9\}" in US-ASCII: .+\n\z/,
+		'... reports the verb and the error');
+	ok(!eval { $asc->un_env("x", "\xe9"); 1; }, 'un_env: cannot decode one');
+	like($@, qr/\Aun_env: cannot decode environment value "\\x\{e9\}" in US-ASCII: .+\n\z/,
+		'... reports its own name and the verb');
+	ok(!eval { $asc->to_env('é', { prog => 'me' }); 1; }, 'to_env: prog');
+	like($@, qr/\Ame: cannot encode environment value /, '... prefixes the program name');
+	ok(!eval { $asc->un_env("\xe9", { prog => 'me' }); 1; }, 'un_env: prog');
+	like($@, qr/\Ame: cannot decode environment value /, '... prefixes the program name');
+	is($asc->to_env('é', { check => Encode::FB_PERLQQ() }), '\x{00e9}', 'to_env: check');
+	is($asc->un_env("\xe9", { check => Encode::FB_DEFAULT() }), "\x{fffd}", 'un_env: check');
+	ok(!eval { $lat->to_env('x', { chekc => 0 }); 1; }, 'to_env: unknown option');
+	ok(!eval { $lat->un_env('x', { chekc => 0 }); 1; }, 'un_env: unknown option');
 }
 
 # --- initstd, in a process of its own

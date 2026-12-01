@@ -50,7 +50,7 @@ probe
 if (defined(my $why = redo_builds())) { plan skip_all => $why; }
 plan tests => 49;
 
-run('siteconf -i', $^X, $script, qw( -i -P web -Osite_url=https://example.test -SB=build -q
+run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
 mkdir 'build' or die "mkdir: $!";
 run('./configure', $^X, './configure', '-q');
@@ -67,7 +67,7 @@ like(slurp('build/site/sub/index.html.do'), qr{^O=sub/\$\{3##\*/\}\n(?:.*\n)*.* 
 	'the recipe writes $3, and there is no mv');
 ok(!grep({ !-f && -s _; } map { "build/site/$_" } qw( index.html sub/index.html )), '... and redo makes the target of it');
 ok(!-e 'build/site/robots.txt', 'redo basic: only the subset');
-like(slurp('build/site/sub/index.html'), qr/location=sub\/index\.html/, 'redo: O.location');
+like(slurp('build/site/sub/index.html'), qr/path=sub\/index\.html/, 'redo: path');
 # This runs redo, and not redo-ifchange: JdeBP's runs only in a .do.
 # A goal is made every time,
 # and makes what it needs only if that is out of date.

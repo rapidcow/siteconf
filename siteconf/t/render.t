@@ -2,7 +2,7 @@
 #
 # t/render.t - the web preset's stock renderer,
 # as siteconf -i writes it; and how it finds
-# its URL in the source tree (HAVE vs ${a})
+# the page's path and file name
 #
 # For the even more general-purpose tem preset
 # introduced in siteconf 0.03, see t/general.t.
@@ -22,7 +22,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 30;
+plan tests => 44;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -58,12 +58,13 @@ sub spew {
 	ok($? == 0 && -f 'project/bin/render-page', 'siteconf init writes the renderer')
 		or BAIL_OUT("init failed:\n$out");
 }
-spew('B/MY/option.mk', '');
+write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test', 'www/base_url' => '/' }, prog => 'test');
 
 # Render project/$file, whose header HAVEs $have, with ${a} set to $a
 # Include the remaining definitions from %D.  The page contains $body.
 # Returns (exit status, output or error).
-our $body = "[% location %]|[% locate('y.html') %]\n";
+our $body = "[% path %]|[% locate('y.html') %]\n";
+our @vopt;
 sub render {
 	my ($a, $have, $file, %D) = @_;
 	write_make('B/MY/config.mk', {
@@ -75,7 +76,7 @@ sub render {
 	open my $fh, '-|' or do {
 		chdir 'project' or die $!;
 		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, 'bin/render-page', '-B', "$tmp/B", $file, 'out.html';
+		exec $^X, 'bin/render-page', '-B', "$tmp/B", @vopt, $file, 'out.html';
 		die "exec: $!";
 	};
 	my $err = do { local $/; <$fh>; };
@@ -84,8 +85,8 @@ sub render {
 	return ($status, $status ? $err : slurp('project/out.html'));
 }
 
-# A page whose HAVE declaration resolves to its path:
-# the location is what is left after ${a}
+# A page whose HAVE declaration resolves to its source: the path is
+# what is left of the source after ${a}
 for my $case (
 	[ 'src', '${a}/x.html',         'src/x.html',     "x.html|y.html\n",        'braced ${a}' ],
 	[ 'src', '${a}/art/x.html',     'src/art/x.html', "art/x.html|../y.html\n", 'in a directory' ],
@@ -104,28 +105,29 @@ for my $case (
 	is($got, $want, "HAVE $have, a = `$a': $name") or diag "(exit $status)";
 }
 
-# another variable of the configuration is expanded too
+# a variable that the renderer does not read is an error
 {
-	my ($status, $got) = render('src', '${a}/${sub}/x.html', 'src/art/x.html', sub => 'art');
-	is($got, "art/x.html|../y.html\n", 'a configured variable inside HAVE');
+	my ($status, $err) = render('src', '${a}/${sub}/x.html', 'src/art/x.html', sub => 'art');
+	isnt($status, 0, 'a variable in HAVE that the renderer does not read: fails');
+	like($err, qr/bad substitution: \$\{sub\}/, '... and reports the error');
 }
 
-# a page that is not under ${a} is refused with a reason
+# a HAVE that is not the source is refused with a reason
 {
 	my ($status, $err) = render('src', 'other/x.html', 'src/x.html');
-	isnt($status, 0, 'not under ${a}: fails');
-	like($err, qr/Your HAVE `other\/x\.html' is not under \$\{a\} \(aka `src'\)/, '... and reports the error');
+	isnt($status, 0, 'HAVE is another file: fails');
+	like($err, qr/You HAVE `other\/x\.html',\n.*but I got `src\/x\.html'/, '... and reports the error');
 
 	($status, $err) = render('src', '${b}/x.html', 'src/x.html');
 	isnt($status, 0, 'HAVE in another variable: fails');
-	like($err, qr/not under \$\{a\}/, '... and reports the error');
+	like($err, qr/You HAVE `\$\{b\}\/x\.html' \(aka `public\/x\.html'\)/, '... and reports the error');
 
 	($status, $err) = render('src', '${a}/x.html', 'src/x.html', a => 'src');
 	is($status, 0, 'sanity: a good one still works');
 
 	($status, $err) = render('src', undef, 'src/x.html');
 	isnt($status, 0, 'no HAVE: fails');
-	like($err, qr/HAVE declaration not found/, '... and reports the error');
+	like($err, qr/src\/x\.html.*missing HAVE/, '... and reports the error');
 
 	# a stray dollar sign is not a variable (and is not dropped)
 	($status, $err) = render('src', '${a}/x$.html', 'src/x$.html');
@@ -135,23 +137,95 @@ for my $case (
 # what is under ${a} is what a page may `locate' relative to
 {
 	my ($status, $got) = render('src', '${a}/art/deep/x.html', 'src/art/deep/x.html');
-	is($got, "art/deep/x.html|../../y.html\n", 'location is relative to the page, however deep');
+	is($got, "art/deep/x.html|../../y.html\n", 'path is relative to the page, however deep');
 }
 
-# location is the URI path of the page; target is its file name
+# path is the URI path of the page; file is its file name
 {
-	local $body = "[% location %]|[% target %]|[% locate('y.html') %]"
-		. "|[% file2uri('c d%') %]|[% uri2file('c%20d%25') %]\n";
+	local $body = "[% path %]|[% file %]|[% locate('y.html') %]"
+		. "|[% path('c d%') %]|[% file('c%20d%25') %]\n";
 	my ($status, $got) = render('src', '${a}/a${U+0020}b/x%.html', 'src/a b/x%.html');
 	is($got, "a%20b/x%25.html|a b/x%.html|../y.html|c%20d%25|c d%\n",
-		'location, target, locate, file2uri and uri2file') or diag "(exit $status)";
+		'path, file, locate, path(FILE) and file(PATH)') or diag "(exit $status)";
+}
+
+# what names the page, from the most preferred: -v path, -v file, PAVE,
+# GIVE, and the source under ${a}, ${B}/${b} or ${B}/${c}
+{
+	# The rest of the header follows HAVE.
+	local $body = "[% path %]|[% file %]|[% locate('y.html') %]\n";
+	my $have = "\${a}/x.html\n# PAVE: paved/p%7E.html\n# GIVE: given/g\${U+0020}x.html";
+	my ($status, $got) = render('src', $have, 'src/x.html');
+	is($got, "paved/p%7E.html|given/g x.html|../y.html\n", 'PAVE names the path, GIVE the file')
+		or diag "(exit $status)";
+	{
+		local @vopt = ('-v', 'file=v/f.html');
+		($status, $got) = render('src', $have, 'src/x.html');
+		is($got, "v/f.html|v/f.html|../y.html\n", '-v file names both');
+		local @vopt = ('-v', 'file=v/f.html', '-v', 'path=w/p.html');
+		($status, $got) = render('src', $have, 'src/x.html');
+		is($got, "w/p.html|v/f.html|../y.html\n", '... and -v path the path');
+	}
+	local $body = "[% path %]|[% file %]\n";
+	($status, $got) = render('src', "\${a}/x.html\n# GIVE: given/g\${U+0020}x.html", 'src/x.html');
+	is($got, "given/g%20x.html|given/g x.html\n", 'GIVE alone names the path too');
+	local $body = "[% path %]\n";
+	($status, $got) = render('src', "\${a}/x.html\n# GIVE: \${a}/x.html", 'src/x.html');
+	like($got, qr/bad substitution: \$\{a\}/, 'GIVE has no variables');
+}
+{
+	local $body = "[% path %]|[% file %]\n";
+	# Template refuses `../', so this ${B} is in the project.
+	write_make('B/MY/config.mk', {
+		A => '.', B => 'bld', a => 'src', b => 'public', c => 'temp' }, prog => 'test');
+	spew('project/bld/temp/t/x.html', "[%# HAVE: \${B}/\${c}/t/x.html: -%]\n$body");
+	open my $fh, '-|' or do {
+		chdir 'project' or die $!;
+		open STDERR, '>&', STDOUT or die $!;
+		exec $^X, 'bin/render-page', '-B', "$tmp/B", 'bld/temp/t/x.html';
+		die "exec: $!";
+	};
+	my $got = do { local $/; <$fh>; };
+	close $fh;
+	is($got, "t/x.html|t/x.html\n", 'a source under ${B}/${c}, to the standard output');
+
+	spew('project/elsewhere/x.html', "[%# HAVE: elsewhere/x.html: -%]\n$body");
+	open $fh, '-|' or do {
+		chdir 'project' or die $!;
+		open STDERR, '>&', STDOUT or die $!;
+		exec $^X, 'bin/render-page', '-B', "$tmp/B", 'elsewhere/x.html';
+		die "exec: $!";
+	};
+	$got = do { local $/; <$fh>; };
+	close $fh;
+	like($got, qr/elsewhere\/x\.html should be under \$\{a\}/, 'no path: fails, and says why');
+}
+
+# the page can set its own path and file; it has escape, and -v sets
+# variables, but not the built-in ones
+{
+	local $body = "[% setpath('a/b/c.html') %][% setfile('f') %][% path %]|[% file %]"
+		. "|[% locate('y.html') %]|[% escape('a b\$') %]|[% escape('\xc3\xa9 x', unicode => 1) %]"
+		. "|[% slug.cat %]\n";
+	local @vopt = ('-v', 'slug.cat=meow');
+	my ($status, $got) = render('src', '${a}/x.html', 'src/x.html');
+	is($got, "a/b/c.html|f|../../y.html|a\${U+0020}b\${\$}|\xc3\xa9\${U+0020}x|meow\n",
+		'setpath, setfile, escape and -v') or diag "(exit $status)";
+	foreach my $v ('locate=x', 'D.x=1', 'path.x=1', 'setfile=1') {
+		local @vopt = ('-v', $v);
+		($status, $got) = render('src', '${a}/x.html', 'src/x.html');
+		like($got, qr/-v \S+ should not name the built-in variable/, "-v $v: fails");
+	}
+	local @vopt = ('-v', 'path');
+	($status, $got) = render('src', '${a}/x.html', 'src/x.html');
+	isnt($status, 0, '-v path, without a value: fails');
 }
 
 # the renderer is stateless between runs of different ${a}
 {
 	my ($s1, $o1) = render('one', '${a}/x.html', 'one/x.html');
 	my ($s2, $o2) = render('two', '${a}/x.html', 'two/x.html');
-	is($o1, $o2, 'same page, different a: same location');
+	is($o1, $o2, 'same page, different a: same path');
 	like($o1, qr/\Ax\.html\|/, '... that is relative to a');
 }
 
@@ -189,6 +263,6 @@ SKIP: {
 	is($status ? $out : slurp('project/out.html'), "included\n", 'a declared INCLUDE is loaded');
 	spew('project/src/x.html', "[%#\n# HAVE: \${a}/x.html\n-%]\n[% INCLUDE inc.html %]\n");
 	($status, $out) = $run->('bin/render-checked', '-B', "$tmp/B", 'src/x.html', 'out.html');
-	is($status ? $out : slurp('project/out.html'), "included\n",
-		'... and by default, an undeclared one too, as Template would');
+	like($out, qr/undeclared dependency: `src\/inc\.html'/,
+		'... and by default, an undeclared one is refused (CHECK_DEPS)');
 }

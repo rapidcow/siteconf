@@ -15,10 +15,12 @@ use TestPaths qw( script_path perl5lib fs_surprise );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 42;
+plan tests => 63;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
+
+sub slurp { open my $fh, '<:encoding(UTF-8)', $_[0] or die "$_[0]: $!"; local $/; <$fh>; }
 
 sub run {
 	open my $fh, '-|' or do {
@@ -61,7 +63,12 @@ SKIP: {
 }
 
 ($status, $out) = run('configure', '-q', '-DB=');
-is($status, 0, 'an empty -DB is the default') or diag $out;
+isnt($status, 0, 'an empty -DB is an error');
+like($out, qr/^E: \$\{B\} may not be empty\.$/m, '... and reports the error');
+($status, $out) = run('configure', '-q', '-Da=');
+like($out, qr/^E: \$\{a\} may not be empty\.$/m, 'so is an empty -Da');
+($status, $out) = run('configure', '-q', '--reset');
+like($out, qr/Unknown option: reset/, '--reset is gone');
 
 mkdir "$tmp/abs" or die "mkdir: $!";
 ($status, $out) = run('configure', "-DB=$tmp/abs");
@@ -76,7 +83,7 @@ like($out, qr/Unknown option: mkpath/, '... and is reported as unknown');
 ($status, $out) = run('configure', '-h');
 unlike($out, qr/Use of uninit/, 'no warnings');
 
-# --- c, the cache: -Dc, then -Sc, then -Db
+# --- c, the cache: -Dc, then -Sc, then temp
 sub cof {
 	my ($dir) = @_;
 	open my $fh, '<', "$dir/MY/config.mk" or return "(no config.mk)";
@@ -89,15 +96,13 @@ sub cof {
 	($status, $out) = run($script, 'init');
 	is($status, 0, 'init for c') or diag $out;
 	run('configure', '-q');
-	is(cof('.'), 'site', 'c is always written; without an override it defaults to b');
-	run('configure', '-q', '--reset', '-Db=pub');
-	is(cof('.'), 'pub', '-Db makes c');
-	run('configure', '-q', '-Db=other');
-	is(cof('.'), 'other', 'a c that was b follows it');
+	is(cof('.'), 'temp', 'c is always written, and is temp by default');
+	run('configure', '-q', '-Db=pub');
+	is(cof('.'), 'temp', '... whatever b is');
 	run('configure', '-q', '-Dc=cache');
 	is(cof('.'), 'cache', '-Dc');
-	run('configure', '-q', '-Db=x');
-	is(cof('.'), 'cache', 'a c of its own stays');
+	run('configure', '-q', '-Dc');
+	is(cof('.'), 'temp', '-Dc alone is the default again');
 	($status, $out) = run('configure', '-q', '-Dc=/abs');
 	isnt($status, 0, 'c is relative');
 	like($out, qr/\$\{c\} prefix must be a relative path/, '... and reports the error');
@@ -106,14 +111,58 @@ sub cof {
 	($status, $out) = run($script, 'init', '-Sc=scache');
 	is($status, 0, '-Sc is allowed') or diag $out;
 	run('configure', '-q', '-Db=q');
-	is(cof('.'), 'scache', '-Sc over -Db');
-	run('configure', '-q', '--reset', '-Db=q', '-Dc=dd');
+	is(cof('.'), 'scache', '-Sc is the default');
+	run('configure', '-q', '-Dc=dd');
 	is(cof('.'), 'dd', '-Dc over -Sc');
-	($status, $out) = run($script, 'init', '-Sc=/abs');
+	($status, $out) = run($script, 'init', '-f', '-Sc=/abs');
 	isnt($status, 0, '-Sc is relative too');
-	run('configure', '-q', '--reset', '-Db=site', '-Dc=site');
-	run('configure', '-q', '-Db=other');
-	is(cof('.'), 'other', 'an explicit c equal to b still means no distinction');
+	($status, $out) = run($script, 'init', '-f', '-Sc=');
+	like($out, qr/-Sc may not be empty/, '-Sc may not be empty');
+	chdir $here or die;
+}
+
+# --- ${A} and ${B} come from the command line alone, in order; the
+# rest is applied to what ${B}/MY has saved
+{
+	my $here = Cwd::getcwd();
+	mkdir 'two' or die; chdir 'two' or die;
+	mkdir $_ or die for qw( b1 b2 );
+	($status, $out) = run($script, 'init', '-SB=b1');
+	is($status, 0, 'init (two passes)') or diag $out;
+	run('configure', '-q', '-DB=b2', '-Dx=1');
+	ok(-f 'b2/MY/config.mk' && !-e 'b1/MY', '-DB picks the build directory');
+	($status, $out) = run('configure', '-q', '-DB=b2', '-D', '', '-Dy=2');
+	is($status, 0, 'a root reset after -DB') or diag $out;
+	ok(-f 'b1/MY/config.mk', '... resets ${B} to its default, too');
+	run('configure', '-q', '-Dz=3', '-DB=b2');
+	like(slurp('b2/MY/config.mk'), qr/^x=\t1$/m, '-DB after -D: saved values are kept');
+	like(slurp('b2/MY/config.mk'), qr/^z=\t3$/m, '... and new ones added');
+	run('configure', '-q', '-DB=b2', '-Dx');
+	unlike(slurp('b2/MY/config.mk'), qr/^x=/m, '-Dx alone removes a saved x without a default');
+	chdir $here or die;
+}
+
+# --- sidecars: MY/config.km and MY/option.km, and MY/var and MY/opt
+{
+	my $here = Cwd::getcwd();
+	mkdir 'side' or die; chdir 'side' or die;
+	($status, $out) = run($script, 'init', '-Dbin.python@=python3', '-Owww@', '-Odirty!');
+	is($status, 0, 'init with sidecars') or diag $out;
+	($status, $out) = run('configure', '-Owww.title=T', '-Odirty.x=1');
+	is($status, 0, 'configure with sidecars') or diag $out;
+	is(slurp('MY/var/bin/python'), "python3\n", 'a selected definition has a file');
+	is(slurp('MY/opt/www/title'), "T\n", 'a selected option has a file');
+	ok(!-e 'MY/opt/dirty', '... and the rest has none');
+	like($out, qr/^Writing `?MY\/opt\/www\/title'?$/m, '... which is reported');
+	is(slurp('MY/option.km'), "www=\t1\ndirty=\t0\n", 'MY/option.km has the sidecar');
+	($status, $out) = run('configure', '-Owww!', '-Odirty.x@');
+	ok(!-e 'MY/opt/www', 'a sidecar turned off removes the files');
+	like($out, qr/^Removing `?MY\/opt\/www\/title'?$/m, '... which is reported');
+	like($out, qr/^Removing `?MY\/opt\/www\/'?$/m, '... and so is the directory');
+	is(slurp('MY/opt/dirty/x'), "1\n", '... and one turned on writes them');
+	unlink 'MY/option.km' or die $!;
+	run('configure', '-q');
+	is(slurp('MY/option.km'), "www=\t1\ndirty=\t0\n", 'without MY/option.km, the defaults');
 	chdir $here or die;
 }
 
@@ -123,7 +172,6 @@ sub cof {
 	mkdir 'esc' or die; chdir 'esc' or die;
 	($status, $out) = run($script, 'init');
 	is($status, 0, 'init (escapes)') or diag $out;
-	sub slurp { open my $fh, '<:encoding(UTF-8)', $_[0] or die "$_[0]: $!"; local $/; <$fh>; }
 
 	($status, $out) = run('configure', '-q', '-Dx=a b', '-Dy=my dir/sub dir', '-Dz=a${U+20}b',
 		"-Dnl=a\nb", '-Dlead= x', "-Oo=t\tab");

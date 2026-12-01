@@ -304,7 +304,7 @@ B<spec> is an optional hash reference to store
 the canonical command-line specifications, for
 display purposes.
 
-=item B<write_mdir> I<md>, I<mf>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'write_mdir', B<publish> => \&publish ]
+=item B<write_mdir> I<md>, I<mf>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'write_mdir', B<report> => \&report ]
 
 Materialize defined options selected by the sidecar policy.  Overrides
 in I<Ok> take precedence over defaults in I<OK>, including inherited
@@ -317,9 +317,14 @@ records the union of potentially materialized names before any sidecar
 is changed.  A subsequent call can recover from an interrupted call
 without walking the directory.  The caller must serialize writers and
 retain the previous configuration until this function has recorded it.
-The optional B<publish> callback publishes the new configuration after
-the journal is written and before sidecars are changed.  This is not a
-power-loss durability guarantee.
+The manifest I<mf> is written after the journal and before the
+sidecars are changed.  This is not a power-loss durability guarantee.
+
+The optional B<report> callback is called with a name and a result
+for each change to I<md>: C<-1> for what is removed, and otherwise
+what L</write_file> returns for a leaf (C<2> created, C<1> updated,
+C<0> unchanged).  A directory is named with a trailing C</>, and I<md>
+itself, when it is empty and removed, is C</>.
 
 =item B<read_deps> I<file>[, B<forgive_missing> => 0, B<prog> => 'read_deps', B<lines> => \%lines, B<sniff> => 31]
 

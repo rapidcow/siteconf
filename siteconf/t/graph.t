@@ -19,6 +19,7 @@ use TestDiag qw( fold );
 use RdKw::WwW::GenGenLib qw( write_make escape_dep );
 use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder ();
+use RdKw::WwW::SiteConf::Makefile ();
 
 # A recipe (runs) as bytes, which is all of it for a UTF-8 file system and
 # nothing but ASCII
@@ -908,7 +909,7 @@ SKIP: {
 		'escaped targets, ${@} as the source, NEEDs and WANTs with spaces; a variable is one name') or diag $@;
 	is($plan && rb($plan->{node}{'a b.html'}{recipe}), "\tcp html/'a b.html' site/'a b.html'\n",
 		':Q quotes each whole name');
-	my $sc = bless { D => { X => ' x y ', a => 'source dir' } }, 'RdKw::WwW::SiteConf';
+	my $sc = bless { D => { X => ' x y ', a => 'source dir' } }, 'RdKw::WwW::SiteConf::Makefile';
 	for my $case (
 		['${U+20}x${U+0020}', ' x '],
 		['x${U+20}${u+20}y', 'x  y'],

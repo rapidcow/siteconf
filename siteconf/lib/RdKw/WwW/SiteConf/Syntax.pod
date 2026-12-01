@@ -1,0 +1,395 @@
+=encoding UTF-8
+
+=head1 NAME
+
+RdKw::WwW::SiteConf::Syntax - the input files of siteconf
+
+=head1 DESCRIPTION
+
+Three inputs make up a project, all found from F<MY/config.mk>:
+
+=over
+
+=item F<Makefile.in> (C<R>)
+
+(It is found from the current directory, as F<MANIFEST> is.)
+
+Transformation rules from C<${a}/FILE> to C<${b}/FILE>.  Rules look
+like those of L<make(1)>, with C<${A}>, C<${B}>, C<${a}>, C<${b}>
+(and whatever else is in F<config.mk>) substituted, plus C<${@}> or
+C<${.TARGET}> for the file being made (in prerequisites too, each
+target of a rule having its own), C<${^X}> for our perl, C<${U+>I<hex>C<}>
+for the character of that code point (as in a header), and the
+modifiers C<:Q> to shell-quote (C<${A:Q}>; only last, and only in a
+recipe, where a C<$> in what it makes is for the shell, and is written
+C<$$>, while one from C<$$> or a variable is make's), C<:E>, C<:H>, C<:R>, C<:T>
+and C<:S/old/new/> to take names apart (C<${@:R}>); see
+L<RdKw::WwW::SiteConf::Modifiers>.  Target paths are
+relative to C<${b}> by default.  An explicit C<${c}/> prefix selects
+the cache directory described below.  Prerequisites are
+paths from the project root, like those in a header (C<${A}> is C<.> there).
+A prerequisite of a rule (a tool, such as the
+renderer) may have a header too: if it does, its C<NEED>s and C<WANT>s
+are the rule's as well, and its C<HAVE>, if any, must be its name as written in the
+rule.  It needs no header, though.  (This is how the renderer
+of C<-P web> comes to depend on F<MY/option.mk>.)
+
+By default, a rule makes C<${B}/${b}/FILE> from
+C<${A}/${a}/FILE>: that source is implied.  A rule may specify otherwise
+by naming the source first.  If the first prerequisite is in C<${a}>
+(it starts with C<${A}/${a}/> or C<${a}/>, which is read as it is
+written, before anything is expanded) it is the source, and the implied
+one is not there:
+
+    blog/a.md.html blog/b.md.html: ${a}/${@:R}
+            cd ${A:Q} && pandoc -o ${B:Q}/${b:Q}/${@:Q} ${a:Q}/${<:Q}
+
+    styles.css: ${a}/styles.scss
+
+needs no F<html/a.md.html>.  Writing C<${a}/${@}> explicitly restores the
+implied source.  In a recipe, C<${<}> (or C<${.IMPSRC}>) is the
+source, relative to C<${a}> as C<${@}> is to the target tree.
+
+A prerequisite may specify how firmly it is needed: C<NEED:x> is the same
+as plain C<x>, and C<WANT:x> is kept if it can be had (it exists, or it
+can be made), and is dropped with a warning if not -- as a C<WANT> in a
+header is.  What a C<WANT:> tool's header C<NEED>s is only wanted, too.
+The prefix is read as it is written, before anything is expanded, and
+is for each word the rest expands to.  It is in capitals and has
+nothing between it and the name (C<NEED: x> is an error), and nothing
+else may come before a colon in a prerequisite: C<need:x> and C<USE:x>
+are errors, so a file with the name F<NEED:> is C<NEED:NEED:>.  A first
+prerequisite with a prefix is never the source.
+
+    a.html: NEED:${A}/render NEED:${B}/MY/option.mk WANT:${A}/extra.css
+            cd -- ${A:Q} && ${^X} render -B ${B:Q} -- ${a}/${<} ${B:Q}/${b}/${@}
+
+A prerequisite may also be C<JUST:x> (the same as C<JUST-NEED:x>) or
+C<JUST-WANT:x>: it is needed, or wanted, according to the C<NEED:> or
+C<WANT:> prefix, but its header is not read, and what it declares is not
+followed.  That is for what is not text, or is not to be looked at.  A tool
+with C<JUST:> need not have a header, and does not have one that counts.
+
+    pack.bin: JUST:${A}/tool.pickle
+            ${A:Q}/pack ${B:Q}/${b:Q}/${@:Q}
+
+A file that a rule makes can only be a C<JUST:> or a C<JUST-WANT:>, in a
+rule and in a header alike.  Its header would be what the last build
+left there, and so the graph would change with each build, though no
+source did.  A plain C<NEED> or C<WANT> of one is an error, reported for
+each reference after the other dependency errors:
+
+    E: cannot NEED/WANT a file we make:
+    E:  `site/style.css' (NEEDed in header of `html/index.html' line 3)
+    E:   (made by Makefile.in line 6).
+    E: Please use JUST-NEED or JUST-WANT instead.
+
+The file is still made first, by its own rule, from its own source
+and that source's header.  A file in C<${b}> that no rule makes is no
+file we make, and neither is F<MY/option.mk>.
+
+A C<;> ends the prerequisites, as it does to make, and what follows it
+is the first line of the recipe; a tab line after it is the next.  (A
+C<;> in a C<${...}>, as in C<${@:S/;/,/}>, is part of that.)
+
+    robots.txt: ; printf 'User-agent: *\n' > ${B:Q}/${b:Q}/${@:Q}
+
+A first prerequisite that is C<${a}> and nothing more (or C<${a}/>,
+C<${A}/${a}//>, any number of slashes) indicates that there is no source: the
+target is made from the other prerequisites alone, and C<${<}> is an
+error in its recipe.
+
+    stamp: ${a}/ ${A}/tool
+            ${A:Q}/tool > ${B:Q}/${b:Q}/${@:Q}
+
+What is made but does not go into the site -- the intermediate files
+-- may be put in the cache, C<${c}>, which is relative to C<${B}> like
+C<${b}> is and is C<${b}> unless configured otherwise (C<-Dc>).  A
+target path then starts with C<${c}/> or C<${b}/>; omitting the prefix
+selects C<${b}/>; C<${@}> is still the name after it, and nothing else under
+C<${B}> may be a target:
+
+    ${c}/blog/a.md.html: ${a}/${@:R}
+            cd ${A:Q} && pandoc -o ${B:Q}/${c:Q}/${@:Q} ${a:Q}/${<:Q}
+
+    blog/a.html: ${B}/${c}/blog/a.md.html
+
+Directories are made as for C<${b}>.  We do not check that C<${a}>,
+C<${b}> and C<${c}> are different directories (C<${c}> is C<${b}>
+unless configured, and C<${a}> may be C<${b}> with explicit prefixes):
+whoever cares about that should check, using the names in
+F<MY/config.mk>.  The file must have a C<c>, as F<configure> writes it.
+Only files made in C<${b}> can
+be goals of the manifest; those in the cache are made because
+something needs them.
+
+Words (targets, prerequisites, and F<MANIFEST> entries) are separated
+by white space as L<make(1)> knows it -- space, tab, newline, vertical
+tab, form feed and carriage return -- and by nothing else: a no-break
+space is part of a name.
+
+A space within a file name is written C<${U+20}> or C<${U+0020}>,
+in targets, prerequisites, F<MANIFEST>, and source headers alike.
+Choose C<-G gmake> or C<-G ninja>; the POSIX make backend rejects
+such names.  Quote the names in recipes with C<:Q>:
+
+    my${U+20}page.html: ${a}/my${U+0020}source.txt ${A}/some${U+20}dependency
+            cp ${A:Q}/${a:Q}/${<:Q} ${B:Q}/${b:Q}/${@:Q}
+
+    # MANIFEST
+    MAKE all
+        NEED my${U+0020}page.html
+
+A name may also hold C<*>, C<?>, C<[> and C<]>, as in C<feed/[year]/index.html>.
+C<-G gmake> writes each of the first three in brackets, which GNU make
+reads as that character (C<a[*]b>); C<-G make> and bmake would take them as
+a pattern, so C<-G make> rejects such a name.  The shell takes them as a pattern
+too, so quote the name in a recipe with C<:Q>.
+
+C<:Q> quotes bytes.  A name or a value is encoded with the file system encoding
+first, and C<:Q> (as the last modifier) quotes that.  So a character that the
+encoding represents with an ASCII byte (Shift_JIS encodes 表 as C<95 5C>, and a
+C<\> is that byte for a shell) is safe in C<:Q>, as in
+C<${U+8868:Q}>.  In a name it is an error, as no escape could tell make or
+the shell what it is; a letter, a digit and C<_.+,@-> pass.  The text of a
+recipe, and a variable that is not quoted, are as you write them.
+
+Words are told apart where they are written, never by what a variable
+holds: every word of a target or prerequisite list is one name, however
+many blanks its variables expand to, so C<-Dx='my dir'> makes C<${x}/a>
+one file, F<my dir/a>.  (A name that expands to nothing is an error.)
+Recipes are different, since they are for the shell: a variable there is
+text, and C<-DPY='python3 -m foo'> may be a command; C<:Q> quotes a
+value as a whole.  The word modifiers (C<:E>, C<:H>, C<:R>, C<:T>, C<:S>)
+take a value as one name, too: see L<RdKw::WwW::SiteConf::Modifiers>.
+
+Target and dependency lists may span multiple lines: end each
+continued line with a backslash.  The backslash and newline, along
+with indentation on the next line, are replaced by a space.  Lines
+that are only a comment (a C<#> after any indentation, then whitespace
+or the end of the line: C<#foo> is a word) in between are skipped,
+and do not end the list -- unlike in L<make(1)>, where one would
+take the rest of the list with it:
+
+    ${b}/index.html \
+    ${b}/about.html \
+        : \
+    # why this source is explicit
+        ${a}/site/${.TARGET}
+
+=item String literals
+
+Where a character may be represented as C<${U+>I<hex>C<}> (in a name, in a
+recipe, in a header, in F<MANIFEST>, in F<MY/config.mk>), a string may
+be as well: C<${"...">C<}> is each of its characters.  Inside a string,
+a backslash begins one of C<\a \b \t \n \v \f \r \e> (the controls of C),
+C<\s> (a space), C<\\>, C<\">, or C<\x{>I<hex>C<}> (a code point, in
+braces, to make clear it is one); anything else is an error.  Nothing
+else is special, so C<$> and C<}> are as they are.  Modifiers go after
+it, in F<Makefile.in>: C<${"表":Q}>.
+
+A string literal inserts its characters without shell quoting.  Use C<:Q>
+to quote the encoded bytes.  The backend must be able to represent those
+bytes in a recipe: make and ninja reject C<${"\n":Q}> because a newline
+ends a command.  They accept C<${"Icon\r":Q}>.
+
+=item F<Makefile.in> variables
+
+A line that begins with a name, C<=>, and a value is a variable.  The
+name is C<\w+> (letters of any script, digits and C<_>), and no other
+character; C<U+...> and the names that begin with a dot are for us.
+
+    dir = feed            # a comment, after a blank
+    from = ${a}/${dir}    # a variable that is there already
+    表 = 表
+    text = h u h
+        a${"\s"}
+         b
+        # not a comment${"\s"}
+    # a comment
+        c
+        ${""}
+
+    ${dir}/index.html: ${from}/index.md
+            echo ${text:Q} ${表:Q}
+
+Only the first C<=> counts.  The value is what follows it, up to a
+C<#> that follows a blank, without the blanks around it.  The lines
+that follow, each beginning with a tab, are more of it: they are joined
+by a line break (one tab is removed from each, and the blanks at its end,
+so a space that is to stay is C<${"\s"}>), and a C<#> in one is just a
+C<#>.  Comment lines and blank lines between them are skipped; a tab and
+nothing else is an empty line, and so is C<${""}> (the example's text
+ends with a line break).  If the first line is empty, the value
+begins with the next.
+
+The value is expanded where it is: a variable in it is what it is now,
+and it is no more than text after that.  C<:Q> is an error in it (it
+is for a recipe).  It is an error to define what is defined
+already, in F<config.mk> or above.  A variable is known to what follows
+it (a recipe, as much as a prerequisite or a target; for a target, only
+a variable that is defined here) and to nothing else: a header does not
+see it.  The value of a variable that is not quoted is text in a
+recipe, as it is.
+
+=item F<Makefile.in> C<INCLUDE> and C<AUGMENT>
+
+C<INCLUDE> reads one or more UTF-8 files of rules where it stands.
+C<AUGMENT> reads one or more files of C<target: prerequisites> lines:
+each target must have a rule (which may come later), and the
+prerequisites are added to it, with its source left as it is.  A path
+of either is expanded as a prerequisite is, and is relative to
+C<${A}>, so C<${B}/deps> and C<${data}/deps> can be used.  Every file
+referenced must exist, and none may include itself.
+
+=item F<MANIFEST> (C<F>)
+
+The goals of the build, each a L<make(1)> target:
+
+    MAKE all
+        NEED index.html           # hard: no rule or source, no build
+        WANT extra/index.html     # soft: dropped, with a warning
+
+    MAKE small
+        NEED index.html about.html
+
+Indentation is only for the eyes.  A C<#> preceded by whitespace
+(or at the start of the line) begins a comment.  File names are
+relative to C<${a}> (and made in C<${b}>).  Each keyword may have a
+colon after it (C<MAKE: all>, C<NEED: index.html>).  C<NEED> and
+C<WANT> take any number of names, split at white space as everywhere
+else.
+
+C<INCLUDE> reads one or more manifests where it stands, and the last
+C<MAKE> goes on in them and after them.  Its paths are relative to
+C<${A}>, and are unescaped as a file name is (below), with what is in
+F<config.mk> substituted (C<${A}> is C<.>; no modifiers).
+
+A file name is unescaped as a header's is (see
+L<RdKw::WwW::GenGenLib::Manifest>): C<${$}> is a C<$> and
+C<${U+>I<hex>C<}> a character, as in C<r${U+00E9}sum${U+00E9}.html>, and
+C<${"...">C<}> is the characters of a string (see below); there are no
+variables.  What it comes to must still be a permitted target name:
+spaces are allowed with GNU make or Ninja, but C<$>, C<#>, C<:> and the
+like are not; nothing absolute, and no C<..>.
+
+A goal name is not unescaped.  It may be anything but white space (of
+any script: a no-break space too), a control or format character, and
+C<:>, C<#>, C<%>, C<$> and C<\>, and it may not begin with C<->.  So it
+may have slashes, and letters of any script.  The backend then decides
+whether it can represent the result.
+
+C<JUST-NEED> and C<JUST-WANT> are those two, for a name whose header is
+not read (the header of the source that makes it, for a target, which is
+what a goal names).  They are written in full, and the same way in a
+header.  The resolved manifest keeps them: a C<JUST-WANT> that was had
+is a C<JUST-NEED>, and one that was not is commented out.
+
+    MAKE christmas
+        WANT      not-a-lot
+        JUST-NEED one-thing
+
+A file's header is read if any reference uses C<NEED> or C<WANT>.
+It is skipped if every reference uses a C<JUST-> prefix.  A C<JUST-NEED> only asks
+that its file's header need not be read for it.
+
+A name that is also the name of a goal stands for what that goal
+needs, as if its names were written where it is: a C<NEED> of it has
+its C<NEED>s and C<WANT>s as they are, a C<WANT> of it wants them all.
+
+    MAKE default
+        NEED: food
+
+    MAKE food
+        NEED: ${"some\sbread"} jam
+
+A goal that needs itself, directly or through others, is an error.
+No file may have the name of a rule, which is a goal that is made, or a
+cleaning rule.  That is checked for the characters of both, and for the
+bytes that the file system and the arguments make of them.  So C<MAKE
+site/index.html> clashes with the file F<site/index.html>, unless that
+goal was not asked for (C<-t>).  A directory is no file here: C<MAKE
+site> is fine.
+
+=item the files themselves
+
+A source file declares its place in the graph in a header (see
+L<RdKw::WwW::GenGenLib/read_deps>, which also describes the comments they
+may hide in):
+
+    # HAVE: ${A}/${a}/index.html
+    # NEED: skel/HTML
+    # JUST: ${B}/${b}/style.css
+    # WANT: ${A}/data/extra.scm
+    # JUST-NEED: ${B}/${b}/pickle.bin
+
+C<JUST-NEED> (or C<JUST>) and C<JUST-WANT> are the same two, for what
+is only a name: the file is a dependency, but its own header is not
+read.  What a rule makes can only be one of these (see above).
+
+Every path here is from the project root, written in full, and
+nothing is relative to anything else.  These are expanded first:
+
+=over
+
+=item C<${A}>
+
+The root itself, which is always C<.>  (This is not C<A> of
+F<config.mk>, which is the way from the build directory back.)
+
+=item C<${a}>, C<${B}>
+
+The source tree, and the build directory, as configured.
+
+=item C<${b}>
+
+The target tree, as configured -- which is relative to C<${B}>, so
+it is only good after it: C<${B}/${b}/style.css>.  A bare C<${b}/...>
+is an error.
+
+=item whatever else is in F<config.mk>
+
+For example, a custom-defined variable via C<-Dtem=template>
+makes C<${tem}/head.html> expand to F<template/head.html>.
+
+If the variable is still not found here then it is an error.
+
+=back
+
+A single letter may drop its braces (C<$a>), C<$$> or C<${$}> is a
+C<$>, and C<${U+>I<hex>C<}> is the character of that code point, as in
+C<${U+0020}> for a space (see L<RdKw::WwW::GenGenLib/escape_dep>).  A
+name with none of these is relative to the root, so C<skel/HTML> and
+C<${A}/skel/HTML> are the same.  Build state is under C<${B}/MY/>.
+
+C<HAVE> is the source's own path, C<${A}/${a}/FILE>.  A dependency on
+something in C<${B}/${b}> is an edge to that file in the graph, which
+needs a rule and a source of its own, and is made first, whether or
+not any goal asks for it.  (Cycles are an error.)  Other
+dependencies must exist.
+
+The dependencies in F<Makefile.in> are those of L<make(1)>, as
+seen from the build directory, after the substitutions above.
+
+=back
+
+A C<WANT>ed file is resolved at configuration time: it is kept if
+there is a rule for it, its source exists, and everything it
+C<NEED>s exists.  The resolved goals are written to
+F<MY/MANIFEST> in the very same format, a block for each goal (all
+C<NEED>, with what was dropped left as comments).
+
+File names, here and in what we are given, are character strings:
+they are encoded according to L<RdKw::I18N::CodeSets>
+(L<RdKw::I18N::CodeSets/filesys> of C<< RdKw::I18N::CodeSets->locale >>)
+on their way out to the system, and a name its encoding cannot represent is an error.
+F<Makefile.in>, F<MANIFEST> and F<MY/MANIFEST> are UTF-8.  The build
+file is bytes: L<make(1)> and L<ninja(1)> read it so, and every name in
+it is encoded with the file system encoding.  Each backend documents its restrictions.
+
+=head1 SEE ALSO
+
+L<RdKw::WwW::SiteConf>, L<RdKw::WwW::SiteConf::Modifiers>,
+L<RdKw::WwW::GenGenLib::Manifest>, L<RdKw::WwW::GenGenLib/read_deps>.
+
+=cut

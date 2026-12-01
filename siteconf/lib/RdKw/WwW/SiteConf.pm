@@ -33,388 +33,9 @@ RdKw::WwW::SiteConf - read the build graph of a configured source tree
 
 =head1 DESCRIPTION
 
+The input files of a project (F<Makefile.in>, F<MANIFEST>, and the
+headers of source files) are described in L<RdKw::WwW::SiteConf::Syntax>.
 For the generated F<configure> script, see L<RdKw::WwW::SiteConf::Configure>.
-
-Three inputs make up a project, all found from F<MY/config.mk>:
-
-=over
-
-=item F<Makefile.in> (C<R>)
-
-(It is found from the current directory, as F<MANIFEST> is.)
-
-Transformation rules from C<${a}/FILE> to C<${b}/FILE>.  Rules look
-like those of L<make(1)>, with C<${A}>, C<${B}>, C<${a}>, C<${b}>
-(and whatever else is in F<config.mk>) substituted, plus C<${@}> or
-C<${.TARGET}> for the file being made (in prerequisites too, each
-target of a rule having its own), C<${^X}> for our perl, C<${U+>I<hex>C<}>
-for the character of that code point (as in a header), and the
-modifiers C<:Q> to shell-quote (C<${A:Q}>; only last, and only in a
-recipe, where a C<$> in what it makes is for the shell, and is written
-C<$$>, while one from C<$$> or a variable is make's), C<:E>, C<:H>, C<:R>, C<:T>
-and C<:S/old/new/> to take names apart (C<${@:R}>); see
-L<RdKw::WwW::SiteConf::Modifiers>.  Target paths are
-relative to C<${b}> by default.  An explicit C<${c}/> prefix selects
-the cache directory described below.  Prerequisites are
-paths from the project root, like those in a header (C<${A}> is C<.> there).
-A prerequisite of a rule (a tool, such as the
-renderer) may have a header too: if it does, its C<NEED>s and C<WANT>s
-are the rule's as well, and its C<HAVE>, if any, must be its name as written in the
-rule.  It needs no header, though.  (This is how the renderer
-of C<-P web> comes to depend on F<MY/option.mk>.)
-
-By default, a rule makes C<${B}/${b}/FILE> from
-C<${A}/${a}/FILE>: that source is implied.  A rule may specify otherwise
-by naming the source first.  If the first prerequisite is in C<${a}>
-(it starts with C<${A}/${a}/> or C<${a}/>, which is read as it is
-written, before anything is expanded) it is the source, and the implied
-one is not there:
-
-    blog/a.md.html blog/b.md.html: ${a}/${@:R}
-            cd ${A:Q} && pandoc -o ${B:Q}/${b:Q}/${@:Q} ${a:Q}/${<:Q}
-
-    styles.css: ${a}/styles.scss
-
-needs no F<html/a.md.html>.  Writing C<${a}/${@}> explicitly restores the
-implied source.  In a recipe, C<${<}> (or C<${.IMPSRC}>) is the
-source, relative to C<${a}> as C<${@}> is to the target tree.
-
-A prerequisite may specify how firmly it is needed: C<NEED:x> is the same
-as plain C<x>, and C<WANT:x> is kept if it can be had (it exists, or it
-can be made), and is dropped with a warning if not -- as a C<WANT> in a
-header is.  What a C<WANT:> tool's header C<NEED>s is only wanted, too.
-The prefix is read as it is written, before anything is expanded, and
-is for each word the rest expands to.  It is in capitals and has
-nothing between it and the name (C<NEED: x> is an error), and nothing
-else may come before a colon in a prerequisite: C<need:x> and C<USE:x>
-are errors, so a file with the name F<NEED:> is C<NEED:NEED:>.  A first
-prerequisite with a prefix is never the source.
-
-    a.html: NEED:${A}/render NEED:${B}/MY/option.mk WANT:${A}/extra.css
-            cd -- ${A:Q} && ${^X} render -B ${B:Q} -- ${a}/${<} ${B:Q}/${b}/${@}
-
-A prerequisite may also be C<JUST:x> (the same as C<JUST-NEED:x>) or
-C<JUST-WANT:x>: it is needed, or wanted, according to the C<NEED:> or
-C<WANT:> prefix, but its header is not read, and what it declares is not
-followed.  That is for what is not text, or is not to be looked at.  A tool
-with C<JUST:> need not have a header, and does not have one that counts.
-
-    pack.bin: JUST:${A}/tool.pickle
-            ${A:Q}/pack ${B:Q}/${b:Q}/${@:Q}
-
-A file that a rule makes can only be a C<JUST:> or a C<JUST-WANT:>, in a
-rule and in a header alike.  Its header would be what the last build
-left there, and so the graph would change with each build, though no
-source did.  A plain C<NEED> or C<WANT> of one is an error, reported for
-each reference after the other dependency errors:
-
-    E: cannot NEED/WANT a file we make:
-    E:  `site/style.css' (NEEDed in header of `html/index.html' line 3)
-    E:   (made by Makefile.in line 6).
-    E: Please use JUST-NEED or JUST-WANT instead.
-
-The file is still made first, by its own rule, from its own source
-and that source's header.  A file in C<${b}> that no rule makes is no
-file we make, and neither is F<MY/option.mk>.
-
-A C<;> ends the prerequisites, as it does to make, and what follows it
-is the first line of the recipe; a tab line after it is the next.  (A
-C<;> in a C<${...}>, as in C<${@:S/;/,/}>, is part of that.)
-
-    robots.txt: ; printf 'User-agent: *\n' > ${B:Q}/${b:Q}/${@:Q}
-
-A first prerequisite that is C<${a}> and nothing more (or C<${a}/>,
-C<${A}/${a}//>, any number of slashes) indicates that there is no source: the
-target is made from the other prerequisites alone, and C<${<}> is an
-error in its recipe.
-
-    stamp: ${a}/ ${A}/tool
-            ${A:Q}/tool > ${B:Q}/${b:Q}/${@:Q}
-
-What is made but does not go into the site -- the intermediate files
--- may be put in the cache, C<${c}>, which is relative to C<${B}> like
-C<${b}> is and is C<${b}> unless configured otherwise (C<-Dc>).  A
-target path then starts with C<${c}/> or C<${b}/>; omitting the prefix
-selects C<${b}/>; C<${@}> is still the name after it, and nothing else under
-C<${B}> may be a target:
-
-    ${c}/blog/a.md.html: ${a}/${@:R}
-            cd ${A:Q} && pandoc -o ${B:Q}/${c:Q}/${@:Q} ${a:Q}/${<:Q}
-
-    blog/a.html: ${B}/${c}/blog/a.md.html
-
-Directories are made as for C<${b}>.  We do not check that C<${a}>,
-C<${b}> and C<${c}> are different directories (C<${c}> is C<${b}>
-unless configured, and C<${a}> may be C<${b}> with explicit prefixes):
-whoever cares about that should check, using the names in
-F<MY/config.mk>.  The file must have a C<c>, as F<configure> writes it.
-Only files made in C<${b}> can
-be goals of the manifest; those in the cache are made because
-something needs them.
-
-Words (targets, prerequisites, and F<MANIFEST> entries) are separated
-by white space as L<make(1)> knows it -- space, tab, newline, vertical
-tab, form feed and carriage return -- and by nothing else: a no-break
-space is part of a name.
-
-A space within a file name is written C<${U+20}> or C<${U+0020}>,
-in targets, prerequisites, F<MANIFEST>, and source headers alike.
-Choose C<-G gmake> or C<-G ninja>; the POSIX make backend rejects
-such names.  Quote the names in recipes with C<:Q>:
-
-    my${U+20}page.html: ${a}/my${U+0020}source.txt ${A}/some${U+20}dependency
-            cp ${A:Q}/${a:Q}/${<:Q} ${B:Q}/${b:Q}/${@:Q}
-
-    # MANIFEST
-    MAKE all
-        NEED my${U+0020}page.html
-
-A name may also hold C<*>, C<?>, C<[> and C<]>, as in C<feed/[year]/index.html>.
-C<-G gmake> writes each of the first three in brackets, which GNU make
-reads as that character (C<a[*]b>); C<-G make> and bmake would take them as
-a pattern, so C<-G make> rejects such a name.  The shell takes them as a pattern
-too, so quote the name in a recipe with C<:Q>.
-
-C<:Q> quotes bytes.  A name or a value is encoded with the file system encoding
-first, and C<:Q> (as the last modifier) quotes that.  So a character that the
-encoding represents with an ASCII byte (Shift_JIS encodes 表 as C<95 5C>, and a
-C<\> is that byte for a shell) is safe in C<:Q>, as in
-C<${U+8868:Q}>.  In a name it is an error, as no escape could tell make or
-the shell what it is; a letter, a digit and C<_.+,@-> pass.  The text of a
-recipe, and a variable that is not quoted, are as you write them.
-
-Words are told apart where they are written, never by what a variable
-holds: every word of a target or prerequisite list is one name, however
-many blanks its variables expand to, so C<-Dx='my dir'> makes C<${x}/a>
-one file, F<my dir/a>.  (A name that expands to nothing is an error.)
-Recipes are different, since they are for the shell: a variable there is
-text, and C<-DPY='python3 -m foo'> may be a command; C<:Q> quotes a
-value as a whole.  The word modifiers (C<:E>, C<:H>, C<:R>, C<:T>, C<:S>)
-take a value as one name, too: see L<RdKw::WwW::SiteConf::Modifiers>.
-
-Target and dependency lists may span multiple lines: end each
-continued line with a backslash.  The backslash and newline, along
-with indentation on the next line, are replaced by a space.  Lines
-that are only a comment (a C<#> after any indentation, then whitespace
-or the end of the line: C<#foo> is a word) in between are skipped,
-and do not end the list -- unlike in L<make(1)>, where one would
-take the rest of the list with it:
-
-    ${b}/index.html \
-    ${b}/about.html \
-        : \
-    # why this source is explicit
-        ${a}/site/${.TARGET}
-
-=item String literals
-
-Where a character may be represented as C<${U+>I<hex>C<}> (in a name, in a
-recipe, in a header, in F<MANIFEST>, in F<MY/config.mk>), a string may
-be as well: C<${"...">C<}> is each of its characters.  Inside a string,
-a backslash begins one of C<\a \b \t \n \v \f \r \e> (the controls of C),
-C<\s> (a space), C<\\>, C<\">, or C<\x{>I<hex>C<}> (a code point, in
-braces, to make clear it is one); anything else is an error.  Nothing
-else is special, so C<$> and C<}> are as they are.  Modifiers go after
-it, in F<Makefile.in>: C<${"表":Q}>.
-
-A string literal inserts its characters without shell quoting.  Use C<:Q>
-to quote the encoded bytes.  The backend must be able to represent those
-bytes in a recipe: make and ninja reject C<${"\n":Q}> because a newline
-ends a command.  They accept C<${"Icon\r":Q}>.
-
-=item F<Makefile.in> variables
-
-A line that begins with a name, C<=>, and a value is a variable.  The
-name is C<\w+> (letters of any script, digits and C<_>), and no other
-character; C<U+...> and the names that begin with a dot are for us.
-
-    dir = feed            # a comment, after a blank
-    from = ${a}/${dir}    # a variable that is there already
-    表 = 表
-    text = h u h
-        a${"\s"}
-         b
-        # not a comment${"\s"}
-    # a comment
-        c
-        ${""}
-
-    ${dir}/index.html: ${from}/index.md
-            echo ${text:Q} ${表:Q}
-
-Only the first C<=> counts.  The value is what follows it, up to a
-C<#> that follows a blank, without the blanks around it.  The lines
-that follow, each beginning with a tab, are more of it: they are joined
-by a line break (one tab is removed from each, and the blanks at its end,
-so a space that is to stay is C<${"\s"}>), and a C<#> in one is just a
-C<#>.  Comment lines and blank lines between them are skipped; a tab and
-nothing else is an empty line, and so is C<${""}> (the example's text
-ends with a line break).  If the first line is empty, the value
-begins with the next.
-
-The value is expanded where it is: a variable in it is what it is now,
-and it is no more than text after that.  C<:Q> is an error in it (it
-is for a recipe).  It is an error to define what is defined
-already, in F<config.mk> or above.  A variable is known to what follows
-it (a recipe, as much as a prerequisite or a target; for a target, only
-a variable that is defined here) and to nothing else: a header does not
-see it.  The value of a variable that is not quoted is text in a
-recipe, as it is.
-
-=item F<Makefile.in> C<INCLUDE> and C<AUGMENT>
-
-C<INCLUDE> reads one or more UTF-8 files of rules where it stands.
-C<AUGMENT> reads one or more files of C<target: prerequisites> lines:
-each target must have a rule (which may come later), and the
-prerequisites are added to it, with its source left as it is.  A path
-of either is expanded as a prerequisite is, and is relative to
-C<${A}>, so C<${B}/deps> and C<${data}/deps> can be used.  Every file
-referenced must exist, and none may include itself.
-
-=item F<MANIFEST> (C<F>)
-
-The goals of the build, each a L<make(1)> target:
-
-    MAKE all
-        NEED index.html           # hard: no rule or source, no build
-        WANT extra/index.html     # soft: dropped, with a warning
-
-    MAKE small
-        NEED index.html about.html
-
-Indentation is only for the eyes.  A C<#> preceded by whitespace
-(or at the start of the line) begins a comment.  File names are
-relative to C<${a}> (and made in C<${b}>).  Each keyword may have a
-colon after it (C<MAKE: all>, C<NEED: index.html>).  C<NEED> and
-C<WANT> take any number of names, split at white space as everywhere
-else.
-
-C<INCLUDE> reads one or more manifests where it stands, and the last
-C<MAKE> goes on in them and after them.  Its paths are relative to
-C<${A}>, and are unescaped as a file name is (below), with what is in
-F<config.mk> substituted (C<${A}> is C<.>; no modifiers).
-
-A file name is unescaped as a header's is (see
-L<RdKw::WwW::GenGenLib::Manifest>): C<${$}> is a C<$> and
-C<${U+>I<hex>C<}> a character, as in C<r${U+00E9}sum${U+00E9}.html>, and
-C<${"...">C<}> is the characters of a string (see below); there are no
-variables.  What it comes to must still be a permitted target name:
-spaces are allowed with GNU make or Ninja, but C<$>, C<#>, C<:> and the
-like are not; nothing absolute, and no C<..>.
-
-A goal name is not unescaped.  It may be anything but white space (of
-any script: a no-break space too), a control or format character, and
-C<:>, C<#>, C<%>, C<$> and C<\>, and it may not begin with C<->.  So it
-may have slashes, and letters of any script.  The backend then decides
-whether it can represent the result.
-
-C<JUST-NEED> and C<JUST-WANT> are those two, for a name whose header is
-not read (the header of the source that makes it, for a target, which is
-what a goal names).  They are written in full, and the same way in a
-header.  The resolved manifest keeps them: a C<JUST-WANT> that was had
-is a C<JUST-NEED>, and one that was not is commented out.
-
-    MAKE christmas
-        WANT      not-a-lot
-        JUST-NEED one-thing
-
-A file's header is read if any reference uses C<NEED> or C<WANT>.
-It is skipped if every reference uses a C<JUST-> prefix.  A C<JUST-NEED> only asks
-that its file's header need not be read for it.
-
-A name that is also the name of a goal stands for what that goal
-needs, as if its names were written where it is: a C<NEED> of it has
-its C<NEED>s and C<WANT>s as they are, a C<WANT> of it wants them all.
-
-    MAKE default
-        NEED: food
-
-    MAKE food
-        NEED: ${"some\sbread"} jam
-
-A goal that needs itself, directly or through others, is an error.
-No file may have the name of a rule, which is a goal that is made, or a
-cleaning rule.  That is checked for the characters of both, and for the
-bytes that the file system and the arguments make of them.  So C<MAKE
-site/index.html> clashes with the file F<site/index.html>, unless that
-goal was not asked for (C<-t>).  A directory is no file here: C<MAKE
-site> is fine.
-
-=item the files themselves
-
-A source file declares its place in the graph in a header (see
-L<RdKw::WwW::GenGenLib/read_deps>, which also describes the comments they
-may hide in):
-
-    # HAVE: ${A}/${a}/index.html
-    # NEED: skel/HTML
-    # JUST: ${B}/${b}/style.css
-    # WANT: ${A}/data/extra.scm
-    # JUST-NEED: ${B}/${b}/pickle.bin
-
-C<JUST-NEED> (or C<JUST>) and C<JUST-WANT> are the same two, for what
-is only a name: the file is a dependency, but its own header is not
-read.  What a rule makes can only be one of these (see above).
-
-Every path here is from the project root, written in full, and
-nothing is relative to anything else.  These are expanded first:
-
-=over
-
-=item C<${A}>
-
-The root itself, which is always C<.>  (This is not C<A> of
-F<config.mk>, which is the way from the build directory back.)
-
-=item C<${a}>, C<${B}>
-
-The source tree, and the build directory, as configured.
-
-=item C<${b}>
-
-The target tree, as configured -- which is relative to C<${B}>, so
-it is only good after it: C<${B}/${b}/style.css>.  A bare C<${b}/...>
-is an error.
-
-=item whatever else is in F<config.mk>
-
-For example, a custom-defined variable via C<-Dtem=template>
-makes C<${tem}/head.html> expand to F<template/head.html>.
-
-If the variable is still not found here then it is an error.
-
-=back
-
-A single letter may drop its braces (C<$a>), C<$$> or C<${$}> is a
-C<$>, and C<${U+>I<hex>C<}> is the character of that code point, as in
-C<${U+0020}> for a space (see L<RdKw::WwW::GenGenLib/escape_dep>).  A
-name with none of these is relative to the root, so C<skel/HTML> and
-C<${A}/skel/HTML> are the same.  Build state is under C<${B}/MY/>.
-
-C<HAVE> is the source's own path, C<${A}/${a}/FILE>.  A dependency on
-something in C<${B}/${b}> is an edge to that file in the graph, which
-needs a rule and a source of its own, and is made first, whether or
-not any goal asks for it.  (Cycles are an error.)  Other
-dependencies must exist.
-
-The dependencies in F<Makefile.in> are those of L<make(1)>, as
-seen from the build directory, after the substitutions above.
-
-=back
-
-A C<WANT>ed file is resolved at configuration time: it is kept if
-there is a rule for it, its source exists, and everything it
-C<NEED>s exists.  The resolved goals are written to
-F<MY/MANIFEST> in the very same format, a block for each goal (all
-C<NEED>, with what was dropped left as comments).
-
-File names, here and in what we are given, are character strings:
-they are encoded according to L<RdKw::I18N::CodeSets>
-(L<RdKw::I18N::CodeSets/filesys> of C<< RdKw::I18N::CodeSets->locale >>)
-on their way out to the system, and a name its encoding cannot represent is an error.
-F<Makefile.in>, F<MANIFEST> and F<MY/MANIFEST> are UTF-8.  The build
-file is bytes: L<make(1)> and L<ninja(1)> read it so, and every name in
-it is encoded with the file system encoding.  Each backend documents its restrictions.
 
 =head1 METHODS
 
@@ -422,89 +43,23 @@ it is encoded with the file system encoding.  Each backend documents its restric
 
 =cut
 
-use Cwd qw( abs_path getcwd );
+use Cwd qw( abs_path );
 use File::Basename qw( dirname basename );
 use File::Spec ();
-
-# Import locale and set up gettext.
-use RdKw::I18N::CodeSets qw( MAX_RUNE );
-use RdKw::I18N::CodeSets::Functions qw( diag to_fs un_fs to_argv tagmsg );
-use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
-
 use RdKw::WwW::GenGenLib 0.01_00 qw(
-	read_make read_deps write_file escape_dep
-	norm_dep uproot );
+	read_make read_deps write_file escape_dep );
 use RdKw::WwW::SiteConf::Builder ();
-use RdKw::WwW::SiteConf::Modifiers;
+use RdKw::WwW::SiteConf::Makefile ();
+use RdKw::WwW::SiteConf::Manifest qw( %reserved_goal _clean_pattern );
+use RdKw::WwW::SiteConf::Misc qw(
+	$SP $STR
+	_status _die _to_fs _un_fs _blame
+	_to_build _key _unkey );
 
-sub _status { $! = 0; $? = shift; @_; }
-
-# Convert file names between characters and file system bytes;
-# or an error prefixed `E:'.
-sub _to_fs { to_fs($_[0], { prog => 'E' }); }
-sub _un_fs { un_fs($_[0], { prog => 'E' }); }
-
-# Where in a file: `file' line 3
-# (Since our standard names (MANIFEST and Makefile.in)
-# are usually well-behaved, the quotes are only used
-# when the user overrides them with exotic file names.)
-sub _blame
-{
-	my ($file, $line) = @_;
-	# HEY!  %#q is the file name of the faulty
-	# file and %d is its lineno.
-	diag(__("%#q line %d"), $file, $line);
-}
-
-# Goals of the manifest cannot take these names; `Makefile' because
-# we write it, and `MY' is a directory.  (`clean', or whatever -Sclean
-# makes of it, is reserved too if there is such a rule: see _clean_pattern.)
-my %reserved_goal = map { $_ => 1 } qw( Makefile MY );
-
-# POSIX white space.
-my $SP = '\t\n\cK\f\r ';
-
-# NEED:, WANT: and the others: whether it is in `deps' or `want', and JUST
-my %PREFIX = (
-	NEED => [ deps => 0 ], WANT => [ want => 0 ],
-	JUST => [ deps => 1 ], 'JUST-NEED' => [ deps => 1 ], 'JUST-WANT' => [ want => 1 ],
-);
-
-# A word of Makefile.in as it is written: a ${...} may hold spaces
-# (in :S/ /_/), and it is all one word.
-my $STR = qr/"(?:[^"\\]|\\.)*"/s;
-my $BRACED = qr/\$\{(?:$STR)?(?:[^{}\\]|\\.|\{[^{}]*\})*\}/s;
-my $WORD = qr/(?:[^$SP\$]|\$(?!\{)|$BRACED)+/;
-
-# The prerequisites of a rule: up to a `;', which begins its recipe,
-# as in `a: b ; cp b a' -- but not one in a ${...} (:S/;/,/), nor $;
-my $PREREQ = qr/(?:[^;\$]|$BRACED|\$[^{]|\$\z)*/;
-# The targets of a rule: up to its first `:', but not one in a ${...}
-# (${"File::Spec"}, ${x:Q})
-my $TARGETS = qr/(?:[^:\$]|$BRACED|\$[^{]|\$\z)*/;
-
-# The words of `s' as written (see $WORD).  Whatever is not one (an
-# unfinished ${, for example) is the last, so _subst can report the error.
-sub _raw_words
-{
-	my ($s) = @_;
-	my @word;
-	push @word, $1 while $s =~ /\G[$SP]*($WORD)/gco;
-	$s =~ /\G[$SP]*/gco;
-	my $rest = substr($s, pos($s) || 0);
-	push @word, $rest if length $rest;
-	@word;
-}
-
-# The words of `s', split as split ' ' would, at $SP alone.  (It is
-# matched, not split: split /[$SP]+/ splits an upgraded string at a Unicode
-# space, in perl 5.34 and 5.44 at least, though the class alone never
-# matches one -- as if it were /\s+/.)
-sub _words
-{
-	my ($s) = @_;
-	$s =~ /([^$SP]+)/go;
-}
+# I18N
+use RdKw::I18N::CodeSets qw( MAX_RUNE );
+use RdKw::I18N::CodeSets::Functions qw( diag to_argv tagmsg );
+use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 =item B<new> B<B> =E<gt> I<dir>[, B<D> =E<gt> { ... }, B<S> =E<gt> { ... }, B<goals> =E<gt> [ ... ], B<quiet> =E<gt> 1, B<strict> =E<gt> 1 ]
 
@@ -543,12 +98,12 @@ sub new
 	}, $class;
 
 	my $conf = "$self->{B}/MY/config.mk";
-	-f _to_fs($conf) or die _status 0, tagmsg(E => diag(__(
+	-f _to_fs($conf) or _die(__(
 		# HEY!  Keep a winky face in the translation ;)
 		# Match load_vars so an unconfigured project gets the same diagnostic.
 		"You have not configured!  (no %q)\n"
 		. "You should ./configure first. ;)"),
-		$conf));
+		$conf);
 	my %D = read_make($conf, prog => $self->{prog});
 	# F and R (the manifest and the rules) are external to the project:
 	# paths from where we are, not from the project root.  The header does
@@ -561,25 +116,25 @@ sub new
 	}
 	for my $k (qw( A B a b c R F e )) {
 		defined $D{$k} && length $D{$k}
-			or die _status 0, tagmsg(E => diag(__(
-				"%q: %q is missing.  Try reconfiguring."), $conf, $k));
+			or _die(__(
+				"%q: %q is missing.  Try reconfiguring."), $conf, $k);
 	}
 	File::Spec->file_name_is_absolute($D{b})
-		and die _status 0, tagmsg(E => diag(__(
+		and _die(__(
 			# HEY!  %q is a variable of config.mk: `b' or `c', which are where
 			# what we make goes (the target tree, and the cache)
-			"%q prefix must be a relative path."), 'b'));
+			"%q prefix must be a relative path."), 'b');
 	# c, the cache (what we make but do not ship), is written by
 	# configure even when it is b; we do not guess it.
 	File::Spec->file_name_is_absolute($D{c})
-		and die _status 0, tagmsg(E => diag(__(
-			"%q prefix must be a relative path."), 'c'));
+		and _die(__(
+			"%q prefix must be a relative path."), 'c');
 	grep { $_ eq '..' } split m!/!, $D{c}
-		and die _status 0, tagmsg(E => diag(__(
-			"%q prefix may not climb out of the build directory."), 'c'));
+		and _die(__(
+			"%q prefix may not climb out of the build directory."), 'c');
 	$D{e} =~ m!/!
-		and die _status 0, tagmsg(E => diag(__(
-			"%q (directory marker) may not contain a slash."), 'e'));
+		and _die(__(
+			"%q (directory marker) may not contain a slash."), 'e');
 	$self->{D} = \%D;
 	# The build directory and the project root, as they really are
 	# decoded to character strings.  Report a lookup failure immediately
@@ -645,30 +200,6 @@ sub _fs
 		? $path : File::Spec->catfile($self->{B}, $path);
 }
 
-# Paths come in two frames: the project root (header paths, see
-# _expand), and the build directory (generated Makefile paths, and what
-# we can open from here).  This is the way over.  Whatever is absolute
-# stays that way, unless it is in the build directory (as ${B}/${b}/x
-# is when B is absolute, whether written as configured or as it really
-# is); then it is seen from there like the rest, or we would not know
-# it for something we make.
-sub _to_build
-{
-	my ($self, $path) = @_;
-	if (File::Spec->file_name_is_absolute($path)) {
-		$path = File::Spec->canonpath($path);
-		my @root = ($self->{Babs});
-		File::Spec->file_name_is_absolute($self->{D}{B})
-			and unshift @root, File::Spec->canonpath($self->{D}{B});
-		for my $root (@root) {
-			$root eq File::Spec->rootdir and next;
-			index($path, "$root/") == 0 and return substr($path, length($root) + 1);
-		}
-		return $path;
-	}
-	File::Spec->abs2rel(File::Spec->rel2abs($path, $self->{Rabs}), $self->{Babs});
-}
-
 # Decode a string literal, `"..."'.  With prog unset, scan_string
 # errors have no program prefix and end in a newline.
 sub _string
@@ -701,13 +232,13 @@ sub _expand
 	# anything configured (for example, -Dinc=include), but A is not config.mk's
 	my %var = ( %$D, A => '.' );
 	$spec =~ /(?<!\$\{B\}\/)(?<!\$B\/)\$(?:\{([bc])\}|([bc]))/
-		and die _status 0, tagmsg(E => diag(__(
+		and _die(__(
 			# HEY!  The first %s is where (a file, or `file' line 3), and
 			# the second is b or c (a variable of config.mk, as in ${b}).
 			# Leave the ${...}s alone: they are what is written in a header.
 			'%1$s: %2$q: ${%3$s} is relative to ${B}; '
 			. 'use ${B}/${%3$s}.'),
-			$where, $spec, defined $1 ? $1 : $2));
+			$where, $spec, defined $1 ? $1 : $2);
 	# ${A} is `.', so ${A}/x is just x -- even when x is absolute
 	# (as ${a} may be), which a leading `./' would prevent.
 	$spec =~ s{\A\$(?:\{A\}|A)(?:/+|\z)}{} and !length $spec and $spec = '.';
@@ -724,23 +255,23 @@ sub _expand
 		} elsif ($spec =~ /\G\$\{([Uu]\+[^}]*)\}/gc) {
 			my $u = $1;
 			$u =~ /\A[Uu]\+([0-9A-Fa-f]{1,8})\z/ and hex($1) <= MAX_RUNE()
-				or die _status 0, tagmsg(E => diag("%s: %q: %s",
-					$where, $spec, diag(__('bad rune: %s'), "\${$u}")));
+				or _die("%s: %q: %s",
+					$where, $spec, diag(__('bad rune: %s'), "\${$u}"));
 			$out .= chr hex $1;
 		} elsif ($spec =~ /\G\$(?:\{(\w+)\}|(\w))/gc) {
 			my $x = defined $1 ? $1 : $2;
-			defined $var{$x} or die _status 0, tagmsg(E => diag(__(
+			defined $var{$x} or _die(__(
 				# HEY!  the last %s is the variable, as ${name}
 				"%s: %q: no such variable %s"),
-				$where, $spec, "\${$x}"));
+				$where, $spec, "\${$x}");
 			$out .= $var{$x};
 		} elsif ($spec =~ /\G\$/gc) {
-			die _status 0, tagmsg(E => diag(__('%s: stray $ in %q'), $where, $spec));
+			_die(__('%s: stray $ in %q'), $where, $spec);
 		} else {
 			last;
 		}
 	}
-	length $out or die _status 0, tagmsg(E => diag(__("%s: empty path"), $where));
+	length $out or _die(__("%s: empty path"), $where);
 	File::Spec->canonpath($out);
 }
 
@@ -756,26 +287,6 @@ sub _dep
 {
 	my ($self, $path, $where) = @_;
 	$self->_to_build($self->_expand($path, $where));
-}
-
-# What a file we make is called in the graph (its key): its name, if
-# it is made in `b', or `${c}/name' if in `c' (which is `b' unless
-# specified otherwise, and then it is all the same).  A `$' cannot be in a
-# name, so the one is never mistaken for the other.
-sub _key
-{
-	my ($self, $tree, $name) = @_;
-	$tree eq 'c' && defined $self->{D}{c}
-		&& File::Spec->canonpath($self->{D}{c})
-			ne File::Spec->canonpath($self->{D}{b})
-		? "\${c}/$name" : $name;
-}
-
-# A key as (tree, name)
-sub _unkey
-{
-	my ($key) = @_;
-	$key =~ m!\A\$\{c\}/(.*)\z!s ? ('c', $1) : ('b', $key);
 }
 
 # The key of what we make, if `path' (seen from the build dir) is
@@ -805,29 +316,6 @@ sub _bpath
 	File::Spec->canonpath("$self->{D}{$tree}/$name");
 }
 
-# Names that cannot escape from the source or the output tree.  Only an
-# empty name and a NUL are refused for every backend: the selected
-# backend must escape or reject any other character.  A name is also
-# refused if the file system encoding represents a character with an ASCII
-# byte that is special (fs_text).
-sub _check_file
-{
-	my ($file, $where) = @_;
-	length $file && $file !~ /\0/
-		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  The first %s is always where (a file, or `file' line 3),
-			# in this message and in those that follow it
-			"%s: bad file name %q"), $where, $file));
-	RdKw::WwW::SiteConf::Builder::fs_text($file, $where);
-	$file =~ m!\A/!
-		and die _status 0, tagmsg(E => diag(__(
-			"%s: file name %q must be relative"), $where, $file));
-	grep { $_ eq '..' } split m!/!, $file
-		and die _status 0, tagmsg(E => diag(__(
-			"%s: file name %q is out of tree"), $where, $file));
-	1;
-}
-
 =item B<read_manifest> I<file>
 
 Returns the goals in I<file>, a list of C<{ name, need, want }>
@@ -842,679 +330,14 @@ other special character or rejects it; POSIX make rejects most of them.
 =cut
 
 
-# What a goal may be called (as in GenGenLib::Manifest), and so a rule
-my $RULE_NAME = qr/\A(?!-)[^\s\p{Cc}\p{Cf}:#%\$\\]+\z/;
+sub read_manifest { RdKw::WwW::SiteConf::Manifest::read_manifest(@_); }
 
-# What -Sclean (or -Spurge: `key') specifies as cleaning rule names:
-# a comma-separated list of names, in each of which `&' is the name of a
-# goal (and then there is a rule for each), and `key' itself if it specifies no
-# name.  Empty if there is no such option, and so no rule; a lone `&' (a
-# rule whose name would match the goal itself) indicates that there are
-# none.  A name is one a goal may have.
-sub _clean_pattern
-{
-	my ($self, $key) = @_;
-	my $S = $self->{S};
-	$S && exists $S->{$key} or return ();
-	my $c = $S->{$key};
-	$c = $key unless defined $c && length $c;
-	my @pat;
-	foreach my $name (split /,/, $c, -1) {
-		length $name
-			or die _status 0, tagmsg(E => diag(__(
-				# HEY!  %s is the option, as -Sclean=a,,b
-				"%s: a name of a rule may not be empty"), "-S$key=$c"));
-		$name =~ $RULE_NAME
-			or die _status 0, tagmsg(E => diag(__(
-				# HEY!  the second %s is the name, as in -Sclean=a:b
-				"%s: %q cannot be the name of a rule"), "-S$key=$c", $name));
-		push @pat, $name unless $name eq '&';
-	}
-	@pat;
-}
-
-# Whether `name' is a cleaning rule that is not for a goal
-sub _is_clean
-{
-	my ($self, $name) = @_;
-	scalar grep { !/&/ && $_ eq $name } map { $self->_clean_pattern($_) } qw( clean purge );
-}
-
-sub read_manifest
-{
-	my ($self, $file) = @_;
-	# GenGenLib reads an INCLUDE from the current directory, as ${A};
-	# so we go there for it, and come back.  (With no project, as when
-	# a test makes us of nothing, there is nowhere to go.)
-	my $root = $self->{Rabs};
-	my %D = $self->{D} ? (%{ $self->{D} }, A => '.') : ();
-	my $here;
-	if (defined $root) {
-		$here = _un_fs(getcwd());
-		ref $file or File::Spec->file_name_is_absolute($file)
-			or $file = File::Spec->abs2rel(File::Spec->rel2abs($file, $here), $root);
-		chdir _to_fs($root)
-			or die tagmsg(E => diag(__("cannot find the source tree %q: %m"), $root));
-	}
-	my $mf = eval { RdKw::WwW::GenGenLib::read_manifest(\%D, $file) };
-	my $why = $@;
-	defined $here and (chdir _to_fs($here)
-		or die tagmsg(E => diag(__("cannot find the build directory %q: %m"), $here)));
-	$mf or do {
-		$why =~ s/\Aread_manifest: //;
-		die "E: $why";
-	};
-
-	# Take every goal the manifest lists,
-	# and die at the first reserved goal name.
-	my @goal = $mf->goals;
-	my %goal;
-	foreach my $goal (@goal) {
-		my $name = $goal->{name};
-		$reserved_goal{$name} || $self->_is_clean($name)
-			and die _status 0, tagmsg(E => diag(__(
-				"%s: %q is a reserved goal name"),
-				_blame($goal->{input}, $goal->{line}), $name));
-		$goal{$name} = $goal;
-	}
-
-	# A name that is the name of a goal is that goal: what it makes is
-	# what the name stands for (a NEED has the NEEDs and WANTs of it as
-	# they are, a WANT wants them all), and errors are reported at each reference,
-	# in input order.  A goal that comes back to itself
-	# is an error.
-	my (%done, %busy);
-	my $resolve; $resolve = sub {
-		my ($goal, @path) = @_;
-		return if $done{$goal->{name}};
-		$busy{$goal->{name}} = 1;
-		push @path, $goal->{name};
-		my (@need, @want);
-		foreach my $kind (qw( need want )) {
-			foreach my $ent (@{ $goal->{$kind} }) {
-				my $sub = $goal{$ent->{file}};
-				unless ($sub) {
-					push @{ $kind eq 'need' ? \@need : \@want }, $ent;
-					next;
-				}
-				$busy{$sub->{name}} and die _status 0, tagmsg(E => diag(__(
-					# HEY!  the second %s is a chain of
-					# goals which ends in the beginning
-					# node; e.g. `a -> b -> a'.
-					"%s: cyclic goal: %s"),
-					_blame($ent->{input}, $ent->{line}),
-					join(' -> ', @path[ (grep { $path[$_] eq $sub->{name} } 0 .. $#path)[0] .. $#path ],
-						$sub->{name})));
-				$resolve->($sub, @path);
-				# Included files inherit JUST from the goal reference.
-				# `via' identifies the goal containing the reference.
-				# `vmode' is WANT if any goal along the inclusion path is WANTed.
-				my $j = $ent->{just};
-				my $copy = sub { +{ %$_, just => $_->{just} || $j ? 1 : 0,
-					via => defined $_->{via} ? $_->{via} : $sub->{name},
-					vmode => $kind eq 'want' ? 'WANT' : $_->{vmode} || 'NEED' } };
-				my @sneed = map { $copy->() } @{ $sub->{need} };
-				my @swant = map { $copy->() } @{ $sub->{want} };
-				if ($kind eq 'need') {
-					push @need, @sneed;
-					push @want, @swant;
-				} else {
-					push @want, @sneed, @swant;
-				}
-			}
-		}
-		($goal->{need}, $goal->{want}) = (\@need, \@want);
-		delete $busy{$goal->{name}};
-		$done{$goal->{name}} = 1;
-	};
-	$resolve->($_) foreach @goal;
-
-	foreach my $goal (@goal) {
-		_check_file($_->{file}, _blame($_->{input}, $_->{line}))
-			foreach sort { $a->{order} <=> $b->{order} }
-				@{ $goal->{need} }, @{ $goal->{want} };
-	}
-	@goal;
-}
-
-# Makefile.in with the `${...}'s (and `$x's) in `line' replaced.  The
-# modifiers (see RdKw::WwW::SiteConf::Modifiers) come after the name.
-# `node' is the name of the target (relative to its tree), and `src'
-# that of its source (relative to `a'); the latter is only known
-# once all prerequisites have been read, so prerequisites cannot reference it.
-# With `runs' supplied for a recipe, append substitution segments to
-# that array and return nothing.  Each segment has one of these forms:
-#   [ text => $text, $where ]    in make's syntax
-#   [ word => $value, $where ]   a value for the shell, to be quoted
-#                                after it is encoded as bytes
-#   [ target => $name, $where, $quoted ]
-#                                ${@} (or ${@:Q}, $quoted), if the
-#                                backend supplies it (recipe_target)
-# A :Q is only a mark: it must be the last modifier, in a recipe, and
-# the backend quotes the word (see recipe_to_make in Builder.pm).
-# Elsewhere it is an
-# error, which identifies the location (`noquote' is that, as in `a prerequisite').
-# Without `runs' we return the line.
-sub _subst
-{
-	my ($self, $line, $node, $where, $src, $runs) = @_;
-	my $D = $self->{D};
-	my $out = '';
-	my $put = sub {
-		my ($kind, $s) = @_;
-		# (a word that is empty is still one: it is quoted to '')
-		return unless length $s or $kind eq 'word';
-		if (!$runs) { $out .= $s; }
-		elsif ($kind eq 'text' && @$runs && $runs->[-1][0] eq 'text'
-			&& $runs->[-1][2] eq $where) { $runs->[-1][1] .= $s; }
-		else { push @$runs, [ $kind, $s, $where ]; }
-	};
-	my $pos = 0;
-	while ((my $i = index($line, '$', $pos)) >= 0) {
-		$put->('text', substr($line, $pos, $i - $pos));
-		my $end = eval { RdKw::WwW::SiteConf::Modifiers::_expr_end($line, $i) };
-		defined $end or do {
-			# a `$' at the very end, or before a newline, is a `$'
-			if ($@) {   # the message from Modifiers
-				(my $why = $@) =~ s/^/$where: /gm;
-				die tagmsg(E => $why);
-			}
-			$put->('text', '$');
-			$pos = $i + 1;
-			next;
-		};
-		if (substr($line, $i + 1, 1) eq "\n") {
-			$put->('text', '$');
-			$pos = $i + 1;
-			next;
-		}
-		my $body = substr($line, $i + 1, $end - $i - 1);
-		my ($x, $mods, $lit) = ($body, undef, undef);
-		if ($body =~ s!\A\{(.*)\}\z!$1!s) {
-			if ($body =~ /\A"/) {
-				# a string literal, and maybe modifiers after it
-				my $rest;
-				($lit, $rest) = eval { RdKw::WwW::GenGenLib::scan_string($body, prog => undef) };
-				defined $lit or do {
-					(my $why = $@) =~ s/^/$where: /gm;
-					die tagmsg(E => $why);
-				};
-				$rest =~ /\A(?::(.*))?\z/s or die _status 0, tagmsg(E => diag(__(
-					# HEY!  the second %s is a string literal, as ${"..."}
-					"%s: junk after the string in %s"), $where, "\${$body}"));
-				$mods = $1;
-				$x = '';
-			} else {
-				($x, $mods) = ($body =~ /\A([^:]*)(?::(.*))?\z/s);
-			}
-		}
-		# `${A}/x' with an A of `.' would leave `./x' behind, so
-		# it takes its slash with it.
-		my $slash = substr($line, $end, 1) eq '/' ? '/' : '';
-		$pos = $end + length $slash;
-		my $val;
-		if (defined $lit) {
-			$val = $lit;
-		} elsif ($x eq '$') {
-			# Recipe text is in make's syntax, where the shell's `$'
-			# is still $$.
-			$val = $runs && !defined $mods ? '$$' : '$';
-		} elsif ($x =~ /\A[Uu]\+/) {
-			# a character, as in a header (see _expand)
-			$x =~ /\A[Uu]\+([0-9A-Fa-f]{1,8})\z/
-				and hex($1) <= MAX_RUNE()
-				or die _status 0, tagmsg(E => diag("%s: %s",
-					$where, diag(__('bad rune: %s'), "\${$x}")));
-			$val = chr hex $1;
-		} elsif ($x eq '@' or $x eq '.TARGET') {
-			defined $node or die _status 0, tagmsg(E => diag(__(
-				# HEY!  the second %s is a variable, as ${@} (or ${.TARGET}),
-				# in this message and in those that follow it
-				"%s: %s outside of a recipe"),
-				$where, "\${$x}"));
-			$val = $node;
-			# In a recipe, the backend may specify the file to write itself
-			# (see recipe_target of generate): ${@} and ${@:Q} are a run
-			# of their own, for it to substitute.  With any other modifier, it
-			# is the target's own name, which has different semantics.
-			if ($runs && $self->{recipe_target}
-				&& (!defined $mods || $mods eq 'Q')) {
-				push @$runs, [ target => $node, $where, defined $mods ? 1 : 0 ];
-				$self->{rule_now}{recipe_target} = $node if $self->{rule_now};
-				$put->('text', $slash);
-				next;
-			}
-		} elsif ($x eq '<' or $x eq '.IMPSRC') {
-			defined $src or die _status 0, tagmsg(E => diag(__(
-				"%s: misplaced %s (not in a recipe)"),
-				$where, "\${$x}"));
-			length $src or die _status 0, tagmsg(E => diag(__(
-				"%s: undefined %s"
-				. ' (explicitly suppressed by ${a})'),
-				$where, "\${$x}"));
-			$val = $src;
-		} elsif ($x eq '^X' or $x eq "\030") {
-			$val = _un_fs($^X);
-		} else {
-			defined $D->{$x} or die _status 0, tagmsg(E => diag(__("%s: undefined variable: %s"),
-				$where, "\${$x}"));
-			$val = $D->{$x};
-		}
-		my $word;
-		if (defined $mods) {
-			$val = eval {
-				RdKw::WwW::SiteConf::Modifiers::_apply($val, $mods,
-					quote => sub {
-						my ($v, $last) = @_;
-						$runs or die _status 0, diag(__(
-							# HEY!  the second %s is where, as `a prerequisite'
-							":Q (shell quote) is not valid in %s"),
-							defined $self->{noquote} ? $self->{noquote} : __("a name")) . "\n";
-						$last or die _status 0, __(":Q (shell quote) must be the last modifier") . "\n";
-						# the backend's, by bytes
-						return $word = $v;
-					},
-					expand => sub {
-						local $self->{noquote} = __("a nested expansion");
-						$self->_subst($_[0], $node, $where, $src);
-					}
-				);
-			};
-			defined $val or die $@ =~ /\AE: / ? $@ : "E: $where: $@";
-		}
-		if ($val eq '.' && length $slash) {
-			# `./' is no use to anyone
-			($val, $slash) = ('', '');
-			undef $word;
-		}
-		$put->(defined $word ? 'word' : 'text', $val);
-		$put->('text', $slash);
-	}
-	$put->('text', substr($line, $pos));
-	$out;
-}
-
-# A prerequisite (or a source), as it is written in Makefile.in, expanded.
-# It is one name: words are told apart where they are written (see
-# _raw_words), never by what a variable holds, so `evil path' in ${x} is
-# one file, and a name that is empty is not a file at all.
-sub _subst_name
-{
-	my ($self, $word, $node, $where) = @_;
-	local $self->{noquote} = __("a prerequisite");
-	my $name = $self->_subst($word, $node, $where);
-	length $name or die _status 0, tagmsg(E => diag(__(
-		# HEY!  The first %s is where, the second what is in Makefile.in
-		"%s: %q expands to nothing"), $where, $word));
-	$name;
-}
-
-# A target as written in Makefile.in: `name' (in b), `${b}/name' or
-# `${c}/name', or those with ${B}/ in front.  Returns its key (see
-# _key) and its name; the name is what ${@} is.
-sub _read_target
-{
-	my ($self, $spec, $where) = @_;
-	my $tree = 'b';
-	my $norm = norm_dep($spec, pass_thru => 1);
-	my $rest;
-	TREE: foreach my $t (qw( b c )) {
-		foreach my $base ("\${B}/\${$t}", "\${$t}") {
-			defined($rest = uproot($base, $norm)) or next;
-			$tree = $t;
-			$rest =~ s!\A/+!!;
-			last TREE;
-		}
-	}
-	# $rest is the spec as written, unless it begins with a tree.
-	defined $rest or $rest = $spec;
-	# Characters, as ${U+...}, ${"..."}, ${$} and $$ (in one pass, so
-	# that their expanded values are not parsed again), and what Makefile.in
-	# assigned (not what is configured: ${a} is not for a name in ${b}).
-	# Any other ${...} or $ is a tree we do not know.
-	my $assigned = $self->{assigned} || {};
-	my $unknown;
-	$rest =~ s/(\$\{(?:[Uu]\+[^}]*|$STR)\})|(\$\{\$\}|\$\$)|\$\{(\w+)\}|\$/
-		defined $1 ? $self->_subst($1, undef, $where)
-		: defined $2 ? '$'
-		: defined $3 && $assigned->{$3} ? $self->{D}{$3}
-		: do { $unknown = 1; $& }
-	/ge;
-	$unknown and die _status 0, tagmsg(E => diag(__(
-		'%s: %q: target is not preceded by'
-		. ' a legal prefix (${b} or ${c})'),
-		$where, $rest));
-	_check_file($rest, $where);
-	($self->_key($tree, $rest), $rest);
-}
-
-# Whether this (raw) prerequisite specifies where in ${a} the target comes
-# from: it is ${a}, or begins with ${A}/${a}/ or ${a}/ (any number of
-# slashes).  Returns what follows, which is empty if that is nowhere
-# in particular; or undef if it is not in ${a}.  (A `$' that is no
-# variable, as in `$@', is passed through; `$$' and `$x' may come back
-# as `${$}' and `${x}', which are the same to _subst.)
-sub _source_of
-{
-	my ($dep) = @_;
-	defined(my $rest = uproot('${a}', norm_dep($dep, pass_thru => 1)))
-		or return;
-	$rest =~ s!\A/+!!;
-	$rest;
-}
-
-# `name = value' in Makefile.in: its lines after the first, which begin
-# with a tab (and are the rest of the value, one line each), and a
-# comment line or a blank one in between, are read here.  The value is
-# the text on the first line after a `#' (that follows a blank) and the
-# blanks around it are cut off, then the lines, each as it is but for
-# the tab in front and the blanks behind it, joined by a line break.
-# It is expanded now, so a variable of it is what it is now.  It cannot
-# be quoted (that is for the shell of a recipe), and what is defined
-# already cannot be again.  The lines are `get'; `pending' (and its
-# number) is where one read too far is put back, `lineno' the number
-# of the one last read.
-sub _assign
-{
-	my ($self, $name, $first, $get, $pending, $pending_no, $lineno, $where) = @_;
-	exists $self->{D}{$name} and die _status 0, tagmsg(E => diag(__(
-		# HEY!  the second %s is a variable, as ${name}
-		"%s: %s is already defined"), $where, "\${$name}"));
-	$first =~ s/\r?\n\z//;
-	$first =~ s/(?:\A|[$SP])#.*//s;
-	$first =~ s/\A[$SP]+|[$SP]+\z//g;
-	my @part = length $first ? ($first) : ();
-	while (defined(my $next = $get->())) {
-		if ($next =~ /\A\t(.*)\z/s) {
-			(my $t = $1) =~ s/[$SP]+\z//;
-			push @part, $t;
-			next;
-		}
-		next if $next =~ /\A[$SP]*#(?:[$SP]|\z)/o or $next =~ /\A[$SP]*\z/o;
-		# (the line we are on, that we got last, is its number)
-		($$pending, $$pending_no) = ($next, $$lineno);
-		last;
-	}
-	local $self->{noquote} = __("a variable assignment");
-	my $val = $self->_subst(join("\n", @part), undef, $where);
-	$self->{D} = { %{ $self->{D} }, $name => $val };
-	$self->{assigned}{$name} = 1;
-}
-
-# The paths of an INCLUDE or AUGMENT line: from the project root, as
-# in a header, so that we can open them from here.
-sub _include_paths
-{
-	my ($self, $args, $where) = @_;
-	local $self->{D} = { %{ $self->{D} }, A => '.' };
-	local $self->{noquote} = __("an include path");
-	map {
-		my $path = $self->_subst($_, undef, $where);
-		length $path && $path !~ /\0/ or die _status 0, tagmsg(E => diag(__(
-			"%s: bad include path %q"), $where, $_));
-		File::Spec->rel2abs($path, $self->{Rabs});
-	} _raw_words($args);
-}
-
-# Makefile.in => { target => { recipe, deps, src, line, at } }
-#
-# The first prerequisite of a rule, if it is in ${a} (see _source_of),
-# is its source, and then (as `src', relative to ${a}) it takes the
-# place of the one we would otherwise suppose: ${a}/${@}.
+# Makefile.in => { target => rule } (see RdKw::WwW::SiteConf::Makefile)
 sub _read_rules
 {
 	my ($self) = @_;
-	# Assignments affect subsequent lines in this rulebook only.
-	local $self->{D} = $self->{D};
-	local $self->{assigned} = {};
-	# Accumulate declarations from each input file: the rules, the files that are
-	# open (for an INCLUDE that comes back to one), the targets of the
-	# rule above (`node', which a recipe line is for), the stanza that
-	# is theirs (each rule line begins one), and what AUGMENT added to.
-	local $self->{reading} = { rule => {}, open => {}, node => [],
-		stanza => 0, stanzas => 0, augmented => [] };
-	my $st = $self->{reading};
-	$self->_read_rule_file(File::Spec->canonpath($self->{D}{R}));
-	foreach my $entry (@{ $st->{augmented} }) {
-		my ($rule, $where) = @$entry;
-		$rule->{at} or die _status 0, tagmsg(E => diag(__(
-			"%s: AUGMENT target %q has no rule"), $where, $rule->{name}));
-	}
-	my $rules = $st->{rule};
-	foreach my $rule (values %$rules) {
-		my $src = defined $rule->{src} ? $rule->{src} : $rule->{name};
-		# The recipe is a list of logical lines, each a list of runs (see
-		# _subst).  Text is in make's syntax: $$ is the shell's `$', and a
-		# `$' from a variable is make's.  What a :Q made is the shell's, and
-		# the backend quotes it by bytes.  _subst records whether the
-		# backend supplies an output path for ${@}.
-		local $self->{rule_now} = $rule;
-		my $open;
-		foreach (@{ $rule->{raw} }) {
-			my ($line, $where, $D) = @$_;
-			# Make drops the tab in front of a recipe line, and in
-			# front of a continuation line too.
-			$line =~ s/\A\t//;
-			$line =~ s/\r?\n\z//;
-			# An odd number of backslashes at the end continues the
-			# line.  Cut the fold off before expansion, so that what a
-			# variable expands to is never part of it.
-			my $fold;
-			$fold = "$1\\\n" if $line =~ /(?<!\\)(?:\\\\)*\\\z/
-				and $line =~ s/([ \t]*)\\\z//;
-			my $runs = $open || [];
-			# The variables are as they were when the line was read.
-			local $self->{D} = $D;
-			$self->_subst($line, $rule->{name}, $where, $src, $runs);
-			if (defined $fold) {
-				push @$runs, [ fold => $fold, $where ];
-				$open = $runs;
-			} else {
-				push @{ $rule->{recipe} }, $runs;
-				undef $open;
-			}
-		}
-		# A fold on the last line continues nothing.
-		push @{ $rule->{recipe} }, $open if $open;
-		delete $rule->{raw};
-	}
-	$rules;
-}
-
-sub _augment_error
-{
-	die _status 0, tagmsg(E => diag(__(
-		"%s: AUGMENT may only amend dependencies"), $_[0]));
-}
-
-# One file of rules, `file'; `at' is where the INCLUDE (or AUGMENT)
-# that names it is, and `augment' is true for an AUGMENT.
-sub _read_rule_file
-{
-	my ($self, $file, $at, $augment) = @_;
-	my $st = $self->{reading};
-	local $_;
-	my $path = _to_fs($file);
-	open my $fh, '<:encoding(UTF-8)', $path or die tagmsg(E => defined $at
-		? diag(__("%s: cannot open file %q: %m"), $at, $file)
-		: diag(__("cannot open file %q: %m"), $file));
-	# (a file is the same file whatever path names it)
-	my $key = abs_path($path);
-	defined $key or $key = $path;
-	$st->{open}{$key} and die _status 0, tagmsg(E => diag(__(
-		"%s: include cycle through %q"), $at, $file));
-	local $st->{open}{$key} = 1;
-
-	# A line of the file; one that was read too far is given back
-	my ($lineno, $pending, $pending_no) = (0);
-	my $get = sub {
-		if (defined $pending) {
-			$lineno = $pending_no;
-			my $l = $pending;
-			undef $pending;
-			return $l;
-		}
-		my $l = <$fh>;
-		$lineno++ if defined $l;
-		$l;
-	};
-
-	while (defined($_ = $get->())) {
-		next if /\A[$SP]*#(?:[$SP]|\z)/o or /\A[$SP]*\z/o;
-		my $line = $lineno;
-		my $where = _blame($file, $line);
-		# Fold rule headers before deciding whether an indented line
-		# is a recipe.  Recipe backslashes belong to make/the shell.
-		unless (/^\t/) {
-			while (/(?<!\\)(?:\\\\)*\\\r?\n\z/) {
-				s/[ \t]*\\\r?\n\z/ /;
-				my $next = $get->();
-				# a comment line does not end the header (nor is it in it)
-				$next = $get->() while defined $next and
-					$next =~ /\A[$SP]*#(?:[$SP]|\z)/o;
-				defined $next or die _status 0, tagmsg(E => diag(__(
-					"%s: unfinished line continuation"), $where));
-				$next =~ s/^[ \t]+//;
-				$_ .= $next;
-			}
-		}
-		if (/^\t/) {
-			$augment and _augment_error($where);
-			@{ $st->{node} } or die _status 0, tagmsg(E => diag(__(
-				# HEY!  %s is where a recipe line is.  A recipe line begins
-				# with a tab, and this one has no rule above it.
-				"%s: unexpected tabulation"), $where));
-			$self->_recipe_line($_, $where);
-			next;
-		}
-		if (/\A(\w+)[ \t]*=(.*)\z/s) {
-			$augment and _augment_error($where);
-			$st->{node} = [];
-			$self->_assign($1, $2, $get, \$pending, \$pending_no, \$lineno, $where);
-			next;
-		}
-		if (/\A[ ]*(INCLUDE|AUGMENT)(?:[$SP]+|\z)(.*)\z/so) {
-			my ($directive, $args) = ($1, $2);
-			$augment and _augment_error($where);
-			$args =~ s/(?:\A|[$SP])#.*//so;
-			my @paths = $self->_include_paths($args, $where);
-			@paths or die _status 0, tagmsg(E => diag(__(
-				# HEY!  the second %s is the keyword: INCLUDE or AUGMENT
-				"%s: %s takes at least one file"), $where, $directive));
-			$self->_read_rule_file($_, $where, $directive eq 'AUGMENT') foreach @paths;
-			# (a recipe line here is not for the last rule of that file)
-			$st->{node} = [];
-			next;
-		}
-		if (/\A$TARGETS:/o) {
-			$self->_rule_line($_, $where, $line, $augment);
-			next;
-		}
-		$augment and _augment_error($where);
-		(my $text = $_) =~ s/\r?\n\z//;
-		die _status 0, tagmsg(E => diag(__("%s: invalid line: %q"), $where, $text));
-	}
-	close $fh or die tagmsg(E => diag(__("cannot read file %q: %m"), $file));
-}
-
-# A line of the recipe of the rule above (or of the rule on this line)
-sub _recipe_line
-{
-	my ($self, $text, $where) = @_;
-	my $st = $self->{reading};
-	foreach my $node (@{ $st->{node} }) {
-		my $rule = $st->{rule}{$node->[0]};
-		if (defined $rule->{stanza} && $rule->{stanza} != $st->{stanza}) {
-			die _status 0, tagmsg(E => diag(__(
-				"%s: more than one recipe for %q"),
-				$where, $node->[0]));
-		}
-		$rule->{stanza} = $st->{stanza};
-		# Do not substitute yet: ${<} may appear further down.
-		push @{ $rule->{raw} }, [ $text, $where, $self->{D} ];
-	}
-}
-
-# `targets: prerequisites', maybe with `; recipe' after it.  In a file
-# that AUGMENT reads, only the prerequisites are added (no recipe, nor
-# source), and the line begins no stanza.
-sub _rule_line
-{
-	my ($self, $text, $where, $line, $augment) = @_;
-	my $st = $self->{reading};
-	my ($src, $dep) = ($text =~ /\A($TARGETS):(.*)\z/so);
-	# After a `;' is the first line of the recipe, and a tab
-	# line after this one is the next
-	my $cmd;
-	$dep =~ /\A($PREREQ);[ \t]*(.*)\z/so
-		and ($dep, $cmd) = ($1, "\t$2");
-	$augment && defined $cmd and _augment_error($where);
-	my @targets = map { [ $self->_read_target($_, $where) ] } _words($src)
-		or die _status 0, tagmsg(E => diag(__("%s: null target list"), $where));
-	unless ($augment) {
-		$st->{node} = \@targets;
-		$st->{stanza} = ++$st->{stanzas};
-	}
-	foreach my $node (@targets) {
-		my ($key, $name) = @$node;
-		my $rule = ($st->{rule}{$key} ||= { recipe => [], raw => [], deps => [],
-			want => [], name => $name });
-		if ($augment) {
-			push @{ $st->{augmented} }, [ $rule, $where ];
-		} else {
-			$rule->{at} ||= $where;
-			$rule->{line} ||= $line;
-		}
-		my $dep = $dep;
-		if (!$augment && !$rule->{decided} && $dep =~ /[^$SP]/o) {
-			$rule->{decided} = 1;
-			# the first word (a ${...} may hold spaces, in :S/ /_/)
-			my ($first) = ($dep =~ /\A[$SP]*($WORD)/o);
-			if (defined $first and defined(my $from = _source_of($first))) {
-				# ${a} alone indicates that there is no source (and ${<} is not known)
-				my $name_of = length $from
-					? $self->_subst_name($from, $name, $where) : '';
-				length $from and _check_file($name_of, $where);
-				$rule->{src} = $name_of;
-				$rule->{source_at} = $where;
-				$dep =~ s/\A[$SP]*\Q$first\E//;
-			}
-		}
-		# NEED:x (or just x) is a prerequisite, and WANT:x
-		# marks an optional prerequisite.  Parse the prefix before expansion
-		# and apply it to each expanded word.  Other prefixes are invalid.
-		foreach my $word (_raw_words($dep)) {
-			my ($kind, $just) = ('deps', 0);
-			if ($word =~ s/\A([^$SP\$\/:]*)://o) {
-				my $pre = $1;
-				my $how = $PREFIX{$pre}
-					or die _status 0, tagmsg(E => diag(__(
-						"%s: %q: a prerequisite must start with NEED:, WANT:,"
-						. " JUST: (or JUST-NEED:) or JUST-WANT:, not %q"),
-						$where, "$pre:$word", "$pre:"));
-				($kind, $just) = @$how;
-				# HEY!  %q is `NEED:' or `WANT:', literally.
-				length $word or die _status 0, tagmsg(E => diag(__("%s: %q something?"),
-					$where, "$pre:"));
-			}
-			# A prerequisite is a path from the project root, as in a
-			# header, where ${A} is `.'.  The graph keeps it as the
-			# build dir sees it.
-			my $dep = do {
-				local $self->{D} = { %{ $self->{D} }, A => '.' };
-				$self->_subst_name($word, $name, $where);
-			};
-			my $built = $self->_to_build($dep);
-			push @{ $rule->{$kind} }, $built;
-			$rule->{dependency_at}{$kind}{$built} ||= $where;
-			# It is JUST only if every word that lists it is JUST.
-			$rule->{ $just ? 'j' : 'nj' }{$built} = 1;
-			# Note also where it first appears without JUST, if it
-			# does: a file we make cannot, see _made.
-			$rule->{plain_at}{$kind}{$built} ||= $where unless $just;
-		}
-	}
-	$self->_recipe_line($cmd, $where) if defined $cmd;
+	RdKw::WwW::SiteConf::Makefile->new(
+		map { $_ => $self->{$_} } qw( D Babs Rabs recipe_target ))->read_rules;
 }
 
 # A node of the graph: what it takes to make one file in `b' from one
@@ -1532,8 +355,8 @@ sub _node
 			my @stack = @{ $self->{stack} };
 			shift @stack while @stack && $stack[0] ne $file;
 			# HEY!  %s is the files, as `a' -> `b' -> `a'
-			die _status 0, tagmsg(E => diag(__("dependency cycle: %s"),
-				join(' -> ', map { diag('%q', $_) } @stack, $file)));
+			_die(__("dependency cycle: %s"),
+				join(' -> ', map { diag('%q', $_) } @stack, $file));
 		}
 		# A node made without its source's header cannot take what the
 		# header declares after the fact (what depends on it was checked
@@ -1557,10 +380,10 @@ sub _node
 	my $apath = $nosrc ? undef : $self->_apath($src);
 	my $bpath = $self->_bpath($file);
 	basename($bpath) eq $D->{e}
-		and die _status 0, tagmsg(E => diag(__(
+		and _die(__(
 			"%q: %q is reserved for directory markers. "
 			. "(Set -De to change it.)"),
-			$file, $D->{e}));
+			$file, $D->{e});
 
 	my $node = $self->{node}{$file} = {
 		file => $file,
@@ -2079,12 +902,12 @@ sub _finish
 				map { $_->{marker} } @dir) {
 			my $b = eval { _to_fs($file) };
 			my $clash = $rule{$file} ? $file : defined $b ? $rule_arg{$b} : undef;
-			defined $clash and die _status 0, tagmsg(E => diag(__(
+			defined $clash and _die(__(
 				# HEY!  the first %s is a name that is of a goal (or a
 				# cleaning rule), and the second the file (it may be written
 				# in other bytes: the file system and the arguments can differ)
 				"%q is the name of a rule, and a file (%q) is as well"),
-				$clash, $file));
+				$clash, $file);
 		}
 	}
 
@@ -2138,13 +961,13 @@ sub _select_goals
 	$default = { arg => '' } if $implied;
 	my %goal = map { $_->{name} => $_ } @spec;
 	my $first = sub {
-		@spec ? $spec[0]{name} : die _status 0, tagmsg(E => diag(__(
-			"%q: expected a goal name"), "-t $_[0]"));
+		@spec ? $spec[0]{name} : _die(__(
+			"%q: expected a goal name"), "-t $_[0]");
 	};
 	my (%mode, %how, @order);
 	my $add = sub {
 		my ($sel, $mode, $name, $how, $as) = @_;
-		exists $goal{$name} or die _status 0, tagmsg(E => diag(__("%#q: missing goal %q"), $self->{D}{F}, $name));
+		exists $goal{$name} or _die(__("%#q: missing goal %q"), $self->{D}{F}, $name);
 		push @order, $name unless exists $mode{$name};
 		$mode{$name} = $mode;
 		$how{$name}{$how} = $as;
@@ -2183,8 +1006,8 @@ sub _selector
 	my ($sel) = @_;
 	my ($mode, $name) = index($sel, ':') < 0 ? ('NEED', $sel) : split(/:/, $sel, 2);
 	$mode eq 'NEED' || $mode eq 'WANT'
-		or die _status 0, tagmsg(E => diag(__("%q: expected NEED or WANT, not %q"),
-			"-t $sel", $mode));
+		or _die(__("%q: expected NEED or WANT, not %q"),
+			"-t $sel", $mode);
 	($mode, $name);
 }
 
@@ -2227,9 +1050,9 @@ sub _clean_rules
 		my $name = $rule->{name};
 		my $key = delete $rule->{opt};
 		# HEY!  %s is the option, as in -Sclean=clean-& (or -Sclean)
-		$taken{$name}++ and die _status 0, tagmsg(E => diag(__("%s: %q is"
+		$taken{$name}++ and _die(__("%s: %q is"
 			. " also the name of a goal or another rule"),
-			defined $self->{S}{$key} ? "-S$key=$self->{S}{$key}" : "-S$key", $name));
+			defined $self->{S}{$key} ? "-S$key=$self->{S}{$key}" : "-S$key", $name);
 	}
 	@rule;
 }
@@ -2350,21 +1173,21 @@ sub generate
 	my $discard = $has_output_path && $out eq '/dev/null';
 	if ($has_output_path) {
 		defined $outfile
-			or die _status 0, tagmsg(E => diag(__(
+			or _die(__(
 				# HEY!  The first %s is the generator, and the
 				# second the name it was asked to write (with -o).
 				"generator %s writes a file for each target, and cannot"
 				. " name them %q"),
-				$G, $out));
+				$G, $out);
 	}
 	if ($discard) {
 		$outfile = undef;
 		$has_output_path = 0;
 	} elsif ($has_output_path) {
 		$out =~ m!\A[^/\0]+\z! and $out !~ /\A\.\.?\z/
-			or die _status 0, tagmsg(E => diag(__("bad output name %q: "
+			or _die(__("bad output name %q: "
 				. "stay in the build directory please"),
-				$out));
+				$out);
 		$outfile = $out;
 	}
 
@@ -2448,9 +1271,9 @@ sub _mkpath
 	File::Path::make_path($fs, { error => \my $err });
 	foreach (@$err) {
 		my (undef, $why) = %$_;
-		die _status 0, tagmsg(E => diag(__(
+		_die(__(
 			# HEY!  %s is the system error message.
-			"cannot create directory %q: %s"), $dir, $why));
+			"cannot create directory %q: %s"), $dir, $why);
 	}
 }
 
@@ -2479,6 +1302,8 @@ sub _report
 
 =head1 SEE ALSO
 
-L<siteconf>, L<RdKw::WwW::SiteConf::Builder>, L<RdKw::WwW::SiteConf::Configure>, L<RdKw::WwW::SiteConf::Modifiers>.
+L<siteconf>, L<RdKw::WwW::SiteConf::Builder>, L<RdKw::WwW::SiteConf::Configure>,
+L<RdKw::WwW::SiteConf::Makefile>, L<RdKw::WwW::SiteConf::Manifest>,
+L<RdKw::WwW::SiteConf::Modifiers>, L<RdKw::WwW::SiteConf::Syntax>.
 
 =cut

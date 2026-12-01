@@ -1,0 +1,651 @@
+package RdKw::WwW::SiteConf::Makefile;
+
+use 5.008;
+use strict;
+use warnings;
+
+use version;
+our $VERSION = '0.03_00';
+$VERSION = version->parse( $VERSION );
+
+=head1 NAME
+
+RdKw::WwW::SiteConf::Makefile - read the rules of Makefile.in
+
+=head1 SYNOPSIS
+
+    use RdKw::WwW::SiteConf::Makefile;
+
+    my $mk = RdKw::WwW::SiteConf::Makefile->new(
+        D => \%D, Babs => $builddir, Rabs => $root);
+    my $rules = $mk->read_rules;    # reads the file $D{R}
+
+=head1 DESCRIPTION
+
+The format of F<Makefile.in> is in L<RdKw::WwW::SiteConf::Syntax>.
+L<RdKw::WwW::SiteConf/plan> reads it with this module.
+
+=head1 METHODS
+
+=over
+
+=item B<new> B<D> =E<gt> \%D, B<Babs> =E<gt> I<dir>, B<Rabs> =E<gt> I<dir>[, B<recipe_target> =E<gt> 1 ]
+
+B<D> is the definitions of F<MY/config.mk>, with C<R>, the file to
+read.  B<Babs> and B<Rabs> are the build directory and the project
+root, as absolute paths in characters.  When B<recipe_target> is true,
+C<${@}> and C<${@:Q}> in a recipe are runs of their own (see
+C<recipe_target> in L<RdKw::WwW::SiteConf/generate>).
+
+=item B<read_rules>
+
+Returns the rules as C<< { KEY => { name, recipe, deps, want, src, line, at, ... } } >>,
+a rule for each target.  KEY is the name of the target, or
+C<${c}/>I<name> if it is made in the cache.
+
+The first prerequisite of a rule, if it is in C<${a}>, is its source.
+Then C<src> (relative to C<${a}>) takes the place of the source that
+would otherwise be implied, C<${a}/${@}>.
+
+=back
+
+=cut
+
+use Cwd qw( abs_path );
+use File::Spec ();
+use RdKw::WwW::GenGenLib 0.01_00 qw( norm_dep uproot );
+use RdKw::WwW::SiteConf::Misc qw(
+	$SP $STR
+	_status _die _to_fs _un_fs _blame _check_file
+	_to_build _key );
+use RdKw::WwW::SiteConf::Modifiers ();
+
+# I18N
+use RdKw::I18N::CodeSets qw( MAX_RUNE );
+use RdKw::I18N::CodeSets::Functions qw( diag tagmsg );
+# Use the same gettext domain as SiteConf.pm.
+use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
+
+# NEED:, WANT: and the others: whether it is in `deps' or `want', and JUST
+my %PREFIX = (
+	NEED => [ deps => 0 ], WANT => [ want => 0 ],
+	JUST => [ deps => 1 ], 'JUST-NEED' => [ deps => 1 ], 'JUST-WANT' => [ want => 1 ],
+);
+
+# A word of Makefile.in as it is written: a ${...} may hold spaces
+# (in :S/ /_/), and it is all one word.
+my $BRACED = qr/\$\{(?:$STR)?(?:[^{}\\]|\\.|\{[^{}]*\})*\}/s;
+my $WORD = qr/(?:[^$SP\$]|\$(?!\{)|$BRACED)+/;
+
+# The prerequisites of a rule: up to a `;', which begins its recipe,
+# as in `a: b ; cp b a' -- but not one in a ${...} (:S/;/,/), nor $;
+my $PREREQ = qr/(?:[^;\$]|$BRACED|\$[^{]|\$\z)*/;
+# The targets of a rule: up to its first `:', but not one in a ${...}
+# (${"File::Spec"}, ${x:Q})
+my $TARGETS = qr/(?:[^:\$]|$BRACED|\$[^{]|\$\z)*/;
+
+# The words of `s' as written (see $WORD).  Whatever is not one (an
+# unfinished ${, for example) is the last, so _subst can report the error.
+sub _raw_words
+{
+	my ($s) = @_;
+	my @word;
+	push @word, $1 while $s =~ /\G[$SP]*($WORD)/gco;
+	$s =~ /\G[$SP]*/gco;
+	my $rest = substr($s, pos($s) || 0);
+	push @word, $rest if length $rest;
+	@word;
+}
+
+# The words of `s', split as split ' ' would, at $SP alone.  (It is
+# matched, not split: split /[$SP]+/ splits an upgraded string at a Unicode
+# space, in perl 5.34 and 5.44 at least, though the class alone never
+# matches one -- as if it were /\s+/.)
+sub _words
+{
+	my ($s) = @_;
+	$s =~ /([^$SP]+)/go;
+}
+
+sub new
+{
+	my ($class, %arg) = @_;
+	bless +{ map { $_ => $arg{$_} } qw( D Babs Rabs recipe_target ) }, $class;
+}
+
+sub read_rules
+{
+	my ($self) = @_;
+	# Assignments affect subsequent lines in this rulebook only.
+	local $self->{D} = $self->{D};
+	local $self->{assigned} = {};
+	# Accumulate declarations from each input file: the rules, the files that are
+	# open (for an INCLUDE that comes back to one), the targets of the
+	# rule above (`node', which a recipe line is for), the stanza that
+	# is theirs (each rule line begins one), and what AUGMENT added to.
+	local $self->{reading} = { rule => {}, open => {}, node => [],
+		stanza => 0, stanzas => 0, augmented => [] };
+	my $st = $self->{reading};
+	$self->_read_rule_file(File::Spec->canonpath($self->{D}{R}));
+	foreach my $entry (@{ $st->{augmented} }) {
+		my ($rule, $where) = @$entry;
+		$rule->{at} or _die(__(
+			"%s: AUGMENT target %q has no rule"), $where, $rule->{name});
+	}
+	my $rules = $st->{rule};
+	foreach my $rule (values %$rules) {
+		my $src = defined $rule->{src} ? $rule->{src} : $rule->{name};
+		# The recipe is a list of logical lines, each a list of runs (see
+		# _subst).  Text is in make's syntax: $$ is the shell's `$', and a
+		# `$' from a variable is make's.  What a :Q made is the shell's, and
+		# the backend quotes it by bytes.  _subst records whether the
+		# backend supplies an output path for ${@}.
+		local $self->{rule_now} = $rule;
+		my $open;
+		foreach (@{ $rule->{raw} }) {
+			my ($line, $where, $D) = @$_;
+			# Make drops the tab in front of a recipe line, and in
+			# front of a continuation line too.
+			$line =~ s/\A\t//;
+			$line =~ s/\r?\n\z//;
+			# An odd number of backslashes at the end continues the
+			# line.  Cut the fold off before expansion, so that what a
+			# variable expands to is never part of it.
+			my $fold;
+			$fold = "$1\\\n" if $line =~ /(?<!\\)(?:\\\\)*\\\z/
+				and $line =~ s/([ \t]*)\\\z//;
+			my $runs = $open || [];
+			# The variables are as they were when the line was read.
+			local $self->{D} = $D;
+			$self->_subst($line, $rule->{name}, $where, $src, $runs);
+			if (defined $fold) {
+				push @$runs, [ fold => $fold, $where ];
+				$open = $runs;
+			} else {
+				push @{ $rule->{recipe} }, $runs;
+				undef $open;
+			}
+		}
+		# A fold on the last line continues nothing.
+		push @{ $rule->{recipe} }, $open if $open;
+		delete $rule->{raw};
+	}
+	$rules;
+}
+
+# Makefile.in with the `${...}'s (and `$x's) in `line' replaced.  The
+# modifiers (see RdKw::WwW::SiteConf::Modifiers) come after the name.
+# `node' is the name of the target (relative to its tree), and `src'
+# that of its source (relative to `a'); the latter is only known
+# once all prerequisites have been read, so prerequisites cannot reference it.
+# With `runs' supplied for a recipe, append substitution segments to
+# that array and return nothing.  Each segment has one of these forms:
+#   [ text => $text, $where ]    in make's syntax
+#   [ word => $value, $where ]   a value for the shell, to be quoted
+#                                after it is encoded as bytes
+#   [ target => $name, $where, $quoted ]
+#                                ${@} (or ${@:Q}, $quoted), if the
+#                                backend supplies it (recipe_target)
+# A :Q is only a mark: it must be the last modifier, in a recipe, and
+# the backend quotes the word (see recipe_to_make in Builder.pm).
+# Elsewhere it is an
+# error, which identifies the location (`noquote' is that, as in `a prerequisite').
+# Without `runs' we return the line.
+sub _subst
+{
+	my ($self, $line, $node, $where, $src, $runs) = @_;
+	my $D = $self->{D};
+	my $out = '';
+	my $put = sub {
+		my ($kind, $s) = @_;
+		# (a word that is empty is still one: it is quoted to '')
+		return unless length $s or $kind eq 'word';
+		if (!$runs) { $out .= $s; }
+		elsif ($kind eq 'text' && @$runs && $runs->[-1][0] eq 'text'
+			&& $runs->[-1][2] eq $where) { $runs->[-1][1] .= $s; }
+		else { push @$runs, [ $kind, $s, $where ]; }
+	};
+	my $pos = 0;
+	while ((my $i = index($line, '$', $pos)) >= 0) {
+		$put->('text', substr($line, $pos, $i - $pos));
+		my $end = eval { RdKw::WwW::SiteConf::Modifiers::_expr_end($line, $i) };
+		defined $end or do {
+			# a `$' at the very end, or before a newline, is a `$'
+			if ($@) {   # the message from Modifiers
+				(my $why = $@) =~ s/^/$where: /gm;
+				die tagmsg(E => $why);
+			}
+			$put->('text', '$');
+			$pos = $i + 1;
+			next;
+		};
+		if (substr($line, $i + 1, 1) eq "\n") {
+			$put->('text', '$');
+			$pos = $i + 1;
+			next;
+		}
+		my $body = substr($line, $i + 1, $end - $i - 1);
+		my ($x, $mods, $lit) = ($body, undef, undef);
+		if ($body =~ s!\A\{(.*)\}\z!$1!s) {
+			if ($body =~ /\A"/) {
+				# a string literal, and maybe modifiers after it
+				my $rest;
+				($lit, $rest) = eval { RdKw::WwW::GenGenLib::scan_string($body, prog => undef) };
+				defined $lit or do {
+					(my $why = $@) =~ s/^/$where: /gm;
+					die tagmsg(E => $why);
+				};
+				$rest =~ /\A(?::(.*))?\z/s or _die(__(
+					# HEY!  the second %s is a string literal, as ${"..."}
+					"%s: junk after the string in %s"), $where, "\${$body}");
+				$mods = $1;
+				$x = '';
+			} else {
+				($x, $mods) = ($body =~ /\A([^:]*)(?::(.*))?\z/s);
+			}
+		}
+		# `${A}/x' with an A of `.' would leave `./x' behind, so
+		# it takes its slash with it.
+		my $slash = substr($line, $end, 1) eq '/' ? '/' : '';
+		$pos = $end + length $slash;
+		my $val;
+		if (defined $lit) {
+			$val = $lit;
+		} elsif ($x eq '$') {
+			# Recipe text is in make's syntax, where the shell's `$'
+			# is still $$.
+			$val = $runs && !defined $mods ? '$$' : '$';
+		} elsif ($x =~ /\A[Uu]\+/) {
+			# a character, as in a header (see _expand in SiteConf.pm)
+			$x =~ /\A[Uu]\+([0-9A-Fa-f]{1,8})\z/
+				and hex($1) <= MAX_RUNE()
+				or _die("%s: %s",
+					$where, diag(__('bad rune: %s'), "\${$x}"));
+			$val = chr hex $1;
+		} elsif ($x eq '@' or $x eq '.TARGET') {
+			defined $node or _die(__(
+				# HEY!  the second %s is a variable, as ${@} (or ${.TARGET}),
+				# in this message and in those that follow it
+				"%s: %s outside of a recipe"),
+				$where, "\${$x}");
+			$val = $node;
+			# In a recipe, the backend may specify the file to write itself
+			# (see recipe_target of generate in SiteConf.pm): ${@} and
+			# ${@:Q} are a run of their own, for it to substitute.  With any other modifier, it
+			# is the target's own name, which has different semantics.
+			if ($runs && $self->{recipe_target}
+				&& (!defined $mods || $mods eq 'Q')) {
+				push @$runs, [ target => $node, $where, defined $mods ? 1 : 0 ];
+				$self->{rule_now}{recipe_target} = $node if $self->{rule_now};
+				$put->('text', $slash);
+				next;
+			}
+		} elsif ($x eq '<' or $x eq '.IMPSRC') {
+			defined $src or _die(__(
+				"%s: misplaced %s (not in a recipe)"),
+				$where, "\${$x}");
+			length $src or _die(__(
+				"%s: undefined %s"
+				. ' (explicitly suppressed by ${a})'),
+				$where, "\${$x}");
+			$val = $src;
+		} elsif ($x eq '^X' or $x eq "\030") {
+			$val = _un_fs($^X);
+		} else {
+			defined $D->{$x} or _die(__("%s: undefined variable: %s"),
+				$where, "\${$x}");
+			$val = $D->{$x};
+		}
+		my $word;
+		if (defined $mods) {
+			$val = eval {
+				RdKw::WwW::SiteConf::Modifiers::_apply($val, $mods,
+					quote => sub {
+						my ($v, $last) = @_;
+						$runs or die _status 0, diag(__(
+							# HEY!  the second %s is where, as `a prerequisite'
+							":Q (shell quote) is not valid in %s"),
+							defined $self->{noquote} ? $self->{noquote} : __("a name")) . "\n";
+						$last or die _status 0, __(":Q (shell quote) must be the last modifier") . "\n";
+						# the backend's, by bytes
+						return $word = $v;
+					},
+					expand => sub {
+						local $self->{noquote} = __("a nested expansion");
+						$self->_subst($_[0], $node, $where, $src);
+					}
+				);
+			};
+			defined $val or die $@ =~ /\AE: / ? $@ : "E: $where: $@";
+		}
+		if ($val eq '.' && length $slash) {
+			# `./' is no use to anyone
+			($val, $slash) = ('', '');
+			undef $word;
+		}
+		$put->(defined $word ? 'word' : 'text', $val);
+		$put->('text', $slash);
+	}
+	$put->('text', substr($line, $pos));
+	$out;
+}
+
+# A prerequisite (or a source), as it is written in Makefile.in, expanded.
+# It is one name: words are told apart where they are written (see
+# _raw_words), never by what a variable holds, so `evil path' in ${x} is
+# one file, and a name that is empty is not a file at all.
+sub _subst_name
+{
+	my ($self, $word, $node, $where) = @_;
+	local $self->{noquote} = __("a prerequisite");
+	my $name = $self->_subst($word, $node, $where);
+	length $name or _die(__(
+		# HEY!  The first %s is where, the second what is in Makefile.in
+		"%s: %q expands to nothing"), $where, $word);
+	$name;
+}
+
+# A target as written in Makefile.in: `name' (in b), `${b}/name' or
+# `${c}/name', or those with ${B}/ in front.  Returns its key (see
+# _key) and its name; the name is what ${@} is.
+sub _read_target
+{
+	my ($self, $spec, $where) = @_;
+	my $tree = 'b';
+	my $norm = norm_dep($spec, pass_thru => 1);
+	my $rest;
+	TREE: foreach my $t (qw( b c )) {
+		foreach my $base ("\${B}/\${$t}", "\${$t}") {
+			defined($rest = uproot($base, $norm)) or next;
+			$tree = $t;
+			$rest =~ s!\A/+!!;
+			last TREE;
+		}
+	}
+	# $rest is the spec as written, unless it begins with a tree.
+	defined $rest or $rest = $spec;
+	# Characters, as ${U+...}, ${"..."}, ${$} and $$ (in one pass, so
+	# that their expanded values are not parsed again), and what Makefile.in
+	# assigned (not what is configured: ${a} is not for a name in ${b}).
+	# Any other ${...} or $ is a tree we do not know.
+	my $assigned = $self->{assigned} || {};
+	my $unknown;
+	$rest =~ s/(\$\{(?:[Uu]\+[^}]*|$STR)\})|(\$\{\$\}|\$\$)|\$\{(\w+)\}|\$/
+		defined $1 ? $self->_subst($1, undef, $where)
+		: defined $2 ? '$'
+		: defined $3 && $assigned->{$3} ? $self->{D}{$3}
+		: do { $unknown = 1; $& }
+	/ge;
+	$unknown and _die(__(
+		'%s: %q: target is not preceded by'
+		. ' a legal prefix (${b} or ${c})'),
+		$where, $rest);
+	_check_file($rest, $where);
+	($self->_key($tree, $rest), $rest);
+}
+
+# Whether this (raw) prerequisite specifies where in ${a} the target comes
+# from: it is ${a}, or begins with ${A}/${a}/ or ${a}/ (any number of
+# slashes).  Returns what follows, which is empty if that is nowhere
+# in particular; or undef if it is not in ${a}.  (A `$' that is no
+# variable, as in `$@', is passed through; `$$' and `$x' may come back
+# as `${$}' and `${x}', which are the same to _subst.)
+sub _source_of
+{
+	my ($dep) = @_;
+	defined(my $rest = uproot('${a}', norm_dep($dep, pass_thru => 1)))
+		or return;
+	$rest =~ s!\A/+!!;
+	$rest;
+}
+
+# `name = value' in Makefile.in: its lines after the first, which begin
+# with a tab (and are the rest of the value, one line each), and a
+# comment line or a blank one in between, are read here.  The value is
+# the text on the first line after a `#' (that follows a blank) and the
+# blanks around it are cut off, then the lines, each as it is but for
+# the tab in front and the blanks behind it, joined by a line break.
+# It is expanded now, so a variable of it is what it is now.  It cannot
+# be quoted (that is for the shell of a recipe), and what is defined
+# already cannot be again.  The lines are `get'; `pending' (and its
+# number) is where one read too far is put back, `lineno' the number
+# of the one last read.
+sub _assign
+{
+	my ($self, $name, $first, $get, $pending, $pending_no, $lineno, $where) = @_;
+	exists $self->{D}{$name} and _die(__(
+		# HEY!  the second %s is a variable, as ${name}
+		"%s: %s is already defined"), $where, "\${$name}");
+	$first =~ s/\r?\n\z//;
+	$first =~ s/(?:\A|[$SP])#.*//s;
+	$first =~ s/\A[$SP]+|[$SP]+\z//g;
+	my @part = length $first ? ($first) : ();
+	while (defined(my $next = $get->())) {
+		if ($next =~ /\A\t(.*)\z/s) {
+			(my $t = $1) =~ s/[$SP]+\z//;
+			push @part, $t;
+			next;
+		}
+		next if $next =~ /\A[$SP]*#(?:[$SP]|\z)/o or $next =~ /\A[$SP]*\z/o;
+		# (the line we are on, that we got last, is its number)
+		($$pending, $$pending_no) = ($next, $$lineno);
+		last;
+	}
+	local $self->{noquote} = __("a variable assignment");
+	my $val = $self->_subst(join("\n", @part), undef, $where);
+	$self->{D} = { %{ $self->{D} }, $name => $val };
+	$self->{assigned}{$name} = 1;
+}
+
+# The paths of an INCLUDE or AUGMENT line: from the project root, as
+# in a header, so that we can open them from here.
+sub _include_paths
+{
+	my ($self, $args, $where) = @_;
+	local $self->{D} = { %{ $self->{D} }, A => '.' };
+	local $self->{noquote} = __("an include path");
+	map {
+		my $path = $self->_subst($_, undef, $where);
+		length $path && $path !~ /\0/ or _die(__(
+			"%s: bad include path %q"), $where, $_);
+		File::Spec->rel2abs($path, $self->{Rabs});
+	} _raw_words($args);
+}
+
+sub _augment_error
+{
+	_die(__(
+		"%s: AUGMENT may only amend dependencies"), $_[0]);
+}
+
+# One file of rules, `file'; `at' is where the INCLUDE (or AUGMENT)
+# that names it is, and `augment' is true for an AUGMENT.
+sub _read_rule_file
+{
+	my ($self, $file, $at, $augment) = @_;
+	my $st = $self->{reading};
+	local $_;
+	my $path = _to_fs($file);
+	open my $fh, '<:encoding(UTF-8)', $path or die tagmsg(E => defined $at
+		? diag(__("%s: cannot open file %q: %m"), $at, $file)
+		: diag(__("cannot open file %q: %m"), $file));
+	# (a file is the same file whatever path names it)
+	my $key = abs_path($path);
+	defined $key or $key = $path;
+	$st->{open}{$key} and _die(__(
+		"%s: include cycle through %q"), $at, $file);
+	local $st->{open}{$key} = 1;
+
+	# A line of the file; one that was read too far is given back
+	my ($lineno, $pending, $pending_no) = (0);
+	my $get = sub {
+		if (defined $pending) {
+			$lineno = $pending_no;
+			my $l = $pending;
+			undef $pending;
+			return $l;
+		}
+		my $l = <$fh>;
+		$lineno++ if defined $l;
+		$l;
+	};
+
+	while (defined($_ = $get->())) {
+		next if /\A[$SP]*#(?:[$SP]|\z)/o or /\A[$SP]*\z/o;
+		my $line = $lineno;
+		my $where = _blame($file, $line);
+		# Fold rule headers before deciding whether an indented line
+		# is a recipe.  Recipe backslashes belong to make/the shell.
+		unless (/^\t/) {
+			while (/(?<!\\)(?:\\\\)*\\\r?\n\z/) {
+				s/[ \t]*\\\r?\n\z/ /;
+				my $next = $get->();
+				# a comment line does not end the header (nor is it in it)
+				$next = $get->() while defined $next and
+					$next =~ /\A[$SP]*#(?:[$SP]|\z)/o;
+				defined $next or _die(__(
+					"%s: unfinished line continuation"), $where);
+				$next =~ s/^[ \t]+//;
+				$_ .= $next;
+			}
+		}
+		if (/^\t/) {
+			$augment and _augment_error($where);
+			@{ $st->{node} } or _die(__(
+				# HEY!  %s is where a recipe line is.  A recipe line begins
+				# with a tab, and this one has no rule above it.
+				"%s: unexpected tabulation"), $where);
+			$self->_recipe_line($_, $where);
+			next;
+		}
+		if (/\A(\w+)[ \t]*=(.*)\z/s) {
+			$augment and _augment_error($where);
+			$st->{node} = [];
+			$self->_assign($1, $2, $get, \$pending, \$pending_no, \$lineno, $where);
+			next;
+		}
+		if (/\A[ ]*(INCLUDE|AUGMENT)(?:[$SP]+|\z)(.*)\z/so) {
+			my ($directive, $args) = ($1, $2);
+			$augment and _augment_error($where);
+			$args =~ s/(?:\A|[$SP])#.*//so;
+			my @paths = $self->_include_paths($args, $where);
+			@paths or _die(__(
+				# HEY!  the second %s is the keyword: INCLUDE or AUGMENT
+				"%s: %s takes at least one file"), $where, $directive);
+			$self->_read_rule_file($_, $where, $directive eq 'AUGMENT') foreach @paths;
+			# (a recipe line here is not for the last rule of that file)
+			$st->{node} = [];
+			next;
+		}
+		if (/\A$TARGETS:/o) {
+			$self->_rule_line($_, $where, $line, $augment);
+			next;
+		}
+		$augment and _augment_error($where);
+		(my $text = $_) =~ s/\r?\n\z//;
+		_die(__("%s: invalid line: %q"), $where, $text);
+	}
+	close $fh or die tagmsg(E => diag(__("cannot read file %q: %m"), $file));
+}
+
+# A line of the recipe of the rule above (or of the rule on this line)
+sub _recipe_line
+{
+	my ($self, $text, $where) = @_;
+	my $st = $self->{reading};
+	foreach my $node (@{ $st->{node} }) {
+		my $rule = $st->{rule}{$node->[0]};
+		if (defined $rule->{stanza} && $rule->{stanza} != $st->{stanza}) {
+			_die(__(
+				"%s: more than one recipe for %q"),
+				$where, $node->[0]);
+		}
+		$rule->{stanza} = $st->{stanza};
+		# Do not substitute yet: ${<} may appear further down.
+		push @{ $rule->{raw} }, [ $text, $where, $self->{D} ];
+	}
+}
+
+# `targets: prerequisites', maybe with `; recipe' after it.  In a file
+# that AUGMENT reads, only the prerequisites are added (no recipe, nor
+# source), and the line begins no stanza.
+sub _rule_line
+{
+	my ($self, $text, $where, $line, $augment) = @_;
+	my $st = $self->{reading};
+	my ($src, $dep) = ($text =~ /\A($TARGETS):(.*)\z/so);
+	# After a `;' is the first line of the recipe, and a tab
+	# line after this one is the next
+	my $cmd;
+	$dep =~ /\A($PREREQ);[ \t]*(.*)\z/so
+		and ($dep, $cmd) = ($1, "\t$2");
+	$augment && defined $cmd and _augment_error($where);
+	my @targets = map { [ $self->_read_target($_, $where) ] } _words($src)
+		or _die(__("%s: null target list"), $where);
+	unless ($augment) {
+		$st->{node} = \@targets;
+		$st->{stanza} = ++$st->{stanzas};
+	}
+	foreach my $node (@targets) {
+		my ($key, $name) = @$node;
+		my $rule = ($st->{rule}{$key} ||= { recipe => [], raw => [], deps => [],
+			want => [], name => $name });
+		if ($augment) {
+			push @{ $st->{augmented} }, [ $rule, $where ];
+		} else {
+			$rule->{at} ||= $where;
+			$rule->{line} ||= $line;
+		}
+		my $dep = $dep;
+		if (!$augment && !$rule->{decided} && $dep =~ /[^$SP]/o) {
+			$rule->{decided} = 1;
+			# the first word (a ${...} may hold spaces, in :S/ /_/)
+			my ($first) = ($dep =~ /\A[$SP]*($WORD)/o);
+			if (defined $first and defined(my $from = _source_of($first))) {
+				# ${a} alone indicates that there is no source (and ${<} is not known)
+				my $name_of = length $from
+					? $self->_subst_name($from, $name, $where) : '';
+				length $from and _check_file($name_of, $where);
+				$rule->{src} = $name_of;
+				$rule->{source_at} = $where;
+				$dep =~ s/\A[$SP]*\Q$first\E//;
+			}
+		}
+		# NEED:x (or just x) is a prerequisite, and WANT:x
+		# marks an optional prerequisite.  Parse the prefix before expansion
+		# and apply it to each expanded word.  Other prefixes are invalid.
+		foreach my $word (_raw_words($dep)) {
+			my ($kind, $just) = ('deps', 0);
+			if ($word =~ s/\A([^$SP\$\/:]*)://o) {
+				my $pre = $1;
+				my $how = $PREFIX{$pre}
+					or _die(__(
+						"%s: %q: a prerequisite must start with NEED:, WANT:,"
+						. " JUST: (or JUST-NEED:) or JUST-WANT:, not %q"),
+						$where, "$pre:$word", "$pre:");
+				($kind, $just) = @$how;
+				# HEY!  %q is `NEED:' or `WANT:', literally.
+				length $word or _die(__("%s: %q something?"),
+					$where, "$pre:");
+			}
+			# A prerequisite is a path from the project root, as in a
+			# header, where ${A} is `.'.  The graph keeps it as the
+			# build dir sees it.
+			my $dep = do {
+				local $self->{D} = { %{ $self->{D} }, A => '.' };
+				$self->_subst_name($word, $name, $where);
+			};
+			my $built = $self->_to_build($dep);
+			push @{ $rule->{$kind} }, $built;
+			$rule->{dependency_at}{$kind}{$built} ||= $where;
+			# It is JUST only if every word that lists it is JUST.
+			$rule->{ $just ? 'j' : 'nj' }{$built} = 1;
+			# Note also where it first appears without JUST, if it
+			# does: a file we make cannot, see _made in SiteConf.pm.
+			$rule->{plain_at}{$kind}{$built} ||= $where unless $just;
+		}
+	}
+	$self->_recipe_line($cmd, $where) if defined $cmd;
+}
+
+1;

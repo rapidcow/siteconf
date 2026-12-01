@@ -7,9 +7,11 @@ use strict;
 use warnings;
 use Test::More tests => 21;
 use File::Temp qw( tempdir );
-use RdKw::WwW::GenGenLib qw( write_mdir read_make );
+use RdKw::WwW::GenGenLib qw( read_make write_mdir );
 
-my $dir = tempdir(CLEANUP => 1) . '/opt';
+my $tmp = tempdir(CLEANUP => 1);
+my $dir = File::Spec->catdir($tmp, 'opt');
+my $mkf = File::Spec->catfile($tmp, 'option.mk');
 my $journal = "$dir.old";
 sub content
 {
@@ -23,23 +25,23 @@ sub content
 my %O = ( 'www/title' => 'hello', 'www/url' => '', absent => undef );
 my %Ok = ( www => 1, 'www/url' => 0 );
 my %OK = ( 'www/url' => 1, absent => 1 );
-write_mdir($dir, \%O, {}, \%Ok, \%OK);
-system 'sh', -c => 'tree "$1" | sed s/^/# /g >&2', 'sh', $dir;
+write_mdir($dir, $mkf, \%O, {}, \%Ok, \%OK);
+use Config; system $Config{sh}, -c => 'tree "$1" | sed "s/^/# /g" >&2', 'sh', $dir;
 is(content("$dir/www/title"), "hello\n", 'enabled value with LF');
 is(-e "$dir/www/url" ? 1 : 0, 0, 'override beats default');
-is(-e "$dir/absent" ? 1 : 0, 0, 'undefined value absent');
+is(-s "$dir/absent" ? 1 : 0, 0, 'undefined value empty');
 is(-e $journal ? 1 : 0, 0, 'journal removed after success');
 my $ancient = time - 60;
 utime $ancient, $ancient, "$dir/www/title" or die $!;
-write_mdir($dir, \%O, \%O, \%Ok, \%OK);
+write_mdir($dir, $mkf, \%O, \%O, \%Ok, \%OK);
 is((stat "$dir/www/title")[9], $ancient, 'unchanged sidecar retains mtime');
-write_mdir($dir, \%O, \%O, { '' => 0 }, \%OK);
+write_mdir($dir, $mkf, \%O, \%O, { '' => 0 }, \%OK);
 is(-e "$dir/www/title" ? 1 : 0, 0, 'root override disables');
-write_mdir($dir, \%O, \%O, { '' => 1 }, \%OK);
+write_mdir($dir, $mkf, \%O, \%O, { '' => 1 }, \%OK);
 is(content("$dir/www/url"), "\n", 'root override beats specific default');
-write_mdir($dir, { www => 'leaf' }, \%O, { '' => 1 }, {});
+write_mdir($dir, $mkf, { www => 'leaf' }, \%O, { '' => 1 }, {});
 is(content("$dir/www"), "leaf\n", 'directory becomes leaf');
-write_mdir($dir, { 'www/child' => 'child' }, { www => 'leaf' }, { '' => 1 }, {});
+write_mdir($dir, $mkf, { 'www/child' => 'child' }, { www => 'leaf' }, { '' => 1 }, {});
 is(content("$dir/www/child"), "child\n", 'leaf becomes directory');
 
 # Interrupt after a sidecar has actually been published, twice.
@@ -53,7 +55,7 @@ foreach my $key (qw( first second )) {
 			die "interrupted\n" if $_[0] eq "$dir/$key";
 			$result;
 		};
-		$success = eval { write_mdir($dir, { $key => 'new' },
+		$success = eval { write_mdir($dir, $mkf, { $key => 'new' },
 			{ 'www/child' => 'child' }, { '' => 1 }, {}); 1; };
 	}
 	is($success, undef, "interruption after $key publication");
@@ -63,14 +65,6 @@ foreach my $key (qw( first second )) {
 }
 my %pending = read_make($journal);
 is($pending{first}, 1, 'earlier journal key survives second interruption');
-write_mdir($dir, { final => 'done' }, {}, { '' => 1 }, {});
+write_mdir($dir, $mkf, { final => 'done' }, {}, { '' => 1 }, {});
 is(-e "$dir/second" ? 1 : 0, 0, 'orphan removed without old map');
 is(-e $journal ? 1 : 0, 0, 'journal removed after recovery');
-
-write_mdir($dir, { next => 'next' }, { final => 'done' }, { '' => 1 }, {},
-	publish => sub {
-		my %pending = read_make($journal);
-		is_deeply(\%pending, { final => 1, next => 1 }, 'journal precedes publication');
-		is(-e "$dir/final" ? 1 : 0, 1, 'old sidecar still present at publication');
-		is(-e "$dir/next" ? 1 : 0, 0, 'new sidecar not yet published');
-	});

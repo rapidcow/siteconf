@@ -417,11 +417,11 @@ sub write_file
 	my $tmp = File::Spec->catfile($dir, basename($tmp_fs));
 	my $fail = sub {
 		my $msg = diag(@_);
-		# Preserve $! as close and unlink may alter it.
-		my $errno = 0 + $!;
-		close $fh;
-		unlink $tmp_fs;
-		$! = $errno;
+		{
+			local $!;
+			close $fh;
+			unlink $tmp_fs;
+		}
 		die tagmsg($prog => $msg);
 	};
 	chmod $mode & ~umask, $tmp_fs

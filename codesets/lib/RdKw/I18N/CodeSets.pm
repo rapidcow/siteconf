@@ -679,7 +679,7 @@ and so on.  The options are:
 
 =item B<start> => I<n>
 
-What the first argument is called (C<0>).
+What the first argument is called (default: C<0>).
 
 =item B<prog> => I<prog>
 
@@ -736,11 +736,11 @@ sub _code_argv
 
 =item I<cs>->B<encode_argv>({ I<option> => I<value>, ... })
 
-Decodes C<@ARGV> (as L</argv>), or encodes it, as L</un_argv> and
-L</to_argv> would from L</argv> C<1>; or dies, leaving it as it was, if
-one argument cannot be, as L<Encode::Locale/decode_argv> does.  The
-options are theirs, but for B<start>: B<prog> (here B<decode_argv> or
-B<encode_argv> unless given) and B<check>.
+Decodes or encodes C<@ARGV> using the L</argv> encoding.
+The former effectively replaces L<Encode::Locale/decode_argv>.
+Options are passed to L</un_argv> and L</to_argv>, with
+the difference that B<prog> defaults to the method name
+and B<start> defaults to 1.
 
 =cut
 

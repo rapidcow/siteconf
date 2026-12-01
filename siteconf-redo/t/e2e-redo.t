@@ -50,7 +50,7 @@ probe
 if (defined(my $why = redo_builds())) { plan skip_all => $why; }
 plan tests => 49;
 
-run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test -SB=build -q
+run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
 mkdir 'build' or die "mkdir: $!";
 run('./configure', $^X, './configure', '-q');

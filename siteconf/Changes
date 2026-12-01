@@ -20,6 +20,8 @@ Revision history of WwW-SiteConf
       is written to a file of its own in ${B}/MY/var or ${B}/MY/opt.
       The choices are saved in MY/config.km and MY/option.km.
     *** web preset: the options are www.site_url and www.base_url.
+        configure no longer defaults www.base_url to `/'; without
+        it, it is the path of www.site_url (see GenLib parse_base).
     *** render (web, tem): reads the definitions and options that it
         lists in @VARS and @OPTS, and checks that HAVE names apath
         (check_have).  The page's file name is `file', from -v file,

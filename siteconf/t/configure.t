@@ -15,7 +15,7 @@ use TestPaths qw( script_path perl5lib fs_surprise );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 63;
+plan tests => 72;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -163,6 +163,32 @@ sub cof {
 	unlink 'MY/option.km' or die $!;
 	run('configure', '-q');
 	is(slurp('MY/option.km'), "www=\t1\ndirty=\t0\n", 'without MY/option.km, the defaults');
+	chdir $here or die;
+}
+
+# --- the web preset: no URL by default, and parse_base on what is given
+SKIP: {
+	eval { require Template; require RdKw::WwW::GenLib; 1; }
+		or skip 'the web preset needs Template and RdKw::WwW::GenLib', 9;
+	my $here = Cwd::getcwd();
+	mkdir 'web' or die; chdir 'web' or die;
+	($status, $out) = run($script, 'init', '-P', 'web', '-o', 'render:/dev/null');
+	is($status, 0, 'init -P web') or diag $out;
+	like(slurp('configure'), qr/^our %Od = \(\s*\);$/m, '... gives no URL by default');
+	($status, $out) = run('configure', '-q');
+	like($out, qr/missing `www\.site_url' option/, 'configure without www.site_url: fails');
+	($status, $out) = run('configure', '-q', '-Owww.site_url=https://example.test/~me/');
+	is($status, 0, 'www.base_url is the path of www.site_url') or diag $out;
+	like(slurp('MY/option.mk'), qr/^www\.base_url=\t\/~me\/$/m, '... and is saved so');
+	# The saved www.site_url has no path: it is normalized.
+	($status, $out) = run('configure', '-q', '-Owww.site_url=https://example.test/~me/',
+		'-Owww.base_url=/');
+	like($out, qr/inconsistent with base_url/, 'www.base_url=/ is a path like any other');
+	($status, $out) = run('configure', '-q', '-Owww.site_url=', '-Owww.base_url=/stuff/');
+	is($status, 0, 'an empty www.site_url, with a www.base_url') or diag $out;
+	like(slurp('MY/option.mk'), qr/^www\.site_url=\t$/m, '... is saved empty');
+	($status, $out) = run('configure', '-q', '-Owww.base_url');
+	like($out, qr/cannot be inferred/, 'an empty www.site_url without www.base_url: fails');
 	chdir $here or die;
 }
 

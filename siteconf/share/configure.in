@@ -127,18 +127,10 @@ sub shell_quote
 #   %O  options, which alter the state of the build
 # and their sidecars, which select the names written to a file of
 # their own in ${B}/MY/var and ${B}/MY/opt (see write_mdir).
-our %Dd = (
-@DDEF@
-);
-our %Od = (
-@ODEF@
-);
-our %DK = (
-@DKDEF@
-);
-our %OK = (
-@OKDEF@
-);
+our %Dd = (@DDEF@);
+our %Od = (@ODEF@);
+our %DK = (@DKAR@);
+our %OK = (@OKAR@);
 
 # Help text: [ flag, description, default ]
 # The default is deferred in a lambda for some reason.
@@ -193,7 +185,7 @@ sub section
 			push @line, $cs->diag(__("%s (alias: %s)"), $last, $alias);
 		}
 		my $first = shift @line;
-		$first = " " . $first if length($first);
+		$first = "  " . $first if length($first);
 		$text .= sprintf("  %-*s%s\n", $w, $syntax, $first);
 		$text .= ' ' x ($w + 3) . "$_\n" for @line;
 	}
@@ -204,7 +196,7 @@ sub section
 my $usage = do {
 	# Don't make it wider than 12 columns (including space).
 	# My screen isn't that wide; make it wider if yours is...
-	my $w = 11;
+	my $w = 8;
 	$cs->diag(__("usage: %s"), $cs->diag("%#q %s", $prog =>
 	'[-C spec ...] [-Dvar=val ...] [-Ovar=val ...] [-hq]'))
 	. "\n\n" . __("The following variables may be defined:") . "\n\n"
@@ -231,8 +223,8 @@ GetOptions(
 	or die status 0, +( split(/(?<=\n)\n/m, $usage) )[0];
 @ARGV and die status 0, $cs->diag("%#q: %s\n", $prog, __("too many arguments"));
 
-# Apply the -D (or -O) arguments, in order, to the map $H and its
-# sidecar $Hk.  $spec records what the command line set.
+# Apply the -D (or -O) arguments, in order, to the map $H and
+# its sidecar $Hk.  $spec records what the command line set.
 sub replay
 {
 	my ($kind, $H, $Hk, $Hd, $spec) = @_;
@@ -240,7 +232,7 @@ sub replay
 		my ($k, $arg) = @$_;
 		next if $k ne $kind;
 		# The empty name is the root of all names: it may be reset,
-		# but may not have a value.
+		# but must not have a value.
 		$arg =~ /\A[\@!~]?=/ and die status 0, $cs->tagmsg(E => $cs->diag(__(
 			"%s: empty name."), "-$kind"));
 		eval { parse_opts($H, $Hk, $arg, $kind, $Hd,
@@ -274,9 +266,9 @@ my ($A, $B);
 	$B = check_core(\%D1, 'B');
 }
 
-# Find the source tree at ${A},
-# observed from the starting directory (not necessarily
-# relative to the base directory of this script).
+# Find the source tree at ${A}, observed from the starting
+# directory (not necessarily relative to the base directory
+# of this script).
 my $Adir = abs_path(to_fs(File::Spec->rel2abs($A, $start)));
 defined $Adir or die $cs->tagmsg(E => $cs->diag(__(
 	'cannot find ${A} (aka %q): %m'), $A));
@@ -299,7 +291,7 @@ my (%oD, %oO, %D, %O, %Dk, %Ok);
 %O = -f "MY/option.mk" ? %oO : %Od;
 %Dk = -f "MY/config.km" ? read_make("MY/config.km", prog => $prog) : %DK;
 %Ok = -f "MY/option.km" ? read_make("MY/option.km", prog => $prog) : %OK;
-# A definition or option that is new to this configure gets its default.
+# Absent keys in %D and %O inherit from our defaults.
 foreach ([ \%D, \%Dd ], [ \%O, \%Od ]) {
 	my ($H, $Hd) = @$_;
 	foreach (keys %$Hd) {
@@ -335,7 +327,7 @@ foreach (qw( b c )) {
 		'${%s} prefix must be a relative path.'), $_));
 }
 $D{e} =~ m!/! and die status 0, $cs->tagmsg(E => $cs->diag(__(
-	'${%s} may not contain a slash.'), 'e'));
+	'${%s} may not contain a directory component.'), 'e'));
 
 # Are these maps (as read by read_make) the same?
 sub same_map

@@ -29,8 +29,10 @@ Revision history of WwW-SiteConf
         target, file2uri and uri2file are replaced by path, file,
         path(FILE) and file(PATH); setpath, setfile and escape are
         new.  -v name=value sets a template variable.  bpath is
-        optional; without it, the standard output.  Both renderers
-        require GenLib 0.03_00.
+        optional; without it, the standard output.  The web renderer
+        requires GenLib 0.03_00.  The tem renderer has no path,
+        setpath or locate, and its file ignores any argument, so it
+        needs no GenLib.
     *** render with the provider: CHECK_DEPS and CHECK_HAVE are on.
 
     *** The generators are RdKw::WwW::SiteConf::Builder::Name, found

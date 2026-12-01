@@ -46,10 +46,10 @@ my ($status, $out) = run($script, 'init', '-q', '-P', 'tem');
 is($status, 0, 'init -P tem') or diag $out;
 my $configure = slurp('configure');
 my $gengenlib_version = qr/0\.01(?:_?00)?/;
-like($configure, qr/\[ "RdKw::WwW::GenLib", "0\.03_00" \]/, 'configure needs GenLib, for uri2file');
+unlike($configure, qr/"RdKw::WwW::GenLib"/, 'configure needs no GenLib');
 like($configure, qr/use RdKw::WwW::GenGenLib $gengenlib_version(?= )|\[ "RdKw::WwW::GenGenLib", "$gengenlib_version" \]/, '... but GenGenLib 0.01 or 0.01_00');
 my $render = slurp('render');
-unlike($render, qr/\$target|locate|location/, 'render has no location to speak of');
+unlike($render, qr/\$target|locate|location|RdKw::WwW::GenLib\b/, 'render has no location to speak of, nor GenLib');
 like($render, qr/^use RdKw::WwW::GenGenLib $gengenlib_version /m, '... and uses the GenGenLib it needs');
 
 # GenGenLib before 0.0100 is not written for: by any preset, or none

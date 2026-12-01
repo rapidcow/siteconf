@@ -20,8 +20,6 @@
 # (Multiple files are okay!)  Without the last argument,
 # the page is written to the standard output.
 #
-# GenLib converts a URI path to a file name ([% file(PATH) %]).
-#
 # More information about Template Toolkit here:
 # https://template-toolkit.org/
 #
@@ -38,7 +36,6 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 use Getopt::Long qw( GetOptions );
 use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
 	subs_deps uproot check_have escape_dep fancify_vars );
-use RdKw::WwW::GenLib 0.03_00 qw( uri2file );
 use Template;
 @USE_PROVIDER@
 # The definitions and options this renderer reads, and so what
@@ -138,7 +135,8 @@ my %v = (
 	%{ fancify_vars(%vopt, { prog => $prog }) },
 	D => fancify_vars(%D, { prog => $prog }),
 	O => fancify_vars(%O, { prog => $prog }),
-	file => sub { @_ ? uri2file($_[0], prog => $prog) : $file; },
+	# The file name of the page, whatever it is given.
+	file => sub { $file; },
 	setfile => sub { $file = $_[0]; ''; },
 	# Options come as a list or, from a template, as a hash.
 	escape => sub {

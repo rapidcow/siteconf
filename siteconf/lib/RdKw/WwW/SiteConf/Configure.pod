@@ -235,7 +235,7 @@ C<siteconf -i -P tem> writes a Template Toolkit renderer like the web
 preset's, but with nothing of the web: no options are required, and
 the renderer exposes definitions as C<D>, options as C<O>, and the
 page's file name as C<file>, but no C<path> or C<locate>.  It requires
-Template, and L<RdKw::WwW::GenLib> for C<file(PATH)>.
+Template, and nothing else.
 See L<RdKw::WwW::SiteConf::Render>.
 
 Added in 0.0300.

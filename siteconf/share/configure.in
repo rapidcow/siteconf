@@ -224,8 +224,8 @@ Getopt::Long::Configure(qw( bundling no_ignore_case ));
 GetOptions(
 	'h|help|?' => sub { print $usage; exit 0; },
 	'q|quiet'  => \$shutup,
-	'D=s'      => sub { push @defs, [ D => $_[1] ]; },
-	'O=s'      => sub { push @defs, [ O => $_[1] ]; },
+	'D:s'      => sub { push @defs, [ D => $_[1] ]; },
+	'O:s'      => sub { push @defs, [ O => $_[1] ]; },
 	# Reject misplaced -C arguments
 	'C:s' => sub { die status 0, $cs->diag("%#q: %s\n", $prog, __("too late to -C now.")); })
 	or die status 0, +( split(/(?<=\n)\n/m, $usage) )[0];

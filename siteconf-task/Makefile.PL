@@ -14,7 +14,7 @@ my %WriteMakefileArgs = (
 		'ExtUtils::MakeMaker' => '0',
 	},
 	TEST_REQUIRES => {
-		'Test::More' => '0',
+		'Test::More' => '0.88',
 	},
 	# The same version as siteconf: they are released together
 	PREREQ_PM => {

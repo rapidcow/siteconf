@@ -16,7 +16,7 @@ my %WriteMakefileArgs = (
 	TEST_REQUIRES => {
 		'File::Spec' => '0',
 		'File::Temp' => '0',
-		'Test::More' => '0',
+		'Test::More' => '0.88',
 	},
 	# Core (version.pm since 5.010)
 	PREREQ_PM => {

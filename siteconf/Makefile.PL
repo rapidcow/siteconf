@@ -16,7 +16,7 @@ my %WriteMakefileArgs = (
 		'File::ShareDir::Install' => '0',
 	},
 	TEST_REQUIRES => {
-		'Test::More' => '0',
+		'Test::More' => '0.88',
 		'Encode::Locale' => '0',
 		'I18N::Langinfo' => '0',
 		# RdKw::WwW::GenLib (and Template, URI) are optional:

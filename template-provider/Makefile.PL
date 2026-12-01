@@ -17,7 +17,7 @@ my %WriteMakefileArgs = (
 		'Encode' => '0',
 		'Encode::Locale' => '0',
 		'PerlIO::encoding' => '0',
-		'Test::More' => '0',
+		'Test::More' => '0.88',
 	},
 	PREREQ_PM => {
 		'version' => '0',

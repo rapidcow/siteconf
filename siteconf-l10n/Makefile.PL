@@ -37,7 +37,7 @@ my %WriteMakefileArgs = (
 		'File::Which' => '0',
 	},
 	TEST_REQUIRES => {
-		'Test::More' => '0',
+		'Test::More' => '0.88',
 	},
 	PREREQ_PM => {
 		'version' => '0',

@@ -52,64 +52,64 @@ is (joinpath('a/b/c', 'd/e', '../f'), 'a/b/f', 'one spec after another');
 	my $D = $P . 'cs300/pair/';
 
 	# feed.html and feed.xml, verbatim
-	is (locate(\%O, $L, '//./feed.xml'), $D . 'feed.xml', 'feed.html: alternate link');
-	is (locate(\%O, $L, '//./feed.html'), $D . 'feed.html', 'feed.xml: channel link');
+	is (locate($O{site_url}, $O{base_url}, $L, '//./feed.xml'), $D . 'feed.xml', 'feed.html: alternate link');
+	is (locate($O{site_url}, $O{base_url}, $L, '//./feed.html'), $D . 'feed.html', 'feed.xml: channel link');
 
-	is (locate(\%O, $L, '/./feed.xml'), '/~emeng/cs300/pair/feed.xml',
+	is (locate($O{site_url}, $O{base_url}, $L, '/./feed.xml'), '/~emeng/cs300/pair/feed.xml',
 		'site-relative form');
-	is (locate(\%O, $L, '//'), $P, 'site root');
-	is (locate(\%O, $L, '//x'), $P . 'x', 'absolute, no run');
-	is (locate(\%O, $L, '/x/'), '/~emeng/x/', 'site-relative, no run');
+	is (locate($O{site_url}, $O{base_url}, $L, '//'), $P, 'site root');
+	is (locate($O{site_url}, $O{base_url}, $L, '//x'), $P . 'x', 'absolute, no run');
+	is (locate($O{site_url}, $O{base_url}, $L, '/x/'), '/~emeng/x/', 'site-relative, no run');
 
 	# The dot: THIS directory, with as many slashes as were asked for
-	is (locate(\%O, $L, '//.'), $D, 'dot is the directory');
-	is (locate(\%O, $L, '//./'), $D . '/', 'dot slash: one more slash');
-	is (locate(\%O, $L, '//.//'), $D . '//', 'dot, two slashes');
-	is (locate(\%O, $L, '/.'), '/~emeng/cs300/pair/', 'site-relative dot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//.'), $D, 'dot is the directory');
+	is (locate($O{site_url}, $O{base_url}, $L, '//./'), $D . '/', 'dot slash: one more slash');
+	is (locate($O{site_url}, $O{base_url}, $L, '//.//'), $D . '//', 'dot, two slashes');
+	is (locate($O{site_url}, $O{base_url}, $L, '/.'), '/~emeng/cs300/pair/', 'site-relative dot');
 
 	# The dotdot: the parent directory, same story
-	is (locate(\%O, $L, '//..'), $P . 'cs300/', 'dotdot is the directory');
-	is (locate(\%O, $L, '//../'), $P . 'cs300//', 'dotdot slash: two slashes');
-	is (locate(\%O, $L, '//..//'), $P . 'cs300///', 'dotdot, three slashes');
-	is (locate(\%O, $L, '//../x'), $P . 'cs300/x', 'dotdot then a file');
-	is (locate(\%O, $L, '//../x/'), $P . 'cs300/x/', 'dotdot then a directory');
-	is (locate(\%O, $L, '//../x//'), $P . 'cs300/x//', 'dotdot then two slashes');
-	is (locate(\%O, $L, '//../..'), $P, 'dotdot chain');
-	is (locate(\%O, $L, '//../../'), $P . '/', 'dotdot chain, two slashes');
-	is (locate(\%O, $L, '//../../x'), $P . 'x', 'dotdot chain then a file');
-	is (locate(\%O, $L, '//../../..'), $P, 'dotdot chain stops at base_url');
-	is (locate(\%O, $L, '//../../../x'), $P . 'x', '...and keeps going down');
-	is (locate(\%O, $L, '/..'), '/~emeng/cs300/', 'site-relative dotdot');
-	is (locate(\%O, $L, '/../x'), '/~emeng/cs300/x', 'site-relative dotdot, file');
+	is (locate($O{site_url}, $O{base_url}, $L, '//..'), $P . 'cs300/', 'dotdot is the directory');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../'), $P . 'cs300//', 'dotdot slash: two slashes');
+	is (locate($O{site_url}, $O{base_url}, $L, '//..//'), $P . 'cs300///', 'dotdot, three slashes');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../x'), $P . 'cs300/x', 'dotdot then a file');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../x/'), $P . 'cs300/x/', 'dotdot then a directory');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../x//'), $P . 'cs300/x//', 'dotdot then two slashes');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../..'), $P, 'dotdot chain');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../../'), $P . '/', 'dotdot chain, two slashes');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../../x'), $P . 'x', 'dotdot chain then a file');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../../..'), $P, 'dotdot chain stops at base_url');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../../../x'), $P . 'x', '...and keeps going down');
+	is (locate($O{site_url}, $O{base_url}, $L, '/..'), '/~emeng/cs300/', 'site-relative dotdot');
+	is (locate($O{site_url}, $O{base_url}, $L, '/../x'), '/~emeng/cs300/x', 'site-relative dotdot, file');
 
 	# No run: slashes are verbatim here too
-	is (locate(\%O, $L, '//x/'), $P . 'x/', 'one slash');
-	is (locate(\%O, $L, '//x//'), $P . 'x//', 'two slashes');
-	is (locate(\%O, $L, '//x///'), $P . 'x///', 'three slashes');
+	is (locate($O{site_url}, $O{base_url}, $L, '//x/'), $P . 'x/', 'one slash');
+	is (locate($O{site_url}, $O{base_url}, $L, '//x//'), $P . 'x//', 'two slashes');
+	is (locate($O{site_url}, $O{base_url}, $L, '//x///'), $P . 'x///', 'three slashes');
 
 	# Dots are only a run at the start; to preserve a literal dot segment, percent-encode
 	# it %2E.  Nothing here is escaped or unescaped for you.
-	is (locate(\%O, $L, '//x/%2E/y'), $P . 'x/%2E/y', 'internal dot');
-	is (locate(\%O, $L, '//x/%2E%2E/y'), $P . 'x/%2E%2E/y', 'internal dotdot');
-	is (locate(\%O, $L, '//x/%2E'), $P . 'x/%2E', 'trailing internal dot');
-	is (locate(\%O, $L, '//./x/%2E/y'), $D . 'x/%2E/y', 'after the dot');
-	is (locate(\%O, $L, '//../x/%2E%2E/y'), $P . 'cs300/x/%2E%2E/y', 'after the dotdot');
-	is (locate(\%O, $L, '//./%2E/'), $D . '%2E/', 'dot after the dot');
-	is (locate(\%O, $L, '//./%2E%2E'), $D . '%2E%2E', 'dotdot after the dot');
-	is (locate(\%O, $L, '//../%2E'), $P . 'cs300/%2E', 'dot after the dotdot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//x/%2E/y'), $P . 'x/%2E/y', 'internal dot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//x/%2E%2E/y'), $P . 'x/%2E%2E/y', 'internal dotdot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//x/%2E'), $P . 'x/%2E', 'trailing internal dot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//./x/%2E/y'), $D . 'x/%2E/y', 'after the dot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../x/%2E%2E/y'), $P . 'cs300/x/%2E%2E/y', 'after the dotdot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//./%2E/'), $D . '%2E/', 'dot after the dot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//./%2E%2E'), $D . '%2E%2E', 'dotdot after the dot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//../%2E'), $P . 'cs300/%2E', 'dot after the dotdot');
 
 	# %2F is not a slash, and %2E is not a dot (it is just what dots become)
-	is (locate(\%O, $L, '//./%2F'), $D . '%2F', '%2F after the dot');
-	is (locate(\%O, $L, '//x/%2F/y'), $P . 'x/%2F/y', '%2F inside');
-	is (locate(\%O, $L, '//..%2F'), $P . '..%2F', '..%2F starts no run');
-	is (locate(\%O, $L, '//.%2F/x'), $P . '.%2F/x', '.%2F starts no run');
+	is (locate($O{site_url}, $O{base_url}, $L, '//./%2F'), $D . '%2F', '%2F after the dot');
+	is (locate($O{site_url}, $O{base_url}, $L, '//x/%2F/y'), $P . 'x/%2F/y', '%2F inside');
+	is (locate($O{site_url}, $O{base_url}, $L, '//..%2F'), $P . '..%2F', '..%2F starts no run');
+	is (locate($O{site_url}, $O{base_url}, $L, '//.%2F/x'), $P . '.%2F/x', '.%2F starts no run');
 
 	# base_url need not end in a slash: parse_base accepts `/~emeng',
 	# but then its last segment is taken for a file and truncated.
 	my %N = ( base_url => '/~emeng', site_url => $O{site_url} );
-	is (locate(\%N, $L, '//x'), 'https://pages.cs.wisc.edu/x',
+	is (locate($N{site_url}, $N{base_url}, $L, '//x'), 'https://pages.cs.wisc.edu/x',
 		'base_url without a slash is truncated');
-	is (locate(\%N, $L, '/x'), '/x', 'same, site-relative');
-	is (locate(\%N, $L, '//.'), 'https://pages.cs.wisc.edu/cs300/pair/',
+	is (locate($N{site_url}, $N{base_url}, $L, '/x'), '/x', 'same, site-relative');
+	is (locate($N{site_url}, $N{base_url}, $L, '//.'), 'https://pages.cs.wisc.edu/cs300/pair/',
 		'same, relative to the page');
 }

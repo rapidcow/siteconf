@@ -35,7 +35,7 @@ B<D> is the definitions of F<MY/config.mk>, with C<R>, the file to
 read.  B<Babs> and B<Rabs> are the build directory and the project
 root, as absolute paths in characters.  When B<recipe_target> is true,
 C<${@}> and C<${@:Q}> in a recipe are runs of their own (see
-C<recipe_target> in L<RdKw::WwW::SiteConf/generate>).
+L<RdKw::WwW::SiteConf::Builder/recipe_target>).
 
 =item B<read_rules>
 

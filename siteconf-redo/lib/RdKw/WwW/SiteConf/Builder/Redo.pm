@@ -170,7 +170,7 @@ encode it.
 
 =head1 METHODS
 
-These are what L<RdKw::WwW::SiteConf/generate> asks of a generator.
+These are the L<RdKw::WwW::SiteConf::Builder/GENERATOR METHODS>.
 They change with siteconf: they are not a stable interface.
 
 =over

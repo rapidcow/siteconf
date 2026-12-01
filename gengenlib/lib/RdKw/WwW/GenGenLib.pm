@@ -509,11 +509,10 @@ display purposes.
 
 sub parse_opts
 {
-	my ($O, $Ok, $arg, $flag, $Od, $OK, %opt) = @_;
+	my ($O, $Ok, $arg, $flag, $Od, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
 	my $me = defined $flag ? "-$flag" : undef;
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
-	$OK or $OK = {};
 
 	my ($name, $val) = length $arg ? split(/=/, $arg, 2) : ('');
 	my ($key, $mod) = ($name =~ /\A(\w+(?:[.\/]\w+)*|)([@!~]?)\z/)
@@ -560,9 +559,9 @@ CHMOD:
 		$Ok->{$key} = 0;
 	} else {
 		$val = undef;
-		_o_reset($Ok, $OK, $key);
+		_o_reset($Ok, {}, $key);
 	}
-	_o_reset($Ok, $OK, _o_kids($key, $Ok));
+	_o_reset($Ok, {}, _o_kids($key, $Ok));
 	_o_write($opt{spec}, $key, 0, $val) if $opt{spec};
 	return;
 }

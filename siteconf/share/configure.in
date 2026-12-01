@@ -210,7 +210,7 @@ my $usage = do {
 	# My screen isn't that wide; make it wider if yours is...
 	my $w = 11;
 	$cs->diag(__("usage: %s"), $cs->diag("%#q %s", $prog =>
-		  '[-C codeset ...] [-Dvar=val ...] [-Ovar=val ...] [--reset] [-hq]'))
+	'[-C codeset ...] [-Dvar=val ...] [-Ovar=val ...] [--reset] [-hq]'))
 	. "\n\n" . __("The following variables may be defined:") . "\n\n"
 	. section($w, @VARHELP)
 	. (@OPTHELP ? "\n" . __("Options with defaults:") . "\n\n" . section($w, @OPTHELP) : '')

@@ -56,7 +56,7 @@ foreach my $this (`git rev-list --all`) {
 }
 
 my %refs = map { chomp; split } split /^/, <<MAP;
-390d0d3ae95c8fdca4c61be1f331657a4c762253 refs/heads/master
+6045658139d5c4c1293256813a29b1fb5301f6ac refs/heads/master
 MAP
 # Annotated tags are their own object (tagger/message/etc.) pointing
 # at a commit via an "object" header, unlike branches and lightweight
@@ -206,24 +206,18 @@ my $i = 1; foreach (@walk) {
 		}
 	}
 
-	if ($this eq 'cf2233e2af3c321f50f89720e19ec582a83f0091') {
-		replace_content($tempfh, \$mem,
-			<<\EOM
-tidy up escape error msg
-
-this is the literal equivalent of being a
-client getting presented with the the thing
-with like product demo QvQ i can't lmao what
-
-  scan_string: `ab\qrr': illegal escape: q
-  scan_string: `a\x{110000}b': illegal code point: U+110000
-  unescape_vars: `${U+110000}': illegal code point: U+110000
-
-it's the tedious clean-up work i swear....
-we'll get to the more ``fun'' stuff later.
-i'm sure i will... (right???)
-EOM
-		);
+	seek $tempfh, 0, SEEK_SET;
+	$. = 0;
+	while (<$tempfh>) {
+		chomp;
+		last unless 1 .. /^$/;
+		if ((my $new = $_) =~
+			s{^author Claude Opus 5\.5 \(Cloud\) <noreply\@anthropic\.com> }
+			 {author Claude Opus 5.5 (Cloud) <claude\@anthropic.com> })
+		{
+			replace_header($tempfh, \$mem, $_, $new);
+			last;
+		}
 	}
 
 	my $content = get_all_content($tempfh);

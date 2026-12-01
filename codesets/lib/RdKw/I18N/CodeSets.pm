@@ -1102,8 +1102,10 @@ sub tagmsg
 	"$mesg$/";
 }
 
-# $! of `errno', as characters: in the language of the locale, as perl
-# formats it in the scope of `use locale' (from 5.22; before, always), and
+# $! of `errno' as a string, in the language of the locale, as perl
+# formats it in the scope of `use locale' (since 5.22; prior to this
+# the localized string is always returned), and
+#  XXX: i can't fix this.  wtf is this sentence saying
 # decoded from the locale's code set if perl has not (which it does
 # only from 5.22, and only if that is UTF-8)
 sub _strerror

@@ -545,7 +545,7 @@ sub new
 	my $conf = "$self->{B}/MY/config.mk";
 	-f _to_fs($conf) or die _status 0, tagmsg(E => diag(__(
 		# HEY!  Keep a winky face in the translation ;)
-		# Match load_state so an unconfigured project gets the same diagnostic.
+		# Match load_vars so an unconfigured project gets the same diagnostic.
 		"You have not configured!  (no %q)\n"
 		. "You should ./configure first. ;)"),
 		$conf));

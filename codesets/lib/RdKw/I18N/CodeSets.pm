@@ -915,8 +915,7 @@ sub setenv
 		$set{$key} = $value;
 	}
 	while (my ($key, $value) = each %set) {
-		if (defined $value) { $ENV{$key} = $value; }
-		else { delete $ENV{$key}; }
+		defined $value ? $ENV{$key} = $value : delete $ENV{$key};
 	}
 	return;
 }

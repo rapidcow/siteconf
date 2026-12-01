@@ -12,7 +12,6 @@ use Cwd qw( getcwd abs_path );
 use Encode ();
 use File::Basename qw( basename );
 use File::Spec;
-use FindBin;
 use Getopt::Long qw( GetOptions );
 
 sub status { $! = 0; $? = shift; @_; }

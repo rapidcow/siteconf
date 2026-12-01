@@ -15,7 +15,7 @@ use TestPaths qw( script_path perl5lib fs_surprise );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 72;
+plan tests => 82;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -163,6 +163,33 @@ sub cof {
 	unlink 'MY/option.km' or die $!;
 	run('configure', '-q');
 	is(slurp('MY/option.km'), "www=\t1\ndirty=\t0\n", 'without MY/option.km, the defaults');
+	chdir $here or die;
+}
+
+# --- a regenerated configure: its new option defaults join what is
+# saved, and -O alone keeps only the defaults
+{
+	my $here = Cwd::getcwd();
+	mkdir 'regen' or die; chdir 'regen' or die;
+	($status, $out) = run($script, 'init', '-Obase_url=', '-Osite_url=https://example.org');
+	is($status, 0, 'init with options at the root') or diag $out;
+	run('configure', '-q');
+	($status, $out) = run($script, 'init', '-f',
+		'-Owww.base_url=', '-Owww.site_url=https://example.org');
+	is($status, 0, 'init again with the options under www') or diag $out;
+	($status, $out) = run('configure', '-q');
+	is($status, 0, 'configure after init again') or diag $out;
+	like(slurp('MY/option.mk'), qr/^www\.site_url=\thttps:\/\/example\.org$/m,
+		'a new option default is saved');
+	like(slurp('MY/option.mk'), qr/^site_url=\thttps:\/\/example\.org$/m,
+		'... next to the saved options');
+	($status, $out) = run('configure', '-q', '-O');
+	is($status, 0, 'configure -O') or diag $out;
+	like(slurp('MY/option.mk'), qr/^www\.base_url=\t$/m, '-O keeps an empty default');
+	like(slurp('MY/option.mk'), qr/^www\.site_url=\thttps:\/\/example\.org$/m,
+		'... and the other default');
+	unlike(slurp('MY/option.mk'), qr/^base_url=/m, '... and removes base_url');
+	unlike(slurp('MY/option.mk'), qr/^site_url=/m, '... and site_url');
 	chdir $here or die;
 }
 

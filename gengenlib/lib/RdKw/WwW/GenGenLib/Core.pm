@@ -576,7 +576,7 @@ sub parse_opts
 		# $O and $Ok is mutated depending on the
 		# modifier's presence: branch accordingly.
 		goto CHMOD if $mod;
-		_o_reset($O, $Od, $key, _o_kids($key, $O));
+		_o_reset($O, $Od, $key, _o_kids($key, $O, $Od));
 		_o_write($opt{spec}, $key, 1) if $opt{spec};
 		return;
 	}

@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 47 + 8 + 16 + 12 + 12;
+use Test::More tests => 49 + 8 + 16 + 12 + 12;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -88,6 +88,19 @@ use RdKw::WwW::GenGenLib qw(
 	parse_opts(\%O, \%Ok, '~', 'O', {});
 	is_deeply(\%Ok, {}, 'root reset removes all policies');
 	is_deeply(\%O, {'www/title' => 'x'}, 'root policy reset preserves values');
+}
+
+# A reset restores every default under the name, including one that
+# %O lacks, as after a configure regenerated with new defaults.
+{
+	my %Od = ('www/base_url' => '', 'www/site_url' => 'https://example.org');
+	my %O = ('base_url' => '', 'site_url' => 'https://example.org');
+	my %Ok;
+	parse_opts(\%O, \%Ok, '', 'O', \%Od);
+	is_deeply(\%O, \%Od, 'root reset restores missing defaults and removes the rest');
+	%O = ('www/base_url' => '/x/');
+	parse_opts(\%O, \%Ok, 'www', 'O', \%Od);
+	is_deeply(\%O, \%Od, 'subtree reset restores a missing default');
 }
 
 # Assignment conflicts with both defined values and reserved names.

@@ -216,12 +216,20 @@ The preset requires Template, URI, and RdKw::WwW::GenLib in addition to
 RdKw::WwW::GenGenLib and RdKw::I18N::CodeSets, which every generated
 F<configure> script needs.
 
-C<www.site_url> is required and C<www.base_url> defaults to C</>.  The
-preset uses L<RdKw::WwW::GenLib> to validate and normalize these URL
-options.  They are ordinary saved options, so changing C<www.site_url>
-alone does not discard a previously saved C<www.base_url>.
+C<www.site_url> is required, and C<siteconf -i -P web> gives it no
+default.  The preset uses L<RdKw::WwW::GenLib/parse_base> to validate
+and normalize C<www.site_url> and C<www.base_url>:
 
+    ./configure -Owww.site_url=https://example.org/~me/notes/
     ./configure -Owww.site_url=https://example.org -Owww.base_url=/~me/notes/
+    ./configure -Owww.site_url= -Owww.base_url=/~me/notes/
+
+Without C<www.base_url>, or with an empty one, it is the path of
+C<www.site_url>.  An empty C<www.site_url> makes links that are
+relative to the origin, whatever it is; C<www.base_url> is then
+required.  They are ordinary saved options, so changing
+C<www.site_url> alone does not discard a previously saved
+C<www.base_url>: C<-Owww.base_url> alone resets it.
 
 The generated renderer exposes definitions as C<D>, options as C<O>, the
 current page's path as C<path>, and the C<locate> function for computing

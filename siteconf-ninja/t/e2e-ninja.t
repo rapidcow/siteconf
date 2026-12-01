@@ -17,7 +17,7 @@ my $ninja = ninja_cmd();
 system("$ninja --version >/dev/null 2>&1") == 0 or plan skip_all => "no ninja";
 plan tests => 13;
 
-run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test -SB=build -q
+run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
 mkdir 'build' or die "mkdir: $!";
 run('./configure', $^X, './configure', '-q');

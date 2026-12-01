@@ -214,7 +214,7 @@ SKIP: {
 	is($status, 0, 'init -P web') or diag $out;
 	# The web renderer needs a site_url.
 	run($P, {}, 'configure', '-q', "-DB=$Bdir",
-		'-Owww.site_url=https://example.test', '-Owww.base_url=/');
+		'-Owww.site_url=https://example.test/', '-Owww.base_url=/');
 	($status, $out) = run($P, {}, 'render', '-B', $Bdir, '--',
 		'html/résumé.html', 'résumé.out.html');
 	like(slurp("$P/résumé.out.html"), qr/^résumé$/m, 'render renders it') or diag $out;

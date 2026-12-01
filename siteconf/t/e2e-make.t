@@ -22,12 +22,12 @@ my $make = E2E::make();
 
 plan tests => 69;
 
-run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test -SB=build
+run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build
 	-MRdKw::WwW::GenLib=0 ));
 ok(-x 'configure', 'configure is executable');
 my $text = slurp('configure');
 my $again = do { run('siteconf -i again', $^X, $script,
-	qw( -i -P web -Owww.site_url=https://example.test -SB=build
+	qw( -i -P web -Owww.site_url=https://example.test/ -SB=build
 	-MRdKw::WwW::GenLib=0 -o configure.2 ));
 	slurp('configure.2'); };
 is($again, $text, 'configure is generated deterministically');
@@ -121,7 +121,7 @@ unlike($nothing, qr/\brender\b|\bcp\b|\bmkdir\b/, 'incremental');
 
 # an option changes => the pages are rendered anew; a definition is not.
 sleep 1;
-run('reconfigure', $^X, './configure', '-Owww.site_url=https://other.test');
+run('reconfigure', $^X, './configure', '-Owww.site_url=https://other.test/');
 run('make after -O', $make, '-C', 'build');
 like(slurp('build/site/index.html'), qr/other\.test/, 'options reach the pages');
 

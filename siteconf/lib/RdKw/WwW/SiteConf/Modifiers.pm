@@ -51,7 +51,7 @@ last: C<:F> of F<static/fonts/x.ttf> is F<static>, and C<:B> is
 F<fonts/x.ttf>.  A value of one component has an C<:F> of C<.> and is
 its own C<:B>, so C<${x:F}/${x:B}> is C<x>.  An absolute value has an
 C<:F> of C</>.  C<:B> omits every slash after the first component:
-C<:B> of F<a//b> is F<b>.  bmake has neither.
+C<:B> of F<a//b> is F<b>.  This is an extension to bmake.
 
 =item C<:S/old/new/[1gW]>
 

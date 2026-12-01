@@ -247,6 +247,8 @@ sub _dullify_node
 
 sub escape_vars
 {
+	# Consume up to one trailing HASH, in case
+	# we get keyword args in the future.
 	my $opt = _getkwds(\@_);
 	wantarray ? map { escape_var($_, %$opt) } @_ : escape_var($_[0], %$opt);
 }
@@ -278,7 +280,7 @@ sub escape_var
 
 sub unescape_vars
 {
-	# Ignore up to one trailing HASH.  (See escape_vars)
+	# Consume up to one trailing HASH.  (See escape_vars)
 	my $opt = _getkwds(\@_);
 	wantarray ? map { unescape_var($_, %$opt) } @_ : unescape_var($_[0], %$opt);
 }

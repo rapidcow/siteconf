@@ -299,9 +299,12 @@ my (%oD, %oO, %D, %O, %Dk, %Ok);
 %O = -f "MY/option.mk" ? %oO : %Od;
 %Dk = -f "MY/config.km" ? read_make("MY/config.km", prog => $prog) : %DK;
 %Ok = -f "MY/option.km" ? read_make("MY/option.km", prog => $prog) : %OK;
-# A definition that is new to this configure gets its default.
-foreach (keys %Dd) {
-	exists $D{$_} or $D{$_} = $Dd{$_};
+# A definition or option that is new to this configure gets its default.
+foreach ([ \%D, \%Dd ], [ \%O, \%Od ]) {
+	my ($H, $Hd) = @$_;
+	foreach (keys %$Hd) {
+		exists $H->{$_} or $H->{$_} = $Hd->{$_};
+	}
 }
 replay(D => \%D, \%Dk, \%Dd);
 replay(O => \%O, \%Ok, \%Od);

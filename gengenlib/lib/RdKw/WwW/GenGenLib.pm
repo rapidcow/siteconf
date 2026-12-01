@@ -63,7 +63,7 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 sub _status { $! = 0; $? = shift; @_; }
 
 our @EXPORT_OK = qw(
-	read_make write_make write_file load_state
+	read_make write_make write_file load_vars load_opts
 	parse_opts write_mdir
 	read_deps norm_deps norm_dep subs_deps subs_dep
 	escape_vars escape_var
@@ -448,41 +448,73 @@ sub _file_mode
 	@st ? $st[2] & 07777 : -1;
 }
 
-=item B<load_state> I<B>[, B<prog> => 'load_state']
+=item B<load_vars> I<B>[, B<prog> => 'load_vars', B<pick> => [...], B<optional> => 0, B<nullable> => 0 ]
 
-Read F<${B}/MY/config.mk> and F<${B}/MY/option.mk> and return
-an associative map of hashes, keyed by C<config> and C<option>.
+=item B<load_opts> I<B>[, B<prog> => 'load_opts', B<pick> => [...], B<optional> => 0, B<nullable> => 0 ]
+
+Read F<${B}/MY/config.mk> and F<${B}/MY/option.mk> respectively.
 Dies kindly if you have not configured.
 
-This function is not compatible with the original B<load_state>
-in genlib 0.0000.  Namely, you must obtain C<\%D> and C<\%O>
-by name.
+If B<pick> is specified, boldly peer under F<${B}/MY/var> and
+F<${B}/MY/opt> first and grabbing what is there.  You must
+enumerate all leaf nodes explicitly; no wildcards.  The nodes
+you enumerate will be all you got, even if the C<*.mk> files
+are used as a fallback.
 
-The B<prog> option was added in 0.0100.
+B<optional> and B<nullable> are policies regarding the permitted
+state of each variable's value: the former relaxes existence, and
+the latter relaxes undef.  The default for both is 0 (deny all
+missing and undefined variables).
+
+Added in 0.0100.
 
 =cut
 
-sub load_state
-{
-	my ($Bdir, %opt) = @_;
-	my $prog = _getprog(\%opt, 'load_state');
-	$Bdir = '.' unless defined $Bdir and length $Bdir;
-
-	my %S;
-	foreach (qw( config option )) {
-		my $file = File::Spec->catfile($Bdir, "MY/$_.mk");
-		$file = File::Spec->canonpath($file);
-		unless (-f to_fs($file, { prog => $prog })) {
-			die _status 0, tagmsg($prog => diag(__(
-			# HEY!  Keep a winky face in the translation ;)
-			# This message is likely to get seen by newbies,
-			# so we want to keep it fun.
-			"You have not configured! (no %q)\n"
-			. "You should ./configure first. ;)"), $file));
-		}
-		$S{$_} = { read_make($file, prog => $prog) };
+BEGIN {
+	foreach my $spec (
+		[ vars => ('config.mk', 'var',
+			N__("missing variable %q"),
+			N__("undefined variable %q"),
+			) ],
+		[ opts => ('option.mk', 'opt', 'option',
+			N__("missing option %q"),
+			N__("undefined option %q"),
+			) ],
+	) {
+		my ($what, $make, $mdir, @mesg) = @$spec;
+		no strict 'refs';
+		*{"load_$what"} = sub {
+			my ($Bdir, %opt) = @_;
+			my $prog = _getprog(\%opt, "load_$what");
+			# TODO: look in mdir first (read first; policy later.)
+			my $file = File::Spec->canonpath(File::Spec->catfile($Bdir, "MY/$make"));
+			unless (-f to_fs($file, { prog => $prog })) {
+				die _status 0, tagmsg($prog => diag(__(
+				# HEY!  Keep a winky face in the translation ;)
+				# This message is likely to get seen by newbies,
+				# so we want to keep it fun.
+				"You have not configured! (no %q)\n"
+				. "You should ./configure first. ;)"),
+				$file));
+			}
+			my %vars = read_make($file, prog => $prog);
+			return %vars unless $opt{pick};
+			# TODO: optional and nullable may be arrays.
+			my %pick;
+			foreach (@{ $opt{pick} }) {
+				exists $vars{$_} || $opt{optional}
+					or die _status 0, tagmsg($prog => diag(__(
+						$mesg[0]),
+						$_));
+				defined $vars{$_} || $opt{nullable}
+					or die _status 0, tagmsg($prog => diag(__(
+						$mesg[1]),
+						$_));
+				$pick{$_} = $vars{$_};
+			}
+			%pick;
+		};
 	}
-	%S;
 }
 
 =item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<name>, I<Od>, I<OK>, B<prog> => 'parse_opts', B<closed> => 0, B<spec> => \%S]

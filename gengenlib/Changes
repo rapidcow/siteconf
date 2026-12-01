@@ -3,14 +3,11 @@ Revision history of WwW-GenGenLib
 
 0.01_00  2026-11-24  RC
     *** Perl 5.008 is required.
-    *** RdKw::I18N::CodeSets is required: diagnostics format names
-        with its %q conversion (%q of diag: `name' if it is printable ASCII,
-        "quoted" as Perl would, with escapes, if not), as its
-        locale has it, which may be local()ized.
-    *** RdKw::L10N::TextDomain is required (which needs nothing
-        but what comes with Perl): __ and __n are its.
+    *** I18N::CodeSets is required.
+    *** L10N::TextDomain is required.
     *** The version pragmatic module is required.
     *** update_file is renamed to write_file.
+    *** load_state is split into load_vars and load_opts.
     + Errors use translations from the siteconf text domain, shared
       with siteconf, when WwW-SiteConf-L10N provides the catalog
       location and Locale::Messages can read a matching translation.
@@ -20,17 +17,17 @@ Revision history of WwW-GenGenLib
       the shape of what is returned (HAVE => 1, NEED => [2, 2, 5]).
     * read_make, write_file, read_deps, read_manifest: `cannot
       open file NAME: why' (and so on), not `open <NAME: why'.
-    *** read_make, write_make, write_file, load_state and
-        read_deps take options as a flat hash after their fixed
-        arguments: read_deps($file, forgive_missing => 1).
+    *** read_make, write_make, write_file, and read_deps take
+        options as a flat hash after their fixed arguments. E.g.,
+          read_deps($file, forgive_missing => 1).
         The trailing options hash reference is no longer accepted.
         walk_deps keeps its trailing options hash reference.
     + read_manifest: the goals of a MANIFEST (MAKE, NEED, WANT),
-      as an RdKw::WwW::GenGenLib::Manifest: target (the default
-      one in scalar context, all in list), default_target,
-      targets, needed, wanted, goals.  Names are unescaped as
-      subs_dep (strict, with no definitions) does: ${U+0020}
-      is a space, ${$} a $; any other variable is an error.
+      as a WwW::GenGenLib::Manifest: target (the default one in
+      scalar context, all in list), default_target, targets, needed,
+      wanted, goals.  Names are unescaped as subs_dep (strict,
+      with no definitions) does: ${U+0020} is a space, ${$} a $;
+      any other variable is an error.
     + escape_deps, escape_dep: a literal name as a spec, which
       subs_deps gives back (with or without definitions, which
       are optional now), and read_deps reads as one name: a $
@@ -72,13 +69,12 @@ Revision history of WwW-GenGenLib
       colon; goals() records which references are JUST ({ just }).
     *** write_make writes no header comment ("configured by").
     *** File names are character strings: read_make, write_make,
-        write_file, load_state, read_deps, walk_deps and
-        read_manifest encode them according to RdKw::I18N::CodeSets
-        (filesys of its locale: by default, locale_fs), and die
-        if a name cannot be encoded there.  Pass decoded names;
-        a UTF-8 byte string will be encoded a second time.  What
-        is in the files is UTF-8, as it always was.  (For anyone
-        else, to_fs and un_fs are CodeSets', not ours.)
+        write_file, read_deps, walk_deps, and read_manifest encode
+        them according to I18N::CodeSets (filesys of its locale:
+        by default, locale_fs), and die if a name cannot be encoded
+        there.  Pass decoded names; a UTF-8 byte string will be
+        encoded a second time.  File contents are always UTF-8,
+        irrespective of the locale.
     *** read_deps: a header line is any comment (after anything
         at all), blanks, a field name of letters, `.', `_' or
         `-', and a colon.  Fields not ours (USE:, vim:, Have:,

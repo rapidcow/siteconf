@@ -140,7 +140,10 @@ The C<tem> preset was added in 0.0300.
 
 With C<-i>, set a default standard definition, such as C<-SB=build>.
 See L<RdKw::WwW::SiteConf::Configure/PATHS> for the names and defaults.
-May be repeated.
+May be repeated.  Each standard definition must have a value that is
+not empty; C<-Sa> alone is the built-in default again.  A modifier
+after the name (C<-Sa@>) selects what has a file of its own, as with
+C<-D>.
 
 With C<-g>, set an option of the generator (see
 L<RdKw::WwW::SiteConf::Builder::Make>,
@@ -208,14 +211,17 @@ Write the build file, reading the configuration from C<-B>
 
 =item B<-D>I<name>[B<=>I<value>], B<-O>I<name>[B<=>I<value>]
 
-With C<-i>, set a default definition or option in F<configure>.
-As in F<configure>, a name without C<=> has an empty value:
-C<-Dtailwind> is equivalent to C<-Dtailwind=>.  The original syntax
-is kept in the generated options comment.  Split at the first C<=>;
-the rest belongs to the value.  An empty name is an error, and the
-last value for a repeated name wins.
+With C<-i>, set a default definition or option in F<configure>, as
+F<configure> takes them (see
+L<RdKw::WwW::SiteConf::Configure/DEFINITIONS AND OPTIONS>): a name has
+parts joined by C<.>, a name without C<=> is reset, and a modifier
+after the name (C<-Owww@>, C<-Odirty!>) selects what has a file of its
+own by default.  The arguments apply in order, with C<-S>, so the last
+value for a repeated name wins.  The original syntax is kept in the
+generated options comment.  The empty name may not have a value.
 
-Names without C<=> are accepted since 0.0300.
+Names without C<=> are accepted since 0.0300.  Since 0.03_00, they
+reset the name, and modifiers are accepted.
 
 =item B<-A>
 
@@ -448,14 +454,10 @@ use IO::Handle ();  # for $fh->flush() prior to 5.014
 
 use RdKw::I18N::CodeSets ();
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
-use RdKw::WwW::GenGenLib 0.01 qw( escape_dep read_manifest );
+use RdKw::WwW::GenGenLib 0.01 qw( escape_dep parse_opts read_manifest );
 use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder ();
 
-# GenLib with non-broken varargs locate
-our $GENLIB_NEW = '0.0203';
-# GenLib with file2uri and uri2file: location is a URI path
-our $GENLIB_URI = '0.0300';
 # GenGenLib that is locale-aware (and has norm_deps, subs_deps and
 # uproot): what configure and render are written for, and no older
 our $GENGENLIB_MIN = '0.01_00';
@@ -505,20 +507,21 @@ sub _width
 @ARGV = $cs->un_argv(@ARGV, { start => 1 + $offset, prog => $prog });
 
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
-my %opt = (S => {}, D => {}, O => {}, M => [], outputs => [], t => []);
+my %opt = (S => {}, D => {}, O => {}, M => [], outputs => [], t => [], defs => []);
 # What `-i' was told, in the order it was told, for the header of
 # configure.  (Leaving out what does not alter its text: -i, -o, -f, -q.)
 my @written;
-# Like configure: a bare name declares an empty default.  Keep the
-# argument before splitting so the options comment does not invent `='.
-sub default_setter
+# -S, -D and -O for -i, in order: do_init gives them to parse_opts.
+sub def_recorder
 {
-	my ($kind, $values) = @_;
+	my ($kind) = @_;
 	sub {
-		my ($name, $value) = split(/=/, $_[1], 2);
-		defined $name && length $name
-			or die _status 0, $cs->tagmsg($prog => $cs->diag(__("%s: empty name."), "-$kind"));
-		$values->{$name} = $value;
+		# The empty name is the root of all names: it may be reset,
+		# but may not have a value.
+		$_[1] =~ /\A[\@!~]?=/ and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+			"%s: empty name."), "-$kind"));
+		push @{ $opt{defs} }, [ $kind, $_[1] ];
+		$opt{$kind}{$_[1]} = 1 unless $kind eq 'S';
 		push @written, "-$kind$_[1]";
 	};
 }
@@ -531,18 +534,18 @@ GetOptions(
 	'M=s'      => sub { push @{ $opt{M} }, $_[1]; push @written, "-M$_[1]"; },
 	'B=s'      => \$opt{B},
 	'G=s'      => \$opt{G},
-	# (a name alone has no value, as it would with -g; -i takes it as empty)
+	# -g takes -Sname[=value] as a setting; -i gives it to parse_opts.
 	'S=s'      => sub {
+		def_recorder('S')->(@_);
 		my ($name, $value) = split(/=/, $_[1], 2);
-		defined $name && length $name
-			or die _status 0, $cs->tagmsg(
-				$prog => $cs->diag(__(
-				"%s: empty name."), "-S"));
-		$opt{S}{$name} = $value;
-		push @written, "-S$_[1]";
+		if (defined $name && length $name) {
+			$opt{S}{$name} = $value;
+		} else {
+			$opt{S_empty} = 1;
+		}
 	},
-	'D=s'      => default_setter(D => $opt{D}),
-	'O=s'      => default_setter(O => $opt{O}),
+	'D=s'      => def_recorder('D'),
+	'O=s'      => def_recorder('O'),
 	'F=s'      => \$opt{F},
 	'R=s'      => \$opt{R},
 	't=s'      => $opt{t},
@@ -702,6 +705,8 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( D O )) {
 		%{ $opt{$_} } and _not_for_us("-$_", '-g (make)');
 	}
+	$opt{S_empty} and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+		"%s: empty name."), "-S"));
 	my %Doverrides;
 	foreach my $Dk (qw( F R )) {
 		if (defined $opt{$Dk}) {
@@ -887,10 +892,9 @@ sub args_comment
 sub do_init
 {
 	my ($opt) = @_;
-	my %S = %{ $opt->{S} };
-
-	# -S defaults for ABabcRFe.
-	my %Dd = (
+	# The definitions that every configure has.  Each must have a
+	# value that is not empty; -S sets them, and -D sets the rest.
+	my %Dcore = (
 		A => '.',
 		B => '.',
 		a => 'html',
@@ -902,45 +906,50 @@ sub do_init
 	);
 	# Well-known options
 	my %OD = (
-		base_url => N__('Host-relative base URL'),
-		site_url => N__('Absolute base URL'),
+		'www/base_url' => N__('Host-relative base URL'),
+		'www/site_url' => N__('Absolute base URL'),
 	);
-	for my $k (keys %S) {
-		exists $Dd{$k} || $k eq 'c' or die _status 0,
-			$cs->tagmsg($prog => $cs->diag(__(
-			# HEY!  %s is the option (-Sx), and then what it may be
-			"%s: no such setting (valid: %s)"),
-			"-S$k", 'ABabcRFe'));
-		$Dd{$k} = $S{$k};
-		defined $Dd{$k} && length $Dd{$k} or die _status 0,
-			$cs->tagmsg($prog => $cs->diag(__(
-			# HEY!  %s is an option, as -Sa (and likewise in the next few)
-			"%s may not be empty."), "-S$k"));
+	# The defaults that configure gets (%Dx, %Ox) and their sidecars
+	# (%DK, %OK), as -S, -D and -O set them, in order.
+	my (%Dx, %DK, %Ox, %OK, %Sspec, %Dspec);
+	%Dx = %Dcore;
+	foreach my $def (@{ $opt->{defs} }) {
+		my ($kind, $arg) = @$def;
+		if ($kind eq 'O') {
+			parse_opts(\%Ox, \%OK, $arg, 'O', {}, prog => $prog);
+		} elsif ($kind eq 'S') {
+			my ($k) = ($arg =~ /\A([^=\@!~]*)/);
+			!length $k || exists $Dcore{$k} or die _status 0,
+				$cs->tagmsg($prog => $cs->diag(__(
+				# HEY!  %s is the option (-Sx), and then what it may be
+				"%s: no such setting (valid: %s)"),
+				"-S$k", 'ABabcRFe'));
+			parse_opts(\%Dx, \%DK, $arg, 'S', \%Dcore,
+				closed => 1, spec => \%Sspec, prog => $prog);
+		} else {
+			parse_opts(\%Dx, \%DK, $arg, 'D', \%Dcore,
+				spec => \%Dspec, prog => $prog);
+		}
 	}
-	File::Spec->file_name_is_absolute($Dd{b})
-		and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-			"%s must be a relative path."), '-Sb'));
-	# c is always there; the same as b means it goes where b goes
-	exists $Dd{c} or $Dd{c} = $Dd{b};
-	File::Spec->file_name_is_absolute($Dd{c})
-		and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-			"%s must be a relative path."), '-Sc'));
-
-	# -D and -O set what defaults to have in addition.
-	for my $k (sort keys %{ $opt->{D} }) {
-		exists $opt->{S}{$k}
+	foreach my $k (sort keys %Dspec) {
+		exists $Sspec{$k}
 			and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 				"%s and %s are the same thing; pick one."),
 				"-S$k", "-D$k"));
 	}
-	my %Dx = (%Dd, %{ $opt->{D} });
-	# -Db also changes c unless c is explicitly set.
-	exists $S{c} || exists $opt->{D}{c} or $Dx{c} = $Dx{b};
-	# -SA or -DA: where render goes, too
+	foreach my $k (sort keys %Dcore) {
+		defined $Dx{$k} && length $Dx{$k} or die _status 0,
+			$cs->tagmsg($prog => $cs->diag(__(
+			# HEY!  %s is an option, as -Sa (and likewise in the next few)
+			"%s may not be empty."), "-S$k"));
+	}
+	foreach my $k (qw( b c )) {
+		File::Spec->file_name_is_absolute($Dx{$k})
+			and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+				"%s must be a relative path."), "-S$k"));
+	}
+	# -SA: where render goes, too
 	my $A = $Dx{A};
-	length $A or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-		"%s may not be empty."), '-DA'));
-	my %Ox = %{ $opt->{O} };
 
 	my $preset = '';
 	my $render;
@@ -994,11 +1003,7 @@ sub do_init
 		}
 		$user{$module} = 1;
 	}
-	# Test how far we could go, with user overrides taken into account.
 	if (defined $render) {
-		# genlib_min is the version the preset asks for,
-		# if any: -P tem asks for none.
-		$opt->{genlib_min} = $mods{'RdKw::WwW::GenLib'};
 		# provider is true only when -M asks for it: no preset does.
 		$opt->{provider} = $user{$PROVIDER} && exists $mods{$PROVIDER};
 	}
@@ -1008,16 +1013,19 @@ sub do_init
 	# The help of configure, as rows of its tables (see there): -D beyond
 	# B a b R F e (which configure already describes), and -O, with
 	# what we know of them (translated with __ there, so marked with N__ here)
-	my @Dextra = grep { !exists $Dd{$_} && $_ ne 'c' } sort keys %Dx;
+	# Names are written with `.' on the command line.
+	my @Dextra = grep { !exists $Dcore{$_} } sort keys %Dx;
 	my $dhelp = join '', map {
 		my $Dv = '$Dd{' . pK($_) . '}';
-		"\t[ " . pq("-D$_") . ', ""' . ", sub { defined $Dv ? ('%#Q', $Dv) : (); } ],\n";
+		(my $name = $_) =~ tr|/|.|;
+		"\t[ " . pq("-D$name") . ', ""' . ", sub { defined $Dv ? ('%#Q', $Dv) : (); } ],\n";
 	} @Dextra;
 	my $help = join '', map {
 		# "option string", as in help string?
 		my $Os = exists $OD{$_} ? 'N__(' . pq($OD{$_}) . ')' : '""';
 		my $Ov = '$Od{' . pK($_) . '}';
-		"\t[ " . pq("-O$_") . ", $Os" . ", sub { defined $Ov ? ('%#Q', $Ov) : (); } ],\n"
+		(my $name = $_) =~ tr|/|.|;
+		"\t[ " . pq("-O$name") . ", $Os" . ", sub { defined $Ov ? ('%#Q', $Ov) : (); } ],\n"
 	} sort keys %Ox;
 	my $text = slurp(share_file('configure.in'));
 	my %sub = (
@@ -1026,6 +1034,8 @@ sub do_init
 		ARGS => args_comment($opt->{written}),
 		DDEF => hash_lines(\%Dx),
 		ODEF => hash_lines(\%Ox),
+		DKDEF => hash_lines(\%DK),
+		OKDEF => hash_lines(\%OK),
 		MODULES => join("\n", @mod),
 		PRESET => $preset,
 		DEFHELP => $dhelp,
@@ -1123,8 +1133,6 @@ sub render_text
 	}
 	$path_q = RdKw::WwW::SiteConf::Builder::shell_quote($path);
 	my $text = slurp($render);
-	my $can_valoc = version_ge($opt->{genlib_min}, $GENLIB_NEW);
-	my $can_uri = version_ge($opt->{genlib_min}, $GENLIB_URI);
 	my $provider = $opt->{provider};
 	my %sub = (
 		# PATH is a spec, in its HAVE and in Makefile.in: a $ is a $.
@@ -1145,9 +1153,9 @@ sub render_text
 # starting at the SOURCE and added to a whitelist that
 # bypasses the regular RELATIVE / ABSOLUTE restrictions.
 # This whitelist can be disabled with ALLOW_DEPS => 0.
-# You can also require that all file access be declared
-# with such a dependency header with CHECK_DEPS => 1,
-# in case that helps keeping your templates up-to-date.
+# All file access must be declared with such a dependency
+# header, unless you opt out with CHECK_DEPS => 0, and the
+# SOURCE must HAVE itself, unless CHECK_HAVE => 0.
 #
 # By default, any symbolic prefix is permitted, although
 # only the standard `\${a} \${B}/\${b} \${B}/\${c}' are tried
@@ -1163,9 +1171,9 @@ sub render_text
 #
 my \$provider = $PROVIDER->new({
 	SOURCE => \$apath,
-	DEFINITION => \$D,
+	DEFINITION => \\%D,
 	ENCODING => 'UTF-8',
-	INCLUDE_PATH => [ '.', \$D->{a} ],
+	INCLUDE_PATH => [ '.', \$D{a} ],
 })
 	or die status 0, "[TT] ", $PROVIDER->error(), "\\n";
 my \$tt = Template->new({
@@ -1176,43 +1184,9 @@ NEW
 			: <<\OLD,
 my $tt = Template->new({
 	ENCODING => 'UTF-8',
-	INCLUDE_PATH => [ '.', $cs->to_fs($D->{a}, { prog => 'E' }) ],
+	INCLUDE_PATH => [ '.', $cs->to_fs($D{a}, { prog => 'E' }) ],
 })
 	or die status 0, "[TT] ", $Template::ERROR, "\n";
-OLD
-		USE_GENLIB => $can_uri
-			? "use RdKw::WwW::GenLib $GENLIB_URI qw( locate file2uri uri2file );"
-			: $can_valoc
-			? "use RdKw::WwW::GenLib $GENLIB_NEW qw( locate );"
-			: 'use RdKw::WwW::GenLib qw( locate );',
-		USE_TT_EXC => $can_valoc ? '' : <<\OLD,
-use Template::Exception;
-OLD
-		LOCATION => $can_uri
-			? <<\URI
-# $target is a file name; the page's location is its URI path.
-my $location = file2uri($target);
-URI
-			: '',
-		V_LOCATE => $can_uri
-			? <<\URI
-	locate => sub { locate($O, $location, @_); },
-	location => $location,
-	target => $target,
-	file2uri => \&file2uri,
-	uri2file => \&uri2file,
-URI
-			: $can_valoc
-			? <<\NEW
-	locate => sub { locate($O, $target, @_); },
-	location => $target,
-NEW
-			: <<\OLD,
-	locate => sub {
-		@_ == 1 or die status 0, Template::Exception->new(usage => "[% locate PATH %]");
-		locate($O, $target, @_);
-	},
-	location => $target,
 OLD
 	);
 	$text =~ s/@(\w+)@/exists $sub{$1} ? $sub{$1} :

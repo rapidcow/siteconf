@@ -4,7 +4,7 @@
 # JUST: ${B}/${b}/style.css
 -%]
 [% WRAPPER "skel/HTML" title = "home" -%]
-<p>location=[% location %] out=[% D.b %] site=[% O.site_url %]</p>
+<p>path=[% path %] out=[% D.b %] site=[% O.www.site_url %]</p>
 <a href="[% locate('sub/') | xml %]">sub</a>
 <a href="[% locate('/robots.txt') | xml %]">robots</a>
 [% END -%]

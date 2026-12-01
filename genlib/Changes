@@ -2,6 +2,23 @@ Revision history of WwW-GenLib
 
 
 0.03_00  2026-11-24  RC
+    *** parse_base(SITE_URL, BASE_URL, prog => NAME): the first two
+        arguments are the site_url and base_url themselves, in place
+        of the options hash, and are replaced with their normal forms:
+          parse_base($O{'www/site_url'}, $O{'www/base_url'});
+        An undef site_url is an error.
+
+    *** parse_base: a base_url of `/' is a path like any other, and
+        must match the path of site_url if that is not empty; it
+        no longer takes the path of site_url.  An empty or undef
+        base_url does.  site_url may be empty, for links relative
+        to the origin; a site_url that is a path without a scheme
+        is still an error.
+
+    *** locate(SITE_URL, BASE_URL, BASE, SPEC...): likewise, in place
+        of the options hash.  An undef SITE_URL is the empty string,
+        and an undef BASE_URL is `/'.
+
     *** Perl 5.008 is required, and so are
         RdKw::I18N::CodeSets, RdKw::L10N::TextDomain,
         and the version pragmatic module.

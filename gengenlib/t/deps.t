@@ -6,7 +6,7 @@ use utf8;
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 164;
+use Test::More tests => 174;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -14,7 +14,7 @@ use TestConsole;
 use File::Temp qw( tempdir );
 
 use RdKw::WwW::GenGenLib qw( read_deps norm_dep norm_deps subs_deps subs_dep
-	escape_dep escape_deps split_dep enroot );
+	escape_dep escape_deps split_dep enroot check_have );
 
 my $dir = tempdir(CLEANUP => 1);
 sub spew {
@@ -75,14 +75,22 @@ HTML
 		{ 'JUST-NEED' => [qw( a b c d )], 'JUST-WANT' => ['e'] }, 'JUST is JUST-NEED');
 	is_deeply($L{'JUST-NEED'}, [ 1, 1, 2, 3 ], '... and so are its lines');
 
-	$f = spew('path', "[%# HAVE: \${a}/x: -%]\n[%# PATH: y/z: -%]\nbody\n");
-	is_deeply({ read_deps($f, lines => \%L) }, { HAVE => '${a}/x', PATH => 'y/z' },
-		'PATH, on one line');
-	is($L{PATH}, 2, '... and its line');
-	$f = spew('paths', "# PATH: a b\n");
-	ok(!eval { read_deps($f); 1; }, 'PATH of two names');
-	$f = spew('paths2', "# PATH: a\n# PATH: b\n");
-	like(eval { read_deps($f); 1; } ? '' : $@, qr/line 2: more than one PATH/, 'two PATHs');
+	$f = spew('give', "[%# HAVE: \${a}/x: -%]\n[%# GIVE: y/z: -%]\nbody\n");
+	is_deeply({ read_deps($f, lines => \%L) }, { HAVE => '${a}/x', GIVE => 'y/z' },
+		'GIVE, on one line');
+	is($L{GIVE}, 2, '... and its line');
+	$f = spew('pave', "# PAVE: y/%7A\n# GIVE: y/z\n");
+	is_deeply({ read_deps($f, lines => \%L) }, { PAVE => 'y/%7A', GIVE => 'y/z' },
+		'PAVE and GIVE are separate fields');
+	is($L{PAVE}, 1, '... and PAVE has its line');
+	$f = spew('gives', "# GIVE: a b\n");
+	like(eval { read_deps($f); 1; } ? '' : $@, qr/line 1: You GIVE too much/, 'GIVE of two names');
+	$f = spew('gives2', "# GIVE: a\n# GIVE: b\n");
+	like(eval { read_deps($f); 1; } ? '' : $@, qr/line 2: You GIVE too much/, 'two GIVEs');
+	$f = spew('paves', "# PAVE: a b\n");
+	like(eval { read_deps($f); 1; } ? '' : $@, qr/line 1: t[wo]o many PAVEments/, 'PAVE of two names');
+	$f = spew('paves2', "# PAVE: a\n# PAVE: b\n");
+	like(eval { read_deps($f); 1; } ? '' : $@, qr/line 2: t[wo]o many PAVEments/, 'two PAVEs');
 }
 
 # --- read_deps: comment characters
@@ -589,3 +597,21 @@ is_deeply({ read_deps("$dir/missing", forgive_missing => 1, prog => 'deps-test')
 ok(!eval { read_deps("$dir/missing", forgive_missing => 0, prog => 'deps-test'); 1; },
 	'read_deps: missing file refused');
 like($@, qr/^deps-test:/, 'read_deps: chosen prefix');
+
+# --- check_have: HAVE names the source, after expansion
+{
+	my %D = ( a => 'html', sub => 'blog' );
+	is(check_have(\%D, 'html/x.html', '${a}/x.html'), 'html/x.html',
+		'check_have returns the expanded HAVE');
+	is(check_have(\%D, './html//blog/x.html', '${A}/${a}/${sub}/x.html'),
+		'html/blog/x.html', 'check_have compares canonical paths, with ${A} as .');
+	like(eval { check_have(\%D, 'html/x.html', undef); 1; } ? '' : $@,
+		qr/html\/x\.html.*missing HAVE/, 'check_have: no HAVE');
+	like(eval { check_have(\%D, 'html/y.html', '${a}/x.html'); 1; } ? '' : $@,
+		qr/You HAVE .*\(aka .*html\/x\.html.*\),\n.*but I got .*html\/y\.html/,
+		'check_have: another file, with its expansion');
+	like(eval { check_have(\%D, 'html/x.html', '${nope}/x.html'); 1; } ? '' : $@,
+		qr/bad substitution: \$\{nope\}/, 'check_have: an undefined variable');
+	like(eval { check_have(\%D, 'x', 'y', prog => 'me'); 1; } ? '' : $@,
+		qr/\Ame: /, 'check_have: prog prefixes the error');
+}

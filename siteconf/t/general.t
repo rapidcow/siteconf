@@ -14,7 +14,7 @@ use TestPaths qw( project_root script_path perl5lib );
 
 eval { require Template; 1; } or plan skip_all => 'Template is not installed';
 my $script = script_path();
-plan tests => 36;
+plan tests => 37;
 # The preset comes from the built share
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
 
@@ -49,7 +49,7 @@ my $gengenlib_version = qr/0\.01(?:_?00)?/;
 unlike($configure, qr/"RdKw::WwW::GenLib"/, 'configure needs no GenLib');
 like($configure, qr/use RdKw::WwW::GenGenLib $gengenlib_version(?= )|\[ "RdKw::WwW::GenGenLib", "$gengenlib_version" \]/, '... but GenGenLib 0.01 or 0.01_00');
 my $render = slurp('render');
-unlike($render, qr/\$target|locate|location/, 'render has no location to speak of');
+unlike($render, qr/\$target|locate|location|RdKw::WwW::GenLib\b/, 'render has no location to speak of, nor GenLib');
 like($render, qr/^use RdKw::WwW::GenGenLib $gengenlib_version /m, '... and uses the GenGenLib it needs');
 
 # GenGenLib before 0.0100 is not written for: by any preset, or none
@@ -91,12 +91,21 @@ mkdir 'build' or die "mkdir: $!";
 ($status, $out) = run('configure', '-q', '-DB=build', '-Ogreeting=hello');
 is($status, 0, 'configure, with no site_url') or diag $out;
 
+# The renderer reads only the options that it lists.
+{
+	my $text = slurp('render');
+	$text =~ s/^my \@OPTS = \(\);$/my \@OPTS = qw( greeting );/m
+		or die "render: no \@OPTS to edit";
+	spew('render', $text);
+}
 spew('html/a.txt', "[%# HAVE: \${a}/a.txt: -%]\n[% O.greeting %], [% D.b %]!\n");
 ($status, $out) = run('render', '-B', 'build', '--', 'html/a.txt', 'out.txt');
 is($status ? $out : slurp('out.txt'), "hello, site!\n", 'render: D and O');
 
 spew('html/inc.txt', "included\n");
 spew('html/b.txt', "[%# HAVE: html/b.txt: -%]\n[% INCLUDE inc.txt %]");
+($status, $out) = run('render', '-B', 'build', 'html/a.txt');
+is($out, "hello, site!\n", 'render: without bpath, to the standard output');
 ($status, $out) = run('render', '-B', 'build', '--', 'html/b.txt', 'out.txt');
 is($status ? $out : slurp('out.txt'), "included\n", '... and what it INCLUDEs, declared or not');
 
@@ -105,11 +114,11 @@ is($status ? $out : slurp('out.txt'), "included\n", '... and what it INCLUDEs, d
 spew('html/d.txt', "no header\n");
 ($status, $out) = run('render', '-B', 'build', '--', 'html/d.txt', 'out.txt');
 isnt($status, 0, 'no HAVE: fails');
-like($out, qr/HAVE declaration not found/, '... and reports the error');
+like($out, qr/html\/d\.txt.*missing HAVE/, '... and reports the error');
 spew('html/d.txt', "[%# HAVE: other/d.txt: -%]\n");
 ($status, $out) = run('render', '-B', 'build', '--', 'html/d.txt', 'out.txt');
-isnt($status, 0, 'a HAVE not under ${a}: fails');
-like($out, qr/Your HAVE `other\/d\.txt' is not under \$\{a\} \(aka `html'\)/, '... and reports the error');
+isnt($status, 0, 'a HAVE that is not the source: fails');
+like($out, qr/You HAVE `other\/d\.txt',\n.*but I got `html\/d\.txt'/, '... and reports the error');
 
 # Out of the tree: the output has an absolute path, which Template
 # would not have (ABSOLUTE)
@@ -131,9 +140,10 @@ SKIP: {
 	is($status ? $out : slurp('out.txt'), "made\n", 'what is declared is loaded, by any name');
 	spew('html/c.txt', "[%# HAVE: \${a}/c.txt: -%]\n[% INCLUDE \"$tmp/out/gen.txt\" %]");
 	($status, $out) = run('render', '-B', "$tmp/out", '--', 'html/c.txt', 'out.txt');
-	like($out, qr/absolute paths are not allowed/, '... and what is not, as Template would');
+	like($out, qr/undeclared dependency: `\Q$tmp\E\/out\/gen\.txt'/,
+		'... and what is not, is refused (CHECK_DEPS)');
 	($status, $out) = run('render', '-B', "$tmp/out", '--', 'html/b.txt', 'out.txt');
-	is($status ? $out : slurp('out.txt'), "included\n", '... uses the default behavior');
+	like($out, qr/undeclared dependency: `html\/inc\.txt'/, '... even by a relative name');
 }
 
 chdir '/';

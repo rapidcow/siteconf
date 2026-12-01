@@ -235,7 +235,7 @@ for my $case (
 	($status, $out) = invoke('init', '-o', 'bad-escape', '-Dx=${U+110000}');
 	is($status, 0, 'non-Unicode code points pass through');
 	for my $kind (qw(D O)) {
-		for my $arg ('', '=value') {
+		for my $arg ('=value', '@=value') {
 			($status, $out) = invoke('init', '-o', 'bad-default', "-$kind", $arg);
 			isnt($status, 0, "-$kind rejects an empty name");
 			like($out, qr/\Q-$kind\E: empty name/, 'reports the reason');

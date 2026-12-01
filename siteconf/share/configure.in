@@ -51,7 +51,7 @@ BEGIN {
 
 use RdKw::I18N::CodeSets ();
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
-use RdKw::WwW::GenGenLib 0.01_00 qw( read_make write_make );
+use RdKw::WwW::GenGenLib 0.01_00 qw( parse_opts read_make write_make write_mdir );
 
 my ($cs, $me, $offset);
 
@@ -122,25 +122,22 @@ sub shell_quote
 	"'$s'";
 }
 
-# stuff that would be considered "null string"
-# by ${foo:-...}, including but not limited to
-# actually unset values ${foo-...} recognizes.
-#
-# this check is preferred to !length, since we
-# want to keep the warnings pragma happy.
-sub isnull
-{
-	!(defined $_[0]) || !(length $_[0]);
-}
-
 # Defaults set by `@PROG@ -i' for:
 #   %D  definitions, mostly of filesystem routing
 #   %O  options, which alter the state of the build
+# and their sidecars, which select the names written to a file of
+# their own in ${B}/MY/var and ${B}/MY/opt (see write_mdir).
 our %Dd = (
 @DDEF@
 );
 our %Od = (
 @ODEF@
+);
+our %DK = (
+@DKDEF@
+);
+our %OK = (
+@OKDEF@
 );
 
 # Help text: [ flag, description, default ]
@@ -155,7 +152,7 @@ our @VARHELP = (
 	[ '-Db', N__('Target directory, seen from the build directory'),
 		sub { ('%#Q', $Dd{b}); } ],
 	[ '-Dc', N__('Cache directory, seen from the build directory'),
-		sub { $Dd{c} ne $Dd{b} ? ('%#Q', $Dd{c}) : ('%s', '-Db'); } ],
+		sub { ('%#Q', $Dd{c}); } ],
 	[ '-DR', N__('Transformation rules, from current directory'),
 		sub { ('%#Q', $Dd{R}); } ],
 	[ '-DF', N__('Manifest, from current directory'),
@@ -168,7 +165,6 @@ our @OPTHELP = (
 our @FLAGHELP = (
 	[ '-C', N__("Code set overrides (see I18N::CodeSets)") ],
 	[ '-h', N__('This help message'), undef, '--help, -?' ],
-	[ '--reset', N__('Clear all configuration at this point') ],
 	[ '-q', N__('Disable tips'), undef, '--quiet' ],
 );
 
@@ -210,7 +206,7 @@ my $usage = do {
 	# My screen isn't that wide; make it wider if yours is...
 	my $w = 11;
 	$cs->diag(__("usage: %s"), $cs->diag("%#q %s", $prog =>
-	'[-C spec ...] [-Dvar=val ...] [-Ovar=val ...] [--reset] [-hq]'))
+	'[-C spec ...] [-Dvar=val ...] [-Ovar=val ...] [-hq]'))
 	. "\n\n" . __("The following variables may be defined:") . "\n\n"
 	. section($w, @VARHELP)
 	. (@OPTHELP ? "\n" . __("Options with defaults:") . "\n\n" . section($w, @OPTHELP) : '')
@@ -220,45 +216,67 @@ my $usage = do {
 	. "\n" . __("See also WwW::SiteConf::Configure.") . "\n";
 };
 
-# Parse key-value options (-Dname=val, -Oname=val).
-# Lone -Dname / -Oname is parsed as { name => undef }.
-sub setter
-{
-	my ($S, $H) = @_;
-	sub {
-		my ($k, $v) = split(/=/, $_[1], 2);
-		length $k or die status 0, $cs->tagmsg($prog =>
-			# HEY!  %s is the option, -D or -O.
-			$cs->diag(__("%s: empty name."), "-$S"));
-		# The parts of a name are joined by `.' on the command line
-		# and by `/' in memory (see write_make).
-		$k =~ tr|.|/|;
-		$H->{$k} = $v;
-	};
-}
-
-my (%D, %O, $reset, $shutup);
+# -D and -O are kept in order, and parsed twice: once to find ${A}
+# and ${B}, and once more on what ${B}/MY has saved.
+my (@defs, $shutup);
 @ARGV = $cs->un_argv(@ARGV, { start => 1 + $offset, prog => $prog });
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
 GetOptions(
 	'h|help|?' => sub { print $usage; exit 0; },
-	'reset'    => sub { %D = (); %O = (); $reset = 1; },
 	'q|quiet'  => \$shutup,
-	'D=s'      => setter(D => \%D),
-	'O=s'      => setter(O => \%O),
+	'D=s'      => sub { push @defs, [ D => $_[1] ]; },
+	'O=s'      => sub { push @defs, [ O => $_[1] ]; },
 	# Reject misplaced -C arguments
 	'C:s' => sub { die status 0, $cs->diag("%#q: %s\n", $prog, __("too late to -C now.")); })
 	or die status 0, +( split(/(?<=\n)\n/m, $usage) )[0];
 @ARGV and die status 0, $cs->diag("%#q: %s\n", $prog, __("too many arguments"));
 
+# Apply the -D (or -O) arguments, in order, to the map $H and its
+# sidecar $Hk.  $spec records what the command line set.
+sub replay
+{
+	my ($kind, $H, $Hk, $Hd, $spec) = @_;
+	foreach (@defs) {
+		my ($k, $arg) = @$_;
+		next if $k ne $kind;
+		# The empty name is the root of all names: it may be reset,
+		# but may not have a value.
+		$arg =~ /\A[\@!~]?=/ and die status 0, $cs->tagmsg(E => $cs->diag(__(
+			"%s: empty name."), "-$kind"));
+		eval { parse_opts($H, $Hk, $arg, $kind, $Hd,
+			$spec ? (spec => $spec) : (), prog => $prog); 1; }
+			or die status 0, $cs->tagmsg(E => $@);
+	}
+}
+
+# What every configure has must have a value that is not empty.
+sub check_core
+{
+	my ($D, $name) = @_;
+	defined $D->{$name} && length $D->{$name}
+		or die status 0, $cs->tagmsg(E => $cs->diag(__(
+			'${%s} may not be empty.'), $name));
+	$D->{$name};
+}
+
 # Store the starting directory: for the
 # `siteconf -g' hint after configuring.
 my $start = un_fs(getcwd());
 
+# The first pass: ${A} and ${B} come from the command line and the
+# defaults alone.  What MY/config.mk saves for them is never read.
+my ($A, $B);
+{
+	my (%D1, %Dk1);
+	%D1 = %Dd;
+	replay(D => \%D1, \%Dk1, \%Dd);
+	$A = check_core(\%D1, 'A');
+	$B = check_core(\%D1, 'B');
+}
+
 # Find the source tree at ${A},
 # observed from the starting directory (not necessarily
 # relative to the base directory of this script).
-my $A = isnull($D{A}) ? $Dd{A} : $D{A};
 my $Adir = abs_path(to_fs(File::Spec->rel2abs($A, $start)));
 defined $Adir or die $cs->tagmsg(E => $cs->diag(__(
 	'cannot find ${A} (aka %q): %m'), $A));
@@ -267,34 +285,26 @@ chdir to_fs($Adir) or die $cs->tagmsg(E => $cs->diag(__(
 	'cannot chdir to ${A} (aka %q): %m'), $Adir));
 
 # ${B} is the build directory, seen from the source tree,
-# like `cmake -B'.  Determine it now from the command-line
-# or the configured defaults so we know where MY/*.mk are.
-# Like ${A}, we assume this path already exists.
-my $B = isnull($D{B}) ? $Dd{B} : $D{B};
+# like `cmake -B'.  Like ${A}, we assume this path already exists.
 chdir to_fs($B) or die $cs->tagmsg(E => $cs->diag(__(
 	'cannot chdir to ${B} (aka %q): %m'), $B));
 my $Bdir = un_fs(getcwd());
 
-# Configs and options inherit from ${B}/MY/*.mk UNLESS
-# they have been --reset at least once, in which case
-# the %D and %O now are fine and don't require merging.
-unless ($reset) {
-	my %Dc = %D;
-	my %Oc = %O;
-	%D = -f "MY/config.mk" && -r _
-		? read_make("MY/config.mk", prog => $prog)
-		: ();
-	# A ${c} that is read the same as ${b} is
-	# considered to be ``sticky'' and follows
-	# ${b} unless explicitly overridden via -Dc.
-	$D{c} = $Dc{b} if !exists $Dc{c} && exists $Dc{b}
-		&& !isnull($D{c}) && !isnull($D{b}) && $D{c} eq $D{b};
-	%O = -f "MY/option.mk" && -r _
-		? read_make("MY/option.mk", prog => $prog)
-		: ();
-	@D{keys %Dc} = values %Dc;
-	@O{keys %Oc} = values %Oc;
+# The second pass, on what ${B}/MY has saved: or, the first time,
+# on the defaults.  A sidecar that was never saved is the default.
+my (%oD, %oO, %D, %O, %Dk, %Ok);
+%oD = read_make("MY/config.mk", prog => $prog) if -f "MY/config.mk";
+%oO = read_make("MY/option.mk", prog => $prog) if -f "MY/option.mk";
+%D = -f "MY/config.mk" ? %oD : %Dd;
+%O = -f "MY/option.mk" ? %oO : %Od;
+%Dk = -f "MY/config.km" ? read_make("MY/config.km", prog => $prog) : %DK;
+%Ok = -f "MY/option.km" ? read_make("MY/option.km", prog => $prog) : %OK;
+# A definition that is new to this configure gets its default.
+foreach (keys %Dd) {
+	exists $D{$_} or $D{$_} = $Dd{$_};
 }
+replay(D => \%D, \%Dk, \%Dd);
+replay(O => \%O, \%Ok, \%Od);
 
 # Set base paths according to our knowledge.
 #   ${A}  the source tree, seen from the build dir (`.' in-tree)
@@ -304,52 +314,63 @@ $D{B} = $B;
 $D{A} = File::Spec->file_name_is_absolute($A)
 	? $A : File::Spec->abs2rel($Adir, $Bdir);
 
-# Set other paths and other variables.
-foreach (keys %Dd) {
-	next if $_ eq 'c';
-	defined $D{$_} or $D{$_} = $Dd{$_};
-}
-foreach (keys %Od) {
-	defined $O{$_} or $O{$_} = $Od{$_};
-}
-
 # If there is a preset, have it validate our state.
 preset_finish(\%D, \%O) if defined &preset_finish;
 
-foreach (qw( a b R F )) {
-	$D{$_} =~ s{(?<!\A)/+$}{};
-	length $D{$_} or die status 0, $cs->tagmsg(E => $cs->diag(__(
-		'${%s} may not be empty.'), $_));
+foreach (qw( a b c R F e )) {
+	check_core(\%D, $_);
 }
-# ${b} is a directory we create rules under, one parent at a time;
-# that walk ends at `.', so it must be relative.  (${a}, on the
-# other hand, is free to be absolute for foreign source files.)
-File::Spec->file_name_is_absolute($D{b})
-	and die status 0, $cs->tagmsg(E => $cs->diag(__(
-	'${%s} prefix must be a relative path.'), 'b'));
-# ${c}, the cache: defaults to -Dc from the command-line, or
-# else -Sc (but *only* if it differs from -Sb), or else ${b}.
-# It is always defined since 0.02_01, though it is opt-in.
-isnull($D{c}) and $D{c} = !isnull($Dd{c})
-	&& $Dd{c} ne $Dd{b} ? $Dd{c} : $D{b};
-$D{c} =~ s!/+$!!;
-length $D{c} or die status 0, $cs->tagmsg(E => $cs->diag(__(
-	'${%s} may not be empty.'), 'c'));
-# We also create rules under ${c}, so it must be relative too.
-File::Spec->file_name_is_absolute($D{c})
-	and die status 0, $cs->tagmsg(E => $cs->diag(__(
-	'${%s} prefix must be a relative path.'), 'c'));
+foreach (qw( a b c R F )) {
+	$D{$_} =~ s{(?<!\A)/+$}{};
+}
+# We create rules under ${b} and ${c}, one parent at a time; that walk
+# ends at `.', so they must be relative.  (${a}, on the other hand, is
+# free to be absolute for foreign source files.)
+foreach (qw( b c )) {
+	File::Spec->file_name_is_absolute($D{$_})
+		and die status 0, $cs->tagmsg(E => $cs->diag(__(
+		'${%s} prefix must be a relative path.'), $_));
+}
 $D{e} =~ m!/! and die status 0, $cs->tagmsg(E => $cs->diag(__(
 	'${%s} may not contain a slash.'), 'e'));
 
+# Whether two maps (as read_make reads them) are the same
+sub same_map
+{
+	my ($x, $y) = @_;
+	keys %$x == keys %$y or return 0;
+	foreach (keys %$x) {
+		exists $y->{$_} or return 0;
+		defined $x->{$_} == defined $y->{$_} or return 0;
+		!defined $x->{$_} || $x->{$_} eq $y->{$_} or return 0;
+	}
+	1;
+}
+
 -d 'MY' or mkdir 'MY' or die $cs->tagmsg(E => $cs->diag(__(
 	"cannot mkdir %q: %m"), 'MY'));
-foreach my $f ([ config => \%D ], [ option => \%O ]) {
-	my ($name, $H) = @$f;
-	my $what = write_make("MY/$name.mk", $H, prog => $prog);
+foreach my $f (
+	[ config => 'var', \%D, \%oD, \%Dk, \%DK ],
+	[ option => 'opt', \%O, \%oO, \%Ok, \%OK ],
+) {
+	my ($name, $dir, $H, $oH, $Hk, $HK) = @$f;
+	my $mf = "MY/$name.mk";
+	my $what = !-f $mf ? 2 : same_map($oH, $H) ? 0 : 1;
+	write_mdir("MY/$dir", $mf, $H, $oH, $Hk, $HK, prog => $prog,
+		report => sub {
+			my ($key, $res) = @_;
+			$res or return;
+			# The directory itself is reported as `/'.
+			(my $path = "MY/$dir/$key") =~ s!//\z!/!;
+			print STDERR $cs->diag(
+				$res < 0 ? __("Removing %#q")
+				: $res > 1 ? __("Writing %#q") : __("Updating %#q"),
+				$path), "\n" unless $shutup;
+		});
 	$what and print STDERR $cs->diag(
 		$what > 1 ? __("Writing %#q") : __("Updating %#q"),
-		"MY/$name.mk"), "\n" unless $shutup;
+		$mf), "\n" unless $shutup;
+	write_make("MY/$name.km", $Hk, prog => $prog);
 }
 
 # Compute $B for `siteconf -g', as seen from the starting directory

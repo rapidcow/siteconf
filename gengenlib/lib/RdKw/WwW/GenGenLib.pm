@@ -380,10 +380,12 @@ The B<prog>, B<raw>, and B<encoding> options were added in 0.0100.
 sub write_file
 {
 	my ($file, $text, %opt) = @_;
+
 	my $prog = _getprog(\%opt, 'write_file');
 	defined $opt{encoding} or $opt{encoding} = "UTF-8";
 	my $mode = defined $opt{mode} ? $opt{mode} : 0666;
 	my $layer = $opt{raw} ? ':raw' : ":encoding($opt{encoding})";
+
 	# The temporary file is in the same directory, so that we are
 	# not crossing file systems, thus rename remains atomic.  Also,
 	# since we deal now with redo *.do files (whose file names are
@@ -609,9 +611,13 @@ sub _o_write
 	}
 }
 
+=item B<write_mdir> I<mdir>, I<O>, I<oO>, I<Ok>[, B<prog> => 'write_mdir' ]
+
+=cut
+
 sub write_mdir
 {
-	my ($mdir, $nvar, $pick, $ovar, %opt) = @_;
+	my ($mdir, $O, $oO, $Ok, $OK, %opt) = @_;
 	my $prog = _getprog(\%opt, 'write_mdir');
 	...;
 }

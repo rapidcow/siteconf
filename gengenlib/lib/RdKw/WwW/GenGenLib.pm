@@ -398,7 +398,7 @@ sub write_file
 	my $dir_fs = to_fs($dir, { prog => $prog });
 	# The template is ASCII, so the name is the same in bytes; but it
 	# must be bytes, or perl would upgrade $dir_fs when it joins them.
-	(my $template = '.' . basename($file)) =~ s/[^A-Za-z0-9._-]/_/g;
+	(my $template = '.' . basename($file)) =~ tr/A-Za-z0-9._-/_/c;
 	utf8::downgrade($template);
 	# File::Temp makes the file 0600.  A file we write should have the
 	# mode that open() gives it: 0666 less the umask.  File::Temp 0.2310

@@ -20,8 +20,8 @@ I18N::CodeSets - character encoding context and parser
     use RdKw::I18N::CodeSets;
     my $CS = 'RdKw::I18N::CodeSets';
 
-    # SITECONF_CODESETS=filesys:UTF-8,console:ascii, and then
-    # -C diag:ascii -C console:locale -C argv:UTF-8 -C filesys ...
+    # export SITECONF_CODESETS='filesys:UTF-8,console:ascii'
+    # -C diag:ascii -C console:locale -C argv:UTF-8 -C filesys
     my $cs = $CS->new;
     $cs->parse_from_env('SITECONF_CODESETS', prog => $0);
     my $offset = $cs->parse_from_argv(\@ARGV, prog => $0);
@@ -158,32 +158,27 @@ C<UTF-8> (and, for L</diag>, C<unicode>); or an I<encoding> alone,
 which means B<all:>I<encoding>.  A I<spec> may also be several, split
 by commas or POSIX white space (space, tab, newline, vertical tab, form
 feed, carriage return); what is empty between them is nothing, so that
-C<-C ''> and C<-C ,> make no changes.  They are applied in order, so that a later one overrides
-what came before: C<-C console:locale -C stderr:ascii>, or the same as
-C<console:locale,stderr:ascii>.  Dies (with a newline, so that the
-message can be rethrown unchanged) if a I<spec> makes no sense, and
-leaves I<cs> as it was; I<prog> prefixes the error
+C<-C ''> and C<-C ,> make no changes.  They are applied in order, so that
+a later one overrides what came before: C<-C console:locale -C stderr:ascii>,
+or the same as C<console:locale,stderr:ascii>.  Dies (with a newline,
+so that the message can be rethrown unchanged) if a I<spec> makes no
+sense, and leaves I<cs> as it was; I<prog> prefixes the error
 (C<prog: unknown category ...>), as it is for every method here that
-takes one.  There is no parse of a I<CLASS>: that is a L</new> one.
+takes one.
+
+There is I<CLASS>->B<parse> since it mutates an existing instance;
+use L</new> to create a fresh instance.
 
 A I<spec> may also be another I<cs>, or the hash that L</all> returns,
-which copies every category and L</diag> from that object or hash, so that one
-I<cs> can be updated from another:
+which copies every category and L</diag> from that object or hash, so
+that one I<cs> can be updated from another:
 
     $cs->parse($other);
-    $cs->parse($other->all);    # the same
+    $cs->parse($other->all);    # same
 
-The hash is given by reference.  As a list (C<%{ $other-E<gt>all }>)
-its keys and values would each be read as a I<spec> of their own.
-
-    my $cs = $CS->new->parse('filesys:UTF-8,console:ascii');
-
-    # SITECONF_CODESETS=0, =UTF-8, =filesys:UTF-8,console:ascii, ...
-    $cs->parse($ENV{SITECONF_CODESETS})
-        if exists $ENV{SITECONF_CODESETS};
-
-L</parse_from_env> does this, and prefixes its errors with I<prog> and
-the variable's name.
+Note that you must pass the hash by reference; as a flat list
+(C<%{ $other-E<gt>all }>) its keys and values would each be
+read as a I<spec> of their own, which is almost always wrong.
 
 =cut
 
@@ -834,8 +829,8 @@ Sets each environment variable I<name> to the I<value>.  Both are
 character strings.  The method encodes them with the environment
 encoding (L</env>).  An undef I<value> removes the variable.
 
-The method dies if it cannot encode a I<name> or a I<value>, and then
-it changes no variable.  The message contains the I<name> and the
+The method dies if it cannot encode a I<name> or a I<value>, in which
+case it changes no variable.  The message contains the I<name> and the
 L<Encode> error.  The options are the same as for L</getenv>, except
 that B<check> is the I<check> argument for L<Encode/encode> and applies
 to values only.  The method always encodes a I<name> with

@@ -57,6 +57,11 @@ Revision history of WwW-GenGenLib
     *** read_deps actually requires the space after the colon.
         (This has been actually been just a bug though, so that
         "vim:set ft=tt2html:" shouldn't initiate a header.)
+    + read_deps: GIVE (a file name) and PAVE (a URI path) are
+      fields, each with one name, at most once in a header.
+    + check_have(\%D, APATH, HAVE): HAVE, expanded with \%D and
+      ${A} as `.', must name APATH (after canonpath).  Dies if
+      HAVE is undef or names another file; returns it expanded.
     + read_deps: JUST-NEED and JUST-WANT are fields (HAVE, NEED
       and WANT were the only ones): a name whose header is not
       read.  A line that has one begins a header now.

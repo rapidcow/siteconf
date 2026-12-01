@@ -24,7 +24,7 @@ WwW::GenGenLib - general-purpose generation utilities
 
         read_deps norm_deps norm_dep subs_deps subs_dep
         escape_deps escape_dep split_dep walk_deps follow_ok
-        enroot uproot
+        check_have enroot uproot
 
         read_manifest
     );
@@ -64,7 +64,7 @@ my %FROM = (
 		read_deps norm_deps norm_dep subs_deps subs_dep
 		escape_deps escape_dep
 		split_dep walk_deps follow_ok
-		enroot uproot ) ],
+		check_have enroot uproot ) ],
 );
 
 our @EXPORT_OK = ( (map { @$_ } values %FROM), 'read_manifest' );
@@ -688,6 +688,17 @@ Entries denied this way are permanently cached
 as C<undef> in the graph.
 
 Added in 0.0002.
+
+=item B<check_have> I<\%D>, I<apath>, I<have>[, B<prog> => 'check_have']
+
+Check that I<have>, the C<HAVE> of I<apath> (see L</read_deps>), names
+I<apath>.  I<have> is expanded as L</subs_deps> does, with I<\%D> and
+C<${A}> as C<.>; a variable that is not in I<\%D> is an error.  Both
+paths are compared after L<File::Spec/canonpath>, so I<apath> is
+from the project root, as C<HAVE> is.  Die if I<have> is undef or
+names another file.  Return the expanded I<have>.
+
+Added in 0.01_00.
 
 =item B<read_manifest> I<\%D>, I<file>[, { B<prog> => 'read_manifest' }]
 

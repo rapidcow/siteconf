@@ -53,12 +53,12 @@ its own C<:B>, so C<${x:F}/${x:B}> is C<x>.  An absolute value has an
 C<:F> of C</>.  C<:B> omits every slash after the first component:
 C<:B> of F<a//b> is F<b>.  This is an extension to bmake.
 
-=item C<:S/old/new/[1gW]>
+=item C<:S/old/new/[1gWw]>
 
 Replaces the first C<old> in the value with C<new>.  C<^old> only
 matches at the start of the value, and C<old$> only at its end.  C<&> in
 C<new> is C<old>.  The delimiter may be any character; it, C<^>, C<$>,
-C<&> and C<\> are literal after a backslash.  A backslash also begins
+C<&>, C<%> and C<\> are literal after a backslash.  A backslash also begins
 an escape of a string literal: C<\a \b \t \n \v \f \r \e>, C<\s> (a space)
 and C<\x{>I<hex>C<}> (a code point).  Any other letter or digit after
 it is an error; any other character keeps its backslash.  Both parts
@@ -80,6 +80,18 @@ The flag C<g> replaces every occurrence.  C<1> and C<W>, which are
 bmake's (stop after the first word that matched; the value is a single
 word), are accepted and mean nothing, since variables are always
 processed as one word.
+
+The flag C<w> (wildcard) is the substitution of System V make, as in
+C<${x:%.o=%.c}>.  C<old> must then match all of the value, as if it
+were C<^old$>.  The first C<%> in C<old> matches any text, which may
+be empty, and the first C<%> in C<new> is replaced with that text.
+Any other C<%> is literal, and so is C<\%>.  Without C<w>, every
+C<%> is literal, so C<:S/%20/ /g> replaces each C<%20> of a URI path.
+C<&> in C<new> is the whole value.  So
+C<${@:S/title_fr%.png/EN_FR%.png/w}> of F<title_fr12.png> is
+F<EN_FR12.png>.  If C<old> has no C<%>, it must be equal to the value,
+and a C<%> in C<new> is literal.  These are the rules of
+C<$(patsubst)> in GNU make.  bmake has no such flag.
 
 =item C<:Q>
 
@@ -155,23 +167,26 @@ sub _expr_end
 
 # One part of :S/old/new/, from `pos' of `str' up to its delimiter.
 # Returns the new position (just past the delimiter) and the part:
-# old comes as ($text, $anchor_start, $anchor_end), and new as a list
-# of strings in which undef stands for `&'.
+# old comes as ($text, $anchor_start, $anchor_end, $percent), where
+# $percent is the offset of its first `%' that is not escaped (or undef).
+# New comes as a list of strings in which undef stands for `&', and \'%'
+# for its first `%' that is not escaped.  Only :S///w makes that `%'
+# special.
 sub _part
 {
 	my ($str, $pos, $delim, $is_new, $expand) = @_;
 	my $len = length $str;
-	my ($lit, $bol, $eol) = ('');
+	my ($lit, $bol, $eol, $pct) = ('');
 	my @parts;
 	my $first = $pos;
 	while ($pos < $len) {
 		my $c = substr($str, $pos, 1);
 		if ($c eq $delim) {
 			push @parts, $lit;
-			return ($pos + 1, $is_new ? @parts : (join('', @parts), $bol, $eol));
+			return ($pos + 1, $is_new ? @parts : (join('', @parts), $bol, $eol, $pct));
 		} elsif ($c eq '\\') {
 			my $n = $pos + 1 < $len ? substr($str, $pos + 1, 1) : '';
-			if ($n eq $delim or $n =~ /\A[\\^\$&}]\z/ and length $n) {
+			if ($n eq $delim or $n =~ /\A[\\^\$&}%]\z/ and length $n) {
 				$lit .= $n;
 				$pos += 2;
 			} elsif (substr($str, $pos) =~
@@ -211,6 +226,12 @@ sub _part
 			push @parts, $lit, undef;
 			$lit = '';
 			$pos++;
+		} elsif ($c eq '%' && !defined $pct) {
+			# Only the first `%' is a wildcard of :S///w.  (Old has
+			# nothing in @parts until its end, so $lit is all of it.)
+			if ($is_new) { push @parts, $lit, \'%'; $lit = ''; $pct = 1; }
+			else { $pct = length $lit; $lit .= $c; }
+			$pos++;
 		} else {
 			$lit .= $c;
 			$pos++;
@@ -219,11 +240,33 @@ sub _part
 	die _status 0, __("unterminated :S modifier") . "\n";
 }
 
+# :S///w on one word: the new word, or undef if `old' is not all of it.
+# The `%' at `pct' of `old' (if any) matches any text, which is what the
+# first `%' of `new' becomes.
+sub _wild
+{
+	my ($word, $old, $pct, $new) = @_;
+	my $stem;
+	if (defined $pct) {
+		my ($pre, $suf) = (substr($old, 0, $pct), substr($old, $pct + 1));
+		my ($wlen, $plen, $slen) = map { length } $word, $pre, $suf;
+		return undef if $plen + $slen > $wlen;
+		return undef if substr($word, 0, $plen) ne $pre;
+		return undef if substr($word, $wlen - $slen) ne $suf;
+		$stem = substr($word, $plen, $wlen - $plen - $slen);
+	} else {
+		return undef if $word ne $old;
+	}
+	join '', map {
+		!defined $_ ? $word : !ref $_ ? $_ : defined $stem ? $stem : $$_;
+	} @$new;
+}
+
 # :S on one word: the new word, or undef if `old' is not in it.
 sub _replace
 {
 	my ($word, $old, $new, $bol, $eol, $global) = @_;
-	my $sub = join '', map { defined $_ ? $_ : $old } @$new;
+	my $sub = join '', map { !defined $_ ? $old : ref $_ ? $$_ : $_ } @$new;
 	my $olen = length $old;
 	if ($bol || $eol) {
 		my $wlen = length $word;
@@ -280,17 +323,18 @@ sub _apply
 			my $delim = substr($mods, $pos++, 1);
 			$delim =~ /\A[\\\$:]\z/ and die _status 0, diag(__(
 				"bad delimiter %q for :S"), $delim) . "\n";
-			my ($old, $bol, $eol, @new);
-			($pos, $old, $bol, $eol) = _part($mods, $pos, $delim, 0, $o{expand});
+			my ($old, $bol, $eol, $pct, @new);
+			($pos, $old, $bol, $eol, $pct) = _part($mods, $pos, $delim, 0, $o{expand});
 			($pos, @new) = _part($mods, $pos, $delim, 1, $o{expand});
 			my %flag;
 			while ($pos < $len && substr($mods, $pos, 1) ne ':') {
 				my $f = substr($mods, $pos++, 1);
-				$f =~ /\A[1gW]\z/ or die _status 0, diag(__(
+				$f =~ /\A[1gWw]\z/ or die _status 0, diag(__(
 					"unknown flag %q for :S"), $f) . "\n";
 				$flag{$f} = 1;
 			}
-			my $r = _replace($val, $old, \@new, $bol, $eol, $flag{g});
+			my $r = $flag{w} ? _wild($val, $old, $pct, \@new)
+				: _replace($val, $old, \@new, $bol, $eol, $flag{g});
 			$val = $r if defined $r;
 		} else {
 			(my $name = substr($mods, $start)) =~ s/:.*//s;

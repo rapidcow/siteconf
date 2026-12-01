@@ -22,4 +22,17 @@ use RdKw::WwW::GenGenLib qw( parse_opts write_mdir );
 	is_deeply(\%spec, { 'www' => [ 0, undef ] }, '%spec: www ! unset');
 }
 
+{
+	my (%O, %Ok);
+	parse_opts(\%O, \%Ok, 'www/title!', 'O', {});
+	parse_opts(\%O, \%Ok, '@', 'O', {});
+	is_deeply(\%Ok, { '' => 1 }, 'root policy replaces descendants');
+	parse_opts(\%O, \%Ok, 'www/title=x', 'O', {});
+	parse_opts(\%O, \%Ok, 'www', 'O', {});
+	is_deeply(\%O, {}, 'value reset clears descendants');
+	is_deeply(\%Ok, { '' => 1 }, 'value reset preserves policy');
+	parse_opts(\%O, \%Ok, '~', 'O', {});
+	is_deeply(\%Ok, {}, 'root policy reset removes overrides');
+}
+
 done_testing;

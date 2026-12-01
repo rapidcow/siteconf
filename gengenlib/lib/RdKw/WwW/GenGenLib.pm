@@ -45,6 +45,8 @@ C<< RdKw::I18N::CodeSets->locale >>; for example:
 =cut
 
 use Encode ();
+use Errno qw( ENOENT ENOTDIR ENOTEMPTY EEXIST );
+use File::Path ();
 use File::Basename qw( basename dirname );
 use File::Compare ();
 use File::Spec;
@@ -563,7 +565,7 @@ CHMOD:
 		$val = undef;
 		_o_reset($Ok, {}, $key);
 	}
-	_o_reset($Ok, {}, _o_kids($key, $Ok));
+	_o_reset($Ok, {}, grep { $_ ne $key } _o_kids($key, $Ok));
 	_o_write($opt{spec}, $key, 0, $val) if $opt{spec};
 	return;
 }
@@ -611,15 +613,81 @@ sub _o_write
 	}
 }
 
-=item B<write_mdir> I<mdir>, I<O>, I<oO>, I<Ok>[, B<prog> => 'write_mdir' ]
+=item B<write_mdir> I<mdir>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'write_mdir', B<publish> => \&publish ]
+
+Materialize defined options selected by the sidecar policy.  Overrides
+in I<Ok> take precedence over defaults in I<OK>, including inherited
+policies.  Values are encoded in the environment encoding, with a
+trailing LF.  An unencodable value is represented by an empty file.
+
+I<oO> is the previous configuration.  A sibling F<mdir.pending> file
+records the union of potentially materialized names before any sidecar
+is changed.  A subsequent call can recover from an interrupted call
+without walking the directory.  The caller must serialize writers and
+retain the previous configuration until this function has recorded it.
+The optional B<publish> callback publishes the new configuration after
+the journal is written and before sidecars are changed.  This is not a
+power-loss durability guarantee.
 
 =cut
+
+sub _o_keep
+{
+	my ($key, @maps) = @_;
+	foreach my $map (@maps) {
+		foreach ($key, _o_parents($key), '') {
+			return $map->{$_} if exists $map->{$_};
+		}
+	}
+	0;
+}
 
 sub write_mdir
 {
 	my ($mdir, $O, $oO, $Ok, $OK, %opt) = @_;
 	my $prog = _getprog(\%opt, 'write_mdir');
-	...;
+	my $kwds = { prog => $prog };
+	my $journal = "$mdir.pending";
+	my $jfs = to_fs($journal, $kwds);
+	my %pending = -e $jfs ? read_make($journal, prog => $prog) : ();
+	my %all = map { $_ => 1 } keys %pending, keys %$O, keys %$oO;
+	my (%paths, %want);
+	my $enc = RdKw::I18N::CodeSets->locale->encoding('env');
+	foreach my $key (keys %all) {
+		$key =~ /\A\w+(?:\/\w+)*\z/ or die tagmsg($prog => diag(__(
+			"bad name: %q"), $key));
+		$paths{$key} = to_fs("$mdir/$key", $kwds);
+		next unless defined $O->{$key} && _o_keep($key, $Ok, $OK);
+		my $bytes = eval { Encode::encode($enc, $O->{$key} . "\n",
+			Encode::FB_CROAK() | Encode::LEAVE_SRC()) };
+		$want{$key} = defined $bytes ? $bytes : '';
+	}
+	write_make($journal, \%all, prog => $prog);
+	$opt{publish}->() if $opt{publish};
+
+	# Remove obsolete leaves before creating new ones: a former leaf
+	# may now be a directory, or vice versa.
+	foreach my $key (sort { length($b) <=> length($a) || $a cmp $b } keys %all) {
+		next if exists $want{$key};
+		my $path = $paths{$key};
+		unless (-d $path && !-l $path) {
+			unlink $path or $! == ENOENT || $! == ENOTDIR
+				or die tagmsg($prog => diag(__("cannot remove %q: %m"), "$mdir/$key"));
+		}
+		foreach my $parent ($key, _o_parents($key)) {
+			my $dir = to_fs("$mdir/$parent", $kwds);
+			next unless -d $dir && !-l $dir;
+			rmdir $dir or $! == ENOTEMPTY || $! == EEXIST || $! == ENOENT
+				or die tagmsg($prog => diag(__("cannot remove %q: %m"), "$mdir/$parent"));
+		}
+	}
+	foreach my $key (sort keys %want) {
+		my $file = "$mdir/$key";
+		File::Path::mkpath(dirname($paths{$key}));
+		write_file($file, $want{$key}, raw => 1, prog => $prog);
+	}
+	unlink $jfs or die tagmsg($prog => diag(__("cannot remove %q: %m"), $journal));
+	return;
 }
 
 =item B<read_deps> I<file>[, B<forgive_missing> => 0, B<prog> => 'read_deps', B<lines> => \%lines, B<sniff> => 31]

@@ -586,7 +586,8 @@ sub _o_kids
 		# Help keep %once small!
 		grep { /\A\Q$name\E\// && !$once{$_}++ } map { keys %$_ } @_;
 	} else {
-		grep { !$once{$_}++ } map { keys %$_ } @_;
+		# Everything excluding the root node.
+		grep { length && !$once{$_}++ } map { keys %$_ } @_;
 	}
 }
 

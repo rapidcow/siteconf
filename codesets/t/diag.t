@@ -6,7 +6,7 @@ use utf8;
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 51;
+use Test::More tests => 52;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -53,6 +53,8 @@ is($u->diag_name("é \$x \@y \"\\"), '"é \$x \@y \"\\\\"', '... a Perl string a
 is($u->diag_name(undef), undef, 'diag_name: undef');
 
 # --- diag
+is($u->diag('%s: %q', "a" . chr(0xD800), chr(0xD800)), q{a\x{d800}: "\x{d800}"},
+	'diag: a surrogate in %s and %q');
 is($a->diag("cannot open file %q: %s\n", "炒饭", "No such file"),
 	qq{cannot open file "\\x{7092}\\x{996d}": No such file\n}, 'diag: %q and %s');
 is($u->diag('100%% %q', 'a'), "100% `a'", 'diag: %%');

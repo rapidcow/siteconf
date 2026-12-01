@@ -1003,7 +1003,10 @@ sub diag_name
 	local $/ = $/;
 	my ($self, $name, %opt) = @_;
 	return undef unless defined $name;
-	if ($opt{soft}) {
+	# A surrogate fails both tests below, but before Perl 5.14 the
+	# tests die on it.
+	my $plain = CAN_REGEX_SURROGATE() || !_has_surrogate($name);
+	if ($plain && $opt{soft}) {
 		# colons are usually separators and are
 		# therefore "too dangerous" to be included
 		# here :c
@@ -1019,7 +1022,7 @@ sub diag_name
 			return $name;
 		}
 	}
-	if (!$opt{perl} && $name =~ /\A(?:(?![`'])[\x20-\x7e])*\z/) {
+	if ($plain && !$opt{perl} && $name =~ /\A(?:(?![`'])[\x20-\x7e])*\z/) {
 		return "`$name'";
 	}
 	$self->diag_mode eq 'ascii' ? qq_ascii($name)
@@ -1193,8 +1196,53 @@ sub _ok
 	defined((_code(\&Encode::encode, $enc, $s))[0]);
 }
 
+# Before Perl 5.14, a character class dies with "Malformed UTF-8
+# character (fatal)" when it meets a surrogate.  split, ord and substr
+# work on surrogates, so those Perls split the string at each surrogate
+# and run the regex only on the text between them.
+use constant CAN_REGEX_SURROGATE => $] >= 5.014;
+
+# Join $run->(TEXT) for each run of text without a surrogate and
+# $one->(CHAR) for each surrogate.
+sub _by_surrogate
+{
+	my ($run, $one, $s) = @_;
+	return $run->($s) unless _has_surrogate($s);
+	my ($out, $text) = ('', '');
+	foreach my $c (split //, $s) {
+		my $o = ord $c;
+		if ($o >= 0xD800 && $o <= 0xDFFF) {
+			$out .= $run->($text) . $one->($c);
+			$text = '';
+		} else {
+			$text .= $c;
+		}
+	}
+	$out . $run->($text);
+}
+
+# Surrogates are \xED\xA0\x80 to \xED\xBF\xBF in UTF-8.  A regex on
+# those bytes does not die.
+sub _has_surrogate
+{
+	my ($s) = @_;
+	return 0 unless Encode::is_utf8($s);
+	utf8::encode($s);
+	$s =~ /\xED[\xA0-\xBF]/;
+}
+
+sub _qq_surrogate { sprintf '\x{%x}', ord $_[0] }
+
 # The string, with what the encoding cannot represent escaped as \x{...}
 sub _perlqq
+{
+	my ($enc, $s) = @_;
+	return _perlqq_run($enc, $s) if CAN_REGEX_SURROGATE();
+	_by_surrogate(sub { _perlqq_run($enc, $_[0]) },
+		sub { _ok($enc, $_[0]) ? $_[0] : _qq_surrogate($_[0]) }, $s);
+}
+
+sub _perlqq_run
 {
 	my ($enc, $s) = @_;
 	return $s if $s =~ /\A[\x00-\x7f]*\z/ || _ok($enc, $s);
@@ -1235,8 +1283,15 @@ sub qq_ascii
 {
 	my ($s) = @_;
 	return undef unless defined $s;
-	(my $q = $s) =~ s/([^\x20-\x7e]|["\\\$\@])/_qq_char($1)/ge;
+	my $q = CAN_REGEX_SURROGATE() ? _qq_ascii($s)
+		: _by_surrogate(\&_qq_ascii, \&_qq_surrogate, $s);
 	qq{"$q"};
+}
+
+sub _qq_ascii
+{
+	(my $q = $_[0]) =~ s/([^\x20-\x7e]|["\\\$\@])/_qq_char($1)/ge;
+	$q;
 }
 
 =item B<qq_unicode>( I<string> [, I<encoding> ] )
@@ -1257,6 +1312,14 @@ sub qq_unicode
 	local $/ = $/;
 	my ($s, $enc) = @_;
 	return undef unless defined $s;
+	my $q = CAN_REGEX_SURROGATE() ? _qq_unicode($s, $enc)
+		: _by_surrogate(sub { _qq_unicode($_[0], $enc) }, \&_qq_surrogate, $s);
+	qq{"$q"};
+}
+
+sub _qq_unicode
+{
+	my ($s, $enc) = @_;
 	(my $q = $s) =~ s{((?! )[\p{C}\p{Z}]|["\\\$\@])|([^\x00-\x7f])}{
 		defined $1
 			? _qq_char($1)
@@ -1264,7 +1327,7 @@ sub qq_unicode
 			? $2
 			: _qq_char($2)
 	}ge;
-	qq{"$q"};
+	$q;
 }
 
 =back

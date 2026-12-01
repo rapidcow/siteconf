@@ -1,0 +1,260 @@
+101 mistakes is CRAZY.... o_o
+
+$ ~/tree/utils/diff-range rpi/master 101 master
+ORIG = 6045658139d5c4c1293256813a29b1fb5301f6ac (rpi/master)
+HEAD = abf0280f554d430fd17de5a191ce5fc99737860f (master)
+  0:  6045658 =   0:  abf0280 Apply new option defaults; a reset restores missing defaults
+  1:  c31148f =   1:  5f37d80 slight line offset
+  2:  97ae749 !   2:  6528082 siteconf-l10n: draft the fuzzy and untranslated messages
+--- a/97ae7491bc5a687cc3d2b08fc00591ac439f0bb3	2026-12-01 18:20:35.000000000 +0000
++++ b/65280829134d392c39cf9e9c0f88fdf6a2ed4f68	2026-12-01 18:20:35.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree 96e36ba5274688a28410ec892b4ae8b24565819c
+ parent [3]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796148139 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796148139 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796149235 -0600
+ 
+ siteconf-l10n: draft the fuzzy and untranslated messages
+ 
+  3:  088a0ce =   3:  856fc44 -D -O argument should be optional
+  4:  3ee9c5b =   4:  6d4d63c Update po
+  5:  4412854 =   5:  75c60a2 Insert Builder in dist names
+  6:  399ba95 =   6:  fc59d77 Merge branch `master' of git.rapidcow.org:pub/project/siteconf
+  7:  4b73801 =   7:  c75b322 Update stale -Osite_url line
+  8:  b82238b =   8:  a99f24b configure: minimal tweaks
+  9:  e589c4e =   9:  076955a Merge Claude Cloud's option enhancement branch
+ 10:  17c487c !  10:  4f0599d siteconf: the web preset gives www.base_url no default
+--- a/17c487c5549510561e3945fecf73301f10172e70	2026-12-01 16:26:31.000000000 +0000
++++ b/4f0599dc8391a68bf73e1d36508431a970e0195f	2026-12-01 16:26:31.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree bd32fd9a125aa64316ad579369e98f63aafabd0b
+ parent [11]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796139693 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796139693 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142391 -0600
+ 
+ siteconf: the web preset gives www.base_url no default
+ 
+ 11:  7d8a4ed !  11:  ccb257c genlib: parse_base takes `/' as a path, and an empty site_url
+--- a/7d8a4ed022467181d133bed55cf62c2c3185ed1a	2026-12-01 16:26:24.000000000 +0000
++++ b/ccb257c2e2b70d471fabfc449f830065df79ca4c	2026-12-01 16:26:24.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree cc7b0578fcc9659f6b2b2a2fdb608e17a300349f
+ parent [12]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796139693 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796139693 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142384 -0600
+ 
+ genlib: parse_base takes `/' as a path, and an empty site_url
+ 
+ 12:  5a01a7f !  12:  ab20ce8 siteconf: the tem renderer needs no GenLib
+--- a/5a01a7ff56c72c9351fa6a8c4c9266c2195745c5	2026-12-01 16:26:20.000000000 +0000
++++ b/ab20ce84f46b536416e5395cc5e1d7abb7e1d028	2026-12-01 16:26:20.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree c357a17a2a10b6d64fbbe81ef5a77dcb23683e83
+ parent [13]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796138651 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796138651 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142380 -0600
+ 
+ siteconf: the tem renderer needs no GenLib
+ 
+ 13:  80d15f7 !  13:  7198f07 siteconf: two-pass configure with sidecars; render path and file
+--- a/80d15f79f5645777347cc3bdefaef813184bea29	2026-12-01 16:26:16.000000000 +0000
++++ b/7198f07ea952637e330f8f09075a17688b2b9337	2026-12-01 16:26:16.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree dfc94c847df1bf549f0ade7d17f039654faaa532
+ parent [14]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796136116 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796136116 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142376 -0600
+ 
+ siteconf: two-pass configure with sidecars; render path and file
+ 
+ 14:  7b8d701 !  14:  d7b0f9e gengenlib: write_mdir reports a directory by its own name
+--- a/7b8d70141e6f67a2810c342091f086817cd7bcf4	2026-12-01 16:26:11.000000000 +0000
++++ b/d7b0f9e01d0a3806a34a7fae7a26dce1b8b9a428	2026-12-01 16:26:11.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree 66ae32e01c4edae91d072f7585428e87aa2ddbf0
+ parent [15]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796135495 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796135495 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142371 -0600
+ 
+ gengenlib: write_mdir reports a directory by its own name
+ 
+ 15:  a5b2da8 !  15:  d112d9b gengenlib: read_make and write_make name the empty name .ROOT
+--- a/a5b2da8ba40350798f2eae2dd599f228cd5aaefe	2026-12-01 16:26:07.000000000 +0000
++++ b/d112d9bc0dca84b1490b0ad67ff4a8dafdadf5e1	2026-12-01 16:26:07.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree 63e64bd3ab595737a1f0d17838b4fdc0d5e0246a
+ parent [16]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796135435 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796135435 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142367 -0600
+ 
+ gengenlib: read_make and write_make name the empty name .ROOT
+ 
+ 16:  c74e189 !  16:  08a1002 template-provider: CHECK_DEPS and CHECK_HAVE are on by default
+--- a/c74e1899b5b48932f051dc71ca41632a559c2c07	2026-12-01 16:26:03.000000000 +0000
++++ b/08a1002d6aa415f1e095cf700f179bd9de772c3b	2026-12-01 16:26:03.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree 60b37556e1fb021439ebd6f60e2bb0b1cab5b93b
+ parent [17]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796135166 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796135166 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142363 -0600
+ 
+ template-provider: CHECK_DEPS and CHECK_HAVE are on by default
+ 
+ 17:  fa03929 !  17:  dc4374d genlib: parse_base and locate take site_url and base_url
+--- a/fa039299c8f473613b93fb42ce20e3ecd598eaba	2026-12-01 16:26:00.000000000 +0000
++++ b/dc4374d95962782434a24aa39ee1c70a061a8a15	2026-12-01 16:26:00.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree 267ef3d56ecb239f84dcff100df10740088d0abc
+ parent [18]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796135124 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796135124 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142360 -0600
+ 
+ genlib: parse_base and locate take site_url and base_url
+ 
+ 18:  443b31a !  18:  f1536e7 gengenlib: add check_have; test GIVE and PAVE
+--- a/443b31a06e47b8d5586e39441fc32ac3b575bcc6	2026-12-01 16:25:56.000000000 +0000
++++ b/f1536e7ae6500b88c70dc045bf0c3c2e0567e312	2026-12-01 16:25:56.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree a821eec96e818acc18c3d0982fe324f5784ac98e
+ parent [22]
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1796135074 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796135074 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1796142356 -0600
+ 
+ gengenlib: add check_have; test GIVE and PAVE
+ 
+ 19:  6ffaa31 =  19:  c51d89f Support SysV wildcards via S: /w
+ 20:  672b8fe =  20:  0c000e6 frame it positively
+ 21:  ee946cb =  21:  3040714 Explicit intermediate sources + :F :B modifiers
+ 22:  0b5a64c =  22:  227e1cb forgot to modify this
+ 23:  aa6179a =  23:  5ccd1e5 marginal improvements
+ 24:  b4a195f =  24:  b0f3c25 link to manual pages with L<name(sec)>
+ 25:  946079f =  25:  1f0fdd5 bind __p and __np
+ 26:  8d622ac =  26:  444229a Split PATH into GIVE/PAVE
+ 27:  ed1d53c =  27:  5a271e8 inline _rune
+ 28:  956ce4b =  28:  d7a87ca abbreviate _code_point to _rune
+ 29:  56ac6f2 =  29:  c08eaa0 We actually consume this now, not just ignore it
+ 30:  1e21b55 =  30:  ad58883 Names with parts: `/' in memory, `.' in make files
+ 31:  dd15f18 =  31:  f7ef2a4 rename _load_make_file to _load_make
+ 32:  dae433a =  32:  77ba5b3 write_mdir: make it unmistakably clear that empty iff undef
+ 33:  e371244 =  33:  0ebd205 codesets/t/diag.t: suppress surrogate UTF-8 warning
+ 34:  404956a =  34:  5ce79e4 Require Test::More 0.88 in every package
+ 35:  3f4a1d1 !  35:  d5909f8 Revert "compat fix: print the ENOENT note without Test::More::note"
+--- a/3f4a1d108aaced9d6172b9442c05e4650392fd10	2026-12-01 09:39:22.000000000 +0000
++++ b/d5909f88caceb86d548456d2369ecd5a6c136e04	2026-12-01 09:39:22.000000000 +0000
+@@ -4,8 +4,8 @@
+ committer Ethan Meng <meng69@INFO-COL-A2080.ad.wisc.edu> 1796117962 -0600
+ 
+ Revert "compat fix: print the ENOENT note without Test::More::note"
+ 
+-This reverts commit efc62123c6bd95dd22127c665234ccdcb0da3e67.
++This reverts commit d89358eedb743b70fb48d471055edbc1dba3211d.
+ The next commit requires Test::More 0.88, which has note.
+ 
+ (i'm awake now so i'm not appending the [AUTO] prefix :)
+ 36:  67cc554 =  36:  9b1512f Merge compat fixes
+ 37:  efc6212 =  37:  d89358e [AUTO] compat fix: print the ENOENT note without Test::More::note
+ 38:  d7e09d2 =  38:  7b74398 [AUTO] compat fix: quote surrogates without a regex before 5.14
+ 39:  07e2c7f =  39:  0225e1d compat fix: drop done_testing
+ 40:  61e3318 =  40:  62ee6fb compat fix: defined ? ... better protected
+ 41:  438ab5f =  41:  5238f26 compat fix: load IO::Handle for $fh->input_line_number
+ 42:  cea5a06 =  42:  df5fd25 Merge Claude Code Cloud's branch
+ 43:  cc5528d =  43:  b545634 load_vars, load_opts: read MY/var and MY/opt; list policies
+ 44:  c233c08 =  44:  60a5f1f Point comments at the real home of what they cite
+ 45:  bc7fbd5 =  45:  9ec871e Move the generator methods' POD to Builder.pm
+ 46:  a8df3de =  46:  75f5459 Test hierarchical option parsing and policy overrides
+ 47:  06060fb =  47:  d95b849 correctionify siteconf backend NAMEs as well
+ 48:  14474a7 =  48:  59eaf40 Remove namespace from NAME
+ 49:  72abc74 =  49:  c3471fa Merge Claude Code Cloud's branch
+ 50:  899baa2 =  50:  e116766 Split SiteConf.pm
+ 51:  1f754b5 =  51:  4d1d26b declare versions separately
+ 52:  818cb56 =  52:  0f607b2 update manifest
+ 53:  ffae574 =  53:  f36a300 Split GenGenLib.pm itself
+ 54:  e1605ad =  54:  ac1c7d7 unescape_deps does not exist
+ 55:  3bdbd24 =  55:  1dc43a4 one too many
+ 56:  e8099f3 =  56:  8f738f0 Split load_state into load_*s
+ 57:  bf19b81 =  57:  ea61c7f Split load_state
+ 58:  5e1f7ce =  58:  535cb22 align this?
+ 59:  bb1164d =  59:  81ce78a configure: get rid of FindBin
+ 60:  d1df6a7 =  60:  531d918 write_mdir: remove old keys in $oO but not in $O
+ 61:  d1f2ecf =  61:  787bfa7 Port mkpath error aggregator
+ 62:  dd0f4f9 =  62:  5447a6d Re-accept ENOTEMPTY
+ 63:  6f9cad4 =  63:  3975b37 use %! (and don't import global errnos!)
+ 64:  f4b8aec =  64:  dafaaef gengenlib: remove invalidation caveats
+ 65:  8cb1278 =  65:  408251d codesets: use foreach
+ 66:  b9eab27 =  66:  297e4d7 don't squeeze
+ 67:  f28bff5 =  67:  43b38cc other bits i found && really stress how flat list is wrong
+ 68:  4793a68 =  68:  0089965 pass
+ 69:  ce5a185 =  69:  f774e21 un-slopif.... (i give up)
+ 70:  0fc3085 =  70:  855247f capture $! very early
+ 71:  646e18f =  71:  5bceeba emphasize that this is the string, and not some constant()
+ 72:  70cbd6d =  72:  da857ce this comment SUCKS
+ 73:  ee37c41 =  73:  c61437d document to_env and un_env
+ 74:  ab51c5f =  74:  4b55074 fix against claude's regression tests
+ 75:  5fd472e =  75:  1e72710 test to_env and un_env
+ 76:  40199d5 =  76:  39e88c9 Remove unnecessary $enc call
+ 77:  4361e3f =  77:  1a6738f this is very dumb
+ 78:  fa8833c =  78:  fb7a0d8 add to_env un_env for this
+ 79:  66d0014 =  79:  4127f7c debug more
+ 80:  c8e13d8 =  80:  b817e62 i'm also pretty true tr//c is better for this
+ 81:  68d392e =  81:  e1e2394 Direct the probe here
+ 82:  2a3a8ff =  82:  e651354 and why are we computing this twice...
+ 83:  e2a493a =  83:  c64f679 fix that test
+ 84:  1a9f157 =  84:  1271eba make write_mdir more monolithic
+ 85:  cccc106 =  85:  a1be1fc use relative time for utime test
+ 86:  5b78aff =  86:  d3acd7e Merge ChatGPT patch
+ 87:  9b05e6b =  87:  ef24462 clean up
+ 88:  db6dd5b =  88:  c94f258 write_mdir draft
+ 89:  48defca =  89:  649227a exclude root node
+ 90:  dcec674 =  90:  07db13d slightly different names
+ 91:  cd27995 =  91:  af60395 don't merge with the %OK map
+ 92:  b7cbf61 =  92:  c7a00c0 Guarantee at least one arg
+ 93:  c7c9a90 =  93:  f9868f7 typos
+ 94:  1b6d27c =  94:  21ebc0a parse_opts: reset to default
+ 95:  0488e17 =  95:  ead3faa This can be longer
+ 96:  71dbe87 =  96:  9130367 parse_opts: don't reuse @kids
+ 97:  ade2976 =  97:  012dbcb parse_opts: refined rules WIP
+ 98:  732a74a =  98:  fcd8679 uniform typography by man page conventions
+ 99:  67f7502 =  99:  4b94c29 try out new documentation style
+100:  99e6609 = 100:  6eecfcf Remove forced-anon-hash paranoia
+101:  5e55e43 = 101:  116b7d7 Declare $VERSION as a simple assignment on its own line
+102:  d840d1f = 102:  f47fa3d It is not necessary to localize anymore
+103:  d6311f4 = 103:  b7c5e2d fixup: tidy up preserve tests as t/globals.t
+104:  b1eb07c = 104:  4d2b30b Preserve caller globals in translation and diagnostic functions
+105:  73f8629 = 105:  8430f7c Implicit test termination
+106:  3a52c2c = 106:  9c97b65 Reinforce semicolon in inner code
+107:  487076c = 107:  1bb73bc more spec...
+108:  5063cde = 108:  6f989cf Re-canonicalize for command option string
+109:  9a456ae = 109:  d94814b drop me again
+110:  189f0ef = 110:  d608eef keep modifiers
+111:  f7924d4 = 111:  cf9c70c Me suitable for interpolation context
+112:  1f020c5 = 112:  6cf6b74 hash ref + forget me
+113:  d218277 = 113:  c6edc36 $opt{ not $opt->{
+114:  cfba44c = 114:  befa2b3 cut not back
+115:  f966461 = 115:  835fd82 undefined variable fix
+116:  b067a5b = 116:  6f7b0eb parse_opts: closed mode for -S flags
+117:  c99e54e = 117:  c067c60 parse_opts: parse @! modifiers
+118:  f16b268 = 118:  8b0c3f8 init.t should expect real undef out of read_make
+119:  94383cc = 119:  913d847 and yes, we can tell `prog' is for errors
+120:  e73f2a7 = 120:  8fe9965 Unnecessary
+121:  8eef64f ! 121:  747850b gengenlib: read ${.UNDEF} back as undef; make parse_opts compile
+--- a/8eef64fdded382a17e3df06781881cb049ce6b50	2026-11-29 23:39:55.000000000 +0000
++++ b/747850bfacba4514526276617e939df91c808874	2026-11-29 23:39:55.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree 2f74b8bf9276f5debb95dfa414e54f75a9a4753a
+ parent 0b62a92e6b6e3196f8c663cf4246f205513150a5
+-author Claude Opus 5.5 (Cloud) <noreply@anthropic.com> 1795993070 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1795993070 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1795995595 -0600
+ 
+ gengenlib: read ${.UNDEF} back as undef; make parse_opts compile
+ 

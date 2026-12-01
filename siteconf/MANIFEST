@@ -9,7 +9,11 @@ lib/RdKw/WwW/SiteConf/Builder.pm
 lib/RdKw/WwW/SiteConf/Builder/Bmake.pm
 lib/RdKw/WwW/SiteConf/Builder/Gmake.pm
 lib/RdKw/WwW/SiteConf/Builder/Make.pm
+lib/RdKw/WwW/SiteConf/Makefile.pm
+lib/RdKw/WwW/SiteConf/Manifest.pm
+lib/RdKw/WwW/SiteConf/Misc.pm
 lib/RdKw/WwW/SiteConf/Modifiers.pm
+lib/RdKw/WwW/SiteConf/Syntax.pod
 script/siteconf
 share/configure.in
 share/presets/tem.config

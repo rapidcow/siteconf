@@ -9,7 +9,7 @@
 ^MANIFEST\.SKIP$        This MANIFEST exclude ruleset
 ^MYMETA\.json$          Makefile.PL artifact
 ^MYMETA\.yml$           Makefile.PL artifact
-^WwW-SiteConf-Task-          This distribution
+^WwW-SiteConf-Builder-Task-    This distribution
 ^blib/                  Build lib
 ^cpanfile$              CPAN dependencies
 ^pm_to_blib$            Makefile.PL artifact

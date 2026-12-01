@@ -383,17 +383,30 @@ sub uri2file
 
 Sanitize, normalize, and whine about user-supplied
 I<site_url> and I<base_url>, such as the options
-C<www.site_url> and C<www.base_url>.  Either may be undef.
+C<www.site_url> and C<www.base_url>.
 Both arguments are replaced with their normal forms:
 
     parse_base($O{'www/site_url'}, $O{'www/base_url'});
+
+I<site_url> is a URL with a scheme (C<https://example.org/~me/>), or the
+empty string, for links that are relative to the origin, whatever it is.
+It may not be undef, nor a path without a scheme: for that, give the
+empty I<site_url> and the path as I<base_url>.  Its normal form has no
+path, query or fragment.
+
+I<base_url> is a path that begins and ends with a slash.  If the path of
+I<site_url> is not empty, I<base_url> must be that path.  An empty or
+undef I<base_url> is the path of I<site_url>, which then must not be
+empty.
 
 Optionally B<prog> supplies a prefix for error messages,
 which was previously hard-coded to the string C<'parse_base'>.
 The B<prog> option was added in 0.0300.
 
 Since 0.03_00, I<site_url> and I<base_url> are the first two arguments,
-in place of the options hash.
+in place of the options hash.  I<site_url> may be empty, and a
+I<base_url> of C</> is a path like any other: it is no longer taken from
+I<site_url>.
 
 =cut
 
@@ -402,72 +415,50 @@ sub parse_base
 	my (undef, undef, %kwds) = @_;
 	my $prog = exists $kwds{prog} ? $kwds{prog} : 'parse_base';
 	my ($site_in, $base_in) = @_[0, 1];
-	my ($base_url, $site_url);
 
-	# site_url cannot be derived, so it is required.
-	defined $site_in and $site_in ne ''
+	defined $site_in
 		or die _status 0, tagmsg($prog => __("missing site_url"));
-	$site_url = URI->new($site_in);
+	my ($site_url, $site_path) = ('', '');
+	if ($site_in ne '') {
+		my $uri = URI->new($site_in);
+		# Any scheme will do (http, file, gemini, ...),
+		# but there must be one.
+		defined $uri->scheme
+			or die _status 0, tagmsg($prog => diag(__(
+			"site_url has no URI scheme: %q"),
+			$site_in));
+		$site_path = $uri->path;
+		$uri->fragment(undef);
+		$uri->query(undef);
+		$uri->path('');
+		$site_url = $uri->as_string;
+	}
 
-	# Any scheme will do (http, file, gemini, ...),
-	# but there must be one.
-	defined $site_url->scheme
-		or die _status 0, tagmsg($prog => diag(__(
-		"site_url has no URI scheme: %q"),
-		$site_in));
-
-	# There is basically no way to see an empty base_url
-	# (given how `configure' usually provides a default),
-	# so we treat the case of -Owww.base_url=/ as a request
-	# from the user to explicitly inherit from site_url.
-	#
-	# We lose the check on domain-wide hosts, but I think
-	# it is worth the convenience.
-	if (defined $base_in and $base_in ne ''
-		and $base_in ne '/'
-	) {
+	my $base_url;
+	if (defined $base_in && $base_in ne '') {
 		$base_url = $base_in;
-		unless ($base_url =~ m!^/!) {
-			die _status 0, tagmsg($prog => __("base_url must begin with a slash"));
-		}
-		unless ($site_url->path eq '' or $base_url eq $site_url->path) {
-			# This is probably one of the more grave cases;
-			# so report it thoroughly to the console.
-			die _status 0, tagmsg($prog => diag(__(
+		$base_url =~ m!\A/!
+			or die _status 0, tagmsg($prog => __("base_url must begin with a slash"));
+		$site_path eq '' or $site_path eq $base_url
+			or die _status 0, tagmsg($prog => diag(__(
 				# HEY!  the first %q is the path of site_url, and the
 				# second is base_url
 				"site_url has a nonempty path (%q), and\n"
 				. "is inconsistent with base_url (%q)"),
-				$site_url->path, $base_url));
-		}
+				$site_path, $base_url));
 	} else {
-		# An empty site_url path leaves nothing to inherit,
-		# which is an error -- unless base_url is literally `/',
-		# the one value that is both a request to inherit and
-		# a perfectly good answer on its own.  Anything else
-		# that lands here (unset, or empty) has no such excuse.
-		$base_url = $site_url->path;
-		if ($base_url eq '') {
-			defined $base_in and $base_in eq '/'
-				or die _status 0, tagmsg($prog => __(
-					"base_url cannot be inferred from site_url,\n"
-					. "as the latter has an empty path"));
-			$base_url = '/';
-		}
+		$base_url = $site_path;
+		$base_url ne '' or die _status 0, tagmsg($prog => __(
+			"base_url cannot be inferred from site_url,\n"
+			. "as the latter has an empty path"));
 	}
 
-	# I have been lax about this, but I realized
-	# I never should have been since this breaks
-	# relative paths beyond a doubt.
+	# A base_url without the slash breaks relative paths.
 	$base_url =~ /\/\z/ or die _status 0, tagmsg($prog => __(
 		"base_url lacks a trailing slash"));
 
-	$site_url->fragment(undef);
-	$site_url->query(undef);
-	$site_url->path('');
-
 	# The caller's variables get the normal forms, as plain strings.
-	$_[0] = $site_url->as_string;
+	$_[0] = $site_url;
 	$_[1] = $base_url;
 	# All is well
 	1;

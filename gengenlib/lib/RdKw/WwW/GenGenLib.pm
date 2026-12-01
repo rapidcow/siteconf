@@ -476,7 +476,7 @@ BEGIN {
 			N__("missing variable %q"),
 			N__("undefined variable %q"),
 			) ],
-		[ opts => ('option.mk', 'opt', 'option',
+		[ opts => ('option.mk', 'opt',
 			N__("missing option %q"),
 			N__("undefined option %q"),
 			) ],

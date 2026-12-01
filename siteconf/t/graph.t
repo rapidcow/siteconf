@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 258;
+use Test::More tests => 265;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
@@ -643,6 +643,37 @@ SKIP:	{
 	$dir = project({%f}, c => '/abs');
 	eval { plan_of($dir); };
 	like($@, qr/`c' prefix must be a relative path/, 'c is relative');
+}
+
+# --- a file we make as the source: ${B}/${c}/... or ${B}/${b}/...
+{
+	my $rules = "\${c}/page/x.html: \${a}/x.md\n\tconv \${a}/\${<} \${B}/\${c}/\${\@}\n"
+		. "x.html: \${B}/\${c}/page/\${\@} \${A}/y\n\tstamp \${B}/\${c}/\${<} \${B}/\${b}/\${\@}\n"
+		. "z.html: \${B}/\${b}/\${\@:S/z/x/}\n\tcp \${B}/\${b}/\${.IMPSRC} \${B}/\${b}/\${\@}\n"
+		. "m.html: \${B}/MY/config.mk\n\ttrue\n"
+		. "j.html: JUST:\${B}/\${c}/page/x.html\n\ttrue\n";
+	my $dir = project({
+		MANIFEST => "MAKE all\n\tNEED x.html z.html\n",
+		'Makefile.in' => $rules,
+		'html/x.md' => '', y => '',
+	}, c => 'cache');
+	my $plan = plan_of($dir);
+	my $x = $plan->{node}{'x.html'};
+	is_deeply($x->{deps}, [qw( cache/page/x.html y site/.ok )],
+		'${B}/${c}/... first is the source, and no html/x.html is implied')
+		or diag explain $x->{deps};
+	is_deeply($x->{kids}, ['${c}/page/x.html'], '... which is made first');
+	is(rb($x->{recipe}), "\tstamp cache/page/x.html site/x.html\n",
+		'... and ${<} is its name after ${B}/${c}/');
+	my $z = $plan->{node}{'z.html'};
+	is_deeply($z->{kids}, ['x.html'], '${B}/${b}/... first is the source too');
+	is(rb($z->{recipe}), "\tcp site/x.html site/z.html\n",
+		'... and ${.IMPSRC} is its name after ${B}/${b}/');
+	my $rule = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
+	ok(!defined $rule->{'m.html'}{src} && !defined $rule->{'m.html'}{impsrc},
+		'${B}/MY/... first is no source: ${a}/${@} is still implied');
+	ok(!defined $rule->{'j.html'}{src} && !defined $rule->{'j.html'}{impsrc},
+		'JUST:${B}/${c}/... first is no source: it has a prefix');
 }
 
 # --- c is always configured

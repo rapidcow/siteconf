@@ -792,13 +792,13 @@ Unsets them.
 sub to_env
 {
 	my ($self, @args) = @_;
-	$self->_code_env(\&Encode::encode, 'decode' => to_env => @args);
+	$self->_code_env(\&Encode::encode, 'encode' => to_env => @args);
 }
 
 sub un_env
 {
 	my ($self, @args) = @_;
-	$self->_code_env(\&Encode::decode, 'decode' => to_env => @args);
+	$self->_code_env(\&Encode::decode, 'decode' => un_env => @args);
 }
 
 sub _code_env

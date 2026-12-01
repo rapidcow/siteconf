@@ -713,7 +713,7 @@ sub write_mdir
 			my $dir_fs = to_fs($dir, $kwds);
 			-d $dir_fs && !-l $dir_fs or next;
 			if (rmdir $dir_fs) {
-				$opt{report}->("$key/", -1) if $opt{report};
+				$opt{report}->("$parent/", -1) if $opt{report};
 			} else {
 				$!{ENOTEMPTY} || $!{EEXIST} || $!{ENOENT}
 					or die tagmsg($prog => diag(__(

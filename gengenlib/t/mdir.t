@@ -1,4 +1,7 @@
 #!perl
+#
+# t/mdir.t - MY/make/meta directory?
+
 use 5.008;
 use strict;
 use warnings;

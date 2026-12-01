@@ -46,9 +46,9 @@ C<< RdKw::I18N::CodeSets->locale >>; for example:
 
 use Encode ();
 use Errno qw( ENOENT ENOTDIR ENOTEMPTY EEXIST );
-use File::Path ();
 use File::Basename qw( basename dirname );
 use File::Compare ();
+use File::Path ();
 use File::Spec;
 use File::Temp ();
 use IO::Handle ();

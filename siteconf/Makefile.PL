@@ -39,7 +39,7 @@ my %WriteMakefileArgs = (
 	META_MERGE => {
 		'meta-spec' => { version => 2 },
 		prereqs => { runtime => { recommends => {
-			'Locale::Messages' => '0',
+			'Locale::Messages' => '1.17',
 			'RdKw::WwW::SiteConf::L10N' => '0',
 		} } },
 	},

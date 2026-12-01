@@ -22,12 +22,15 @@ L10N::TextDomain - UTF-8 gettext text domain
 
     die diag(__("cannot open file %q: %m"), $file) . "\n";
     print __n("one file", "%d files", $n);
+    print __p("menu", "Open");
+    print __np("menu", "one file", "%d files", $n);
     our @HELP = ( N__("This help message"), ... );   # __ them later
 
 =head1 DESCRIPTION
 
-Imports L</__>, L</__n> and L</N__> into the caller's package for one
-text domain.  When L<Locale::Messages> (libintl-perl) and a matching
+Imports L</__>, L</__n>, L</__p>, L</__np> and L</N__> into the caller's
+package for one text domain.  When L<Locale::Messages> (libintl-perl)
+1.17 or later and a matching
 catalog are available, messages are translated into the locale language.
 Otherwise, the original message IDs are returned.  Callers use the same
 functions in either case; Perl alone is sufficient for the fallback.
@@ -61,7 +64,7 @@ Dies on anything else.
 
 =head1 FUNCTIONS
 
-In all of the following, I<msgid> is a UTF-8 string whose encoded
+In all of the following, I<msgctxt> and I<msgid> are UTF-8 strings whose encoded
 bytes will constitute the real msgid.  The distinction is subtle,
 but will matter if non-ASCII characters are used.
 
@@ -76,6 +79,14 @@ The message, in the language of the locale.
 The message for I<n> of something, in the language of the locale: by
 default, I<msgid> if I<n> is 1, and I<msgid_plural> if not.
 
+=item B<__p>( I<msgctxt>, I<msgid> )
+
+Like L</__>, but for I<msgid> in the context I<msgctxt>.
+
+=item B<__np>( I<msgctxt>, I<msgid>, I<msgid_plural>, I<n> )
+
+Like L</__n>, but for I<msgid> in the context I<msgctxt>.
+
 =item B<N__>( I<msgid> )
 
 I<msgid>, as it is, but marked for B<xgettext>(1) (C<-kN__>) to know of,
@@ -83,7 +94,8 @@ for a message that will be translated later by L</__>.
 
 =back
 
-The keywords for B<xgettext>(1) are C<-k__ -k__n:1,2 -kN__>.
+The keywords for B<xgettext>(1) are
+C<-k__ -k__n:1,2 -k__p:1c,2 -k__np:1c,2,3 -kN__>.
 
 =cut
 
@@ -142,31 +154,40 @@ sub _subs
 	my %sub = ( N__ => sub { $_[0]; } );
 	if (defined $domain && eval {
 		require Locale::Messages;
+		Locale::Messages->VERSION(1.17);
 		Locale::Messages::bindtextdomain($domain, $dir) if defined $dir;
 		Locale::Messages::bind_textdomain_codeset($domain, 'UTF-8');
 		1;
 	}) {
-		$sub{__} = sub {
-			local ($!, $^E, $@, $?, $.);
-			local $_ = $_;
-			local $/ = $/;
-			Encode::decode('UTF-8', Locale::Messages::dgettext($domain,
-				Encode::encode('UTF-8', $_[0], $CHECK)), $CHECK);
-		};
-		$sub{__n} = sub {
-			local ($!, $^E, $@, $?, $.);
-			local $_ = $_;
-			local $/ = $/;
-			Encode::decode('UTF-8', Locale::Messages::dngettext($domain,
-				Encode::encode('UTF-8', $_[0], $CHECK),
-				Encode::encode('UTF-8', $_[1], $CHECK), $_[2]), $CHECK);
-		};
+		$sub{__} = _gettext($domain, dgettext => 1);
+		$sub{__n} = _gettext($domain, dngettext => 2);
+		$sub{__p} = _gettext($domain, dpgettext => 2);
+		$sub{__np} = _gettext($domain, dnpgettext => 3);
 	}
 	else {
 		$sub{__} = sub { $_[0]; };
 		$sub{__n} = sub { $_[2] == 1 ? $_[0] : $_[1]; };
+		$sub{__p} = sub { $_[1]; };
+		$sub{__np} = sub { $_[3] == 1 ? $_[1] : $_[2]; };
 	}
 	%sub;
+}
+
+# The first $nstr arguments are strings to encode; any rest is a count.
+# The function is looked up at each call, so tests can replace it.
+sub _gettext
+{
+	my ($domain, $name, $nstr) = @_;
+	sub {
+		local ($!, $^E, $@, $?, $.);
+		local $_ = $_;
+		local $/ = $/;
+		my @arg = @_;
+		$arg[$_] = Encode::encode('UTF-8', $arg[$_], $CHECK)
+			foreach 0 .. $nstr - 1;
+		Encode::decode('UTF-8',
+			(\&{"Locale::Messages::$name"})->($domain, @arg), $CHECK);
+	};
 }
 
 =head1 SEE ALSO

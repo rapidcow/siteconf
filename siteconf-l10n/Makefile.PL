@@ -113,7 +113,7 @@ XGETTEXT = xgettext
 MSGMERGE = msgmerge
 
 pot :
-	$(XGETTEXT) -L Perl --from-code=UTF-8 -k__ -k__n:1,2 -kN__ \
+	$(XGETTEXT) -L Perl --from-code=UTF-8 -k__ -k__n:1,2 -k__p:1c,2 -k__np:1c,2,3 -kN__ \
 		--package-name=WwW-SiteConf --add-comments='HEY!' \
 		-o po/siteconf.pot \
 		$(SITECONF)/script/siteconf \

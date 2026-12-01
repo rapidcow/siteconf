@@ -220,8 +220,8 @@ sub read_deps
 					# yourself..."
 					"%#q line %d: You GIVE too much."), $file, $.))
 					if @list > 1 or exists $I{$type};
-				$I{PATH} = $list[0];
-				$L->{PATH} = $.;
+				$I{GIVE} = $list[0];
+				$L->{GIVE} = $.;
 			}
 			elsif ($type eq 'PAVE') {
 				die _status 0, tagmsg($prog => diag(__n(
@@ -236,8 +236,8 @@ sub read_deps
 					"%#q line %d: too many PAVEments",
 					scalar @list - 1), $file, $.))
 					if @list > 1 or exists $I{$type};
-				$I{PATH} = $list[0];
-				$L->{PATH} = $.;
+				$I{PAVE} = $list[0];
+				$L->{PAVE} = $.;
 			} else {
 				push @{$I{$type}}, @list;
 				push @{$L->{$type}}, ($.) x @list;

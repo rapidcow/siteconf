@@ -655,7 +655,6 @@ sub write_mdir
 	my %pending = -e $jfs ? read_make($journal, prog => $prog) : ();
 	my %all = map { $_ => 1 } keys %pending, keys %$O, keys %$oO;
 	my (%paths, %want);
-	my $enc = RdKw::I18N::CodeSets->locale->encoding('env');
 	foreach my $key (keys %all) {
 		$key =~ /\A\w+(?:\/\w+)*\z/ or die tagmsg($prog => diag(__(
 			"bad name: %q"), $key));

@@ -108,7 +108,9 @@ A name is letters, digits, and C<_>, in parts joined by C<.>, as in
 C<www.title>.  Any other name is an error.  The name that is returned
 has its parts joined by C</> instead, as in C<www/title>, which is how
 the other functions here name it.  A name never begins with a dot, so
-names such as C<.UNDEF> stay ours.
+names such as C<.UNDEF> stay ours.  The name C<.ROOT> is the empty
+name, which is the root of all names to L</parse_opts> and
+L</write_mdir>.
 
 Errors are prefixed with B<prog>, else C<'read_make'>.
 The B<prog> option and escaped values were added in 0.0100.
@@ -118,7 +120,8 @@ The B<prog> option and escaped values were added in 0.0100.
 The reverse of L</read_make>, through L</write_file>.  A name of
 I<\%vars> is letters, digits, and C<_>, in parts joined by C</>, and
 it is written with the parts joined by C<.>.  Any other name is an
-error.  The names are sorted part by part: a shorter part first, then
+error, but for the empty name, which is written C<.ROOT>.  The names
+are sorted part by part: a shorter part first, then
 by characters, and a name before the names under it.  Values are
 escaped by L</escape_vars>, and an undef value is written C<${.UNDEF}>.
 

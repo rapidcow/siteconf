@@ -47,14 +47,20 @@ is($u->diag_name('炒饭.png'), '"炒饭.png"', 'diag_name: unicode, as it is');
 is($a->diag_name('炒饭.png'), '"\x{7092}\x{996d}.png"', '... ascii, escaped');
 is($u->diag_name("炒饭\x{a0}pic.png\r\n"), '"炒饭\x{a0}pic.png\r\n"',
 	'diag_name: unicode, but for what would not show');
-is($u->diag_name("\x{2028}\x{200b}\x{d800}\x{3000}"), '"\x{2028}\x{200b}\x{d800}\x{3000}"',
-	'... separators, formats, surrogates');
+{
+	no warnings 'utf8';
+	is($u->diag_name("\x{2028}\x{200b}\x{d800}\x{3000}"), '"\x{2028}\x{200b}\x{d800}\x{3000}"',
+		'... separators, formats, surrogates');
+}
 is($u->diag_name("é \$x \@y \"\\"), '"é \$x \@y \"\\\\"', '... a Perl string all the same');
 is($u->diag_name(undef), undef, 'diag_name: undef');
 
 # --- diag
-is($u->diag('%s: %q', "a" . chr(0xD800), chr(0xD800)), q{a\x{d800}: "\x{d800}"},
-	'diag: a surrogate in %s and %q');
+{
+	no warnings 'utf8';
+	is($u->diag('%s: %q', "a" . chr(0xD800), chr(0xD800)), q{a\x{d800}: "\x{d800}"},
+		'diag: a surrogate in %s and %q');
+}
 is($a->diag("cannot open file %q: %s\n", "炒饭", "No such file"),
 	qq{cannot open file "\\x{7092}\\x{996d}": No such file\n}, 'diag: %q and %s');
 is($u->diag('100%% %q', 'a'), "100% `a'", 'diag: %%');

@@ -41,7 +41,10 @@ ok(!exists $ENV{CODESETS_FUNCTIONS_T}, 'unsetenv');
 is(diag('%q', '炒饭'), '"\x{7092}\x{996d}"', 'diag: by the locale');
 is(diag_name('a.png'), "`a.png'", 'diag_name');
 is(qq_ascii("r\x{e9}\n\"\$x"), q{"r\x{e9}\n\"\$x"}, 'qq_ascii');
-is(qq_ascii("a" . chr(0xD800) . "\"b"), q{"a\x{d800}\"b"}, 'qq_ascii: a surrogate');
+{
+	no warnings 'utf8';
+	is(qq_ascii("a" . chr(0xD800) . "\"b"), q{"a\x{d800}\"b"}, 'qq_ascii: a surrogate');
+}
 {
 	my ($b, $u) = ("\xe9") x 2;
 	utf8::upgrade($u);

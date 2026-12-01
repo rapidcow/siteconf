@@ -163,5 +163,3 @@ PO
 		is(T::Zh::__('hello'), "\x{4f60}\x{597d}", '... UTF-8, regardless of OUTPUT_CHARSET');
 	}
 }
-
-done_testing;

@@ -425,13 +425,15 @@ sub _node
 		my $where = diag('%#q: HAVE', $apath);
 		my $have = $self->_expand($I{HAVE}, $where);
 		my $want = File::Spec->canonpath("$D->{a}/$src");
-		$have eq $want or die _status 0, tagmsg(E => $have ne $I{HAVE}
+		$have eq $want or die _status 0, tagmsg(E => tagmsg($apath =>
+			$have ne $I{HAVE}
 			? diag(__(
 				# HEY!  Keep the question mark: we are as puzzled as
-				# anyone.  The (aka %q) is the expanded HAVE path
-				"%#q: You HAVE %q (aka %q),\nbut I got %q?"),
-				$apath, $I{HAVE}, $have, $want)
-			: diag(__("%#q: You HAVE %q,\nbut I got %q?"), $apath, $I{HAVE}, $want));
+				# anyone.  The (aka %q) is the expanded HAVE path.
+				"You HAVE %q (aka %q),\nbut I got %q?"),
+				$I{HAVE}, $have, $want)
+			: diag(__("You HAVE %q,\nbut I got %q?"),
+				$I{HAVE}, $want)));
 	}
 
 	# Dependencies declared by headers and rules

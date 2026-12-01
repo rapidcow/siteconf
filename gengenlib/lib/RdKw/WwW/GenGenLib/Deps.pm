@@ -514,7 +514,7 @@ sub check_have
 		$real ne $have
 		? diag(__(
 			# HEY!  Keep the question mark: we are as puzzled as
-			# anyone.  The (aka %q) is the expanded HAVE path
+			# anyone.  The (aka %q) is the expanded HAVE path.
 			"You HAVE %q (aka %q),\nbut I got %q?"),
 			$have, $real, $want)
 		: diag(__("You HAVE %q,\nbut I got %q?"), $have, $want)));

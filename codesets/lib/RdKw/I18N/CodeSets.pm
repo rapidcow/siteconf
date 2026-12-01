@@ -206,7 +206,7 @@ sub parse
 			foreach my $name (@CATEGORIES, 'diag') {
 				push @pairs, $name, delete $all{$name} if exists $all{$name};
 			}
-			for (sort keys %all) {
+			foreach (sort keys %all) {
 				die _status 0, "${prog}unknown category @{[ qq_ascii($_) ]}\n";
 			}
 			next;
@@ -299,7 +299,7 @@ sub _prog_opt
 	Carp::croak("$who: not of an object") unless ref $self;
 	Carp::croak("$who: odd number of options") if @$opt % 2;
 	my %opt = @$opt;
-	for (sort keys %opt) {
+	foreach (sort keys %opt) {
 		Carp::croak("$who: unknown option $_") unless $_ eq 'prog';
 	}
 	defined $opt{prog} ? "$opt{prog}: " : '';
@@ -446,7 +446,7 @@ foreach my $name (keys %PSEUDO) {
 		my @of = @{$PSEUDO{$name}};
 		$self->$_(@_) for @_ ? @of : ();
 		my ($enc, @rest) = map { $self->$_ } @of;
-		for (@rest) {
+		foreach (@rest) {
 			return undef unless defined $enc && defined $_ && $enc eq $_;
 		}
 		$enc;
@@ -586,7 +586,7 @@ sub reinitstd
 sub _initstd
 {
 	my ($self, $prog, %fallback) = @_;
-	for (sort keys %fallback) {
+	foreach (sort keys %fallback) {
 		Carp::croak("${prog}not a standard file: $_") unless $STD{$_};
 	}
 	foreach my $name (qw( stdin stdout stderr )) {
@@ -946,7 +946,7 @@ sub _opt
 	return {} unless @$args && ref $args->[-1] eq 'HASH';
 	my $opt = pop @$args;
 	my %ok = map { $_ => 1 } @names;
-	for (sort keys %$opt) {
+	foreach (sort keys %$opt) {
 		Carp::croak("$who: unknown option $_") unless $ok{$_};
 	}
 	$opt;

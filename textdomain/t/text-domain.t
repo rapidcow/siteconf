@@ -64,7 +64,7 @@ is(T::Unbuilt::__('x'), 'x', '... as it is written');
 for my $bad ([], [':moduel', 'T::L10N'], [':module'], [':module', 'T::L10N', 'x'],
 	[':module', 'not a name'], [''], [undef], ['a', 'b', 'c'])
 {
-	ok(!install('T::Bad', @$bad), 'dies: (' . join(', ', map { defined ? "'$_'" : 'undef' } @$bad) . ')');
+	ok(!install('T::Bad', @$bad), 'dies: (' . join(', ', map { defined($_) ? "'$_'" : 'undef' } @$bad) . ')');
 }
 
 # --- without Locale::Messages, as it is written
@@ -163,5 +163,3 @@ PO
 		is(T::Zh::__('hello'), "\x{4f60}\x{597d}", '... UTF-8, regardless of OUTPUT_CHARSET');
 	}
 }
-
-done_testing;

@@ -6,7 +6,7 @@ use utf8;
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 51;
+use Test::More tests => 52;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -53,6 +53,8 @@ is($u->diag_name("é \$x \@y \"\\"), '"é \$x \@y \"\\\\"', '... a Perl string a
 is($u->diag_name(undef), undef, 'diag_name: undef');
 
 # --- diag
+is($u->diag('%s: %q', "a" . chr(0xD800), chr(0xD800)), q{a\x{d800}: "\x{d800}"},
+	'diag: a surrogate in %s and %q');
 is($a->diag("cannot open file %q: %s\n", "炒饭", "No such file"),
 	qq{cannot open file "\\x{7092}\\x{996d}": No such file\n}, 'diag: %q and %s');
 is($u->diag('100%% %q', 'a'), "100% `a'", 'diag: %%');
@@ -76,8 +78,10 @@ ok(!eval { $u->diag('%2$s', 'a'); 1; }, '... not even by number');
 	# that is not UTF-8, LC_ALL=zh_CN.GB18030), as characters
 	my $raw = do { use if $] >= 5.022, locale => ':messages'; local $! = ENOENT; "$!"; };
 	my $enoent = RdKw::I18N::CodeSets::_strerror(ENOENT);
-	Test::More::note("ENOENT: $enoent (Perl formatted it "
-		. (Encode::is_utf8($raw) ? 'as characters' : 'in bytes') . ')');
+	# Test::More 0.80 (in Perl 5.8.9) has no note.
+	my $out = Test::More->builder->output;
+	print $out "# ENOENT: $enoent (Perl formatted it "
+		. (Encode::is_utf8($raw) ? 'as characters' : 'in bytes') . ")\n";
 	ok((Encode::is_utf8($enoent) || $enoent !~ /[^\x00-\x7f]/) && $enoent !~ /\x{fffd}/,
 		'$! as characters (and none of them U+FFFD)');
 	# Encode strictly, so that a substitution cannot

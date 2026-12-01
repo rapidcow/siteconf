@@ -391,9 +391,9 @@ you won't see my evil desires following the TT2 closing tag...
 A header line is a comment (in any of the styles listed in the
 source, after nothing but blanks and punctuation, as in C<[%- # NEED: ...>),
 blanks, a field name and a colon.  A comment after code, as in
-C<x = 1  # NEED: ...>, is not a header line.  The fields are C<HAVE>, C<PATH>, C<NEED>, C<WANT>,
+C<x = 1  # NEED: ...>, is not a header line.  The fields are C<HAVE>, C<GIVE>, C<PAVE>, C<NEED>, C<WANT>,
 C<JUST-NEED> (or C<JUST>) and C<JUST-WANT>, in capitals; a field of any other name (C<USE:>, C<vim:>, C<Have:>)
-is someone else's, and is skipped: it neither ends the header nor
+is ignored: it neither ends the header nor
 begins one.  The names a field lists are separated by blanks (spaces
 and tabs) and by nothing else, so a no-break space is part of a name.
 A line with C<${"> may have a string, C<${"...">C<}>, in a name, with
@@ -406,7 +406,8 @@ That is what makes a block comment work:
    /*** WANT: evil${U+0020}file: ***/
    [%# HAVE: ${a}/abc :  # and anything else at all -%]
 
-and so a colon in a name is C<${U+003A}> (see L</escape_deps>).
+If you want the literal colon, escape it with C<${U+003A}>
+(see L</escape_deps>).
 
 The names undergo no parameter expansions.  So:
 

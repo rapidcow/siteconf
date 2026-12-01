@@ -184,7 +184,7 @@ sub read_deps
 			# What is not ours (USE:, vim:, NEED-ONLY: for now,
 			# and HAVE in any other case) is skipped: it does not
 			# end the header, nor does it begin one.
-			unless ($type =~ /\A(?:HAVE|PATH|WANT|NEED|JUST|JUST-WANT|JUST-NEED)\z/) {
+			unless ($type =~ /\A(?:HAVE|GIVE|PAVE|WANT|NEED|JUST|JUST-WANT|JUST-NEED)\z/) {
 				last if !$onit && ($nosy && $. > $nosy);
 				next;
 			}
@@ -200,13 +200,7 @@ sub read_deps
 			# JUST is short for JUST-NEED, as it is in Makefile.in.
 			$type = 'JUST-NEED' if $type eq 'JUST';
 
-			if ($type eq 'PATH') {
-				die _status 0, tagmsg($prog => diag(__(
-					"%#q line %d: more than one PATH"), $file, $.))
-					if @list > 1 or exists $I{$type};
-				$I{PATH} = $list[0];
-				$L->{PATH} = $.;
-			} elsif ($type eq 'HAVE') {
+			if ($type eq 'HAVE') {
 				die _status 0, tagmsg($prog => diag(__(
 					# HEY!  Keep the second-person pronoun.
 					# It's mildly sarcastic (with that period
@@ -218,6 +212,32 @@ sub read_deps
 					if @list > 1 or exists $I{$type};
 				$I{HAVE} = $list[0];
 				$L->{HAVE} = $.;
+			}
+			elsif ($type eq 'GIVE') {
+				die _status 0, tagmsg($prog => diag(__(
+					# HEY!  With this sentence I was thinking of
+					# "you give too much; have some dignity for
+					# yourself..."
+					"%#q line %d: You GIVE too much."), $file, $.))
+					if @list > 1 or exists $I{$type};
+				$I{PATH} = $list[0];
+				$L->{PATH} = $.;
+			}
+			elsif ($type eq 'PAVE') {
+				die _status 0, tagmsg($prog => diag(__n(
+					# HEY!  This was originally going to be GIVE-PATH;
+					# but I figured PAVE would be more fun, because you
+					# PAVE the pavement, which is where you walk, which
+					# is the other meaning of a path...
+					# It also reminds me of Robert Frost's "Two roads"
+					# but two to us is goddamn *two* many!  (Only if
+					# there's actually two paths though.)
+					"%#q line %d: two many PAVEments",
+					"%#q line %d: too many PAVEments",
+					scalar @list - 1), $file, $.))
+					if @list > 1 or exists $I{$type};
+				$I{PATH} = $list[0];
+				$L->{PATH} = $.;
 			} else {
 				push @{$I{$type}}, @list;
 				push @{$L->{$type}}, ($.) x @list;

@@ -10,7 +10,7 @@ $VERSION = version->parse( $VERSION );
 
 =head1 NAME
 
-RdKw::WwW::SiteConf::Builder::Ninja - build.ninja backend for siteconf
+WwW::SiteConf::Builder::Ninja - build.ninja backend for siteconf
 
 =head1 SYNOPSIS
 

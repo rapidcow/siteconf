@@ -10,7 +10,7 @@ $VERSION = version->parse( $VERSION );
 
 =head1 NAME
 
-RdKw::WwW::SiteConf::Builder::Redo - redo backend for siteconf
+WwW::SiteConf::Builder::Redo - redo backend for siteconf
 
 =head1 SYNOPSIS
 

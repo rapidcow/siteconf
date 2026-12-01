@@ -10,7 +10,7 @@ $VERSION = version->parse( $VERSION );
 
 =head1 NAME
 
-RdKw::WwW::SiteConf::Builder::Doit - Python 3 doit backend for siteconf
+WwW::SiteConf::Builder::Doit - Python 3 doit backend for siteconf
 
 =head1 DESCRIPTION
 

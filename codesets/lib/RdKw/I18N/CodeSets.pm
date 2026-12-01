@@ -1025,13 +1025,11 @@ with, and the more so if it dies.
 
 sub diag
 {
-	my ($self, $format, @args) = @_;
 	my $errno = 0 + $!;
-	# local restores $! and $^E when we return,
-	# so a die after us exits with errno.
 	local ($!, $^E, $@, $?, $.);
 	local $_ = $_;
 	local $/ = $/;
+	my ($self, $format, @args) = @_;
 	my $enc = $self->encoding('stderr');
 	# Expand %m and %% before sprintf, and number the remaining conversions.
 	# Give each conversion its own argument because %1$q and %1$s format
@@ -1110,8 +1108,9 @@ sub tagmsg
 # only from 5.22, and only if that is UTF-8)
 sub _strerror
 {
+	local $!;
 	my ($errno) = @_;
-	local $! = $errno;
+	$! = $errno;
 	my $msg = do { use if $] >= 5.022, locale => ':messages'; "$!"; };
 	return $msg if Encode::is_utf8($msg) || $msg !~ /[^\x00-\x7f]/;
 	my ($s) = _code(\&Encode::decode, 'locale', $msg);

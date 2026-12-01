@@ -45,7 +45,6 @@ C<< RdKw::I18N::CodeSets->locale >>; for example:
 =cut
 
 use Encode ();
-use Errno qw( ENOENT ENOTDIR EEXIST );
 use File::Basename qw( basename dirname );
 use File::Compare ();
 use File::Path ();
@@ -671,7 +670,7 @@ sub write_mdir
 			if (unlink $path) {
 				$opt{report}->($key, -1) if $opt{report};
 			} else {
-				$! == ENOENT || $! == ENOTDIR
+				$!{ENOENT} || $!{ENOTDIR}
 					or die tagmsg($prog => diag(__(
 					"cannot remove %q: %m"), $path));
 			}
@@ -684,7 +683,7 @@ sub write_mdir
 				$opt{report}->("$key/", -1) if $opt{report};
 			} else {
 				system "tree '$dir_fs' | sed 's/^/# tree: /' 1>&2\n";
-				$! == EEXIST || $! == ENOENT
+				$!{EEXIST} || $!{ENOENT}
 					or die tagmsg($prog => diag(__(
 					"cannot remove %q: %m"), $dir));
 			}

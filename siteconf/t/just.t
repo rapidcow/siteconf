@@ -164,7 +164,7 @@ MSG
 
 	$dir = project(
 		MANIFEST => "MAKE all\n\tNEED page\n\tNEED gone\n",
-		'Makefile.in' => "y gone: \n$cp" . "page: \${B}/\${b}/y\n$cp",
+		'Makefile.in' => "y gone: \n$cp" . "page: \${a}/page \${B}/\${b}/y\n$cp",
 		'html/y' => "y\n", 'html/page' => '',
 	);
 	like(failure($dir), qr/\AE: goal `all' NEEDs `gone'.*\nE: cannot NEED\/WANT a file we make:\n.*\nE:   \(made by .* line 1\)\.\nE: Please use JUST-NEED or JUST-WANT instead\.\nE: 2 problems; no Makefile for you\.\n\z/s,

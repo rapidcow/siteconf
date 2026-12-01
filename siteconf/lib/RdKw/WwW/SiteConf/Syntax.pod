@@ -22,9 +22,12 @@ target of a rule having its own), C<${^X}> for our perl, C<${U+>I<hex>C<}>
 for the character of that code point (as in a header), and the
 modifiers C<:Q> to shell-quote (C<${A:Q}>; only last, and only in a
 recipe, where a C<$> in what it makes is for the shell, and is written
-C<$$>, while one from C<$$> or a variable is make's), C<:E>, C<:H>, C<:R>, C<:T>
-and C<:S/old/new/> to take names apart (C<${@:R}>); see
-L<RdKw::WwW::SiteConf::Modifiers>.  Target paths are
+C<$$>, while one from C<$$> or a variable is make's), C<:E>, C<:H>, C<:R>, C<:T>,
+C<:F>, C<:B> and C<:S/old/new/> to take names apart (C<${@:R}>); see
+L<RdKw::WwW::SiteConf::Modifiers>.  A dot in the name of a variable is
+a slash in the name looked up, as in a header: C<${bin.python}> is
+C<bin.python> of F<config.mk>, which L<RdKw::WwW::GenGenLib/read_make>
+reads as C<bin/python>.  Target paths are
 relative to C<${b}> by default.  An explicit C<${c}/> prefix selects
 the cache directory described below.  Prerequisites are
 paths from the project root, like those in a header (C<${A}> is C<.> there).
@@ -49,6 +52,18 @@ one is not there:
 needs no F<html/a.md.html>.  Writing C<${a}/${@}> explicitly restores the
 implied source.  In a recipe, C<${<}> (or C<${.IMPSRC}>) is the
 source, relative to C<${a}> as C<${@}> is to the target tree.
+
+A first prerequisite that starts with C<${B}/${b}/> or C<${B}/${c}/>,
+and names a file after it, is a source too: a file we make.  Nothing in
+C<${a}> is implied, the file is a C<JUST:> prerequisite (its header is
+not read), and C<${<}> is its name after C<${B}/${b}/> or C<${B}/${c}/>.
+Other files under C<${B}>, such as C<${B}/MY/option.mk>, are no source.
+
+    ${c}/page/x.html: ${a}/x.md
+            cd -- ${A:Q} && render -o ${B:Q}/${c:Q}/${@:Q} ${a:Q}/${<:Q}
+
+    x.html: ${B}/${c}/page/${@}
+            stamp ${B:Q}/${c:Q}/${<:Q} ${B:Q}/${b:Q}/${@:Q}
 
 A prerequisite may specify how firmly it is needed: C<NEED:x> is the same
 as plain C<x>, and C<WANT:x> is kept if it can be had (it exists, or it
@@ -76,7 +91,8 @@ with C<JUST:> need not have a header, and does not have one that counts.
 A file that a rule makes can only be a C<JUST:> or a C<JUST-WANT:>, in a
 rule and in a header alike.  Its header would be what the last build
 left there, and so the graph would change with each build, though no
-source did.  A plain C<NEED> or C<WANT> of one is an error, reported for
+source did.  (A first prerequisite in C<${B}/${b}> or C<${B}/${c}> is the
+source, which is a C<JUST:>; see above.)  A plain C<NEED> or C<WANT> of one is an error, reported for
 each reference after the other dependency errors:
 
     E: cannot NEED/WANT a file we make:
@@ -160,7 +176,7 @@ many blanks its variables expand to, so C<-Dx='my dir'> makes C<${x}/a>
 one file, F<my dir/a>.  (A name that expands to nothing is an error.)
 Recipes are different, since they are for the shell: a variable there is
 text, and C<-DPY='python3 -m foo'> may be a command; C<:Q> quotes a
-value as a whole.  The word modifiers (C<:E>, C<:H>, C<:R>, C<:T>, C<:S>)
+value as a whole.  The word modifiers (C<:E>, C<:H>, C<:R>, C<:T>, C<:F>, C<:B>, C<:S>)
 take a value as one name, too: see L<RdKw::WwW::SiteConf::Modifiers>.
 
 Target and dependency lists may span multiple lines: end each

@@ -45,7 +45,10 @@ C<${c}/>I<name> if it is made in the cache.
 
 The first prerequisite of a rule, if it is in C<${a}>, is its source.
 Then C<src> (relative to C<${a}>) takes the place of the source that
-would otherwise be implied, C<${a}/${@}>.
+would otherwise be implied, C<${a}/${@}>.  If the first prerequisite
+is in C<${B}/${b}> or C<${B}/${c}> instead, C<src> is empty (nothing in
+C<${a}>), C<impsrc> is its name in that tree (which is C<${E<lt>}>), and it
+stays a C<JUST:> prerequisite.
 
 =back
 
@@ -134,7 +137,8 @@ sub read_rules
 	}
 	my $rules = $st->{rule};
 	foreach my $rule (values %$rules) {
-		my $src = defined $rule->{src} ? $rule->{src} : $rule->{name};
+		my $src = defined $rule->{impsrc} ? $rule->{impsrc}
+			: defined $rule->{src} ? $rule->{src} : $rule->{name};
 		# The recipe is a list of logical lines, each a list of runs (see
 		# _subst).  Text is in make's syntax: $$ is the shell's `$', and a
 		# `$' from a variable is make's.  What a :Q made is the shell's, and
@@ -295,9 +299,12 @@ sub _subst
 		} elsif ($x eq '^X' or $x eq "\030") {
 			$val = _un_fs($^X);
 		} else {
-			defined $D->{$x} or _die(__("%s: undefined variable: %s"),
+			# ${bin.python} is bin/python, as in a header (see
+			# L<RdKw::WwW::GenGenLib/subs_deps>).
+			(my $key = $x) =~ tr|.|/|;
+			defined $D->{$key} or _die(__("%s: undefined variable: %s"),
 				$where, "\${$x}");
-			$val = $D->{$x};
+			$val = $D->{$key};
 		}
 		my $word;
 		if (defined $mods) {
@@ -400,6 +407,22 @@ sub _source_of
 		or return;
 	$rest =~ s!\A/+!!;
 	$rest;
+}
+
+# Whether this (raw) prerequisite is a file we make that is the source:
+# it begins with ${B}/${b}/ or ${B}/${c}/, and something follows.
+# Returns what follows; or undef if it is not.  ${B}/MY/ and the like
+# are no source.
+sub _made_source_of
+{
+	my ($dep) = @_;
+	my $norm = norm_dep($dep, pass_thru => 1);
+	foreach my $base ('${B}/${b}', '${B}/${c}') {
+		defined(my $rest = uproot($base, $norm)) or next;
+		$rest =~ s!\A/+!!;
+		return length $rest ? $rest : undef;
+	}
+	undef;
 }
 
 # `name = value' in Makefile.in: its lines after the first, which begin
@@ -612,6 +635,16 @@ sub _rule_line
 				$rule->{src} = $name_of;
 				$rule->{source_at} = $where;
 				$dep =~ s/\A[$SP]*\Q$first\E//;
+			} elsif (defined $first and defined($from = _made_source_of($first))) {
+				# A file we make: ${<} is its name in its tree.  There
+				# is no source in ${a}, and its header is not read, as
+				# for any JUST: of a file we make.
+				my $name_of = $self->_subst_name($from, $name, $where);
+				_check_file($name_of, $where);
+				$rule->{src} = '';
+				$rule->{impsrc} = $name_of;
+				$rule->{source_at} = $where;
+				$dep =~ s/\A([$SP]*)\Q$first\E/${1}JUST:$first/;
 			}
 		}
 		# NEED:x (or just x) is a prerequisite, and WANT:x

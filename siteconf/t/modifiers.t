@@ -17,7 +17,7 @@ use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder ();
 use RdKw::WwW::SiteConf::Makefile ();
 
-my %D = ( A => '.', B => '.', a => 'html', b => 'site', c => 'site', X => 'a.b/c.tar.gz d e.', W => 'aa ba', Z => 'a&b', Ya => 'xa$', Yb => 'xa$$', Yc => 'xa', md => '.md', html => '.html', F => 'b.md.md', G => 'c.mdx', Sp => 'my dir/sub dir', Empty => '' );
+my %D = ( A => '.', B => '.', a => 'html', b => 'site', c => 'site', X => 'a.b/c.tar.gz d e.', W => 'aa ba', Z => 'a&b', Ya => 'xa$', Yb => 'xa$$', Yc => 'xa', md => '.md', html => '.html', F => 'b.md.md', G => 'c.mdx', Sp => 'my dir/sub dir', Empty => '', Fb => 'static/fonts/x.ttf', Abs => '/a/b', Dd => 'a//b/', 'bin/python' => 'py3' );
 my $sc = bless { D => \%D }, 'RdKw::WwW::SiteConf::Makefile';
 # s_ returns what a recipe expands it to, as bytes:
 # a :Q is quoted last, by the backend.
@@ -56,6 +56,25 @@ my @ok = (
 	['${Sp:H}',         'my dir', ],
 	['${Sp:T}',         'sub dir'],
 	['${Empty:T}${Empty:E}${Empty:S/a/b/}', ''],
+	# :F and :B split at the first slash
+	['${Fb:F}',         'static'],
+	['${Fb:B}',         'fonts/x.ttf'],
+	['${Fb:B:F}/${Fb:B:B}', 'fonts/x.ttf'],
+	['${Fb:F}/${Fb:B}', 'static/fonts/x.ttf'],
+	['${@:F}',          '.', 'noext'],
+	['${@:B}',          'noext', 'noext'],
+	['${@:F}/${@:B}',   'noext', 'noext'],
+	['${Abs:F}',        '/'],
+	['${Abs:B}',        'a/b'],
+	['${Dd:F}',         'a'],
+	['${Dd:B}',         'b/'],
+	['${Sp:F}',         'my dir'],
+	['${Sp:B:Q}',       "'sub dir'"],
+	['${@:B:R}',        'blog/a.md', 'page/blog/a.md.html'],
+	['${Empty:F}${Empty:B}', ''],
+	# a dot in a name is a slash in the name looked up
+	['${bin.python}',   'py3'],
+	['${bin/python:Q}', 'py3'],
 	['${A:Q}/${@}',     'x', 'x'],
 	['${Z:Q}',          "'a&b'"],
 	['${X:T:Q}',        "'c.tar.gz d e.'"],

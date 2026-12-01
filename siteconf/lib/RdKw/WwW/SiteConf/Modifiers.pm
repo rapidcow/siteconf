@@ -43,6 +43,16 @@ directory (C<.> if there is none), everything but its suffix, and its
 last component.  Like L<bmake(1)>, except that only the last component
 may have a suffix: C<:R> of F<a.b/c> is F<a.b/c>, not F<a>.
 
+=item C<:F>, C<:B>
+
+The first component of the value, and everything after it.  They
+split the value at its first slash, as C<:H> and C<:T> split it at its
+last: C<:F> of F<static/fonts/x.ttf> is F<static>, and C<:B> is
+F<fonts/x.ttf>.  A value of one component has an C<:F> of C<.> and is
+its own C<:B>, so C<${x:F}/${x:B}> is C<x>.  An absolute value has an
+C<:F> of C</>.  C<:B> omits every slash after the first component:
+C<:B> of F<a//b> is F<b>.  bmake has neither.
+
 =item C<:S/old/new/[1gW]>
 
 Replaces the first C<old> in the value with C<new>.  C<^old> only
@@ -99,6 +109,10 @@ my %WORD = (
 	},
 	R => sub { $_[0] =~ m!\A(.*?)\.[^./]*\z!s ? $1 : $_[0] },
 	T => sub { $_[0] =~ m!([^/]*)\z! ? $1 : $_[0] },
+	F => sub {
+		$_[0] =~ m!\A([^/]*)/! ? (length $1 ? $1 : '/') : '.';
+	},
+	B => sub { $_[0] =~ m!\A[^/]*/+(.*)\z!s ? $1 : $_[0] },
 );
 
 # The end (one past the last character) of the expression that begins

@@ -11,12 +11,12 @@ Revision history of WwW-GenGenLib-Template-Provider
       theirs (walk_deps):
         ALLOW_DEPS (on): what is declared may be loaded, even
           by a name ABSOLUTE or RELATIVE would refuse;
-        CHECK_DEPS (off): only what is declared may be;
+        CHECK_DEPS (on): only what is declared may be;
         RELATIVE_DEPS, ABSOLUTE_DEPS (off): whether what is
           declared may climb out (..) of its root, or be
           absolute without one;
-        CHECK_HAVE (off): the source must HAVE itself
-          (siteconf checks that already).
+        CHECK_HAVE (on): the source must HAVE itself
+          (siteconf checks that too, when it writes the build file).
       What a template is given is taken as it is, and
       compared with the declarations after canonpath.
       A ${U+...} in a declaration is a character, not a

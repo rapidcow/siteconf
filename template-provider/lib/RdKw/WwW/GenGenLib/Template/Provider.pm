@@ -25,7 +25,6 @@ WwW::GenGenLib::Template::Provider - Template Toolkit provider for declared depe
         DEFINITION => $D,               # MY/config.mk
         INCLUDE_PATH => [ '.', $D->{a} ],
         ENCODING => 'UTF-8',            # (Template's does not get here)
-        CHECK_DEPS => 1,                # load only what is declared
     }) or die RdKw::WwW::GenGenLib::Template::Provider->error, "\n";
     my $tt = Template->new({ LOAD_TEMPLATES => [ $provider ] });
     $tt->process($apath, \%vars, ...) or die $tt->error, "\n";
@@ -110,7 +109,7 @@ out of the tree may load what it has made, by the name it has.
 
 =item B<CHECK_DEPS>
 
-True to load only what is declared.  False (the default) to load what
+True (the default) to load only what is declared.  False to load what
 is not declared, too, as L<Template::Provider> would.
 
 =item B<RELATIVE_DEPS>, B<ABSOLUTE_DEPS>
@@ -127,8 +126,8 @@ is about the header only; what a template is given is taken as it is.
 
 =item B<CHECK_HAVE>
 
-True to require a C<HAVE> declaration in the header of B<SOURCE>
-that resolves to B<SOURCE>.  False (the default) to leave that to siteconf,
+True (the default) to require a C<HAVE> declaration in the header of
+B<SOURCE> that resolves to B<SOURCE>.  False to leave that to siteconf,
 which checks it when it writes the build file.
 
 =item B<GRAPH>, B<FOLLOW>
@@ -166,8 +165,8 @@ sub _un_fs { un_fs($_[1], { prog => $_[0]->{PROG} }); }
 
 my %default = (
 	ALLOW_DEPS => 1,
-	CHECK_DEPS => 0,
-	CHECK_HAVE => 0,
+	CHECK_DEPS => 1,
+	CHECK_HAVE => 1,
 	RELATIVE_DEPS => 0,
 	ABSOLUTE_DEPS => 0,
 );

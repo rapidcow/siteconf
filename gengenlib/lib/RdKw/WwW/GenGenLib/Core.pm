@@ -138,7 +138,8 @@ sub read_make
 			"%#q line %d: missing `='"), $file, $.));
 		$k =~ s/^[$SP]+|[$SP]+$//g;
 		$v =~ s/^[$SP]+|[$SP]+$//g;
-		$k =~ $MAKE_NAME or die _status 0, tagmsg($prog => diag(__(
+		$k = '' if $k eq '.ROOT';
+		$k eq '' or $k =~ $MAKE_NAME or die _status 0, tagmsg($prog => diag(__(
 			"%#q line %d: bad name: %q"), $file, $., $k));
 		$k =~ tr|.|/|;
 		if ($v eq '${.UNDEF}') {
@@ -160,12 +161,12 @@ sub write_make
 	# a newline, and breaks the whole file for us.
 	my $text = "";
 	foreach my $k (sort { _cmp_names($a, $b) } keys %$H) {
-		$k =~ $NAME or die _status 0, tagmsg(
+		$k eq '' or $k =~ $NAME or die _status 0, tagmsg(
 			# HEY!  The name is bad because it has a character
 			# other than a letter, a digit, `_', or `/' between
 			# parts, or an empty part.
 			$prog => diag(__("bad name: %q"), $k));
-		(my $name = $k) =~ tr|/|.|;
+		(my $name = length $k ? $k : '.ROOT') =~ tr|/|.|;
 		my $s = defined $H->{$k} ? escape_vars($H->{$k}) : '${.UNDEF}';
 		$text .= "$name=\t" . $s . "\n";  # no $opt
 	}

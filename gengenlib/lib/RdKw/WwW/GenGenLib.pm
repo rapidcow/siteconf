@@ -266,7 +266,8 @@ display purposes.
 Materialize defined options selected by the sidecar policy.  Overrides
 in I<Ok> take precedence over defaults in I<OK>, including inherited
 policies.  Values are encoded in the environment encoding, with a
-trailing LF.  An unencodable value is represented by an empty file.
+trailing LF.  An undefined value is represented by an empty file, and
+an unencodable value results in an error.
 
 I<oO> is the previous configuration.  A sibling F<mdir.pending> file
 records the union of potentially materialized names before any sidecar

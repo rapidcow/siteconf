@@ -13,7 +13,7 @@ our @ISA = qw( Exporter );
 
 =head1 NAME
 
-RdKw::WwW::SiteConf::Misc - helpers shared by the siteconf modules
+WwW::SiteConf::Misc - helpers shared by the siteconf modules
 
 =head1 SYNOPSIS
 

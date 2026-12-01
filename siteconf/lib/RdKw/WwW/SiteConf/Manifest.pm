@@ -13,7 +13,7 @@ our @ISA = qw( Exporter );
 
 =head1 NAME
 
-RdKw::WwW::SiteConf::Manifest - the goals of a siteconf manifest
+WwW::SiteConf::Manifest - the goals of a siteconf manifest
 
 =head1 SYNOPSIS
 

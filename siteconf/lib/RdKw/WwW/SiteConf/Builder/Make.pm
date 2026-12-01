@@ -13,7 +13,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 =head1 NAME
 
-RdKw::WwW::SiteConf::Builder::Make - Makefile backend for siteconf
+WwW::SiteConf::Builder::Make - Makefile backend for siteconf
 
 =head1 SYNOPSIS
 

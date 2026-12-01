@@ -12,7 +12,7 @@ $VERSION = version->parse( $VERSION );
 
 =head1 NAME
 
-RdKw::WwW::SiteConf - read the build graph of a configured source tree
+WwW::SiteConf - read the build graph of a configured source tree
 
 =head1 SYNOPSIS
 

@@ -2,7 +2,7 @@
 
 =head1 NAME
 
-RdKw::WwW::SiteConf::Render - the renderers of the web and tem presets
+WwW::SiteConf::Render - the renderers of the web and tem presets
 
 =head1 SYNOPSIS
 

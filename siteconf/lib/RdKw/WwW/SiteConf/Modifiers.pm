@@ -10,7 +10,7 @@ $VERSION = version->parse( $VERSION );
 
 =head1 NAME
 
-RdKw::WwW::SiteConf::Modifiers - Makefile.in variable modifiers
+WwW::SiteConf::Modifiers - Makefile.in variable modifiers
 
 =head1 SYNOPSIS
 

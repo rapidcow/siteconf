@@ -295,7 +295,7 @@ sub load_vars
 	my ($Bdir, %opt) = @_;
 	my $prog = _getprog(\%opt, 'load_vars');
 	$Bdir = '.' unless defined $Bdir and length $Bdir;
-	my $file = _load_make_file($Bdir, 'config.mk', $prog);
+	my $file = _load_make($Bdir, 'config.mk', $prog);
 	return read_make($file, prog => $prog) unless defined $opt{pick};
 
 	# Check the arguments, then read, then apply the policies.
@@ -322,7 +322,7 @@ sub load_opts
 	my ($Bdir, %opt) = @_;
 	my $prog = _getprog(\%opt, 'load_opts');
 	$Bdir = '.' unless defined $Bdir and length $Bdir;
-	my $file = _load_make_file($Bdir, 'option.mk', $prog);
+	my $file = _load_make($Bdir, 'option.mk', $prog);
 	return read_make($file, prog => $prog) unless defined $opt{pick};
 
 	# Check the arguments, then read, then apply the policies.
@@ -346,7 +346,7 @@ sub load_opts
 
 # The make file `name' that configure writes in ${B}/MY.  Die kindly
 # if it is not there.
-sub _load_make_file
+sub _load_make
 {
 	my ($Bdir, $name, $prog) = @_;
 	my $file = File::Spec->canonpath(File::Spec->catfile($Bdir, 'MY', $name));

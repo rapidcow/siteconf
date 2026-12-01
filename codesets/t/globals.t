@@ -8,6 +8,7 @@ use warnings;
 
 use Test::More tests => 6;
 use Errno qw( EACCES ENOENT );
+use IO::Handle ();
 use RdKw::I18N::CodeSets;
 
 my $cs = RdKw::I18N::CodeSets->new(stderr => 'UTF-8');

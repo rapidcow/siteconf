@@ -8,6 +8,7 @@ use warnings;
 
 use Test::More tests => 6;
 use Errno qw( EACCES ENOENT );
+use IO::Handle ();
 use RdKw::L10N::TextDomain ();
 
 my $input = "one\ntwo\nthree\n";

@@ -652,7 +652,7 @@ sub write_mdir
 		$key =~ /\A\w+(?:\/\w+)*\z/ or die tagmsg($prog => diag(__(
 			"bad name: %q"), $key));
 		$paths{$key} = to_fs(File::Spec->catfile($md, split('/', $key)), $kwds);
-		_o_keep($key, $Ok, $OK) or next;
+		exists $O->{$key} && _o_keep($key, $Ok, $OK) or next;
 		my $value = defined $O->{$key} ? "$O->{$key}\n" : "";
 		$want{$key} = to_env($value);
 	}
@@ -682,7 +682,6 @@ sub write_mdir
 			if (rmdir $dir_fs) {
 				$opt{report}->("$key/", -1) if $opt{report};
 			} else {
-				system "tree '$dir_fs' | sed 's/^/# tree: /' 1>&2\n";
 				$!{ENOTEMPTY} || $!{EEXIST} || $!{ENOENT}
 					or die tagmsg($prog => diag(__(
 					"cannot remove %q: %m"), $dir));

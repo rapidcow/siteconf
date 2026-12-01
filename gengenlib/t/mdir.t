@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 21;
+use Test::More tests => 18;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( read_make write_mdir );
 
@@ -38,7 +38,6 @@ write_mdir($dir, $mkf, \%O, \%O, { '' => 0 }, \%OK);
 is(-e "$dir/www/title" ? 1 : 0, 0, 'root override disables');
 write_mdir($dir, $mkf, \%O, \%O, { '' => 1 }, \%OK);
 is(content("$dir/www/url"), "\n", 'root override beats specific default');
-use Config; system $Config{sh}, -c => 'tree "$1" | sed "s/^/# /g" >&2', 'sh', $dir;
 write_mdir($dir, $mkf, { www => 'leaf' }, \%O, { '' => 1 }, {});
 is(content("$dir/www"), "leaf\n", 'directory becomes leaf');
 write_mdir($dir, $mkf, { 'www/child' => 'child' }, { www => 'leaf' }, { '' => 1 }, {});

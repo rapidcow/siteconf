@@ -98,8 +98,6 @@ declarations.  Helps keep the mind sane. ;D
 
 A value escapes characters that cannot appear literally, using header syntax:
 C<${U+0020}> is a space and C<${$}> a C<$> (see L</unescape_vars>).
-Code points above U+10FFFF are accepted as-is; invalidate them if you care
-about only the valid Unicode code points.
 
 A value of exactly C<${.UNDEF}> is undef.  C<${.UNDEF}> anywhere
 else in a value is an error.
@@ -248,10 +246,6 @@ The inverse of L</escape_vars>: C<${U+XXXX}> (one to eight hexadecimal
 digits, and C<u+> will do) is the character of that code point, and
 C<${$}> is a C<$>.  Anything else, a C<$> that comes before a C<{>
 included, is itself.
-
-Code points above U+10FFFF are accepted as-is;
-invalidation of invalid Unicode code points
-would have to be done externally.
 
 Added in 0.0100.
 

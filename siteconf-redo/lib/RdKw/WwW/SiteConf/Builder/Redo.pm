@@ -170,7 +170,7 @@ encode it.
 
 =head1 METHODS
 
-These are what L<RdKw::WwW::SiteConf/generate> asks of a generator.
+These are the L<RdKw::WwW::SiteConf::Builder/GENERATOR METHODS>.
 They change with siteconf: they are not a stable interface.
 
 =over
@@ -460,7 +460,7 @@ sub build_command
 		$q->($B), '&&', @redo, ')');
 }
 
-# A command of -S (see RdKw::WwW::SiteConf::Builder/parse_cmd_option).
+# A command of -S (see L<RdKw::WwW::SiteConf::Builder/parse_cmd_option>).
 # It must be one line, as the .do runs it as one command.
 sub _cmd
 {

@@ -17,7 +17,7 @@ use File::Temp qw( tempdir );
 
 use RdKw::I18N::CodeSets ();
 use RdKw::WwW::GenGenLib qw(
-	read_make write_make write_file load_state
+	read_make write_make write_file load_vars load_opts
 	read_deps walk_deps );
 
 # What we name files here; if the locale encoding cannot represent them, there is
@@ -29,7 +29,7 @@ for my $name (@names) {
 		or plan skip_all => "locale_fs ($Encode::Locale::ENCODING_LOCALE_FS)"
 			. " cannot encode our file names";
 }
-plan tests => 14;
+plan tests => 15;
 
 my $dir = tempdir(CLEANUP => 1);
 my $udir = Encode::decode(locale_fs => $dir);
@@ -56,14 +56,16 @@ is($bad, "x\x{D800}", '... leaving the name be');
 		'write_file: unchanged is unchanged');
 }
 
-# --- load_state
+# --- load_vars, load_opts
 {
 	mkdir fs("$udir/ディレクトリ") or die $!;
 	mkdir fs("$udir/ディレクトリ/MY") or die $!;
 	write_make("$udir/ディレクトリ/MY/$_.mk", { a => 'ディレクトリ' }, prog => 'test')
 		for qw( config option );
-	my %S = eval { load_state("$udir/ディレクトリ") };
-	is($S{config}{a}, 'ディレクトリ', 'load_state: in a directory of any name') or diag $@;
+	my %D = eval { load_vars("$udir/ディレクトリ") };
+	is($D{a}, 'ディレクトリ', 'load_vars: in a directory of any name') or diag $@;
+	my %O = eval { load_opts("$udir/ディレクトリ", pick => [ 'a' ]) };
+	is($O{a}, 'ディレクトリ', 'load_opts: picked, in a directory of any name') or diag $@;
 }
 
 # --- read_deps, walk_deps

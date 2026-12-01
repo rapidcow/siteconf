@@ -35,14 +35,9 @@ in C<@INC>, siteconf capitalizes the first letter of each part, drops
 the hyphens, and prefixes C<RdKw::WwW::SiteConf::Builder::>.  For
 example, C<-G plan9-mk> would look for C<RdKw::WwW::SiteConf::Builder::Plan9Mk>.
 
-Run C<siteconf -VV> to list the installed generators.  See
-L<RdKw::WwW::SiteConf/generate> for the methods a generator provides.
-
-The interface of a generator module is not
-stable and thus deliberately omitted here.
-At present, each module only pledges to work
-with the F<SiteConf.pm> that agrees with its
-own version.
+Run C<siteconf -VV> to list the installed generators.
+L<RdKw::WwW::SiteConf/generate> calls the methods in
+L</GENERATOR METHODS>.
 
 =head1 GENERATORS
 
@@ -71,6 +66,57 @@ Loads the module of I<generator> and returns an instance of it.  It is
 an error if I<generator> is not a valid name, or if its module is not
 installed.  An error that the module itself raises while it loads is
 passed on as it is.
+
+=back
+
+=head1 GENERATOR METHODS
+
+A generator module has these methods.  They are for the generators
+that come with siteconf or are released with it, and change with it:
+they are not a stable interface.  At present, each module only pledges
+to work with the F<SiteConf.pm> that agrees with its own version.
+
+=over
+
+=item C<options>
+
+The names of the options (C<-S>) that it knows.
+
+=item C<default_output>
+
+The default I<file>, or C<undef> if the generator writes a file for
+each target and so takes no I<file>.
+
+=item C<recipe_target> I<options>
+
+Optional.  True if the generator supplies its own recipe output path
+for its target; I<options> are those of C<options>.  Then C<${@}> and
+C<${@:Q}> (and C<${.TARGET}>) in a recipe are not text: each is a run
+C<[ target =E<gt> >I<name>C<, >I<where>C<, >I<quoted>C< ]>, which the
+generator expands with the B<target> option of
+L</recipe_to_make>.  With any
+other modifier, C<${@}> is the target's own name.  A node whose recipe
+has such a run has C<recipe_target> in the plan: what C<${@}> is (the
+target's name, relative to C<${b}> or C<${c}>).  (The redo
+generator has a recipe write C<$3>, which is redo's to name.)
+
+=item C<emit> I<plan>, I<file>
+
+The files to write: a list of C<[ NAME, BYTES ]> or
+C<[ NAME, BYTES, EXEC ]>, each I<NAME> relative to the build directory.
+A true I<EXEC> makes the file executable (as C<chmod +x> would, under
+the umask), for a build tool that runs it as a program.  I<plan> is
+what L<RdKw::WwW::SiteConf/plan> returns, with C<opt>, C<prog> and
+C<args>; I<file> is the name of the file that L</default_output> names,
+or C<undef> for F</dev/null>.  A file whose I<NAME> is C<undef> is not
+written.
+
+=item C<build_command> I<generator>, I<builddir>, I<file>, I<goal>, I<plan>
+
+The words of what to type to build I<goal> (or the default, if
+C<undef>), quoted for the shell.  I<file> is C<undef> unless
+supplied explicitly.  I<plan> is that of C<emit>, with C<output>:
+the I<file> that C<emit> was given.
 
 =back
 
@@ -198,7 +244,7 @@ to C<$$>.
 =item C<target>
 
 C<${@}> or C<${@:Q}>, if the generator supplies its own path for the
-target (see C<recipe_target> of L<RdKw::WwW::SiteConf/generate>).  The
+target (see L</recipe_target>).  The
 run has a fourth element, which is true for C<${@:Q}>.  The option
 B<target>, a function, is given the name and that element, and returns
 what to write, in the syntax of the result.  Without B<target>, the

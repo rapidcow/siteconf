@@ -127,7 +127,7 @@ is an error.
 
 =head2 Methods
 
-These are what L<RdKw::WwW::SiteConf/generate> asks of a generator.
+These are the L<RdKw::WwW::SiteConf::Builder/GENERATOR METHODS>.
 They change with siteconf: they are not a stable interface.
 
 =over
@@ -299,7 +299,7 @@ sub _check_recipe
 	}
 }
 
-# Split a command of -S (see RdKw::WwW::SiteConf::Builder/parse_cmd_option)
+# Split a command of -S (see L<RdKw::WwW::SiteConf::Builder/parse_cmd_option>)
 # into two parts.  The first part is the prefix of `@', `-' and `+' that
 # make reads in front of a recipe line, with the blanks removed; the
 # caller puts it at the start of the recipe line.  The second part is the

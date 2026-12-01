@@ -243,7 +243,7 @@ sub _expand
 	# (as ${a} may be), which a leading `./' would prevent.
 	$spec =~ s{\A\$(?:\{A\}|A)(?:/+|\z)}{} and !length $spec and $spec = '.';
 	# $$ (or ${$}) is a $, and ${U+hex} the character of that code
-	# point, as they are to GenGenLib (see escape_dep)
+	# point, as they are to GenGenLib (see L<RdKw::WwW::GenGenLib/escape_dep>)
 	my $out = '';
 	for (;;) {
 		if ($spec =~ /\G([^\$]+)/gc) {
@@ -332,7 +332,8 @@ other special character or rejects it; POSIX make rejects most of them.
 
 sub read_manifest { RdKw::WwW::SiteConf::Manifest::read_manifest(@_); }
 
-# Makefile.in => { target => rule } (see RdKw::WwW::SiteConf::Makefile)
+# Makefile.in => { target => rule }
+# (see L<RdKw::WwW::SiteConf::Makefile/read_rules>)
 sub _read_rules
 {
 	my ($self) = @_;
@@ -1107,57 +1108,8 @@ The options of the generator are those supplied in B<S> to L</new>.
 Each generator knows some (see its own page); one that it does not
 know is reported as unused, if it has a value.
 
-A generator I<name> is lowercase ASCII letters and digits, in parts
-joined by C<->, each beginning with a letter.  It is the module
-C<RdKw::WwW::SiteConf::Builder::>I<Name> with each part capitalized,
-and the joining C<-> dropped.  So C<gmake> would be C<Gmake>, and
-C<g-make> would be C<GMake>.  L<RdKw::WwW::SiteConf::Builder/new> loads
-the module and returns an instance of it, which has these methods.
-They are for the generators that come with siteconf or are released
-with it, and change with it: they are not a stable interface.
-
-=over
-
-=item C<options>
-
-The names of the options (C<-S>) that it knows.
-
-=item C<default_output>
-
-The default I<file>, or C<undef> if the generator writes a file for
-each target and so takes no I<file>.
-
-=item C<recipe_target> I<options>
-
-Optional.  True if the generator supplies its own recipe output path
-for its target; I<options> are those of C<options>.  Then C<${@}> and
-C<${@:Q}> (and C<${.TARGET}>) in a recipe are not text: each is a run
-C<[ target =E<gt> >I<name>C<, >I<where>C<, >I<quoted>C< ]>, which the
-generator expands with the B<target> option of
-L<RdKw::WwW::SiteConf::Builder/recipe_to_make>.  With any
-other modifier, C<${@}> is the target's own name.  A node whose recipe
-has such a run has C<recipe_target> in the plan: what C<${@}> is (the
-target's name, relative to C<${b}> or C<${c}>).  (The redo
-generator has a recipe write C<$3>, which is redo's to name.)
-
-=item C<emit> I<plan>, I<file>
-
-The files to write: a list of C<[ NAME, BYTES ]> or
-C<[ NAME, BYTES, EXEC ]>, each I<NAME> relative to the build directory.
-A true I<EXEC> makes the file executable (as C<chmod +x> would, under
-the umask), for a build tool that runs it as a program.  I<plan> is
-what L</plan> returns, with C<opt>, C<prog> and C<args>; I<file> is
-the name of the file that L</default_output> names, or C<undef> for
-F</dev/null>.  A file whose I<NAME> is C<undef> is not written.
-
-=item C<build_command> I<generator>, I<builddir>, I<file>, I<goal>, I<plan>
-
-The words of what to type to build I<goal> (or the default, if
-C<undef>), quoted for the shell.  I<file> is C<undef> unless
-supplied explicitly.  I<plan> is that of C<emit>, with C<output>:
-the I<file> that C<emit> was given.
-
-=back
+L<RdKw::WwW::SiteConf::Builder/new> loads the module of I<generator>,
+which has the methods in L<RdKw::WwW::SiteConf::Builder/GENERATOR METHODS>.
 
 =cut
 
@@ -1207,7 +1159,7 @@ sub generate
 	}
 	local $self->{S} = \%S;
 	# Ask the backend whether ${@} and ${@:Q} in a recipe become
-	# `target' runs (see recipe_target above).
+	# `target' runs (see L<RdKw::WwW::SiteConf::Builder/recipe_target>).
 	local $self->{recipe_target} = $builder->can('recipe_target')
 		? $builder->recipe_target(\%S) : undef;
 	my $plan = $self->plan;
@@ -1219,10 +1171,11 @@ sub generate
 	$self->_report('MY/MANIFEST', write_file("$My/MANIFEST",
 		join("\n", map { $self->manifest_text($_) } @{ $plan->{goals} })));
 
-	# Record the command line for the header (see header_comment): the
-	# program and generator in `prog', and the options in `args'.  The
-	# header leaves out -o, because the output is the same file whatever
-	# its name, and the file may be moved.
+	# Record the command line for the header (see
+	# L<RdKw::WwW::SiteConf::Builder/header_comment>): the program and
+	# generator in `prog', and the options in `args'.  The header leaves
+	# out -o, because the output is the same file whatever its name, and
+	# the file may be moved.
 	$plan->{prog} = "$self->{prog} -g -G $G";
 	$plan->{args} = [
 		($self->{strict} ? '-A' : ()),

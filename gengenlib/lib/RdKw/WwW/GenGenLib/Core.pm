@@ -79,7 +79,7 @@ use RdKw::WwW::GenGenLib::Misc qw( _status _getkwds _getprog _decode_string );
 
 # I18N
 use RdKw::I18N::CodeSets qw( MAX_RUNE );
-use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_env to_fs );
+use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_env to_fs un_env );
 # Use the same gettext domain as GenGenLib.pm.
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
@@ -290,51 +290,160 @@ sub _file_mode
 	@st ? $st[2] & 07777 : -1;
 }
 
-BEGIN {
-	foreach my $spec (
-		[ vars => ('config.mk', 'var',
-			N__("missing variable %q"),
-			N__("undefined variable %q"),
-			) ],
-		[ opts => ('option.mk', 'opt',
-			N__("missing option %q"),
-			N__("undefined option %q"),
-			) ],
-	) {
-		my ($what, $make, $mdir, @mesg) = @$spec;
-		no strict 'refs';
-		*{"load_$what"} = sub {
-			my ($Bdir, %opt) = @_;
-			my $prog = _getprog(\%opt, "load_$what");
-			# TODO: look in mdir first (read first; policy later.)
-			my $file = File::Spec->canonpath(File::Spec->catfile($Bdir, "MY/$make"));
-			unless (-f to_fs($file, { prog => $prog })) {
-				die _status 0, tagmsg($prog => diag(__(
-				# HEY!  Keep a winky face in the translation ;)
-				# This message is likely to get seen by newbies,
-				# so we want to keep it fun.
-				"You have not configured! (no %q)\n"
-				. "You should ./configure first. ;)"),
-				$file));
-			}
-			my %vars = read_make($file, prog => $prog);
-			return %vars unless $opt{pick};
-			# TODO: optional and nullable may be arrays.
-			my %pick;
-			foreach (@{ $opt{pick} }) {
-				exists $vars{$_} || $opt{optional}
-					or die _status 0, tagmsg($prog => diag(__(
-						$mesg[0]),
-						$_));
-				defined $vars{$_} || $opt{nullable}
-					or die _status 0, tagmsg($prog => diag(__(
-						$mesg[1]),
-						$_));
-				$pick{$_} = $vars{$_};
-			}
-			%pick;
-		};
+sub load_vars
+{
+	my ($Bdir, %opt) = @_;
+	my $prog = _getprog(\%opt, 'load_vars');
+	$Bdir = '.' unless defined $Bdir and length $Bdir;
+	my $file = _load_make_file($Bdir, 'config.mk', $prog);
+	return read_make($file, prog => $prog) unless defined $opt{pick};
+
+	# Check the arguments, then read, then apply the policies.
+	my $pick = _load_pick($opt{pick}, $prog);
+	my $optional = _load_policy('optional', $opt{optional}, $pick, $prog);
+	my $nullable = _load_policy('nullable', $opt{nullable}, $pick, $prog);
+	my %vars = _load_leaves($Bdir, 'var', $file, $pick, $prog);
+	foreach my $key (@$pick) {
+		if (!exists $vars{$key}) {
+			$optional->{$key}
+				or die _status 0, tagmsg($prog => diag(__(
+					"missing variable %q"), $key));
+		} elsif (!defined $vars{$key}) {
+			$nullable->{$key}
+				or die _status 0, tagmsg($prog => diag(__(
+					"undefined variable %q"), $key));
+		}
 	}
+	%vars;
+}
+
+sub load_opts
+{
+	my ($Bdir, %opt) = @_;
+	my $prog = _getprog(\%opt, 'load_opts');
+	$Bdir = '.' unless defined $Bdir and length $Bdir;
+	my $file = _load_make_file($Bdir, 'option.mk', $prog);
+	return read_make($file, prog => $prog) unless defined $opt{pick};
+
+	# Check the arguments, then read, then apply the policies.
+	my $pick = _load_pick($opt{pick}, $prog);
+	my $optional = _load_policy('optional', $opt{optional}, $pick, $prog);
+	my $nullable = _load_policy('nullable', $opt{nullable}, $pick, $prog);
+	my %opts = _load_leaves($Bdir, 'opt', $file, $pick, $prog);
+	foreach my $key (@$pick) {
+		if (!exists $opts{$key}) {
+			$optional->{$key}
+				or die _status 0, tagmsg($prog => diag(__(
+					"missing option %q"), $key));
+		} elsif (!defined $opts{$key}) {
+			$nullable->{$key}
+				or die _status 0, tagmsg($prog => diag(__(
+					"undefined option %q"), $key));
+		}
+	}
+	%opts;
+}
+
+# The make file `name' that configure writes in ${B}/MY.  Die kindly
+# if it is not there.
+sub _load_make_file
+{
+	my ($Bdir, $name, $prog) = @_;
+	my $file = File::Spec->canonpath(File::Spec->catfile($Bdir, 'MY', $name));
+	-f to_fs($file, { prog => $prog })
+		or die _status 0, tagmsg($prog => diag(__(
+			# HEY!  Keep a winky face in the translation ;)
+			# This message is likely to get seen by newbies,
+			# so we want to keep it fun.
+			"You have not configured! (no %q)\n"
+			. "You should ./configure first. ;)"),
+			$file));
+	$file;
+}
+
+# The names of the pick option.  Each must be a name that write_mdir
+# can write, because it may be read from a file of its own.
+sub _load_pick
+{
+	my ($pick, $prog) = @_;
+	ref $pick eq 'ARRAY'
+		or die _status 0, tagmsg($prog => diag(__(
+			# HEY!  %s is the name of an option of the function: pick.
+			"%s should be an array reference"), 'pick'));
+	foreach my $key (@$pick) {
+		defined $key && $key =~ /\A\w+(?:\/\w+)*\z/
+			or die _status 0, tagmsg($prog => diag(__(
+				"bad name: %q"), defined $key ? $key : ''));
+	}
+	$pick;
+}
+
+# The picked names that the policy `what' (optional or nullable)
+# relaxes, as a hash.  A true value relaxes every picked name, and an
+# array relaxes the names it lists, each of which must be picked.
+sub _load_policy
+{
+	my ($what, $policy, $pick, $prog) = @_;
+	my %picked = map { $_ => 1 } @$pick;
+	unless (ref $policy) {
+		return $policy ? \%picked : {};
+	}
+	ref $policy eq 'ARRAY'
+		or die _status 0, tagmsg($prog => diag(__(
+			# HEY!  %s is the name of an option of the function:
+			# optional or nullable.
+			"%s should be a boolean or an array reference"), $what));
+	foreach my $key (@$policy) {
+		defined $key && $picked{$key}
+			or die _status 0, tagmsg($prog => diag(__(
+				# HEY!  %s is optional or nullable, and %q a name
+				# that it lists.
+				"%s: %q should be one of the picked names"),
+				$what, defined $key ? $key : ''));
+	}
+	+{ map { $_ => 1 } @$policy };
+}
+
+# The values of the picked names.  A name is read from its own file
+# in ${B}/MY/`dir' if there is one, as write_mdir writes it, and
+# otherwise from the make file `file'.  A name in neither is left out.
+sub _load_leaves
+{
+	my ($Bdir, $dir, $file, $pick, $prog) = @_;
+	my (%vars, $make);
+	foreach my $key (@$pick) {
+		my $leaf = File::Spec->catfile($Bdir, 'MY', $dir, split(/\//, $key));
+		my ($found, $value) = _load_leaf($leaf, $prog);
+		if ($found) {
+			$vars{$key} = $value;
+			next;
+		}
+		# The make file is read once, and only if a name needs it.
+		$make ||= { read_make($file, prog => $prog) };
+		$vars{$key} = $make->{$key} if exists $make->{$key};
+	}
+	%vars;
+}
+
+# Read the file `leaf' that write_mdir wrote.  Return nothing if there
+# is no such regular file.  Otherwise, return 1 and the value: undef
+# for an empty file, and else the bytes, decoded with the environment
+# encoding, without the line feed at the end.
+sub _load_leaf
+{
+	my ($leaf, $prog) = @_;
+	my $fs = to_fs($leaf, { prog => $prog });
+	-f $fs or return;
+	open my $fh, '<:raw', $fs
+		or die tagmsg($prog => diag(__(
+			"cannot open file %q: %m"), $leaf));
+	my $bytes = do { local $/; <$fh>; };
+	close $fh
+		or die tagmsg($prog => diag(__(
+			"cannot read file %q: %m"), $leaf));
+	return (1, undef) unless defined $bytes && length $bytes;
+	$bytes =~ s/\n\z//;
+	(1, un_env($bytes, { prog => $prog }));
 }
 
 sub parse_opts

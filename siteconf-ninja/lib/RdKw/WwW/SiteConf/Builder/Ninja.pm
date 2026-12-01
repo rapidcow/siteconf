@@ -54,7 +54,7 @@ cannot represent is an error.
 
 =head1 METHODS
 
-These are what L<RdKw::WwW::SiteConf/generate> asks of a generator.
+These are the L<RdKw::WwW::SiteConf::Builder/GENERATOR METHODS>.
 They change with siteconf: they are not a stable interface.
 
 =over
@@ -192,7 +192,7 @@ NINJA
 	$out;
 }
 
-# A command of -S (see RdKw::WwW::SiteConf::Builder/parse_cmd_option),
+# A command of -S (see L<RdKw::WwW::SiteConf::Builder/parse_cmd_option>),
 # with each `$' doubled to `$$', so that ninja expands no variable in it.
 # A command of build.ninja is one line.
 sub _cmd

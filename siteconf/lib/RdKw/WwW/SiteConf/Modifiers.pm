@@ -163,7 +163,8 @@ sub _part
 			} elsif (substr($str, $pos) =~
 				/\A(\\(?:[abtnvfres]|x\{[0-9A-Fa-f]{1,8}\}))/)
 			{
-				# Decode the escapes of a string literal (see scan_string).
+				# Decode the escapes of a string literal
+				# (see L<RdKw::WwW::GenGenLib/scan_string>).
 				my $esc = $1;
 				my ($ch) = eval { RdKw::WwW::GenGenLib::scan_string(
 					qq{"$esc"}, prog => undef) };

@@ -690,8 +690,15 @@ sub write_mdir
 		}
 	}
 	foreach my $key (sort keys %want) {
-		# XXX: Port the old --mkpath error aggregator here
-		File::Path::make_path(dirname($paths{$key}));
+		my $dir_fs = dirname($paths{$key});
+		File::Path::make_path($dir_fs, { error => \my $err });
+		foreach (@$err) {
+			my (undef, $why) = %$_;
+			my $dir = RdKw::I18N::CodeSets->locale->un_fs($dir_fs);
+			die _status 0, tagmsg($prog => diag(__(
+				# HEY!  %s is the system error message.
+				"cannot create directory %q: %s"), $dir, $why));
+		}
 		my $res = write_file($paths{$key}, $want{$key}, raw => 1, prog => $prog);
 		$opt{report}->($key, $res) if $opt{report};
 	}

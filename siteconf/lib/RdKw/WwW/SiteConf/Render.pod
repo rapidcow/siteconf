@@ -398,7 +398,9 @@ C<https://example.org/~me/blog/> for F<blog/index.html>.
 =head1 TEM PRESET
 
 The tem renderer gives templates C<D>, C<O>, C<file>, C<setfile> and
-C<escape>, as the web renderer does.  It checks C<HAVE> (see
+C<escape>, as the web renderer does, except that C<file> takes no
+argument: C<file(PATH)> is the page's file name, as C<file> is.  It
+does not need L<RdKw::WwW::GenLib>.  It checks C<HAVE> (see
 L</HAVE>), but has no C<path>, C<setpath> or C<locate>, and so
 C<-v path>, C<-v setpath> and C<-v locate> set ordinary variables.  It
 needs no path, and does not read C<PAVE>.

@@ -4,7 +4,7 @@ use warnings;
 use ExtUtils::MakeMaker;
 
 my %WriteMakefileArgs = (
-	NAME             => 'WwW::SiteConf::Redo',
+	NAME             => 'WwW::SiteConf::Builder::Redo',
 	AUTHOR           => q{rapidcow},
 	VERSION_FROM     => 'lib/RdKw/WwW/SiteConf/Builder/Redo.pm',
 	ABSTRACT_FROM    => 'lib/RdKw/WwW/SiteConf/Builder/Redo.pm',

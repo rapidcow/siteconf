@@ -15,5 +15,5 @@ inc/
 nytprof.out
 pod2htm*.tmp
 pm_to_blib
-WwW-SiteConf-Ninja-*
-WwW-SiteConf-Ninja-*.tar.gz
+WwW-SiteConf-Builder-Ninja-*
+WwW-SiteConf-Builder-Ninja-*.tar.gz

@@ -17,7 +17,7 @@ my $task = task_cmd();
 task_check($task);
 plan tests => 13;
 
-run('siteconf -i', $^X, $script, qw( -i -P web -Osite_url=https://example.test -SB=build -q
+run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
 mkdir 'build' or die "mkdir: $!";
 run('./configure', $^X, './configure', '-q');
@@ -26,7 +26,7 @@ run('siteconf -g -G task', $^X, $script, qw( -g -q -G task -Sclean -B build -t a
 run('task basic', $task, '-d', 'build', 'basic');
 ok(-f 'build/site/sub/index.html', 'task basic: sub built');
 ok(!-e 'build/site/robots.txt', 'task basic: only the subset');
-like(slurp('build/site/sub/index.html'), qr/location=sub\/index\.html/, 'task: O.location');
+like(slurp('build/site/sub/index.html'), qr/path=sub\/index\.html/, 'task: path');
 unlike(run('task again', $task, '-d', 'build', 'basic'), qr/^task: \[/m, 'task: incremental');
 run('task (default goal)', $task, '-d', 'build');
 ok(-f 'build/site/robots.txt', 'task all');

@@ -16,7 +16,7 @@ RdKw::WwW::SiteConf::Configure - the siteconf configure script
 
     # A web project needs a site URL.
     siteconf -i -P web -SB=build
-    ./configure -Osite_url=https://example.org -Obase_url=/~me/site/
+    ./configure -Owww.site_url=https://example.org -Owww.base_url=/~me/site/
     siteconf -g -B build -G ninja
     cd build && ninja
 
@@ -59,15 +59,24 @@ in the rulebook.  C<-Oname=value> sets an I<option>, stored in
 F<MY/option.mk>.  Options affect the content or behavior of the build;
 the web renderer exposes them to templates as C<O>.
 
-Both switches may be repeated.  Names are case-sensitive, and splitting
-is at the first equals sign, so values can contain equals signs.  Quote
-values containing spaces or shell metacharacters:
+Both switches may be repeated, and apply in order.  Names are
+case-sensitive, and splitting is at the first equals sign, so values can
+contain equals signs.  Quote values containing spaces or shell
+metacharacters:
 
     ./configure -Otitle='A small garden' -Oquery='a=b'
 
+A name has parts, joined by C<.> on the command line and in the saved
+files, as in C<-Owww.title=Notes>.  A name that has a value may not have
+names under it, so C<www> and C<www.title> may not both have values.
+
 Unknown names are accepted for the project to interpret.  A preset may
-validate particular options.  C<-Dname> or C<-Oname> supplies an empty
-value; this is not a way to delete a saved key.
+validate particular options.
+
+C<-Dname> or C<-Oname> without C<=> resets I<name> and every name under
+it: to the default, if there is one, and otherwise away.  The empty name
+is the root of all names: C<-D ''> resets every definition, and
+C<-O ''> every option.  The empty name may not have a value.
 
 A value may specify a character as F<Makefile.in> and F<MANIFEST> do:
 C<${U+0020}> (or C<${U+20}>) is a space, C<${U+000A}> a newline, and C<${$}>
@@ -78,24 +87,45 @@ C<-Devil_path='evil path'> is equivalent).  A C<$> that comes before a C<{>
 must be written C<${$}>, to prevent escape parsing.  The saved files use
 the same: see L</FILES>.
 
+=head2 Files of their own
+
+A name may also be written to a file of its own, F<${B}/MY/var/>I<name>
+for a definition and F<${B}/MY/opt/>I<name> for an option, with the parts
+of the name as directories: C<www.title> is F<MY/opt/www/title>.  A rule
+can then depend on one option without depending on all of them.  The file
+holds the value and a line feed; an undefined value is an empty file.
+
+A modifier after the name selects what has a file:
+
+    ./configure -Owww@ -Owww.secret! -Odraft@=1
+
+C<@> selects the name and every name under it, C<!> deselects them, and
+C<~> leaves the choice to what is above the name.  The choice for a name
+is the one for the name itself, or else for the nearest name above it.
+Nothing is selected by default.  A modifier may come with a value, as in
+C<-Odraft@=1>, or alone, which leaves the value as it is.  C<-O@> selects
+every option.
+
 =head2 Saved values and defaults
 
 Each invocation reads the existing configuration in the selected build
-directory.  Command-line values override saved values.  Generated defaults
-fill in missing or empty values; consequently an empty value restores a
-nonempty default when one exists.
+directory, F<MY/config.mk> and F<MY/option.mk>, and applies the
+command line to it, in order.  The first time, there is no saved
+configuration, and the command line applies to the defaults.  A
+definition that has a default and is not saved gets the default.  The
+choices of files of their own are saved in F<MY/config.km> and
+F<MY/option.km>; without those, the defaults apply.
 
-C<--reset> ignores saved configuration and clears the command-line
-assignments made before that switch.  Defaults still apply.  Put new
-assignments after it:
-
-    ./configure --reset -DB=build -Otitle='A new garden'
-
-C<B> is special: the build directory comes from this invocation's C<-DB>
-or the generated default, never from a saved file.  Specify C<-DB> again
-on subsequent runs when using a directory other than the default.
-Likewise C<A>: it comes from C<-DA> or the generated default, and what
+C<A> and C<B> are special: the build directory comes from this
+invocation's command line and the generated defaults, never from a saved
+file.  Specify C<-DB> again on subsequent runs when using a directory
+other than the default.  C<-DB> may come anywhere on the command line,
+but a C<-D ''> after it resets it to the default.  Likewise C<A>: what
 F<MY/config.mk> records for it is never read back.
+
+The definitions C<A>, C<B>, C<a>, C<b>, C<c>, C<R>, C<F> and C<e> always
+have a value, and it may not be empty.  C<-Da> alone resets C<a> to its
+default.
 
 =head1 PATHS
 
@@ -135,26 +165,16 @@ The source directory, relative to the project root, or an absolute path.
 The output directory, relative to the build directory.  Must be relative;
 C<.> is allowed.
 
-=item C<c> (default: C<b>)
+=item C<c> (default C<temp>)
 
 The cache directory, relative to the build directory, for what is
 made along the way but does not go into the site (see
-L<RdKw::WwW::SiteConf>).  Must be relative.  It is, in this order:
+L<RdKw::WwW::SiteConf>).  Must be relative.  C<siteconf -i -Sc> sets its
+default.  It does not change with C<b>.  It may be the same as C<b>, for
+no distinction between the build and the cache.
 
-    -Dc to configure
-    -Sc to siteconf -i (a default, as -Dc is to it)
-    -Db, as it is configured
-
-In the script that C<siteconf -i> writes, C<c> is always there, and the same
-as C<b> means "whatever C<b> is": no distinction between the build and the
-cache.  Likewise, if it is only the same as C<b> from having been left out,
-it follows a C<-Db> that changes it; an explicitly set value stays.  Either
-way F<MY/config.mk> always has a C<c>, even when it is the same as C<b>, and
-what reads it (siteconf itself) refuses one without.  So that whoever relies
-on C<${b}> and C<${c}> being two places can tell, and is not surprised when
-they turn out to be one.
-
-Added in 0.0201.
+Added in 0.0201.  Since 0.03_00, its default is C<temp>, and it does not
+follow C<b>.
 
 Nothing checks that C<a>, C<b> and C<c> are different directories, nor
 that none is inside another: with explicit C<${b}/> and C<${c}/>
@@ -180,7 +200,9 @@ The directory marker filename.  Must not contain a slash.
 
 The project author sets these defaults with C<siteconf -i -Sname=value>.
 Additional definition defaults use C<-Dname=value>, and option defaults use
-C<-Oname=value>.  Run C<./configure -h> to see the generated script's defaults.
+C<-Oname=value>.  The modifiers C<@>, C<!> and C<~> set what has a file of
+its own by default, as in C<siteconf -i -Owww@> (see L</Files of their
+own>).  Run C<./configure -h> to see the generated script's defaults.
 
 Note that C<siteconf -g -B path> is relative to the current directory,
 whereas C<./configure -DB=path> is relative to the project root.
@@ -194,25 +216,26 @@ The preset requires Template, URI, and RdKw::WwW::GenLib in addition to
 RdKw::WwW::GenGenLib and RdKw::I18N::CodeSets, which every generated
 F<configure> script needs.
 
-C<site_url> is required and C<base_url> defaults to C</>.  The preset uses
-L<RdKw::WwW::GenLib> to validate and normalize these URL options.  They are
-ordinary saved options, so changing C<site_url> alone does not discard a
-previously saved C<base_url>.
+C<www.site_url> is required and C<www.base_url> defaults to C</>.  The
+preset uses L<RdKw::WwW::GenLib> to validate and normalize these URL
+options.  They are ordinary saved options, so changing C<www.site_url>
+alone does not discard a previously saved C<www.base_url>.
 
-    ./configure -Osite_url=https://example.org -Obase_url=/~me/notes/
+    ./configure -Owww.site_url=https://example.org -Owww.base_url=/~me/notes/
 
-The generated renderer exposes definitions as C<D>, options as
-C<O>, the current page's location as C<location>, and the
-C<locate> function for computing paths relative to the current
-location.  L<RdKw::WwW::SiteConf::Render> describes what a template can
-do with them, and L<RdKw::WwW::GenLib> implements C<locate>.
+The generated renderer exposes definitions as C<D>, options as C<O>, the
+current page's path as C<path>, and the C<locate> function for computing
+paths relative to it.  L<RdKw::WwW::SiteConf::Render> describes what a
+template can do with them, and L<RdKw::WwW::GenLib> implements
+C<locate>.
 
 =head1 TEM PRESET
 
 C<siteconf -i -P tem> writes a Template Toolkit renderer like the web
 preset's, but with nothing of the web: no options are required, and
-the renderer exposes definitions as C<D> and options as C<O>, and
-nothing else.  It requires Template.
+the renderer exposes definitions as C<D>, options as C<O>, and the
+page's file name as C<file>, but no C<path> or C<locate>.  It requires
+Template, and L<RdKw::WwW::GenLib> for C<file(PATH)>.
 See L<RdKw::WwW::SiteConf::Render>.
 
 Added in 0.0300.
@@ -255,9 +278,10 @@ F<configure> script.  This often has more up-to-date
 messages, especially if the author has patched the help
 text for custom definitions and options.
 
-=item C<-Dname=value>, C<-Oname=value>
+=item C<-Dname=value>, C<-Oname=value>, C<-Dname>, C<-Oname>
 
-Set a definition or option as described above.
+Set or reset a definition or option, as described above.  A modifier
+(C<@>, C<!> or C<~>) after the name selects what has a file of its own.
 
 =item C<-C> I<codeset>
 
@@ -268,10 +292,6 @@ must come first, before anything else (C<-C0>, glued, is fine): what
 comes after it uses the selected encoding, and after that, it is too late.
 
 Added in 0.0300.
-
-=item C<--reset>
-
-Ignore saved configuration and clear earlier command-line assignments.
 
 =item C<-q>, C<--quiet>
 
@@ -317,6 +337,15 @@ space but a lone space between other characters (a space at either end,
 or two together, are not) become C<${U+XXXX}> and a C<$> before a C<{>
 becomes C<${$}>.  Letters of any script are left alone.  The generated
 build scripts do not read this file: they contain the expanded values.
+
+=item F<${B}/MY/config.km>, F<${B}/MY/option.km>
+
+The saved choices of what has a file of its own: a name, C<1> for
+selected or C<0> for not.  C<.ROOT> is the empty name.
+
+=item F<${B}/MY/var>, F<${B}/MY/opt>
+
+The definitions and options that have files of their own.
 
 =item F<${B}/MY/option.mk>
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head>
   <title>[% title | html %]</title>
-  <link rel="canonical" href="[% locate('//' _ O.location) | xml %]">
+  <link rel="canonical" href="[% locate('//' _ path) | xml %]">
 </head>
 <body>
 [% content -%]

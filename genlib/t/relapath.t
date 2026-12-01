@@ -5,7 +5,7 @@
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 57;
+use Test::More tests => 58;
 
 use RdKw::WwW::GenLib qw( locate relapath joinpath );
 
@@ -137,11 +137,12 @@ is (joinpath('b/%62/a', '%2E/%61'), 'b/%62/%2E/%61',
 {
 	my %O = ( base_url => '/', site_url => 'https://example.test' );
 	my $L = 'a/b.html';
-	is(locate(\%O, $L, 'c.html'), '../c.html', 'locate, relative');
-	is(locate(\%O, $L, '/c.html'), '/c.html', 'locate, host-relative');
-	is(locate(\%O, $L, '//c.html'), 'https://example.test/c.html', 'locate, absolute');
-	is(locate(\%O, $L, 'c/'), '../c/', 'nothing is done to the spec');
-	is(locate(\%O, $L, './c.html'), 'c.html', 'manual "./" relative path');
-	is(locate(\%O, $L, './%2E/c.html'), '%2E/c.html', 'a literal dot is percent-encoded as %2E');
-	is(locate(\%O, $L, '../c.html'), '../c.html', 'manual "../" relative path');
+	is(locate($O{site_url}, $O{base_url}, $L, 'c.html'), '../c.html', 'locate, relative');
+	is(locate($O{site_url}, $O{base_url}, $L, '/c.html'), '/c.html', 'locate, host-relative');
+	is(locate($O{site_url}, $O{base_url}, $L, '//c.html'), 'https://example.test/c.html', 'locate, absolute');
+	is(locate($O{site_url}, $O{base_url}, $L, 'c/'), '../c/', 'nothing is done to the spec');
+	is(locate($O{site_url}, $O{base_url}, $L, './c.html'), 'c.html', 'manual "./" relative path');
+	is(locate($O{site_url}, $O{base_url}, $L, './%2E/c.html'), '%2E/c.html', 'a literal dot is percent-encoded as %2E');
+	is(locate($O{site_url}, $O{base_url}, $L, '../c.html'), '../c.html', 'manual "../" relative path');
+	is(locate(undef, undef, $L, '//c.html'), '/c.html', 'locate: undef site_url is empty, base_url is /');
 }

@@ -475,7 +475,7 @@ sub _node
 				# (a JUST- is a name: its header is nothing to us, and it
 				# does not count as having been followed)
 				$d->[3] and next;
-				# The files of ${B}/MY that configure writes are never
+				# The files of ${B}/MY that we write are never
 				# followed.  A plain mention of one is an error (see _mine_dep).
 				_mine(norm_dep($d->[0])) and next;
 				($seen{$d->[1]} || 0) >= $firm and next;
@@ -599,7 +599,7 @@ sub _made
 		. "\n " . diag(__("(made by %s)"), $self->{rules}{$made}{at});
 }
 
-# A file of ${B}/MY that configure writes cannot be NEEDed or WANTed
+# A file of ${B}/MY that we write cannot be NEEDed or WANTed
 # plainly either: what it declares is internal state, and it is never
 # followed.  Only the spelling counts (see _mine in Misc.pm), so
 # ${B}/MY/valentine, or ${B}/${b}/config.mk with b = MY, is no such file.
@@ -891,7 +891,7 @@ sub _finish
 		}
 		if (@mine) {
 			push @err, tagmsg(E => __(
-				# HEY!  "I" is siteconf: configure writes these
+				# HEY!  "I" is siteconf: it or configure writes these
 				# files under ${B}/MY, and no rule makes them.
 				"cannot NEED/WANT a file I make:"));
 			push @err, tagmsg(E => join(",\n",

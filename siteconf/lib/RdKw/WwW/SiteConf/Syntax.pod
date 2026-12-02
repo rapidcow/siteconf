@@ -113,12 +113,12 @@ The file is still made first, by its own rule, from its own source
 and that source's header.  A file in C<${b}> that no rule makes is no
 file we make.
 
-The files that configure writes in F<${B}/MY> are F<config.mk>,
-F<option.mk>, F<config.km>, F<option.km>, and everything under F<var/>
-and F<opt/>.  They too can
+The files that configure and C<siteconf -g> write in F<${B}/MY> are F<config.mk>,
+F<option.mk>, F<config.km>, F<option.km>, F<MANIFEST>, and everything
+under F<var/> and F<opt/>.  They too can
 only be a C<JUST:> or a C<JUST-WANT:>, and their headers are never read.
-The check is by spelling, after C<$B> is read as C<${B}> (and, in a
-header, C<${A}/> is dropped): C<${B}/MY/option.mk> is one of them, and
+The check is by spelling, after C<$B> is read as C<${B}> and a leading
+C<${A}/> is dropped: C<${B}/MY/option.mk> is one of them, and
 C<${B}/MY/valentine> is not.  Neither is C<${B}/${b}/config.mk> with
 C<${b}> set to F<MY>, nor F<MY/option.mk> with C<${B}> at the root.  A
 plain C<NEED> or C<WANT> of one is an error, reported after those above:

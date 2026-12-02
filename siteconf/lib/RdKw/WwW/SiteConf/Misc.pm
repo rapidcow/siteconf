@@ -143,14 +143,15 @@ sub _check_file
 	1;
 }
 
-# Whether `spec' names a file of ${B}/MY that configure writes.  The
-# caller normalizes it first, so that $B is ${B}.  The match is by
+# Whether `spec' names a file of ${B}/MY that configure or siteconf
+# writes.  The caller normalizes it first with norm_dep, so that $B is
+# ${B} and a leading ${A}/ is gone.  The match is by
 # spelling: a path under ${B}/${b} is never one of these, even when
 # ${b} is MY.
 sub _mine
 {
 	my ($spec) = @_;
-	($spec =~ m{\A\$\{B\}/MY/(?:(?:config|option)\.(?:mk|km)|(?:var|opt)/.+)\z}s) ? 1 : 0;
+	($spec =~ m{\A\$\{B\}/MY/(?:(?:config|option)\.(?:mk|km)|MANIFEST|(?:var|opt)/.+)\z}s) ? 1 : 0;
 }
 
 1;

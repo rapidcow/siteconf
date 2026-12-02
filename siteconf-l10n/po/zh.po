@@ -507,7 +507,7 @@ msgstr ""
 msgid "cannot NEED/WANT a file we make:"
 msgstr "不能 NEED/WANT 我们生成的文件："
 
-#. HEY!  "I" is siteconf: configure writes these
+#. HEY!  "I" is siteconf: it or configure writes these
 #. files under ${B}/MY, and no rule makes them.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:896
 msgid "cannot NEED/WANT a file I make:"

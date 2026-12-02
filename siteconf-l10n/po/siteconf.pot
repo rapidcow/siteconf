@@ -475,7 +475,7 @@ msgstr ""
 msgid "cannot NEED/WANT a file we make:"
 msgstr ""
 
-#. HEY!  "I" is siteconf: configure writes these
+#. HEY!  "I" is siteconf: it or configure writes these
 #. files under ${B}/MY, and no rule makes them.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:896
 msgid "cannot NEED/WANT a file I make:"

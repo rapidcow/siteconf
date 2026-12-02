@@ -682,12 +682,11 @@ sub _rule_line
 			# Note also where it first appears without JUST, if it
 			# does: a file we make cannot, see B<_made> in F<SiteConf.pm>.
 			$rule->{plain_at}{$kind}{$built} ||= $where unless $just;
-			# A file of ${B}/MY that configure writes cannot either,
-			# see B<_mine> in F<SiteConf.pm>.  Only $B and ${B} are
-			# taken as the same spelling here.
-			(my $spelled = $word) =~ s{\A\$B/}{\${B}/};
+			# A file of ${B}/MY that we write cannot either,
+			# see B<_mine_dep> in F<SiteConf.pm>.  It is matched by its
+			# normalized spelling, as in a header.
 			$rule->{mine_at}{$kind}{$built} ||= [ $word, $where ]
-				if !$just && _mine($spelled);
+				if !$just && _mine(norm_dep($word, pass_thru => 1));
 		}
 	}
 	$self->_recipe_line($cmd, $where) if defined $cmd;

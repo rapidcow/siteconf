@@ -313,8 +313,9 @@ sub unescape_var
 		}
 		elsif (defined $2) {
 			my $cp = hex $2;
-			$cp <= MAX_RUNE() or
-				die _status 0, tagmsg($prog => diag("%q: %s", $all, __('bad rune')));
+			$cp <= MAX_RUNE() or die _status 0,
+				tagmsg($prog => diag("%q: %s",
+					$all, __('bad rune')));
 			chr $cp;
 		}
 		else {

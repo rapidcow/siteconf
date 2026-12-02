@@ -114,7 +114,8 @@ and that source's header.  A file in C<${b}> that no rule makes is no
 file we make.
 
 The files that configure writes in F<${B}/MY> are F<config.mk>,
-F<option.mk>, and everything under F<var/> and F<opt/>.  They too can
+F<option.mk>, F<config.km>, F<option.km>, and everything under F<var/>
+and F<opt/>.  They too can
 only be a C<JUST:> or a C<JUST-WANT:>, and their headers are never read.
 The check is by spelling, after C<$B> is read as C<${B}> (and, in a
 header, C<${A}/> is dropped): C<${B}/MY/option.mk> is one of them, and

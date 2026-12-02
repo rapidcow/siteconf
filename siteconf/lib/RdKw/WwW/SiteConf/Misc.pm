@@ -150,7 +150,7 @@ sub _check_file
 sub _mine
 {
 	my ($spec) = @_;
-	($spec =~ m{\A\$\{B\}/MY/(?:config\.mk|option\.mk|(?:var|opt)/.+)\z}s) ? 1 : 0;
+	($spec =~ m{\A\$\{B\}/MY/(?:(?:config|option)\.(?:mk|km)|(?:var|opt)/.+)\z}s) ? 1 : 0;
 }
 
 1;

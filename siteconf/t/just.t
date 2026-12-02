@@ -208,9 +208,9 @@ MSG
 		MANIFEST => "MAKE all\n\tNEED page\n",
 		'Makefile.in' => "page: \${B}/MY/config.mk WANT:\$B/MY/opt/x JUST:\${B}/MY/option.mk\n$cp",
 		'html/page' => "# NEED: \${a}/inc \$B/MY/var/x\n# WANT: \${A}/\${B}/MY/option.mk\n",
-		'html/inc' => "# NEED: \${B}/MY/config.mk\n",
+		'html/inc' => "# NEED: \${B}/MY/config.mk \${B}/MY/option.km\n",
 		'MY/option.mk' => "# NEED: never\n", 'MY/var/x' => "# NEED: never\n",
-		'MY/opt/x' => "# NEED: never\n",
+		'MY/opt/x' => "# NEED: never\n", 'MY/option.km' => "# NEED: never\n",
 	);
 	is(failure($dir), <<MSG, 'every plain edge to ${B}/MY/..., by its spelling; none is followed');
 E: cannot NEED/WANT a file I make:
@@ -218,9 +218,10 @@ E:  `\${B}/MY/config.mk' (NEEDed in $dir/Makefile.in line 1),
 E:  `\$B/MY/opt/x' (WANTed in $dir/Makefile.in line 1),
 E:  `\$B/MY/var/x' (NEEDed in header of `html/page' line 1),
 E:  `\${B}/MY/config.mk' (NEEDed in header of `html/inc' line 1),
+E:  `\${B}/MY/option.km' (NEEDed in header of `html/inc' line 1),
 E:  `\${A}/\${B}/MY/option.mk' (WANTed in header of `html/page' line 2).
 E: Please use JUST-NEED or JUST-WANT instead.
-E: 5 problems; no Makefile for you.
+E: 6 problems; no Makefile for you.
 MSG
 
 	$dir = project(

@@ -10,7 +10,7 @@ $VERSION = version->parse( $VERSION );
 
 =head1 NAME
 
-WwW::SiteConf::Makefile - read the rules of Makefile.in
+WwW::SiteConf::Makefile - Makefile.in reader
 
 =head1 SYNOPSIS
 

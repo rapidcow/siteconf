@@ -2,7 +2,7 @@
 
 =head1 NAME
 
-WwW::SiteConf::Syntax - the input files of siteconf
+WwW::SiteConf::Syntax - MANIFEST and Makefile.in file format
 
 =head1 DESCRIPTION
 

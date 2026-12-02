@@ -226,18 +226,21 @@ GetOptions(
 # its sidecar $Hk.  $spec records what the command line set.
 sub replay
 {
-	my ($kind, $H, $Hk, $Hd, $spec) = @_;
+	my ($class, $H, $Hk, $Hd, $spec) = @_;
+	my @reset = (0, 0);
 	foreach (@defs) {
 		my ($k, $arg) = @$_;
-		next if $k ne $kind;
-		# The empty name is the root of all names: it may be reset,
-		# but must not have a value.
-		$arg =~ /\A[\@!~]?=/ and die status 0, $cs->tagmsg(E => $cs->diag(__(
-			"%s: empty name."), "-$kind"));
-		eval { parse_opts($H, $Hk, $arg, $kind, $Hd,
-			$spec ? (spec => $spec) : (), prog => $prog); 1; }
-			or die status 0, $cs->tagmsg(E => $@);
+		next if $k ne $class;
+		my ($key, $info) = parse_opts($H, $Hk, $arg, $class, $Hd,
+			$spec ? (spec => $spec) : (), prog => $prog); 1;
+		# The empty name is the root of all names:
+		# it may be reset, but must not have a value.
+		$key eq '' && defined $info->[1] and die status 0,
+			$cs->tagmsg(E => $cs->diag(__(
+			"%s: empty name."), "-$class"));
+		$reset[$_] ||= defined($info->[$_]) foreach 0..1;
 	}
+	@reset;
 }
 
 # What every configure has must have a value that is not empty.
@@ -257,12 +260,14 @@ my $start = un_fs(getcwd());
 # The first pass: ${A} and ${B} come from the command line and the
 # defaults alone.  What MY/config.mk saves for them is never read.
 my ($A, $B);
+my ($Dk_reset, $D_reset, $Ok_reset, $O_reset);
 {
 	my (%D1, %Dk1);
 	%D1 = %Dd;
-	replay(D => \%D1, \%Dk1, \%Dd);
+	($Dk_reset, $D_reset) = replay(D => \%D1, \%Dk1, \%Dd);
 	$A = check_core(\%D1, 'A');
 	$B = check_core(\%D1, 'B');
+	($Ok_reset, $O_reset) = replay(D => \%D1, \%Dk1, \%Dd);
 }
 
 # Find the source tree at ${A}, observed from the starting
@@ -283,17 +288,6 @@ my $Bdir = un_fs(getcwd());
 
 # The second pass, on what ${B}/MY has saved: or, the first time,
 # on the defaults.  A sidecar that was never saved is the default.
-my ($D_reset, $Dk_reset, $O_reset, $Ok_reset);
-foreach (@defs) {
-	my ($kind, $arg) = @$_;
-	if ($kind eq 'D') {
-		$D_reset = 1 if $arg eq '';
-		$Dk_reset = 1 if $arg eq '~' || $arg eq '@' || $arg eq '!';
-	} else {
-		$O_reset = 1 if $arg eq '';
-		$Ok_reset = 1 if $arg eq '~' || $arg eq '@' || $arg eq '!';
-	}
-}
 my (%oD, %oO, %D, %O, %Dk, %Ok);
 unless (!-f "MY/config.mk" || $D_reset) {
 	%D = %oD = read_make("MY/config.mk", prog => $prog);

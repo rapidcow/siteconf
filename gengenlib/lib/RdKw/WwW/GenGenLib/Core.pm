@@ -609,6 +609,7 @@ sub parse_opts
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
 
 	my ($key, $mod, $val) = _split_opts($arg, $prog, $me);
+	my $info;
 
 	if (!defined $val) {
 		# In the absence of `=', exactly one of
@@ -616,17 +617,18 @@ sub parse_opts
 		# modifier's presence: branch accordingly.
 		goto CHMOD if $mod;
 		_o_reset($O, $Od, $key, _o_kids($key, $O, $Od));
-		return _o_write($opt{spec}, $key, 1) if $opt{spec};
-		return;
+		$info = _o_write($opt{spec}, $key, 1)
+			and goto SHINE if $opt{spec};
+		return $key;
 	}
 	foreach (_o_parents($key), _o_kids($key, $O, $Od)) {
-		defined $O->{$_} and
-			die _status 0, tagmsg($prog => tagmsg($me => diag(__(
+		defined $O->{$_} and die _status 0, tagmsg($prog =>
+			tagmsg($me => diag(__(
 				"%q conflicts with defined name %q"),
 				$key, $_)));
 		delete $O->{$_};
-		exists $Od->{$_} and
-			die _status 0, tagmsg($prog => tagmsg($me => diag(__(
+		exists $Od->{$_} and die _status 0, tagmsg($prog =>
+			tagmsg($me => diag(__(
 				"%q conflicts with reserved name %q"),
 				$key, $_)));
 	}
@@ -638,8 +640,9 @@ sub parse_opts
 	if ($mod) {
 		_o_write($opt{spec}, $key, 1, $val) if $opt{spec};
 	} else {
-		return _o_write($opt{spec}, $key, 1, $val) if $opt{spec};
-		return;
+		$info = _o_write($opt{spec}, $key, 1, $val)
+			and goto SHINE if $opt{spec};
+		return $key;
 	}
 CHMOD:
 	if ($mod eq '@') {
@@ -653,8 +656,10 @@ CHMOD:
 		_o_reset($Ok, {}, $key);
 	}
 	_o_reset($Ok, {}, _o_kids($key, $Ok));
-	return _o_write($opt{spec}, $key, 0, $val) if $opt{spec};
-	return;
+	return $key unless $opt{spec};
+	$info = _o_write($opt{spec}, $key, 0, $val);
+SHINE:
+	wantarray ? ($key, $info) : $key;
 }
 
 sub _o_parents

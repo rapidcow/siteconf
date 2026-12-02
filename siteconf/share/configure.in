@@ -230,15 +230,19 @@ sub replay
 	my @reset = (0, 0);
 	foreach (@defs) {
 		my ($k, $arg) = @$_;
-		next if $k ne $class;
-		my ($key, @info) = parse_opts($H, $Hk, $arg, $class, $Hd,
-			$spec ? (spec => $spec) : (), prog => $prog); 1;
+		$k eq $class or next;
+		my ($key, $mod, $val) = parse_opts($H, $Hk, $arg,
+			$class, $Hd, $spec ? (spec => $spec) : (),
+			prog => 'E');
 		# The empty name is the root of all names:
 		# it may be reset, but must not have a value.
-		$key eq '' && defined $info[1] and die status 0,
-			$cs->tagmsg(E => $cs->diag(__(
-			"%s: empty name."), "-$class"));
-		$reset[$_] ||= defined($info[$_]) foreach 0..1;
+		if ($key eq '') {
+			$mod eq '' and die status 0,
+				$cs->tagmsg(E => $cs->diag(__(
+				"%s: empty name."), "-$class"));
+			$reset[0] = 1 if $mod;
+			$reset[1] = 1 unless defined($val);
+		}
 	}
 	@reset;
 }
@@ -249,7 +253,7 @@ sub check_core
 	my ($D, $name) = @_;
 	defined $D->{$name} && length $D->{$name}
 		or die status 0, $cs->tagmsg(E => $cs->diag(__(
-			'${%s} may not be empty.'), $name));
+		'${%s} may not be empty.'), $name));
 	$D->{$name};
 }
 
@@ -262,12 +266,13 @@ my $start = un_fs(getcwd());
 my ($A, $B);
 my ($Dk_reset, $D_reset, $Ok_reset, $O_reset);
 {
-	my (%D1, %Dk1);
-	%D1 = %Dd;
-	($Dk_reset, $D_reset) = replay(D => \%D1, \%Dk1, \%Dd);
-	$A = check_core(\%D1, 'A');
-	$B = check_core(\%D1, 'B');
-	($Ok_reset, $O_reset) = replay(D => \%D1, \%Dk1, \%Dd);
+	my (%D, %Dk, %O, %Ok);
+	%D = %Dd;
+	%O = %Od;
+	($Dk_reset, $D_reset) = replay(D => \%D, \%Dk, \%Dd);
+	($Ok_reset, $O_reset) = replay(O => \%O, \%Ok, \%Od);
+	$A = check_core(\%D, 'A');
+	$B = check_core(\%D, 'B');
 }
 
 # Find the source tree at ${A}, observed from the starting

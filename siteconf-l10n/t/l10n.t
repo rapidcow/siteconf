@@ -31,7 +31,7 @@ require RdKw::WwW::SiteConf::L10N;
 }
 # (the pure Perl one reads the catalog, whatever locales are installed)
 Locale::Messages::select_package('gettext_pp');
-plan skip_all => 'RdKw::WwW::SiteConf (and what it needs) required'
+plan skip_all => 'RdKw::WwW::SiteConf required'
 	unless eval { require RdKw::WwW::SiteConf; 1; };
 # A locale that is not C, by an XPG name (language[_TERRITORY
 # [.codeset]][@modifier], as gettext_pp has it): LANGUAGE is not heard

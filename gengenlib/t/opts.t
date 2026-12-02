@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10;
+use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -15,8 +15,8 @@ use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 
 use RdKw::WwW::GenGenLib qw(
-	split_opts parse_opts write_mdir
-	load_vars load_opts write_make );
+	split_opts parse_opts save_mdir
+	load_vars load_opts load_mdir write_make );
 
 {
 	# -Owww@ -Owww/base_url!=/ -Owww/site_url=...
@@ -233,23 +233,23 @@ my $dir = tempdir(CLEANUP => 1);
 		'pick: a file without a line feed is read as it is');
 	is_deeply(+{ load_opts($dir, pick => [ 'www' ], optional => 1) }, {},
 		'pick: a directory is no value');
-	# write_mdir writes what load_opts reads.
+	# save_mdir writes what load_opts reads.
 	my %O = ( 'x/title' => 'hello', 'x/url' => '', 'x/none' => undef );
-	write_mdir("$dir/MY/opt", "$dir/MY/option.mk", \%O, {}, { '' => 1 }, {});
+	save_mdir("$dir/MY/opt", "$dir/MY/option.mk", \%O, {}, { '' => 1 }, {});
 	is_deeply(+{ load_opts($dir, pick => [ sort keys %O ], nullable => 1) }, \%O,
-		'pick: what write_mdir writes, read back');
+		'pick: what save_mdir writes, read back');
 	my @report;
-	write_mdir("$dir/MY/opt", "$dir/MY/option.mk", { 'x/title' => 'bye' }, \%O,
+	save_mdir("$dir/MY/opt", "$dir/MY/option.mk", { 'x/title' => 'bye' }, \%O,
 		{ '' => 1 }, {}, report => sub { push @report, [ @_ ]; });
 	is_deeply([ sort { $a->[0] cmp $b->[0] } @report ],
 		[ [ 'x/none', -1 ], [ 'x/title', 1 ], [ 'x/url', -1 ] ],
 		'report: what is removed, and what is updated');
 	@report = ();
-	write_mdir("$dir/MY/opt", "$dir/MY/option.mk", {}, { 'x/title' => 'bye' },
+	save_mdir("$dir/MY/opt", "$dir/MY/option.mk", {}, { 'x/title' => 'bye' },
 		{ '' => 1 }, {}, report => sub { push @report, [ @_ ]; });
 	is_deeply(\@report, [ [ 'x/title', -1 ], [ 'x/', -1 ] ],
 		'report: each directory once, by its own name');
-	write_mdir("$dir/MY/opt", "$dir/MY/option.mk", \%O, {}, { '' => 1 }, {});
+	save_mdir("$dir/MY/opt", "$dir/MY/option.mk", \%O, {}, { '' => 1 }, {});
 	unlink "$dir/MY/opt/x/title" or die $!;
 	write_make("$dir/MY/option.mk", { 'x/title' => 'from mk' }, prog => 't');
 	is_deeply(+{ load_opts($dir, pick => [ 'x/title', 'x/url' ]) },
@@ -304,4 +304,30 @@ my $dir = tempdir(CLEANUP => 1);
 		qr/\Ap: pick should be an array reference\n\z/, 'pick => a string');
 	dies(sub { load_opts($dir, pick => [ '../set' ]); },
 		qr/\Aload_opts: bad name: .\.\.\/set.\n\z/, 'pick: a name that climbs out');
+}
+
+# --- load_mdir reads a directory, and a make file only if one is given
+{
+	my $md = "$dir/mdir/var";
+	my $mf = "$dir/mdir/config.mk";
+	put("$md/a", "leaf\n");
+	put("$md/u", "");
+	is_deeply(+{ load_mdir($md, undef, pick => [ 'a' ]) }, { a => 'leaf' },
+		'load_mdir: a name from its own file, with no make file');
+	dies(sub { load_mdir($md, undef, pick => [ qw( a gone ) ]); },
+		qr/\Aload_mdir: missing variable .gone.\n\z/,
+		'load_mdir: a name without a file is missing if there is no make file');
+	is_deeply(+{ load_mdir($md, undef, pick => [ qw( a gone ) ], optional => [ 'gone' ]) },
+		{ a => 'leaf' }, 'load_mdir: optional, with no make file');
+	dies(sub { load_mdir($md, undef, pick => [ 'u' ]); },
+		qr/\Aload_mdir: undefined variable .u.\n\z/, 'load_mdir: an empty file');
+	dies(sub { load_mdir($md, undef, pick => [ 'gone' ], thing => 'option', prog => 'p'); },
+		qr/\Ap: missing option .gone.\n\z/, 'load_mdir: thing and prog');
+	is_deeply(+{ load_mdir($md, "$dir/mdir/nowhere.mk", pick => [ 'a' ]) },
+		{ a => 'leaf' }, 'load_mdir: the make file is not read if no name needs it');
+	write_make($mf, { a => 'mk', b => 'mk' }, prog => 't');
+	is_deeply(+{ load_mdir($md, $mf, pick => [ qw( a b ) ]) },
+		{ a => 'leaf', b => 'mk' }, 'load_mdir: the file first, then the make file');
+	dies(sub { load_mdir($md, $mf); },
+		qr/\Aload_mdir: pick should be an array reference\n\z/, 'load_mdir: pick is required');
 }

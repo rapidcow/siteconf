@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:17-0600\n"
+"POT-Creation-Date: 2026-12-02 13:16-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,7 +27,7 @@ msgstr ""
 
 #: ../siteconf/script/siteconf:528 ../siteconf/script/siteconf:721
 #: ../siteconf/script/siteconf:987 ../siteconf/share/configure.in:236
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:710
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:719
 #, perl-format
 msgid "%s: empty name."
 msgstr ""
@@ -98,8 +98,8 @@ msgstr ""
 
 #: ../siteconf/script/siteconf:868
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:497
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:134
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:552
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:138
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:561
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:177
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:180
 msgid "cannot open file %q: %m"
@@ -107,7 +107,7 @@ msgstr ""
 
 #: ../siteconf/script/siteconf:871
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:574
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:556
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:565
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:259
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:195
 msgid "cannot read file %q: %m"
@@ -191,26 +191,26 @@ msgid "Not changing %#q"
 msgstr ""
 
 #: ../siteconf/script/siteconf:1169
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:734
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:746
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:763
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:743
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:755
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:772
 msgid "cannot remove %q: %m"
 msgstr ""
 
 #: ../siteconf/script/siteconf:1182
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:363
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:367
 msgid "cannot create file %q: %m"
 msgstr ""
 
 #: ../siteconf/script/siteconf:1185
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:379
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:381
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:383
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:385
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:387
 msgid "cannot write file %q: %m"
 msgstr ""
 
 #: ../siteconf/script/siteconf:1188
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:376
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:380
 msgid "cannot chmod file %q: %m"
 msgstr ""
 
@@ -544,7 +544,7 @@ msgstr ""
 
 #. HEY!  %s is the system error message.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1276
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:758
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:767
 msgid "cannot create directory %q: %s"
 msgstr ""
 
@@ -1196,104 +1196,112 @@ msgstr ""
 msgid "base_url lacks a trailing slash"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:142
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:146
 msgid "%#q line %d: missing `='"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:147
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:151
 msgid "%#q line %d: bad name: %q"
 msgstr ""
 
 #. HEY!  The name is bad because it has a character
 #. other than a letter, a digit, `_', or `/' between
 #. parts, or an empty part.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:172
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:190
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:241
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:489
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:576
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:712
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:176
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:194
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:245
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:497
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:585
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:721
 msgid "bad name: %q"
 msgstr ""
 
 #. HEY!  The first %q is a name that has a value,
 #. and the second a name under it, as in
 #. `www' and `www/title'.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:212
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:216
 msgid "%q should not have a value, because %q is under it"
 msgstr ""
 
 #. HEY!  %s is the name of an argument: tree.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:227
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:231
 #, perl-format
 msgid "%s should be a hash reference"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:248
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:252
 msgid "%q should be a string, undef, or a hash reference"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:322
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:326
 msgid "unterminated string: %q"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:395
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:399
 msgid "cannot rename %q to %q: %m"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:423
-msgid "missing variable %q"
+#. HEY!  This is a value from MY/option.mk and MY/opt/*.
+#. It is the %s of "missing %s %q" and "undefined %s %q".
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:432
+msgid "option"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:427
-msgid "undefined variable %q"
+#. HEY!  This is a value from MY/config.mk and MY/var/*.
+#. It is the %s of "missing %s %q" and "undefined %s %q".
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:442
+msgid "variable"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:450
-msgid "missing option %q"
+#. HEY!  %s is "variable" or "option", and %q
+#. is its name.
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:455
+msgid "missing %s %q"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:454
-msgid "undefined option %q"
+#. HEY!  %s is "variable" or "option", and %q
+#. is its name.
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:461
+msgid "undefined %s %q"
 msgstr ""
 
 #. HEY!  Keep a winky face in the translation ;)
 #. This message is likely to get seen by newbies,
 #. so we want to keep it fun.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:471
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:479
 msgid ""
 "You have not configured! (no %q)\n"
 "You should ./configure first. ;)"
 msgstr ""
 
 #. HEY!  %s is the name of an option of the function: pick.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:485
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:493
 #, perl-format
 msgid "%s should be an array reference"
 msgstr ""
 
 #. HEY!  %s is the name of an option of the function:
 #. optional or nullable.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:508
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:516
 #, perl-format
 msgid "%s should be a boolean or an array reference"
 msgstr ""
 
 #. HEY!  %s is optional or nullable, and %q a name
 #. that it lists.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:514
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:522
 msgid "%s: %q should be one of the picked names"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:603
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:612
 msgid "%q conflicts with defined name %q"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:608
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:617
 msgid "%q conflicts with reserved name %q"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:613
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:622
 msgid "illegal name: %q"
 msgstr ""
 

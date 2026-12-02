@@ -20,7 +20,7 @@ WwW::GenGenLib - general-purpose generation utilities
     use RdKw::WwW::GenGenLib qw(
         read_make write_make fancify_vars dullify_vars load_vars load_opts
         escape_vars escape_var unescape_vars unescape_var scan_string
-        write_file split_opts parse_opts write_mdir
+        write_file split_opts parse_opts load_mdir save_mdir
 
         read_deps norm_deps norm_dep subs_deps subs_dep
         escape_deps escape_dep split_dep walk_deps follow_ok
@@ -55,8 +55,8 @@ C<< RdKw::I18N::CodeSets->locale >>; for example:
 my %FROM = (
 	Core => [ qw(
 		read_make write_make fancify_vars dullify_vars
-		write_file load_vars load_opts
-		split_opts parse_opts write_mdir
+		write_file load_vars load_opts load_mdir
+		split_opts parse_opts save_mdir
 		escape_vars escape_var
 		unescape_vars unescape_var
 		scan_string ) ],
@@ -110,7 +110,7 @@ has its parts joined by C</> instead, as in C<www/title>, which is how
 the other functions here name it.  A name never begins with a dot, so
 names such as C<.UNDEF> stay ours.  The name C<.ROOT> is the empty
 name, which is the root of all names to L</parse_opts> and
-L</write_mdir>.
+L</save_mdir>.
 
 Errors are prefixed with B<prog>, else C<'read_make'>.
 The B<prog> option and escaped values were added in 0.0100.
@@ -248,14 +248,26 @@ B<load_opts> the options of F<${B}/MY/option.mk>, as a list of names
 and values (see L</read_make>).  I<B> defaults to C<.>.  If the file is
 not there, they die kindly: you have not configured.
 
-With B<pick>, a reference to a list of names, they return those names
-alone.  B<load_vars> reads each name first from its own file under
-F<${B}/MY/var>, and B<load_opts> from its own file under F<${B}/MY/opt>,
-as L</write_mdir> writes them.  The name C<www/title> is the file
-F<www/title> there.  The file holds the value in the environment
-encoding, and a line feed at the end, which is not part of the value.
-An empty file is undef.  A name without such a regular file is read from
-the make file, and the make file is read only if a name needs it.  A
+With B<pick>, they return what L</load_mdir> returns for that make file
+and the directory F<${B}/MY/var> or F<${B}/MY/opt>, which L</save_mdir>
+writes.  B<pick>, B<optional>, and B<nullable> are as for L</load_mdir>,
+and B<optional> and B<nullable> have no effect without B<pick>.
+B<load_opts> passes B<thing> => C<__("option")>.
+
+Errors are prefixed with B<prog>, else C<'load_vars'> or C<'load_opts'>.
+
+Added in 0.0100.
+
+=item B<load_mdir> I<md>, I<mf>, B<pick> => [...][, B<prog> => 'load_mdir', B<thing> => __("variable"), B<optional> => 0, B<nullable> => 0 ]
+
+The picked names, as a list of names and values.  B<pick> is a
+reference to a list of names, and it is required.  Each name is read
+first from its own file under I<md>, as L</save_mdir> writes it.  The
+name C<www/title> is the file F<www/title> there.  The file holds the
+value in the environment encoding, and a line feed at the end, which is
+not part of the value.  An empty file is undef.  A name without such a
+regular file is read from the make file I<mf>, and the make file is read
+only if a name needs it.  If I<mf> is undef, such a name is missing.  A
 name is a leaf: there are no wildcards, and a name of a directory is
 read from the make file.  A name is letters, digits, and C<_>, in parts
 joined by C</>.
@@ -280,10 +292,13 @@ The rule is relaxed for the names in the list.  Each must be picked.
 =back
 
 A name that is missing and optional is left out of the result, so that
-C<exists> tells it from a name whose value is undef.  B<optional> and
-B<nullable> have no effect without B<pick>.
+C<exists> tells it from a name whose value is undef.
 
-Errors are prefixed with B<prog>, else C<'load_vars'> or C<'load_opts'>.
+B<thing> is the translated word for a value in the errors
+C<missing %s %q> and C<undefined %s %q>.  It defaults to the
+translation of C<variable>.
+
+Errors are prefixed with B<prog>, else C<'load_mdir'>.
 
 Added in 0.0100.
 
@@ -318,7 +333,7 @@ B<spec> is an optional hash reference to store
 the canonical command-line specifications, for
 display purposes.
 
-=item B<write_mdir> I<md>, I<mf>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'write_mdir', B<report> => \&report ]
+=item B<save_mdir> I<md>, I<mf>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'save_mdir', B<report> => \&report ]
 
 Materialize defined options selected by the sidecar policy.  Overrides
 in I<Ok> take precedence over defaults in I<OK>, including inherited

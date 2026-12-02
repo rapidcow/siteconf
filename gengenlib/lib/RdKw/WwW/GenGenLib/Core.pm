@@ -66,6 +66,10 @@ See L<RdKw::WwW::GenGenLib/load_vars>.
 
 See L<RdKw::WwW::GenGenLib/load_opts>.
 
+=item B<load_mdir>
+
+See L<RdKw::WwW::GenGenLib/load_mdir>.
+
 =item B<split_opts>
 
 See L<RdKw::WwW::GenGenLib/split_opts>.
@@ -74,9 +78,9 @@ See L<RdKw::WwW::GenGenLib/split_opts>.
 
 See L<RdKw::WwW::GenGenLib/parse_opts>.
 
-=item B<write_mdir>
+=item B<save_mdir>
 
-See L<RdKw::WwW::GenGenLib/write_mdir>.
+See L<RdKw::WwW::GenGenLib/save_mdir>.
 
 =back
 
@@ -410,24 +414,8 @@ sub load_vars
 	$Bdir = '.' unless defined $Bdir and length $Bdir;
 	my $file = _load_make($Bdir, 'config.mk', $prog);
 	return read_make($file, prog => $prog) unless defined $opt{pick};
-
-	# Check the arguments, then read, then apply the policies.
-	my $pick = _load_pick($opt{pick}, $prog);
-	my $optional = _load_policy('optional', $opt{optional}, $pick, $prog);
-	my $nullable = _load_policy('nullable', $opt{nullable}, $pick, $prog);
-	my %vars = _load_leaves($Bdir, 'var', $file, $pick, $prog);
-	foreach my $key (@$pick) {
-		if (!exists $vars{$key}) {
-			$optional->{$key}
-				or die _status 0, tagmsg($prog => diag(__(
-					"missing variable %q"), $key));
-		} elsif (!defined $vars{$key}) {
-			$nullable->{$key}
-				or die _status 0, tagmsg($prog => diag(__(
-					"undefined variable %q"), $key));
-		}
-	}
-	%vars;
+	load_mdir(File::Spec->catdir($Bdir, 'MY', 'var'), $file,
+		%opt, prog => $prog);
 }
 
 sub load_opts
@@ -437,25 +425,45 @@ sub load_opts
 	$Bdir = '.' unless defined $Bdir and length $Bdir;
 	my $file = _load_make($Bdir, 'option.mk', $prog);
 	return read_make($file, prog => $prog) unless defined $opt{pick};
+	load_mdir(File::Spec->catdir($Bdir, 'MY', 'opt'), $file,
+		%opt, prog => $prog, thing => __(
+			# HEY!  This is a value from MY/option.mk and MY/opt/*.
+			# It is the %s of "missing %s %q" and "undefined %s %q".
+			"option"));
+}
+
+sub load_mdir
+{
+	my ($md, $mf, %opt) = @_;
+	my $prog = _getprog(\%opt, 'load_mdir');
+	my $thing = defined $opt{thing} ? $opt{thing} : __(
+		# HEY!  This is a value from MY/config.mk and MY/var/*.
+		# It is the %s of "missing %s %q" and "undefined %s %q".
+		"variable");
 
 	# Check the arguments, then read, then apply the policies.
 	my $pick = _load_pick($opt{pick}, $prog);
 	my $optional = _load_policy('optional', $opt{optional}, $pick, $prog);
 	my $nullable = _load_policy('nullable', $opt{nullable}, $pick, $prog);
-	my %opts = _load_leaves($Bdir, 'opt', $file, $pick, $prog);
+	my %vars = _load_leaves($md, $mf, $pick, $prog);
 	foreach my $key (@$pick) {
-		if (!exists $opts{$key}) {
+		if (!exists $vars{$key}) {
 			$optional->{$key}
 				or die _status 0, tagmsg($prog => diag(__(
-					"missing option %q"), $key));
-		} elsif (!defined $opts{$key}) {
+					# HEY!  %s is "variable" or "option", and %q
+					# is its name.
+					"missing %s %q"), $thing, $key));
+		} elsif (!defined $vars{$key}) {
 			$nullable->{$key}
 				or die _status 0, tagmsg($prog => diag(__(
-					"undefined option %q"), $key));
+					# HEY!  %s is "variable" or "option", and %q
+					# is its name.
+					"undefined %s %q"), $thing, $key));
 		}
 	}
-	%opts;
+	%vars;
 }
+
 
 # The make file `name' that configure writes in ${B}/MY.  Die kindly
 # if it is not there.
@@ -474,7 +482,7 @@ sub _load_make
 	$file;
 }
 
-# The names of the pick option.  Each must be a name that write_mdir
+# The names of the pick option.  Each must be a name that save_mdir
 # can write, because it may be read from a file of its own.
 sub _load_pick
 {
@@ -518,27 +526,28 @@ sub _load_policy
 }
 
 # The values of the picked names.  A name is read from its own file
-# in ${B}/MY/`dir' if there is one, as write_mdir writes it, and
-# otherwise from the make file `file'.  A name in neither is left out.
+# in `md' if there is one, as save_mdir writes it, and otherwise from
+# the make file `mf' if it is defined.  A name in neither is left out.
 sub _load_leaves
 {
-	my ($Bdir, $dir, $file, $pick, $prog) = @_;
+	my ($md, $mf, $pick, $prog) = @_;
 	my (%vars, $make);
 	foreach my $key (@$pick) {
-		my $leaf = File::Spec->catfile($Bdir, 'MY', $dir, split(/\//, $key));
+		my $leaf = File::Spec->catfile($md, split(/\//, $key));
 		my ($found, $value) = _load_leaf($leaf, $prog);
 		if ($found) {
 			$vars{$key} = $value;
 			next;
 		}
 		# The make file is read once, and only if a name needs it.
-		$make ||= { read_make($file, prog => $prog) };
+		defined $mf or next;
+		$make ||= { read_make($mf, prog => $prog) };
 		$vars{$key} = $make->{$key} if exists $make->{$key};
 	}
 	%vars;
 }
 
-# Read the file `leaf' that write_mdir wrote.  Return nothing if there
+# Read the file `leaf' that save_mdir wrote.  Return nothing if there
 # is no such regular file.  Otherwise, return 1 and the value: undef
 # for an empty file, and else the bytes, decoded with the environment
 # encoding, without the line feed at the end.
@@ -693,10 +702,10 @@ sub _o_keep
 	0;
 }
 
-sub write_mdir
+sub save_mdir
 {
 	my ($md, $mf, $O, $oO, $Ok, $OK, %opt) = @_;
-	my $prog = _getprog(\%opt, 'write_mdir');
+	my $prog = _getprog(\%opt, 'save_mdir');
 	my $kwds = { prog => $prog };
 
 	my $journal = "$md.old";

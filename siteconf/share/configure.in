@@ -51,7 +51,7 @@ BEGIN {
 
 use RdKw::I18N::CodeSets ();
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
-use RdKw::WwW::GenGenLib 0.01_00 qw( parse_opts read_make write_make write_mdir );
+use RdKw::WwW::GenGenLib 0.01_00 qw( parse_opts read_make write_make save_mdir );
 
 my ($cs, $me, $offset);
 
@@ -125,7 +125,7 @@ sub shell_quote
 #   %D  definitions, mostly of filesystem routing
 #   %O  options, which alter the state of the build
 # and their sidecars, which select the names written to a file of
-# their own in ${B}/MY/var and ${B}/MY/opt (see write_mdir).
+# their own in ${B}/MY/var and ${B}/MY/opt (see save_mdir).
 our %Dd = (@DDEF@);
 our %Od = (@ODEF@);
 our %DK = (@DKAR@);
@@ -350,7 +350,7 @@ foreach (
 	my ($name, $dir, $H, $oH, $Hk, $HK) = @$_;
 	my $mf = "MY/$name.mk";
 	my $what = !-f $mf ? 2 : same_map($oH, $H) ? 0 : 1;
-	write_mdir("MY/$dir", $mf, $H, $oH, $Hk, $HK,
+	save_mdir("MY/$dir", $mf, $H, $oH, $Hk, $HK,
 		prog => $prog,
 		report => sub {
 			my ($key, $res) = @_;

@@ -8,6 +8,9 @@ Revision history of WwW-GenGenLib
     *** The version pragmatic module is required.
     *** update_file is renamed to write_file.
     *** load_state is split into load_vars and load_opts.
+    + load_mdir(MD, MF, pick => [...]): the picked names, each from its
+      own file under MD, as save_mdir writes it, or else from the make
+      file MF.  load_vars and load_opts call it for pick.
     + Errors use translations from the siteconf text domain, shared
       with siteconf, when WwW-SiteConf-L10N provides the catalog
       location and Locale::Messages can read a matching translation.
@@ -60,7 +63,7 @@ Revision history of WwW-GenGenLib
     + read_deps: GIVE (a file name) and PAVE (a URI path) are
       fields, each with one name, at most once in a header.
     + read_make, write_make: the name . is the empty name, which
-      parse_opts and write_mdir use as the root of all names.
+      parse_opts and save_mdir use as the root of all names.
       (Think about the root servers of the domain name system (DNS).)
     + check_have(\%D, APATH, HAVE): HAVE, expanded with \%D and
       ${A} as `.', must name APATH (after canonpath).  Dies if

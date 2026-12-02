@@ -295,12 +295,22 @@ foreach (@defs) {
 	}
 }
 my (%oD, %oO, %D, %O, %Dk, %Ok);
-%oD = read_make("MY/config.mk", prog => $prog) unless !-f "MY/config.mk" || $D_reset;
-%oO = read_make("MY/option.mk", prog => $prog) unless !-f "MY/option.mk" || $O_reset;
-%D = !-f "MY/config.mk" || $D_reset ? %Dd : %oD;
-%O = !-f "MY/option.mk" || $O_reset ? %Od : %oO;
-%Dk = !-f "MY/config.km" || $Dk_reset ? %DK : read_make("MY/config.km", prog => $prog);
-%Ok = !-f "MY/option.km" || $Ok_reset ? %OK : read_make("MY/option.km", prog => $prog);
+unless (!-f "MY/config.mk" || $D_reset) {
+	%D = %oD = read_make("MY/config.mk", prog => $prog);
+} else {
+	%D = %Dd;
+}
+unless (!-f "MY/option.mk" || $O_reset) {
+	%O = %oO = read_make("MY/option.mk", prog => $prog);
+} else {
+	%O = %Od;
+}
+
+%Dk = !-f "MY/config.km" || $Dk_reset ? %DK
+	: read_make("MY/config.km", prog => $prog);
+%Ok = !-f "MY/option.km" || $Ok_reset ? %OK
+	: read_make("MY/option.km", prog => $prog);
+
 # Absent keys in %D and %O inherit from our defaults.
 foreach ([ \%D, \%Dd ], [ \%O, \%Od ]) {
 	my ($H, $Hd) = @$_;

@@ -237,11 +237,11 @@ sub replay
 		# The empty name is the root of all names:
 		# it may be reset, but must not have a value.
 		if ($key eq '') {
-			$mod eq '' and die status 0,
+			my $nocar = ($mod eq '') ? 1 : 0;
+			$nocar and defined($val) and die status 0,
 				$cs->tagmsg(E => $cs->diag(__(
 				"%s: empty name."), "-$class"));
-			$reset[0] = 1 if $mod;
-			$reset[1] = 1 unless defined($val);
+			$reset[$nocar] = 1;
 		}
 	}
 	@reset;

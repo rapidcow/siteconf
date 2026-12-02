@@ -1,6 +1,7 @@
 #!/usr/bin/env perl
+#
 # HAVE: @PATH@
-# NEED: ${B}/MY/option.mk
+# JUST-NEED: ${B}/MY/option.mk
 #
 # (Note that we do not ``NEED'' MY/config.mk; doing so
 # would declare an undesirable dependency edge that

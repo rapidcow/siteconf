@@ -38,20 +38,16 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 sub _status { $! = 0; $? = shift; @_; }
 
+sub _getkwds
 {
-	my $nil = {};
+	my ($args) = @_;
+	@$args && ref($args->[-1]) eq 'HASH' ? pop @$args : {};
+}
 
-	sub _getkwds
-	{
-		my ($args) = @_;
-		@$args && ref($args->[-1]) eq 'HASH' ? pop @$args : $nil;
-	}
-
-	sub _getprog
-	{
-		my ($kwds, $default) = @_;
-		exists $kwds->{prog} ? $kwds->{prog} : $default;
-	}
+sub _getprog
+{
+	my ($kwds, $default) = @_;
+	exists $kwds->{prog} ? $kwds->{prog} : $default;
 }
 
 my %ESCAPE = (

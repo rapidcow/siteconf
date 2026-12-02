@@ -238,7 +238,7 @@ sub replay
 		# it may be reset, but must not have a value.
 		if ($key eq '') {
 			my $nocar = ($mod eq '') ? 1 : 0;
-			$nocar and defined($val) and die status 0,
+			defined($val) and die status 0,
 				$cs->tagmsg(E => $cs->diag(__(
 				"%s: empty name."), "-$class"));
 			$reset[$nocar] = 1;

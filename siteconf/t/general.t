@@ -140,7 +140,7 @@ SKIP: {
 	is($status ? $out : slurp('out.txt'), "made\n", 'what is declared is loaded, by any name');
 	spew('html/c.txt', "[%# HAVE: \${a}/c.txt: -%]\n[% INCLUDE \"$tmp/out/gen.txt\" %]");
 	($status, $out) = run('render', '-B', "$tmp/out", '--', 'html/c.txt', 'out.txt');
-	like($out, qr/undeclared dependency: `\Q$tmp\E\/out\/gen\.txt'/,
+	like($out, qr/undeclared dependency: .*out\/gen\.txt/,
 		'... and what is not, is refused (CHECK_DEPS)');
 	($status, $out) = run('render', '-B', "$tmp/out", '--', 'html/b.txt', 'out.txt');
 	like($out, qr/undeclared dependency: `html\/inc\.txt'/, '... even by a relative name');

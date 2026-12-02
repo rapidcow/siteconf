@@ -5,13 +5,15 @@ Revision history of WwW-SiteConf-Doit
     (AI-generated.)
 
     First release.
-    + siteconf -g -G doit writes dodo.py for Python 3 doit.
-      -Smode=shell uses shell quoting by default; -Smode=cmdline
-      passes :Q expansions as shell arguments; -Smode=exec runs
-      simple external commands directly, with a shell fallback.
-      -Sarg_prefix changes the arg1, arg2, etc., variable prefix in
-      cmdline mode.  -Sno_chdir keeps leading cd commands in the shell
+
+    + -Smode=shell uses shell quoting by default;
+      -Smode=cmdline passes :Q expansions as shell arguments;
+      -Smode=exec runs simple external commands directly,
+      with a shell fallback.
+    + -Sarg_prefix changes the arg1, arg2, etc., variable
+      prefix in cmdline mode.
+    + -Sno_chdir keeps leading cd commands in the shell
       instead of setting the action's working directory.
-      -Sclean and -Spurge add cleanup tasks; purge also removes
+    + -Sclean and -Spurge add cleanup tasks; purge also removes
       intermediate products.  Their values set the task names,
       with & replaced by each selected goal's name.

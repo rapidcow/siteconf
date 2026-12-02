@@ -1,8 +1,9 @@
 package Tools;
 #
 # t/lib/Tools.pm - locate the build tools used by tests.
-# $MAKE, $BMAKE, and $GMAKE can override the executable paths.
-# t/00-load.t reports the selected tools.
+# $MAKE, $BSD_MAKE, and $GNU_MAKE can override the
+# executable paths.  t/00-load.t reports the selected
+# tools.
 #
 use strict;
 use warnings;
@@ -50,18 +51,19 @@ sub describe
 # `make', or the value of $MAKE
 sub make_cmd { $ENV{MAKE} || 'make'; }
 
-# `bmake', or the value of $BMAKE
-sub bmake_cmd { $ENV{BMAKE} || 'bmake'; }
+# `bmake', or the value of $BSD_MAKE
+sub bmake_cmd { $ENV{BSD_MAKE} || 'bmake'; }
 
-# The first GNU make at least as new as major.minor: the value of $GMAKE,
-# `gmake', or `make'.  undef if none is.
+# The first GNU make at least as new as major.minor:
+# the value of $GNU_MAKE, `gmake', or `make'.  undef
+# if GNU make cannot be located.
 sub gmake_since
 {
 	my ($major, $minor) = @_;
 	(grep {
 		my $v = `$_ --version 2>/dev/null`;
 		$v =~ /\AGNU Make (\d+)\.(\d+)/ && ($1 > $major || $1 == $major && $2 >= $minor);
-	} grep { defined } $ENV{GMAKE}, 'gmake', 'make')[0];
+	} grep { defined } $ENV{GNU_MAKE}, 'gmake', 'make')[0];
 }
 
 1;

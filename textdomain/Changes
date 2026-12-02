@@ -4,12 +4,11 @@ Revision history of L10N-TextDomain
 0.00_00  2026-11-13  RC
     (This version is entirely LLM generated.)
 
-    + RdKw::L10N::TextDomain: __, __n and N__ of a text domain,
-      put in the package that uses it: the domain and its
-      LOCALEDIR given (use ... DOMAIN[, LOCALEDIR]), or from a module
-      defining them ($DOMAIN and $LOCALEDIR of use ... ':module' => MODULE;
-      none, if it cannot be loaded).  As RdKw::WwW::GenGenLib 0.01_00
-      had them: messages are characters, the domain is bound to
-      UTF-8, and both ways are strict; as they are written, without
-      Locale::Messages (libintl-perl); and $! (and $^E) as they were
-      after them, for a %m.  Nothing but what comes with Perl.
+    + L10N::TextDomain: __, __n, __p, __np, N__; import() accepts
+      the domain and its LOCALEDIR (use ... DOMAIN[, LOCALEDIR]),
+      or from a configuration provider module that defines $DOMAIN
+      and $LOCALEDIR (use ... ':module' => MODULE;).  As used by
+      siteconf 0.03_00 and GenGenLib 0.01_00 and friends, messages
+      are characters, and msgid/msgstr are UTF-8 encoded strings.
+      Global states (such as $!, $^E, and $.) are preserved.
+      Should install without CPAN dependencies.

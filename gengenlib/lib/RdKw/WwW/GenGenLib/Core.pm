@@ -412,7 +412,7 @@ sub load_vars
 	my ($Bdir, %opt) = @_;
 	my $prog = _getprog(\%opt, 'load_vars');
 	$Bdir = '.' unless defined $Bdir and length $Bdir;
-	my $file = _load_make($Bdir, 'config.mk', $prog);
+	my $file = _check_make($Bdir, 'config.mk', $prog);
 	return read_make($file, prog => $prog) unless defined $opt{pick};
 	load_mdir(File::Spec->catdir($Bdir, 'MY', 'var'), $file,
 		%opt, prog => $prog);
@@ -423,7 +423,7 @@ sub load_opts
 	my ($Bdir, %opt) = @_;
 	my $prog = _getprog(\%opt, 'load_opts');
 	$Bdir = '.' unless defined $Bdir and length $Bdir;
-	my $file = _load_make($Bdir, 'option.mk', $prog);
+	my $file = _check_make($Bdir, 'option.mk', $prog);
 	return read_make($file, prog => $prog) unless defined $opt{pick};
 	load_mdir(File::Spec->catdir($Bdir, 'MY', 'opt'), $file,
 		%opt, prog => $prog, thing => __(
@@ -467,7 +467,7 @@ sub load_mdir
 
 # The make file `name' that configure writes in ${B}/MY.  Die kindly
 # if it is not there.
-sub _load_make
+sub _check_make
 {
 	my ($Bdir, $name, $prog) = @_;
 	my $file = File::Spec->canonpath(File::Spec->catfile($Bdir, 'MY', $name));
@@ -550,7 +550,7 @@ sub _load_leaves
 # Read the file `leaf' that save_mdir wrote.  Return nothing if there
 # is no such regular file.  Otherwise, return 1 and the value: undef
 # for an empty file, and else the bytes, decoded with the environment
-# encoding, without the line feed at the end.
+# encoding, and then without the line feed at the end.
 sub _load_leaf
 {
 	my ($leaf, $prog) = @_;
@@ -564,8 +564,11 @@ sub _load_leaf
 		or die tagmsg($prog => diag(__(
 			"cannot read file %q: %m"), $leaf));
 	return (1, undef) unless defined $bytes && length $bytes;
-	$bytes =~ s/\n\z//;
-	(1, un_env($bytes, { prog => $prog }));
+	# save_mdir encodes the value with its line feed, so the line feed
+	# is cut after decoding.
+	my $value = un_env($bytes, { prog => $prog });
+	$value =~ s/\n\z//;
+	(1, $value);
 }
 
 sub split_opts

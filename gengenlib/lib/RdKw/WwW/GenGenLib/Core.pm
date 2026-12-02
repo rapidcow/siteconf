@@ -705,6 +705,9 @@ sub write_mdir
 	my %all = map { $_ => 1 } keys %pending, keys %$O, keys %$oO;
 	my (%paths, %want);
 	foreach my $key (keys %all) {
+		# The empty name would make ${md} itself a leaf.
+		length $key or die tagmsg($prog => diag(__(
+			"%s: empty name."), $md));
 		$key =~ $NAME or die tagmsg($prog => diag(__(
 			"bad name: %q"), $key));
 		$paths{$key} = to_fs(File::Spec->catfile($md, split('/', $key)), $kwds);

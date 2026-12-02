@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 18;
+use Test::More tests => 21;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( read_make write_mdir );
 
@@ -67,3 +67,12 @@ is($pending{first}, 1, 'earlier journal key survives second interruption');
 write_mdir($dir, $mkf, { final => 'done' }, {}, { '' => 1 }, {});
 is(-e "$dir/second" ? 1 : 0, 0, 'orphan removed without old map');
 is(-e $journal ? 1 : 0, 0, 'journal removed after recovery');
+
+# The empty name is refused before anything is written.
+my $before = content("$dir/final");
+my $success = eval { write_mdir($dir, $mkf, { '' => 'value' },
+	{ final => 'done' }, { '' => 1 }, {}, prog => 'test'); 1; };
+is($success, undef, 'empty name refused');
+like($@, qr/\Atest: .*: empty name\.\n\z/, '... with the -i message') or diag $@;
+is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
+	'... and nothing is changed');

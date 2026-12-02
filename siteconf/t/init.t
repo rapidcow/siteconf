@@ -20,7 +20,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 211;
+plan tests => 219;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -291,6 +291,17 @@ for my $case (
 		($status, $out) = invoke('init', '-o', "merge-$n-again", @$extra, @$want);
 		is($status, 0, "init @$want") or diag $out;
 		is(slurp("merge-$n-again"), slurp("merge-$n"), '... writes the same configure');
+	}
+}
+# Keys that Perl cannot read bare are quoted in configure.
+{
+	my $n = 0;
+	foreach my $arg (qw( -O@ -O! -O1x=v -O123=v )) {
+		$n++;
+		my ($status, $out) = invoke('init', '-o', "bare-$n", $arg);
+		is($status, 0, "init $arg") or diag $out;
+		my $check = `"$^X" -c bare-$n 2>&1`;
+		is($?, 0, "... configure compiles") or diag $check;
 	}
 }
 chdir $root or die $!;

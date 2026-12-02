@@ -842,8 +842,9 @@ sub share_file
 {
 	my ($file) = @_;
 	my $path = eval { File::ShareDir::dist_file('WwW-SiteConf', $file) };
-	defined $path or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-			"cannot find %q (is WwW-SiteConf installed?)"),
+	defined $path or die _status 0,
+		$cs->tagmsg($prog => $cs->diag(__(
+		"cannot find %q (is WwW-SiteConf installed?)"),
 		"share/$file"));
 	$cs->un_fs($path, { prog => $prog });
 }
@@ -852,9 +853,11 @@ sub slurp
 {
 	my ($file) = @_;
 	open my $fh, '<:encoding(UTF-8)', $cs->to_fs($file, { prog => $prog })
-		or die $cs->tagmsg($prog => $cs->diag(__("cannot open file %q: %m"), $file));
+		or die $cs->tagmsg($prog => $cs->diag(__(
+			"cannot open file %q: %m"), $file));
 	my $text = do { local $/; readline $fh; };
-	close $fh or die $cs->tagmsg($prog => $cs->diag(__("cannot read file %q: %m"), $file));
+	close $fh or die $cs->tagmsg($prog => $cs->diag(__(
+		"cannot read file %q: %m"), $file));
 	$text;
 }
 
@@ -1013,7 +1016,13 @@ sub do_init
 		# provider is true only when -M asks for it: no preset does.
 		$opt->{provider} = $user{$PROVIDER} && exists $mods{$PROVIDER};
 	}
-	my @mod = map { "\t\t[ " . pq($_) . ", " . pq($mods{$_}) . " ]," } sort keys %mods;
+	my $mods = join "", map {
+		"\t\t[ "
+			. pq($_)
+			. ", "
+			. pq($mods{$_})
+		. " ],";
+	} sort keys %mods;
 	exists $opt->{output}{render} && !defined $render
 		and die _status 0, $cs->tagmsg($prog => __(
 			"preset does not supply a render output"));
@@ -1034,9 +1043,7 @@ sub do_init
 	my $help = join '', map {
 		(my $name = $_) =~ tr|/|.|;
 		my $base = substr($name, rindex($name, '.'));
-		my $text = exists $Om{$base}
-			? 'N__(' . pq($Om{$_}) . ')'
-			: qq[""];
+		my $text = exists $Om{$base} ? 'N__(' . pq($Om{$_}) . ')' : qq[""];
 		my $default = '$Od{' . pK($_) . '}';
 		"\t[ "
 			. pq("-O$name")
@@ -1045,7 +1052,7 @@ sub do_init
 		. " ],\n";
 	} sort keys %Ox;
 	my $text = slurp(share_file('configure.in'));
-	my %sub = (
+	my %subs = (
 		PROG => $prog,
 		VERSION => $RdKw::WwW::SiteConf::VERSION,
 		ARGS => args_comment($opt->{written}),
@@ -1053,20 +1060,26 @@ sub do_init
 		ODEF => hash_lines(\%Ox),
 		DKDEF => hash_lines(\%DK),
 		OKDEF => hash_lines(\%OK),
-		MODULES => join("\n", @mod),
+		MODS => length($mods) ? "\n$mods\n" : "",
 		PRESET => $preset,
 		DEFHELP => $dhelp,
 		OPTHELP => $help,
 	);
-	$text =~ s/@(\w+)@/exists $sub{$1} ? $sub{$1} :
-		die _status 0, $cs->tagmsg($prog => $cs->diag(__("%s template: unknown placeholder %q"),
-			'configure', "\@$1\@"))/ge;
+	$text =~ s/@(\w+)@/
+		exists $subs{$1} ? $subs{$1} : die _status 0,
+			$cs->tagmsg($prog => $cs->diag(__(
+			"%s template: unknown placeholder %q"),
+			'configure', "\@$1\@"));
+		/ge;
 
-	my $out = exists $opt->{output}{configure} ? $opt->{output}{configure} : 'configure';
+	my $out = exists $opt->{output}{configure}
+		? $opt->{output}{configure} : 'configure';
 	my %out = ( configure => $out );
 	if (defined $render) {
-		my $name = defined $opt->{output}{render} ? $opt->{output}{render} : 'render';
-		my $dest = $name eq '/dev/null' ? $name : File::Spec->catfile($A, $name);
+		my $name = defined $opt->{output}{render}
+			? $opt->{output}{render} : 'render';
+		my $dest = $name eq '/dev/null'
+			? $name : File::Spec->catfile($A, $name);
 		$out{render} = $dest;
 	}
 

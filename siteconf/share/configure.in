@@ -72,9 +72,7 @@ my $estat = 0;
 # Module requirements: [ module, minimum version ]
 our @NEED;
 BEGIN {
-	@NEED = (
-@MODULES@
-	);
+	@NEED = (@MODS@);
 }
 @PRESET@
 BEGIN {
@@ -92,7 +90,8 @@ BEGIN {
 			next;
 		}
 		unless (!$min || eval { $module->VERSION($min); 1; }) {
-			push @bad, $cs->diag(__("%s: version %s required (this is %s)"),
+			push @bad, $cs->diag(
+				__("%s: version %s required (this is %s)"),
 				$module, $min,
 				defined $module->VERSION ? $module->VERSION : '?');
 		}
@@ -359,7 +358,8 @@ foreach (
 	my ($name, $dir, $H, $oH, $Hk, $HK) = @$_;
 	my $mf = "MY/$name.mk";
 	my $what = !-f $mf ? 2 : same_map($oH, $H) ? 0 : 1;
-	write_mdir("MY/$dir", $mf, $H, $oH, $Hk, $HK, prog => $prog,
+	write_mdir("MY/$dir", $mf, $H, $oH, $Hk, $HK,
+		prog => $prog,
 		report => sub {
 			my ($key, $res) = @_;
 			$res or return;
@@ -367,7 +367,8 @@ foreach (
 			(my $path = "MY/$dir/$key") =~ s!//\z!/!;
 			print STDERR $cs->diag(
 				$res < 0 ? __("Removing %#q")
-				: $res > 1 ? __("Writing %#q") : __("Updating %#q"),
+				: $res > 1 ? __("Writing %#q")
+				: __("Updating %#q"),
 				$path), "\n" unless $shutup;
 		});
 	$what and print STDERR $cs->diag(

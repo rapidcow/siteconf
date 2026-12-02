@@ -86,6 +86,7 @@ See L<RdKw::WwW::GenGenLib/save_mdir>.
 
 =cut
 
+use IO::Handle ();
 use File::Basename qw( basename dirname );
 use File::Compare ();
 use File::Path ();
@@ -149,7 +150,8 @@ sub read_make
 		$k =~ s/^[$SP]+|[$SP]+$//g;
 		$v =~ s/^[$SP]+|[$SP]+$//g;
 		$k = '' if $k eq '.';
-		$k eq '' or $k =~ $MAKE_NAME or die _status 0, tagmsg($prog => diag(__(
+		$k eq '' or $k =~ $MAKE_NAME or die _status 0,
+			tagmsg($prog => diag(__(
 			"%#q line %d: bad name: %q"), $file, $., $k));
 		$k =~ tr|.|/|;
 		if ($v eq '${.UNDEF}') {
@@ -157,6 +159,10 @@ sub read_make
 			next;
 		}
 		$O{$k} = unescape_vars($v, $kwds);
+	}
+
+	if ($fh->error()) {
+		die tagmsg($prog => diag(__("cannot read file %q: %m"), $file));
 	}
 
 	close $fh;
@@ -350,6 +356,7 @@ sub write_file
 	my $dir = dirname($file);
 	my $file_fs = to_fs($file, { prog => $prog });
 	my $dir_fs = to_fs($dir, { prog => $prog });
+
 	# The template is ASCII, so the name is the same in bytes; but it
 	# must be bytes, or perl would upgrade $dir_fs when it joins them.
 	(my $template = '.' . basename($file)) =~ tr/A-Za-z0-9._-/_/c;
@@ -369,6 +376,7 @@ sub write_file
 			"cannot create file %q: %m"),
 			File::Spec->catfile($dir, "$template.XXXXXXXX")));
 	my $tmp = File::Spec->catfile($dir, basename($tmp_fs));
+
 	my $fail = sub {
 		my $msg = diag(@_);
 		{
@@ -560,11 +568,10 @@ sub _load_leaf
 	-f $fs or return;
 	open my $fh, '<:raw', $fs
 		or die tagmsg($prog => diag(__(
-			"cannot open file %q: %m"), $leaf));
+		"cannot open file %q: %m"), $leaf));
 	my $bytes = do { local $/; <$fh>; };
-	close $fh
-		or die tagmsg($prog => diag(__(
-			"cannot read file %q: %m"), $leaf));
+	close $fh or die tagmsg($prog => diag(__(
+		"cannot read file %q: %m"), $leaf));
 	return (1, undef) unless defined $bytes && length $bytes;
 	# save_mdir encodes the value with its line feed, so the line feed
 	# is cut after decoding.
@@ -586,7 +593,8 @@ sub _split_opts
 	my ($arg, $prog, $me) = @_;
 	my ($name, @val) = length $arg ? split(/=/, $arg, 2) : ('');
 	my ($key, $mod) = ($name =~ /\A(\w+(?:[.\/]\w+)*|)([@!~]?)\z/)
-		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
+		or die _status 0, tagmsg($prog =>
+			tagmsg($me => diag(__(
 			"bad name: %q"), $name)));
 	# Canonical hash map key delimiter is `/'
 	$key =~ tr|.|/|;

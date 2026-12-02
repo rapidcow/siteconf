@@ -231,17 +231,16 @@ sub replay
 	foreach (@defs) {
 		my ($k, $arg) = @$_;
 		$k eq $class or next;
-		my ($key, $mod, $val) = parse_opts($H, $Hk, $arg,
+		my ($key, $car, $val) = parse_opts($H, $Hk, $arg,
 			$class, $Hd, $spec ? (spec => $spec) : (),
 			prog => 'E');
 		# The empty name is the root of all names:
 		# it may be reset, but must not have a value.
 		if ($key eq '') {
-			my $nocar = ($mod eq '') ? 1 : 0;
 			defined($val) and die status 0,
 				$cs->tagmsg(E => $cs->diag(__(
 				"%s: empty name."), "-$class"));
-			$reset[$nocar] = 1;
+			$reset[0 + defined($car)] = 1;
 		}
 	}
 	@reset;
@@ -264,13 +263,13 @@ my $start = un_fs(getcwd());
 # The first pass: ${A} and ${B} come from the command line and the
 # defaults alone.  What MY/config.mk saves for them is never read.
 my ($A, $B);
-my ($Dk_reset, $D_reset, $Ok_reset, $O_reset);
+my ($D_reset, $Dk_reset, $O_reset, $Ok_reset);
 {
 	my (%D, %Dk, %O, %Ok);
 	%D = %Dd;
 	%O = %Od;
-	($Dk_reset, $D_reset) = replay(D => \%D, \%Dk, \%Dd);
-	($Ok_reset, $O_reset) = replay(O => \%O, \%Ok, \%Od);
+	($D_reset, $Dk_reset) = replay(D => \%D, \%Dk, \%Dd);
+	($O_reset, $Ok_reset) = replay(O => \%O, \%Ok, \%Od);
 	$A = check_core(\%D, 'A');
 	$B = check_core(\%D, 'B');
 }

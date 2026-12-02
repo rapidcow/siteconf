@@ -610,7 +610,7 @@ sub parse_opts
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
 
 	my ($key, $mod, $val) = _split_opts($arg, $prog, $me);
-
+	my $car;
 	if (!defined $val) {
 		# In the absence of `=', exactly one of
 		# $O and $Ok is mutated depending on the
@@ -638,21 +638,22 @@ sub parse_opts
 	$O->{$key} = $val;
 	_o_write($opt{spec}, $key, 1, $val) if $opt{spec};
 	goto SHINE unless $mod;
+
 CHMOD:
 	if ($mod eq '@') {
-		$val = 1;
+		$car = 1;
 		$Ok->{$key} = 1;
 	} elsif ($mod eq '!') {
-		$val = 0;
+		$car = 0;
 		$Ok->{$key} = 0;
 	} else {
-		$val = undef;
+		$car = undef;
 		_o_reset($Ok, {}, $key);
 	}
 	_o_reset($Ok, {}, _o_kids($key, $Ok));
-	_o_write($opt{spec}, $key, 0, $val) if $opt{spec};
+	_o_write($opt{spec}, $key, 0, $car) if $opt{spec};
 SHINE:
-	wantarray ? ($key, $mod, $val) : $key;
+	wantarray ? ($key, $car, $val) : $key;
 }
 
 sub _o_parents

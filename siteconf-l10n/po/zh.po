@@ -339,22 +339,20 @@ msgstr "缺少源文件 %q。"
 #. anyone.  The (aka %q) is the expanded HAVE path.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:433
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:518
-#, fuzzy
 msgid ""
 "You HAVE %q (aka %q),\n"
 "but I got %q?"
 msgstr ""
-"%#q：你 HAVE %q（又名 %q），\n"
+"你 HAVE %q（又名 %q），\n"
 "但我拿到的是 %q？"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:435
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:520
-#, fuzzy
 msgid ""
 "You HAVE %q,\n"
 "but I got %q?"
 msgstr ""
-"%#q：你 HAVE %q，\n"
+"你 HAVE %q，\n"
 "但我拿到的是 %q？"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:445
@@ -1157,9 +1155,9 @@ msgid "${%s} prefix must be a relative path."
 msgstr "${%s} 前缀必须是相对路径。"
 
 #: ../siteconf/share/configure.in:329
-#, fuzzy, perl-format
+#, perl-format
 msgid "${%s} may not contain a directory component."
-msgstr "${%s} 不能含有斜杠。"
+msgstr "${%s} 不能含有目录部分。"
 
 #: ../siteconf/share/configure.in:345
 msgid "cannot mkdir %q: %m"

@@ -577,7 +577,7 @@ sub parse_opts
 		# modifier's presence: branch accordingly.
 		goto CHMOD if $mod;
 		_o_reset($O, $Od, $key, _o_kids($key, $O, $Od));
-		_o_write($opt{spec}, $key, 1) if $opt{spec};
+		return _o_write($opt{spec}, $key, 1) if $opt{spec};
 		return;
 	}
 	foreach (_o_parents($key), _o_kids($key, $O, $Od)) {
@@ -596,8 +596,12 @@ sub parse_opts
 			"illegal name: %q"), $key)));
 	}
 	$O->{$key} = $val;
-	_o_write($opt{spec}, $key, 1, $val) if $opt{spec};
-	return unless $mod;
+	if ($mod) {
+		_o_write($opt{spec}, $key, 1, $val) if $opt{spec};
+	} else {
+		return _o_write($opt{spec}, $key, 1, $val) if $opt{spec};
+		return;
+	}
 CHMOD:
 	if ($mod eq '@') {
 		$val = 1;
@@ -610,7 +614,7 @@ CHMOD:
 		_o_reset($Ok, {}, $key);
 	}
 	_o_reset($Ok, {}, _o_kids($key, $Ok));
-	_o_write($opt{spec}, $key, 0, $val) if $opt{spec};
+	return _o_write($opt{spec}, $key, 0, $val) if $opt{spec};
 	return;
 }
 
@@ -654,9 +658,11 @@ sub _o_write
 	foreach (_o_kids($key, $ocmd)) {
 		if ($ocmd->{$_}) {
 			undef $ocmd->{$_}[$ind];
-			grep { defined } @{$ocmd->{$_}} or delete $ocmd->{$_};
+			grep { defined } @{$ocmd->{$_}}[0..1]
+				or delete $ocmd->{$_};
 		}
 	}
+	$ocmd->{$key}[$ind];
 }
 
 sub _o_keep

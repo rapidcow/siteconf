@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 265;
+use Test::More tests => 260;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
@@ -425,7 +425,7 @@ SKIP:	{
 
 # --- the first prerequisite, if in ${a}, is the source: nothing is implied
 {
-	my @form = ('${A}/${a}/${@:R}', '${a}/${@:R}', '$A/$a/${@:R}', '$a/${@:R}');
+	my @form = ('${a}/${@:R}', '$a/${@:R}');
 	for my $form (@form) {
 		my $dir = project({
 			MANIFEST => "MAKE all\n\tNEED p/x.md.html\n",
@@ -519,7 +519,7 @@ SKIP:	{
 
 # --- ${a} alone as the first prerequisite: no source, nothing implied
 {
-	for my $form ('${a}', '${a}/', '${a}///', '${A}/${a}/', '$a/', '$A/$a') {
+	for my $form ('${a}', '${a}/', '${a}///', '$a/') {
 		my $dir = project({
 			MANIFEST => "MAKE all\n\tNEED stamp\n",
 			'Makefile.in' => "stamp: $form \${A}/x\n\ttouch \${\@}\n",
@@ -540,6 +540,28 @@ SKIP:	{
 	});
 	eval { plan_of($abs); };
 	like($@, qr{NEEDs `/html/q\.html'}, '${A}//${a}/ is not a source');
+
+	# ${A}/ in front: an ordinary prerequisite, and ${a}/${@} is still implied
+	foreach my $form ('${A}/${a}/${@:S/.html$/.md/}', '$A/$a/${@:R}.md') {
+		my $dir = project({
+			MANIFEST => "MAKE all\n\tNEED x.html\n",
+			'Makefile.in' => "x.html: $form\n\ttrue\n",
+			'html/x.html' => '', 'html/x.md' => '',
+		});
+		my $plan = eval { plan_of($dir) } or diag $@;
+		is_deeply($plan && $plan->{node}{'x.html'}{deps}, [qw( html/x.html html/x.md site/.ok )],
+			"$form first is no source: it adds to html/x.html");
+	}
+	{
+		my $dir = project({
+			MANIFEST => "MAKE all\n\tNEED x.html\n",
+			'Makefile.in' => "x.html: JUST:\${A}/\${B}/\${b}/y\n\ttrue\ny: \n\ttrue\n",
+			'html/x.html' => '', 'html/y' => '',
+		});
+		my $rule = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
+		ok(!defined $rule->{'x.html'}{src} && !defined $rule->{'x.html'}{impsrc},
+			'${A}/${B}/${b}/... first is no source either');
+	}
 
 	# not first: the directory, as a prerequisite, like before
 	my $dir = project({

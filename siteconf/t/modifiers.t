@@ -246,7 +246,7 @@ for my $c (
 		open my $fh, '>', "$dir/$f" or die; close $fh;
 	}
 	open my $fh, '>', "$dir/Makefile.in" or die;
-	print $fh "blog/a.md.html \\\n blog/b.md.html: \\\n\t\${A}/\${a}/\${\@:R}\n"
+	print $fh "blog/a.md.html \\\n blog/b.md.html: \\\n\t\${a}/\${\@:R}\n"
 		. "\tconv \${a:Q}/\${\@:R:Q} -o \${B:Q}/\${b:Q}/\${\@:Q}\n";
 	close $fh or die;
 	open $fh, '>', "$dir/MANIFEST" or die;

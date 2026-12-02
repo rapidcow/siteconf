@@ -44,7 +44,7 @@ BEGIN {
 		}
 	}
 	if (@bad) {
-		for (@bad) { s/^/E: /gm; print STDERR "$_\n"; }
+		foreach (@bad) { s/^/E: /gm; print STDERR "$_\n"; }
 		die status 0, "E: Core modules missing; cannot continue.\n";
 	}
 }
@@ -98,7 +98,7 @@ BEGIN {
 		}
 	}
 	if (@bad) {
-		print STDERR $cs->tagmsg(E => $_) for @bad;
+		print STDERR $cs->tagmsg(E => $_) foreach @bad;
 		my $count = @bad;
 		die status 0, $cs->tagmsg(E => $cs->diag(__n(
 			"%d module missing.  Looks like you got some work to do...",

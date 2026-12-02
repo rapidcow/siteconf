@@ -4,12 +4,13 @@ use 5.008;
 use strict;
 use warnings;
 
-use RdKw::WwW::GenGenLib ();
-our $VERSION = $RdKw::WwW::GenGenLib::VERSION;
+use version;
+our $VERSION = '0.01_00';
+$VERSION = version->parse( $VERSION );
 
 =head1 NAME
 
-RdKw::WwW::GenGenLib::Manifest - siteconf manifest parser
+WwW::GenGenLib::Manifest - siteconf manifest parser
 
 =head1 SYNOPSIS
 

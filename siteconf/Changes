@@ -5,38 +5,6 @@ Revision history of WwW-SiteConf
     BIG Unicode (I18N) update!  Due to the sheer size of
     this patch, many items aren't written by me.
 
-    *** configure: --reset is removed.  -Dname and -Oname without
-        `=' reset the name and the names under it, to the default or
-        away; -D '' and -O '' reset everything.  The arguments apply
-        in order, to what ${B}/MY has saved; ${A} and ${B} come from
-        the command line and the defaults alone, in a pass of their
-        own, so -DB may come anywhere.
-    *** configure: the standard definitions (A B a b c R F e) may
-        not be empty, and an empty one is an error; it does not stand
-        for the default.  The same goes for siteconf -i -S.
-    *** ${c} is temp by default, and does not follow ${b}.
-    + configure, siteconf -i: names have parts (www.title), and a
-      modifier after a name (-Owww@, -Odirty!, -Owww~) selects what
-      is written to a file of its own in ${B}/MY/var or ${B}/MY/opt.
-      The choices are saved in MY/config.km and MY/option.km.
-    *** web preset: the options are www.site_url and www.base_url.
-        configure no longer defaults www.base_url to `/'; without
-        it, it is the path of www.site_url (see GenLib parse_base).
-    *** render (web, tem): reads the definitions and options that it
-        lists in @VARS and @OPTS, and checks that HAVE names apath
-        (check_have).  The page's file name is `file', from -v file,
-        GIVE, or apath under ${a}, ${B}/${b} or ${B}/${c}.  The web
-        renderer's page has a URI path, `path', from -v path, -v file,
-        PAVE, GIVE, or apath; without one it stops.  location,
-        target, file2uri and uri2file are replaced by path, file,
-        path(FILE) and file(PATH); setpath, setfile and escape are
-        new.  -v name=value sets a template variable.  bpath is
-        optional; without it, the standard output.  The web renderer
-        requires GenLib 0.03_00.  The tem renderer has no path,
-        setpath or locate, and its file ignores any argument, so it
-        needs no GenLib.
-    *** render with the provider: CHECK_DEPS and CHECK_HAVE are on.
-
     *** The generators are RdKw::WwW::SiteConf::Builder::Name, found
         by name: each part of the name (a-z and 0-9, beginning with
         a letter; parts joined by `-') capitalized, so -G gmake is
@@ -321,6 +289,38 @@ Revision history of WwW-SiteConf
       -Owww.a=1 -Ob=2 -Owww.a@ is written as -Ob=2 -Owww.a@=1.
     * siteconf -i -S takes no modifier and no empty name; use
       -Da@=src, or -Sa=src -Da@.  -Sa with -Da@ is no conflict.
+
+    *** configure: --reset is removed.  -Dname and -Oname without
+        `=' reset the name and the names under it, to the default or
+        away; -D '' and -O '' reset everything.  The arguments apply
+        in order, to what ${B}/MY has saved; ${A} and ${B} come from
+        the command line and the defaults alone, in a pass of their
+        own, so -DB may come anywhere.
+    *** configure: the standard definitions (A B a b c R F e) may
+        not be empty, and an empty one is an error; it does not stand
+        for the default.  The same goes for siteconf -i -S.
+    *** ${c} is temp by default, and does not follow ${b}.
+    + configure, siteconf -i: names have parts (www.title), and a
+      modifier after a name (-Owww@, -Odirty!, -Owww~) selects what
+      is written to a file of its own in ${B}/MY/var or ${B}/MY/opt.
+      The choices are saved in MY/config.km and MY/option.km.
+    *** web preset: the options are www.site_url and www.base_url.
+        configure no longer defaults www.base_url to `/'; without
+        it, it is the path of www.site_url (see GenLib parse_base).
+    *** render (web, tem): reads the definitions and options that it
+        lists in @VARS and @OPTS, and checks that HAVE names apath
+        (check_have).  The page's file name is `file', from -v file,
+        GIVE, or apath under ${a}, ${B}/${b} or ${B}/${c}.  The web
+        renderer's page has a URI path, `path', from -v path, -v file,
+        PAVE, GIVE, or apath; without one it stops.  location,
+        target, file2uri and uri2file are replaced by path, file,
+        path(FILE) and file(PATH); setpath, setfile and escape are
+        new.  -v name=value sets a template variable.  bpath is
+        optional; without it, the standard output.  The web renderer
+        requires GenLib 0.03_00.  The tem renderer has no path,
+        setpath or locate, and its file ignores any argument, so it
+        needs no GenLib.
+    *** render with the provider: CHECK_DEPS and CHECK_HAVE are on.
 
 
 0.02_03  2026-11-09  RC

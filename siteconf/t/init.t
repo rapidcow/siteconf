@@ -16,10 +16,11 @@ use File::Path qw(make_path);
 use File::Temp qw(tempdir);
 use TestPaths qw( script_path perl5lib fs_surprise );
 use RdKw::WwW::GenGenLib qw( read_make read_deps subs_dep );
+use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 139;
+plan tests => 211;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -98,6 +99,14 @@ like(slurp('tools/da'), qr/^\tA => "\/some\/where",$/m, '-DA is baked in');
 ($status, $out) = invoke('init', '-SA=x', '-DA=y', '-o', 'tools/sada');
 isnt($status, 0, '-SA with -DA is rejected');
 like($out, qr/-SA and -DA are the same thing/, '... and reports the error');
+foreach my $arg (qw( -SA@=x -SA! -SA~ )) {
+	($status, $out) = invoke('init', $arg, '-o', 'tools/samod');
+	isnt($status, 0, "$arg is rejected");
+	like($out, qr/\Q$arg\E'?: modifiers don't make sense in -S; apply them to -D\./, '... and points to -D');
+}
+($status, $out) = invoke('init', '-S', '', '-o', 'tools/sempty');
+isnt($status, 0, '-S with the empty name is rejected');
+like($out, qr/-S: empty name/, '... and reports the error');
 ($status, $out) = invoke('init', '-SB=x', '-DB=y', '-o', 'tools/sbdb');
 isnt($status, 0, '-SB with -DB is rejected');
 ($status, $out) = invoke('init', '-SA=', '-o', 'tools/empty');
@@ -215,8 +224,8 @@ for my $case (
 	($status, $out) = invoke('init', '-o', 'defaults-repeat',
 		'-Dtailwind=old', '-Dtailwind', '-Otheme=old', '-Otheme', '-Otheme=new');
 	is($status, 0, 'repeated values accepted') or diag $out;
-	like(slurp('defaults-repeat'), qr/^# options: -Dtailwind=old -Dtailwind -Otheme=old -Otheme -Otheme=new$/m,
-		'options comment keeps repeated arguments in order');
+	like(slurp('defaults-repeat'), qr/^# options: -Dtailwind -Otheme=new$/m,
+		'options comment keeps only the last argument for a name');
 	is(system($^X, 'defaults-repeat', '-q', '-DB=repeat-state'), 0, 'configure with repeated defaults');
 	%D = read_make('repeat-state/MY/config.mk');
 	%O = read_make('repeat-state/MY/option.mk');
@@ -241,6 +250,47 @@ for my $case (
 			like($out, qr/\Q-$kind\E: empty name/, 'reports the reason');
 			ok(!-e 'bad-default', 'writes nothing');
 		}
+	}
+}
+{
+	# subtest: the options comment drops what a later argument replaces,
+	# and keeps the rest in the order given.  Each case is the arguments,
+	# the words of the comment, and what else init needs.
+	my @cases = (
+		[ [qw( -MRdKw::WwW::GenLib=0.0203 -Dx=1 -MRdKw::WwW::GenLib=0.0300 )],
+			[qw( -Dx=1 -MRdKw::WwW::GenLib=0.0300 )] ],
+		[ [qw( -MRdKw::WwW::GenLib=0.0203 -M-RdKw::WwW::GenLib -Dx=1 )],
+			[qw( -M-RdKw::WwW::GenLib -Dx=1 )] ],
+		[ [qw( -P web -Ox=1 -P tem )], [qw( -Ox=1 -P tem )],
+			[qw( -o render:/dev/null )] ],
+		[ [qw( -Owww.base_url=a -Oz=1 -Owww.site_url=b -Owww )], [qw( -Oz=1 -Owww )] ],
+		[ [qw( -Owww.base_url=a -Oz=1 -Owww.base_url@ )], [qw( -Oz=1 -Owww.base_url@=a )] ],
+		[ [qw( -Owww.base_url@ -Owww.base_url=a -Oz=1 )], [qw( -Owww.base_url@=a -Oz=1 )] ],
+		[ [qw( -Owww.a@=1 -Owww! )], [qw( -Owww.a=1 -Owww! )] ],
+		[ [qw( -Owww.a=1 -Owww -Owww.a=2 )], [qw( -Owww -Owww.a=2 )] ],
+		[ [qw( -Owww.a=1 -Owww~ )], [qw( -Owww.a=1 -Owww~ )] ],
+		[ [qw( -Owww.a@ -Owww.a~ )], [qw( -Owww.a~ )] ],
+		[ [qw( -Owww -Ox=1 -Owww~ )], [qw( -Ox=1 -Owww -Owww~ )] ],
+		[ [qw( -Owww.a=1 -Ox=1 -O )], [qw( -O )] ],
+		[ [qw( -SA=x -DA@ -Dy=1 -D~ )], [qw( -SA=x -Dy=1 -D~ )] ],
+		[ [qw( -SA=x -Dy=1 -D -SA=z )], [qw( -D -SA=z )] ],
+		[ [qw( -Sb=one -Dy=1 -Sb=two )], [qw( -Dy=1 -Sb=two )] ],
+		[ [qw( -DA@ -Dy=1 -SA=x )], [qw( -DA@ -Dy=1 -SA=x )] ],
+	);
+	my $n = 0;
+	foreach my $case (@cases) {
+		my ($args, $want, $extra) = @$case;
+		$extra ||= [];
+		$n++;
+		my ($status, $out) = invoke('init', '-o', "merge-$n", @$extra, @$args);
+		is($status, 0, "init @$args") or diag $out;
+		my ($got) = (slurp("merge-$n") =~ /^# options: (.*)$/m);
+		is($got, join(' ', map { RdKw::WwW::SiteConf::Builder::shell_quote($_) } @$want),
+			"... the options comment is @$want");
+		# The comment is the arguments again: init with them writes the same.
+		($status, $out) = invoke('init', '-o', "merge-$n-again", @$extra, @$want);
+		is($status, 0, "init @$want") or diag $out;
+		is(slurp("merge-$n-again"), slurp("merge-$n"), '... writes the same configure');
 	}
 }
 chdir $root or die $!;

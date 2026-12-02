@@ -316,6 +316,11 @@ Revision history of WwW-SiteConf
 
     *** The clean rules put at most 16 KiB of file names on each
         `rm -f --' line, and use more lines for more files.
+    * siteconf -i: the options comment of configure leaves out what a
+      later argument replaces, and keeps the rest in the order given:
+      -Owww.a=1 -Ob=2 -Owww.a@ is written as -Ob=2 -Owww.a@=1.
+    * siteconf -i -S takes no modifier and no empty name; use
+      -Da@=src, or -Sa=src -Da@.  -Sa with -Da@ is no conflict.
 
 
 0.02_03  2026-11-09  RC

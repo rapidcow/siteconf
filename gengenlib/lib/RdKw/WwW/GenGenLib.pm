@@ -20,7 +20,7 @@ WwW::GenGenLib - general-purpose generation utilities
     use RdKw::WwW::GenGenLib qw(
         read_make write_make fancify_vars dullify_vars load_vars load_opts
         escape_vars escape_var unescape_vars unescape_var scan_string
-        write_file parse_opts write_mdir
+        write_file split_opts parse_opts write_mdir
 
         read_deps norm_deps norm_dep subs_deps subs_dep
         escape_deps escape_dep split_dep walk_deps follow_ok
@@ -56,7 +56,7 @@ my %FROM = (
 	Core => [ qw(
 		read_make write_make fancify_vars dullify_vars
 		write_file load_vars load_opts
-		parse_opts write_mdir
+		split_opts parse_opts write_mdir
 		escape_vars escape_var
 		unescape_vars unescape_var
 		scan_string ) ],
@@ -284,6 +284,20 @@ C<exists> tells it from a name whose value is undef.  B<optional> and
 B<nullable> have no effect without B<pick>.
 
 Errors are prefixed with B<prog>, else C<'load_vars'> or C<'load_opts'>.
+
+Added in 0.0100.
+
+=item B<split_opts> I<arg>[, B<prog> => 'split_opts']
+
+Split a single option argument, as L</parse_opts> reads it, into
+its key, its modifier, and its value.  The key is canonical, with
+parts joined by C</>, and the modifier is C<@>, C<!>, C<~>, or empty.
+Without C<=>, the value is left out, so that the list has two
+elements; otherwise, it is the text after the first C<=>, which may
+be empty.  A malformed name is an error.
+
+    split_opts('www.base_url@=/')   # ('www/base_url', '@', '/')
+    split_opts('www~')              # ('www', '~')
 
 Added in 0.0100.
 

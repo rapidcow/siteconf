@@ -115,6 +115,8 @@ Revision history of WwW-GenGenLib
     + write_file takes raw => 1: the text is bytes, and is
       written as it is.  siteconf writes its Makefile so.
       to_fs encodes its file names using the file system encoding.
+    + split_opts: the key, modifier, and value of an option argument,
+      as parse_opts reads it.
 
 
 0.00_03  2026-11-08  RC

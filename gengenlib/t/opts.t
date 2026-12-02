@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 49 + 8 + 16 + 12 + 12;
+use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -15,7 +15,7 @@ use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 
 use RdKw::WwW::GenGenLib qw(
-	parse_opts write_mdir
+	split_opts parse_opts write_mdir
 	load_vars load_opts write_make );
 
 {
@@ -145,6 +145,24 @@ foreach my $case (
 	is_deeply(\%O, {'www/title' => ''}, 'combined reset and empty assignment');
 	is_deeply(\%Ok, {'www' => 0}, 'combined reset leaves ancestor');
 	is_deeply($spec{'www/title'}, [undef, ''], 'empty value survives bookkeeping');
+}
+
+{
+	# split_opts: the value is left out without `=', and empty after it.
+	foreach my $case (
+		[ 'www.base_url@=/', [ 'www/base_url', '@', '/' ] ],
+		[ 'www/title!', [ 'www/title', '!' ] ],
+		[ 'www~=', [ 'www', '~', '' ] ],
+		[ 'a=b=c', [ 'a', '', 'b=c' ] ],
+		[ 'www', [ 'www', '' ] ],
+		[ '', [ '', '' ] ],
+		[ '~', [ '', '~' ] ],
+	) {
+		my ($arg, $want) = @$case;
+		is_deeply([ split_opts($arg) ], $want, "split_opts '$arg'");
+	}
+	dies(sub { split_opts('www@@', prog => 'test'); }, qr/^test: bad name/, 'split_opts www@@');
+	is_deeply([ split_opts('=x') ], [ '', '', 'x' ], 'split_opts leaves the empty name to the caller');
 }
 
 # Two tests: the code dies, and the error matches `re'.

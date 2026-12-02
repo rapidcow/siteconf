@@ -141,9 +141,9 @@ The C<tem> preset was added in 0.0300.
 With C<-i>, set a default standard definition, such as C<-SB=build>.
 See L<RdKw::WwW::SiteConf::Configure/PATHS> for the names and defaults.
 May be repeated.  Each standard definition must have a value that is
-not empty; C<-Sa> alone is the built-in default again.  A modifier
-after the name (C<-Sa@>) selects what has a file of its own, as with
-C<-D>.
+not empty; C<-Sa> alone is the built-in default again.  The name may
+not be empty, and may not have a modifier: C<-Da@=src> sets the value
+and selects a file of its own, and so does C<-Sa=src -Da@>.
 
 With C<-g>, set an option of the generator (see
 L<RdKw::WwW::SiteConf::Builder::Make>,
@@ -217,8 +217,12 @@ L<RdKw::WwW::SiteConf::Configure/DEFINITIONS AND OPTIONS>): a name has
 parts joined by C<.>, a name without C<=> is reset, and a modifier
 after the name (C<-Owww@>, C<-Odirty!>) selects what has a file of its
 own by default.  The arguments apply in order, with C<-S>, so the last
-value for a repeated name wins.  The original syntax is kept in the
-generated options comment.  The empty name may not have a value.
+value for a repeated name wins.  The empty name may not have a value.
+
+The options comment of F<configure> lists C<-P>, C<-M>, C<-S>, C<-D>,
+and C<-O> in the order given, without the arguments that a later
+one replaces.  C<-Owww.a=1 -Ob=2 -Owww> is written as C<-Ob=2 -Owww>,
+and C<-Owww.a=1 -Ob=2 -Owww.a@> as C<-Ob=2 -Owww.a@=1>.
 
 Names without C<=> are accepted since 0.0300.  Since 0.03_00, they
 reset the name, and modifiers are accepted.
@@ -454,7 +458,7 @@ use IO::Handle ();  # for $fh->flush() prior to 5.014
 
 use RdKw::I18N::CodeSets ();
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
-use RdKw::WwW::GenGenLib 0.01 qw( escape_dep parse_opts read_manifest );
+use RdKw::WwW::GenGenLib 0.01 qw( escape_dep parse_opts read_manifest split_opts );
 use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder ();
 
@@ -507,10 +511,11 @@ sub _width
 @ARGV = $cs->un_argv(@ARGV, { start => 1 + $offset, prog => $prog });
 
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
-my %opt = (S => {}, D => {}, O => {}, M => [], outputs => [], t => [], defs => []);
-# What `-i' was told, in the order it was told, for the header of
-# configure.  (Leaving out what does not alter its text: -i, -o, -f, -q.)
-my @written;
+my %opt = (S => {}, D => {}, O => {}, M => [], outputs => [], t => [], defs => [], said => {});
+# Count -P, -M, -S, -D and -O as they come, for the header of configure.
+# (The other options do not alter its text.)  $opt{said} keeps the
+# last -P, and the last -M of each module, as [count, words...].
+my $seq = 0;
 # -S, -D and -O for -i, in order: do_init gives them to parse_opts.
 sub def_recorder
 {
@@ -521,18 +526,24 @@ sub def_recorder
 		$_[1] =~ /\A[\@!~]?=/ and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			"%s: empty name."), "-$kind"));
-		push @{ $opt{defs} }, [ $kind, $_[1] ];
+		push @{ $opt{defs} }, [ $kind, $_[1], $seq++ ];
 		$opt{$kind}{$_[1]} = 1 unless $kind eq 'S';
-		push @written, "-$kind$_[1]";
 	};
 }
 GetOptions(
 	'i|init'   => sub { $opt{mode} = 'init' },
 	'g|make'   => sub { $opt{mode} = 'make' },
 	'l|list'   => sub { $opt{mode} = 'list' },
-	'P=s'      => sub { $opt{P} = $_[1]; push @written, "-P", $_[1]; },
+	'P=s'      => sub {
+		$opt{P} = $_[1];
+		$opt{said}{P} = [ $seq++, '-P', $_[1] ];
+	},
 	'o=s'      => sub { push @{ $opt{outputs} }, $_[1] },
-	'M=s'      => sub { push @{ $opt{M} }, $_[1]; push @written, "-M$_[1]"; },
+	'M=s'      => sub {
+		push @{ $opt{M} }, $_[1];
+		my ($module) = ($_[1] =~ /\A-?([^=]*)/);
+		$opt{said}{"M$module"} = [ $seq++, "-M$_[1]" ];
+	},
 	'B=s'      => \$opt{B},
 	'G=s'      => \$opt{G},
 	# -g takes -Sname[=value] as a setting; -i gives it to parse_opts.
@@ -681,7 +692,6 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( t )) {
 		@{ $opt{$_} } and _not_for_us("-$_", '-i (init)');
 	}
-	$opt{written} = \@written;
 	exit do_init(\%opt);
 } elsif ($opt{mode} eq 'list') {
 	foreach (qw( A P f G R o )) {
@@ -895,6 +905,47 @@ sub args_comment
 	"# options: $line\n#\n";
 }
 
+# After parse_opts reads `arg', record its count `at' in the entry of
+# `spec' for its name.  parse_opts writes undef both for a reset and for
+# no change, so [3] is true after a bare `name' resets the value, and [4]
+# is true after `name~' resets the sidecar.
+sub spec_mark
+{
+	my ($spec, $arg, $at) = @_;
+	my ($key, $mod, @val) = split_opts($arg, prog => $prog);
+	my $e = $spec->{$key};
+	$e->[2] = $at;
+	if (@val) {
+		$e->[3] = 0;
+	} elsif (!length $mod) {
+		$e->[3] = 1;
+	}
+	$e->[4] = $mod eq '~' ? 1 : 0 if length $mod;
+	return;
+}
+
+# The arguments for the option -`kind' that do what `spec' records, each
+# as [count, words...].  The value of a name and its sidecar do not
+# depend on each other, so one argument can set both.
+sub spec_args
+{
+	my ($kind, $spec) = @_;
+	map {
+		my $e = $spec->{$_};
+		(my $name = $_) =~ tr|/|.|;
+		my $mod = defined $e->[0] ? ($e->[0] ? '@' : '!')
+			: $e->[4] ? '~' : '';
+		my @words;
+		if (defined $e->[1]) {
+			@words = ("-$kind$name$mod=$e->[1]");
+		} else {
+			push @words, "-$kind$name" if $e->[3];
+			push @words, "-$kind$name$mod" if length $mod;
+		}
+		@words ? [ $e->[2], @words ] : ();
+	} keys %$spec;
+}
+
 sub do_init
 {
 	my ($opt) = @_;
@@ -917,15 +968,25 @@ sub do_init
 	);
 	# The defaults that configure gets (%Dx, %Ox) and their sidecars
 	# (%DK, %OK), as -S, -D and -O set them, in order.
-	my (%Dx, %DK, %Ox, %OK, %Ss, %Ds);
+	my (%Dx, %DK, %Ox, %OK, %Ss, %Ds, %Os);
+	my %spec = (S => \%Ss, D => \%Ds, O => \%Os);
 	%Dx = %Dd;
 	foreach my $def (@{ $opt->{defs} }) {
-		my ($kind, $arg) = @$def;
+		my ($kind, $arg, $at) = @$def;
 		if ($kind eq 'O') {
-			parse_opts(\%Ox, \%OK, $arg, 'O', {}, prog => $prog);
+			parse_opts(\%Ox, \%OK, $arg, 'O', {},
+				spec => \%Os, prog => $prog);
 		} elsif ($kind eq 'S') {
-			my ($k) = ($arg =~ /\A([^=\@!~]*)/);
-			!length $k || exists $Dd{$k} or die _status 0,
+			# A setting is a value or its default, and -D selects its
+			# file.  A reset of the root would also reset what -D set,
+			# so -S may not name the root.
+			my ($k, $mod) = split_opts($arg, prog => $prog);
+			length $k or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+				"%s: empty name."), "-S"));
+			length $mod and die _status 0,
+				$cs->tagmsg($prog => $cs->tagmsg("-S$arg" => __(
+				"modifiers don't make sense in -S; apply them to -D.")));
+			exists $Dd{$k} or die _status 0,
 				$cs->tagmsg($prog => $cs->diag(__(
 				# HEY!  %s is the option (-Sx), and then what it may be
 				"%s: no such setting (valid: %s)"),
@@ -936,9 +997,11 @@ sub do_init
 			parse_opts(\%Dx, \%DK, $arg, 'D', \%Dd,
 				spec => \%Ds, prog => $prog);
 		}
+		spec_mark($spec{$kind}, $arg, $at);
 	}
+	# -Sa=src -Da@ is fine: -D only selects the file of a setting.
 	foreach my $k (sort keys %Ds) {
-		exists $Ss{$k} and die _status 0,
+		exists $Ss{$k} && (defined $Ds{$k}[1] || $Ds{$k}[3]) and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			"%s and %s are the same thing; pick one."),
 			"-S$k", "-D$k"));
@@ -1057,7 +1120,10 @@ sub do_init
 	my %subs = (
 		PROG => $prog,
 		VERSION => $RdKw::WwW::SiteConf::VERSION,
-		ARGS => args_comment($opt->{written}),
+		ARGS => args_comment([ map { @$_[1 .. $#$_] }
+			sort { $a->[0] <=> $b->[0] }
+			values(%{ $opt->{said} }),
+			map { spec_args($_, $spec{$_}) } qw( S D O ) ]),
 		DDEF => hash_lines(\%Dx),
 		ODEF => hash_lines(\%Ox),
 		DKAR => hash_lines(\%DK),

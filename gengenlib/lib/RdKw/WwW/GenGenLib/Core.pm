@@ -66,6 +66,10 @@ See L<RdKw::WwW::GenGenLib/load_vars>.
 
 See L<RdKw::WwW::GenGenLib/load_opts>.
 
+=item B<split_opts>
+
+See L<RdKw::WwW::GenGenLib/split_opts>.
+
 =item B<parse_opts>
 
 See L<RdKw::WwW::GenGenLib/parse_opts>.
@@ -555,6 +559,26 @@ sub _load_leaf
 	(1, un_env($bytes, { prog => $prog }));
 }
 
+sub split_opts
+{
+	my ($arg, %opt) = @_;
+	my $prog = _getprog(\%opt, 'split_opts');
+	_split_opts($arg, $prog);
+}
+
+# split_opts, with the errors tagged by the option `me' if it is defined.
+sub _split_opts
+{
+	my ($arg, $prog, $me) = @_;
+	my ($name, @val) = length $arg ? split(/=/, $arg, 2) : ('');
+	my ($key, $mod) = ($name =~ /\A(\w+(?:[.\/]\w+)*|)([@!~]?)\z/)
+		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
+			"bad name: %q"), $name)));
+	# Canonical hash map key delimiter is `/'
+	$key =~ tr|.|/|;
+	($key, $mod, @val);
+}
+
 sub parse_opts
 {
 	my ($O, $Ok, $arg, $flag, $Od, %opt) = @_;
@@ -562,14 +586,7 @@ sub parse_opts
 	my $me = defined $flag ? "-$flag" : undef;
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
 
-	my ($name, $val) = length $arg ? split(/=/, $arg, 2) : ('');
-	my ($key, $mod) = ($name =~ /\A(\w+(?:[.\/]\w+)*|)([@!~]?)\z/)
-		or die _status 0, tagmsg($prog => tagmsg($me => diag(__(
-			"bad name: %q"), $name)));
-	# Canonical hash map key delimiter is `/'
-	$key =~ tr|.|/|;
-	# Canonical command-line delimiter is `.'
-	(my $ckey = $key) =~ tr|/|.|;
+	my ($key, $mod, $val) = _split_opts($arg, $prog, $me);
 
 	if (!defined $val) {
 		# In the absence of `=', exactly one of

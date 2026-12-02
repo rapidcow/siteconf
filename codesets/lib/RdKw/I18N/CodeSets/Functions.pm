@@ -13,7 +13,7 @@ our @ISA = qw( Exporter );
 
 =head1 NAME
 
-RdKw::I18N::CodeSets::Functions - functional interface for CodeSets.pm
+I18N::CodeSets::Functions - functional interface for CodeSets.pm
 
 =head1 SYNOPSIS
 

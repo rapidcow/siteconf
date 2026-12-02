@@ -7,10 +7,8 @@ Revision history of WwW-GenGenLib
     *** L10N::TextDomain is required.
     *** The version pragmatic module is required.
     *** update_file is renamed to write_file.
-    *** load_state is split into load_vars and load_opts.
-    + load_mdir(MD, MF, pick => [...]): the picked names, each from its
-      own file under MD, as save_mdir writes it, or else from the make
-      file MF.  load_vars and load_opts call it for pick.
+    *** load_state is split into load_vars and load_opts,
+        implemented by load_mdir.
     + Errors use translations from the siteconf text domain, shared
       with siteconf, when WwW-SiteConf-L10N provides the catalog
       location and Locale::Messages can read a matching translation.
@@ -119,6 +117,9 @@ Revision history of WwW-GenGenLib
     + write_file takes raw => 1: the text is bytes, and is
       written as it is.  siteconf writes its Makefile so.
       to_fs encodes its file names using the file system encoding.
+    + load_mdir(MD, MF, pick => [...]): the picked names, each from
+      its own file under MD, as save_mdir writes it, or else from
+      the make file MF.  load_vars and load_opts call it for pick.
     + parse_opts, split_opts: sidecar modifier-aware parsers
       for -D -O options in siteconf -i/configure.
       (split_opts does pure parsing without argument merging.)

@@ -895,7 +895,7 @@ sub do_init
 	my ($opt) = @_;
 	# The definitions that every configure has.  Each must have a
 	# value that is not empty; -S sets them, and -D sets the rest.
-	my %Dcore = (
+	my %Dd = (
 		A => '.',
 		B => '.',
 		a => 'html',
@@ -905,40 +905,40 @@ sub do_init
 		F => 'MANIFEST',
 		e => '.ok',
 	);
-	# Well-known options
-	my %OD = (
-		'www/base_url' => N__('Host-relative base URL'),
-		'www/site_url' => N__('Absolute base URL'),
+	# Pre-defined help messages for well-known options.
+	my %Om = (
+		'base_url' => N__('Host-relative base URL'),
+		'site_url' => N__('Absolute base URL'),
 	);
 	# The defaults that configure gets (%Dx, %Ox) and their sidecars
 	# (%DK, %OK), as -S, -D and -O set them, in order.
-	my (%Dx, %DK, %Ox, %OK, %Sspec, %Dspec);
-	%Dx = %Dcore;
+	my (%Dx, %DK, %Ox, %OK, %Ss, %Ds);
+	%Dx = %Dd;
 	foreach my $def (@{ $opt->{defs} }) {
 		my ($kind, $arg) = @$def;
 		if ($kind eq 'O') {
 			parse_opts(\%Ox, \%OK, $arg, 'O', {}, prog => $prog);
 		} elsif ($kind eq 'S') {
 			my ($k) = ($arg =~ /\A([^=\@!~]*)/);
-			!length $k || exists $Dcore{$k} or die _status 0,
+			!length $k || exists $Dd{$k} or die _status 0,
 				$cs->tagmsg($prog => $cs->diag(__(
 				# HEY!  %s is the option (-Sx), and then what it may be
 				"%s: no such setting (valid: %s)"),
 				"-S$k", 'ABabcRFe'));
-			parse_opts(\%Dx, \%DK, $arg, 'S', \%Dcore,
-				closed => 1, spec => \%Sspec, prog => $prog);
+			parse_opts(\%Dx, \%DK, $arg, 'S', \%Dd,
+				closed => 1, spec => \%Ss, prog => $prog);
 		} else {
-			parse_opts(\%Dx, \%DK, $arg, 'D', \%Dcore,
-				spec => \%Dspec, prog => $prog);
+			parse_opts(\%Dx, \%DK, $arg, 'D', \%Dd,
+				spec => \%Ds, prog => $prog);
 		}
 	}
-	foreach my $k (sort keys %Dspec) {
-		exists $Sspec{$k}
-			and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-				"%s and %s are the same thing; pick one."),
-				"-S$k", "-D$k"));
+	foreach my $k (sort keys %Ds) {
+		exists $Ss{$k} and die _status 0,
+			$cs->tagmsg($prog => $cs->diag(__(
+			"%s and %s are the same thing; pick one."),
+			"-S$k", "-D$k"));
 	}
-	foreach my $k (sort keys %Dcore) {
+	foreach my $k (sort keys %Dd) {
 		defined $Dx{$k} && length $Dx{$k} or die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			# HEY!  %s is an option, as -Sa (and likewise in the next few)
@@ -985,18 +985,23 @@ sub do_init
 		my $version_given = defined $min;
 		$min = $drop ? '' : 0 unless $version_given;
 		$min =~ /\A(?:v?[0-9][0-9._]*|0|)\z/
-			or die _status 0, $cs->tagmsg($prog => $cs->diag(__("%s: bad version"), "-M$m"));
+			or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+				"%s: bad version"), "-M$m"));
 		if ($min eq '') {
 			$module eq 'RdKw::WwW::GenGenLib'
 			|| $module eq 'RdKw::I18N::CodeSets'
 			|| $module eq 'RdKw::L10N::TextDomain'
-				and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-					"%s: cannot drop core dependencies"), "-M$m"));
+			and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+				"%s: cannot drop core dependencies"),
+				"-M$m"));
 			delete $mods{$module};
-		} elsif ($module eq 'RdKw::WwW::GenGenLib' && !version_ge($min, $GENGENLIB_MIN)) {
+		} elsif ($module eq 'RdKw::WwW::GenGenLib'
+			&& !version_ge($min, $GENGENLIB_MIN))
+		{
 			# Without an explicit version, use the required version.
-			$version_given and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-					"%s: version %s or later is required"),
+			$version_given and die _status 0,
+				$cs->tagmsg($prog => $cs->diag(__(
+				"%s: version %s or later is required"),
 				"-M$m", $GENGENLIB_MIN));
 			$mods{$module} = $GENGENLIB_MIN;
 		} else {
@@ -1010,23 +1015,34 @@ sub do_init
 	}
 	my @mod = map { "\t\t[ " . pq($_) . ", " . pq($mods{$_}) . " ]," } sort keys %mods;
 	exists $opt->{output}{render} && !defined $render
-		and die _status 0, $cs->tagmsg($prog => __("preset does not supply a render output"));
+		and die _status 0, $cs->tagmsg($prog => __(
+			"preset does not supply a render output"));
 	# The help of configure, as rows of its tables (see there): -D beyond
 	# B a b R F e (which configure already describes), and -O, with
 	# what we know of them (translated with __ there, so marked with N__ here)
 	# Names are written with `.' on the command line.
-	my @Dextra = grep { !exists $Dcore{$_} } sort keys %Dx;
+	my @Duser = grep { !exists $Dd{$_} } sort keys %Dx;
 	my $dhelp = join '', map {
 		my $Dv = '$Dd{' . pK($_) . '}';
 		(my $name = $_) =~ tr|/|.|;
-		"\t[ " . pq("-D$name") . ', ""' . ", sub { defined $Dv ? ('%#Q', $Dv) : (); } ],\n";
-	} @Dextra;
+		"\t[ "
+			. pq("-D$name")
+			. qq[, ""]
+			. qq[, sub { defined $Dv ? ('%#Q', $Dv) : (); }]
+		. " ],\n";
+	} @Duser;
 	my $help = join '', map {
-		# "option string", as in help string?
-		my $Os = exists $OD{$_} ? 'N__(' . pq($OD{$_}) . ')' : '""';
-		my $Ov = '$Od{' . pK($_) . '}';
 		(my $name = $_) =~ tr|/|.|;
-		"\t[ " . pq("-O$name") . ", $Os" . ", sub { defined $Ov ? ('%#Q', $Ov) : (); } ],\n"
+		my $base = substr($name, rindex($name, '.'));
+		my $text = exists $Om{$base}
+			? 'N__(' . pq($Om{$_}) . ')'
+			: qq[""];
+		my $default = '$Od{' . pK($_) . '}';
+		"\t[ "
+			. pq("-O$name")
+			. qq[, $text]
+			. qq[, sub { defined $default ? ('%#Q', $default) : (); }]
+		. " ],\n";
 	} sort keys %Ox;
 	my $text = slurp(share_file('configure.in'));
 	my %sub = (

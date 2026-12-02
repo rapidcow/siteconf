@@ -6,7 +6,7 @@
 use utf8;
 use strict;
 use warnings;
-use Test::More tests => 21;
+use Test::More tests => 23;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestDiag qw( fold );
@@ -195,11 +195,47 @@ MSG
 	# (that is for a rule, and the build dir is no rule's)
 	my $dir = project(
 		MANIFEST => "MAKE all\n\tNEED page\n",
-		'Makefile.in' => "page: \${B}/MY/option.mk \${B}/\${b}/extern\n$cp",
+		'Makefile.in' => "page: \${B}/MY/valentine \${B}/\${b}/extern\n$cp",
 		'html/page' => "# NEED: \${B}/\${b}/extern\n",
-		'MY/option.mk' => '', 'site/extern' => '',
+		'MY/valentine' => '', 'site/extern' => '',
 	);
 	is(failure($dir), '', 'what no rule makes may be NEEDed, in ${B} or ${b}');
+}
+
+# --- the files of ${B}/MY that configure writes: never followed, only JUST
+{
+	my $dir = project(
+		MANIFEST => "MAKE all\n\tNEED page\n",
+		'Makefile.in' => "page: \${B}/MY/config.mk WANT:\$B/MY/opt/x JUST:\${B}/MY/option.mk\n$cp",
+		'html/page' => "# NEED: \${a}/inc \$B/MY/var/x\n# WANT: \${A}/\${B}/MY/option.mk\n",
+		'html/inc' => "# NEED: \${B}/MY/config.mk\n",
+		'MY/option.mk' => "# NEED: never\n", 'MY/var/x' => "# NEED: never\n",
+		'MY/opt/x' => "# NEED: never\n",
+	);
+	is(failure($dir), <<MSG, 'every plain edge to ${B}/MY/..., by its spelling; none is followed');
+E: cannot NEED/WANT a file I make:
+E:  `\${B}/MY/config.mk' (NEEDed in $dir/Makefile.in line 1),
+E:  `\$B/MY/opt/x' (WANTed in $dir/Makefile.in line 1),
+E:  `\$B/MY/var/x' (NEEDed in header of `html/page' line 1),
+E:  `\${B}/MY/config.mk' (NEEDed in header of `html/inc' line 1),
+E:  `\${A}/\${B}/MY/option.mk' (WANTed in header of `html/page' line 2).
+E: Please use JUST-NEED or JUST-WANT instead.
+E: 5 problems; no Makefile for you.
+MSG
+
+	$dir = project(
+		MANIFEST => "MAKE all\n\tNEED page\n",
+		'Makefile.in' => "page: JUST:\${B}/MY/config.mk JUST-WANT:\$B/MY/opt/x MY/option.mk\n$cp",
+		'html/page' => "# NEED: \${B}/MY/valentine\n# JUST-NEED: \$B/MY/var/x\n",
+		'MY/option.mk' => "# NEED: \${a}/odep\n", 'MY/valentine' => "# NEED: \${a}/vdep\n",
+		'MY/var/x' => "# NEED: never\n", 'MY/opt/x' => "# NEED: never\n",
+		'html/odep' => '', 'html/vdep' => '',
+	);
+	my $p = eval { plan_of($dir) } or diag $@;
+	is_deeply($p && $p->{node}{page}{deps},
+		[qw( html/page MY/config.mk MY/option.mk MY/valentine MY/var/x html/vdep html/odep MY/opt/x site/.ok )],
+		'JUST- of ${B}/MY/... is fine; MY/... and ${B}/MY/valentine are followed')
+		or diag explain $p && $p->{node}{page};
 }
 
 done_testing;

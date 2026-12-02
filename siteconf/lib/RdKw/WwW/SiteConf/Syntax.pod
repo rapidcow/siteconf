@@ -76,7 +76,7 @@ else may come before a colon in a prerequisite: C<need:x> and C<USE:x>
 are errors, so a file with the name F<NEED:> is C<NEED:NEED:>.  A first
 prerequisite with a prefix is never the source.
 
-    a.html: NEED:${A}/render NEED:${B}/MY/option.mk WANT:${A}/extra.css
+    a.html: NEED:${A}/render JUST:${B}/MY/option.mk WANT:${A}/extra.css
             cd -- ${A:Q} && ${^X} render -B ${B:Q} -- ${a}/${<} ${B:Q}/${b}/${@}
 
 A prerequisite may also be C<JUST:x> (the same as C<JUST-NEED:x>) or
@@ -102,7 +102,20 @@ each reference after the other dependency errors:
 
 The file is still made first, by its own rule, from its own source
 and that source's header.  A file in C<${b}> that no rule makes is no
-file we make, and neither is F<MY/option.mk>.
+file we make.
+
+The files that configure writes in F<${B}/MY> are F<config.mk>,
+F<option.mk>, and everything under F<var/> and F<opt/>.  They too can
+only be a C<JUST:> or a C<JUST-WANT:>, and their headers are never read.
+The check is by spelling, after C<$B> is read as C<${B}> (and, in a
+header, C<${A}/> is dropped): C<${B}/MY/option.mk> is one of them, and
+C<${B}/MY/valentine> is not.  Neither is C<${B}/${b}/config.mk> with
+C<${b}> set to F<MY>, nor F<MY/option.mk> with C<${B}> at the root.  A
+plain C<NEED> or C<WANT> of one is an error, reported after those above:
+
+    E: cannot NEED/WANT a file I make:
+    E:  `${B}/MY/option.mk' (NEEDed in header of `tool' line 2).
+    E: Please use JUST-NEED or JUST-WANT instead.
 
 A C<;> ends the prerequisites, as it does to make, and what follows it
 is the first line of the recipe; a tab line after it is the next.  (A

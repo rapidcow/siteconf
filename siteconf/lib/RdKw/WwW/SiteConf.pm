@@ -47,14 +47,14 @@ use Cwd qw( abs_path );
 use File::Basename qw( dirname basename );
 use File::Spec ();
 use RdKw::WwW::GenGenLib 0.01_00 qw(
-	read_make read_deps write_file escape_dep );
+	read_make read_deps write_file escape_dep norm_dep );
 use RdKw::WwW::SiteConf::Builder ();
 use RdKw::WwW::SiteConf::Makefile ();
 use RdKw::WwW::SiteConf::Manifest qw( %reserved_goal _clean_pattern );
 use RdKw::WwW::SiteConf::Misc qw(
 	$SP $STR
 	_status _die _to_fs _un_fs _blame
-	_to_build _key _unkey );
+	_to_build _key _unkey _mine );
 
 # I18N
 use RdKw::I18N::CodeSets qw( MAX_RUNE );
@@ -453,6 +453,11 @@ sub _node
 			my $where = $plain->{$dep} or next;
 			$self->_made($dep, $kind eq 'want' ? 'WANT' : 'NEED', $where);
 		}
+		my $mine = $rule->{mine_at}{$kind} or next;
+		foreach my $dep (@{ $rule->{$kind} }) {
+			my $at = $mine->{$dep} or next;
+			$self->_mine_dep($at->[0], $kind eq 'want' ? 'WANT' : 'NEED', $at->[1]);
+		}
 	}
 	# Collect transitive dependencies from NEEDed and WANTed source headers:
 	# like gcc -MM, which lists the headers of headers.
@@ -470,6 +475,9 @@ sub _node
 				# (a JUST- is a name: its header is nothing to us, and it
 				# does not count as having been followed)
 				$d->[3] and next;
+				# The files of ${B}/MY that configure writes are never
+				# followed.  A plain mention of one is an error (see _mine_dep).
+				_mine(norm_dep($d->[0])) and next;
 				($seen{$d->[1]} || 0) >= $firm and next;
 				$seen{$d->[1]} = $firm;
 				my ($need, $want) = $self->_inherit($d->[1]);
@@ -483,8 +491,8 @@ sub _node
 		$follow->(\@hwant, 1);
 		push @hneed, @more_need;
 		push @hwant, @more_want;
-		# Each file we make that a header lists
-		# without JUST goes to _made.
+		# Each file we make that a header lists without JUST
+		# goes to _made, and each file of ${B}/MY to _mine_dep.
 		$self->_made_entry($_) foreach (@hneed, @hwant);
 		# The same file may have turned up through several others, and
 		# as both: retain one reference, with NEED taking precedence over WANT
@@ -498,6 +506,7 @@ sub _node
 	# Dependencies declared by the rule's tools, if any
 	foreach my $dep (@{ $rule->{deps} }) {
 		$just_dep->($dep) and next;
+		$rule->{mine_at}{deps}{$dep} and next;
 		my ($need, $want) = $self->_tool($dep, $file, $at->{deps}{$dep});
 		$self->_made_entry($_) foreach (@$need, @$want);
 		push @hneed, @$need;
@@ -506,6 +515,7 @@ sub _node
 	# What a tool we can do without needs, we can do without too.
 	foreach my $dep (@{ $rule->{want} || [] }) {
 		$just_dep->($dep) and next;
+		$rule->{mine_at}{want}{$dep} and next;
 		my ($need, $want) = $self->_tool($dep, $file, $at->{want}{$dep});
 		$self->_made_entry($_) foreach (@$need, @$want);
 		push @hwant, @$need, @$want;
@@ -589,17 +599,39 @@ sub _made
 		. "\n " . diag(__("(made by %s)"), $self->{rules}{$made}{at});
 }
 
+# A file of ${B}/MY that configure writes cannot be NEEDed or WANTed
+# plainly either: what it declares is internal state, and it is never
+# followed.  Only the spelling counts (see _mine in Misc.pm), so
+# ${B}/MY/valentine, or ${B}/${b}/config.mk with b = MY, is no such file.
+# `spec' is the spelling, referenced as `kind' in `where'; it is included
+# in the end (see _finish), once for each place.
+sub _mine_dep
+{
+	my ($self, $spec, $kind, $where) = @_;
+	$self->{mine_seen}{"$kind\0$spec\0$where"}++ and return;
+	push @{ $self->{mine} }, ($kind eq 'WANT'
+		# HEY!  The %q is the file of ${B}/MY, as it is written,
+		# and the %s where it is wanted (`Makefile.in' line 3).
+		? diag(__("%q (WANTed in %s)"), $spec, $where)
+		: diag(__("%q (NEEDed in %s)"), $spec, $where));
+}
+
 # The same for an entry of a header (see _entries), if it is not JUST
 sub _made_entry
 {
 	my ($self, $ent) = @_;
-	my (undef, $dep, undef, $just, $kind, $file, $line) = @$ent;
+	my ($declared, $dep, undef, $just, $kind, $file, $line) = @$ent;
 	$just and return;
-	defined $self->_target($dep) or return;
-	$self->_made($dep, $kind,
-		# HEY!  This is the %s of the two above: %q is the
-		# file containing the header reference, and %d the line.
-		diag(__("header of %q line %d"), $file, $line));
+	my $mine = _mine(norm_dep($declared));
+	$mine or defined $self->_target($dep) or return;
+	# HEY!  This is the %s of the two above: %q is the
+	# file containing the header reference, and %d the line.
+	my $where = diag(__("header of %q line %d"), $file, $line);
+	if ($mine) {
+		$self->_mine_dep($declared, $kind, $where);
+	} else {
+		$self->_made($dep, $kind, $where);
+	}
 }
 
 # What the header of `file' (read_deps' `I', and the `lines' of it,
@@ -758,6 +790,8 @@ sub plan
 		$self->{hold} = [];
 		$self->{made} = [];
 		$self->{made_seen} = {};
+		$self->{mine} = [];
+		$self->{mine_seen} = {};
 		$self->{seq} = 0;
 		($goal, $err, $order) = eval { $self->_goals(@spec) };
 		if (my $abort = $@) {
@@ -844,8 +878,9 @@ sub _finish
 	my @err = @$err;
 	my @order = @$order;
 	my @made = @{ $self->{made} || [] };
-	if (@err || @made) {
-		my $count = @err + @made;
+	my @mine = @{ $self->{mine} || [] };
+	if (@err || @made || @mine) {
+		my $count = @err + @made + @mine;
 		if (@made) {
 			# I'm guessing these messages would have
 			# sorted last topologically anyways? idk..
@@ -853,6 +888,16 @@ sub _finish
 				"cannot NEED/WANT a file we make:"));
 			push @err, tagmsg(E => join(",\n",
 				map { (my $l = $_) =~ s/^/ /mg; $l; } @made) . ".");
+		}
+		if (@mine) {
+			push @err, tagmsg(E => __(
+				# HEY!  "I" is siteconf: configure writes these
+				# files under ${B}/MY, and no rule makes them.
+				"cannot NEED/WANT a file I make:"));
+			push @err, tagmsg(E => join(",\n",
+				map { (my $l = $_) =~ s/^/ /mg; $l; } @mine) . ".");
+		}
+		if (@made || @mine) {
 			push @err, tagmsg(E => __(
 				"Please use JUST-NEED or JUST-WANT instead."));
 		}

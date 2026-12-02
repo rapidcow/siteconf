@@ -51,7 +51,7 @@ joined by C<.>, as in C<-v slug.cat=x>, which is C<[% slug.cat %]>.  A
 name may not be one of the renderer's own (see L</WEB PRESET> and
 L</TEM PRESET>), nor be under one, except as those sections say.
 
-The renderer's own header declares C<NEED: ${B}/MY/option.mk>.  Every rule
+The renderer's own header declares C<JUST-NEED: ${B}/MY/option.mk>.  Every rule
 with the renderer as a prerequisite inherits that, so pages are made
 again when an option changes.  A change to F<MY/config.mk> alone does
 not make them again: definitions specify file locations, and moving a

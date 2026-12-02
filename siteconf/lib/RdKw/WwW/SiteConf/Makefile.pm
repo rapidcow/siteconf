@@ -60,7 +60,7 @@ use RdKw::WwW::GenGenLib 0.01_00 qw( norm_dep uproot );
 use RdKw::WwW::SiteConf::Misc qw(
 	$SP $STR
 	_status _die _to_fs _un_fs _blame _check_file
-	_to_build _key );
+	_to_build _key _mine );
 use RdKw::WwW::SiteConf::Modifiers ();
 
 # I18N
@@ -679,6 +679,12 @@ sub _rule_line
 			# Note also where it first appears without JUST, if it
 			# does: a file we make cannot, see B<_made> in F<SiteConf.pm>.
 			$rule->{plain_at}{$kind}{$built} ||= $where unless $just;
+			# A file of ${B}/MY that configure writes cannot either,
+			# see B<_mine> in F<SiteConf.pm>.  Only $B and ${B} are
+			# taken as the same spelling here.
+			(my $spelled = $word) =~ s{\A\$B/}{\${B}/};
+			$rule->{mine_at}{$kind}{$built} ||= [ $word, $where ]
+				if !$just && _mine($spelled);
 		}
 	}
 	$self->_recipe_line($cmd, $where) if defined $cmd;

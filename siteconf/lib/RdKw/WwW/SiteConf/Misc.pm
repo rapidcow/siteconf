@@ -46,7 +46,7 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 our @EXPORT_OK = qw(
 	$SP $STR
 	_status _die _to_fs _un_fs _blame _check_file
-	_to_build _key _unkey );
+	_to_build _key _unkey _mine );
 
 # POSIX white space.
 our $SP = '\t\n\cK\f\r ';
@@ -141,6 +141,16 @@ sub _check_file
 		and _die(__(
 			"%s: file name %q is out of tree"), $where, $file);
 	1;
+}
+
+# Whether `spec' names a file of ${B}/MY that configure writes.  The
+# caller normalizes it first, so that $B is ${B}.  The match is by
+# spelling: a path under ${B}/${b} is never one of these, even when
+# ${b} is MY.
+sub _mine
+{
+	my ($spec) = @_;
+	($spec =~ m{\A\$\{B\}/MY/(?:config\.mk|option\.mk|(?:var|opt)/.+)\z}s) ? 1 : 0;
 }
 
 1;

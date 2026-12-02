@@ -270,16 +270,16 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 {
 	my $dir = project({
 		MANIFEST => $manifest,
-		'html/a.html' => lines( HAVE => [qw[ $A/$a/a.html ]], NEED => [qw[ ${A}/x ${B}/MY/config.mk x ]] ),
+		'html/a.html' => lines( HAVE => [qw[ $A/$a/a.html ]], NEED => [qw[ ${A}/x x ]], 'JUST-NEED' => [qw[ ${B}/MY/config.mk ]] ),
 	});
-	ok(eval { plan_of($dir); 1; }, '${A}, ${B}/MY, and plain names are fine') or diag $@;
+	ok(eval { plan_of($dir); 1; }, '${A}, JUST-NEED of ${B}/MY, and plain names are fine') or diag $@;
 }
 
 # --- out of tree: the root is not where the build is
 {
 	my $dir = project({
 		MANIFEST => $manifest,
-		'html/a.html' => lines( HAVE => [qw[ ${A}/${a}/a.html ]], NEED => [qw[ x ${B}/MY/config.mk ]], 'JUST-NEED' => [qw[ ${B}/${b}/b.css ]] ),
+		'html/a.html' => lines( HAVE => [qw[ ${A}/${a}/a.html ]], NEED => [qw[ x ]], 'JUST-NEED' => [qw[ ${B}/MY/config.mk ${B}/${b}/b.css ]] ),
 		'html/b.css' => "",
 	}, A => '..', B => 'build');
 	my $plan = plan_of($dir, "$dir/build");
@@ -294,7 +294,7 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 	my $dir = project({
 		MANIFEST => $manifest,
 		'Makefile.in' => "a.html b.css: \${A}/x\n\tcp \${a}/\${\@} \${B}/\${b}/\${\@}\n",
-		'html/a.html' => lines( HAVE => [qw[ ${A}/${a}/a.html ]], NEED => [qw[ ${B}/MY/config.mk ]], 'JUST-NEED' => [qw[ ${B}/${b}/b.css ]] ),
+		'html/a.html' => lines( HAVE => [qw[ ${A}/${a}/a.html ]], 'JUST-NEED' => [qw[ ${B}/MY/config.mk ${B}/${b}/b.css ]] ),
 		'html/b.css' => '',
 	}, b => '.');
 	my $plan = eval { plan_of($dir) };
@@ -324,7 +324,7 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 		MANIFEST => $manifest,
 		'Makefile.in' => $rules,
 		'html/a.html' => lines( HAVE => [qw[ ${A}/${a}/a.html ]] ),
-		'gen/tool' => lines( HAVE => [qw[ gen/tool ]], NEED => [qw[ gen/lib/Mod.pm ${B}/MY/option.mk ]],
+		'gen/tool' => lines( HAVE => [qw[ gen/tool ]], NEED => [qw[ gen/lib/Mod.pm ]], 'JUST-NEED' => [qw[ ${B}/MY/option.mk ]],
 			WANT => [qw[ gen/maybe ]] ) . "print 1;\n",
 		'gen/lib/Mod.pm' => "1;\n",
 		'MY/option.mk' => '',

@@ -394,12 +394,13 @@ sub _read_target
 	($self->_key($tree, $rest), $rest);
 }
 
-# Whether this (raw) prerequisite specifies where in ${a} the target comes
-# from: it is ${a}, or begins with ${a}/ (any number of slashes).  The
-# caller excludes a word that begins with ${A}/.  Returns what follows, which is empty if that is nowhere
-# in particular; or undef if it is not in ${a}.  (A `$' that is no
-# variable, as in `$@', is passed through; `$$' and `$x' may come back
-# as `${$}' and `${x}', which are the same to _subst.)
+# Whether this (raw) prerequisite specifies where in ${a} the target
+# comes from: it is ${a}, or begins with ${a}/ (any number of slashes).
+# The caller excludes a word that begins with ${A}/.  Returns what
+# follows, which is empty if that is nowhere in particular; or undef
+# if it is not in ${a}.  (A `$' that is no variable, as in `$@', is
+# passed through; `$$' and `$x' may come back as `${$}' and `${x}',
+# which are the same to _subst.)
 sub _source_of
 {
 	my ($dep) = @_;

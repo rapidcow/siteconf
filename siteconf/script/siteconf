@@ -565,8 +565,9 @@ GetOptions(
 if ($vee) {
 	# -V: ours alone; -VV: what we run on, what we found, and how we
 	# encode text; -VVV: also where we found modules, generators, our
-	# catalogs and share.  None of it goes through $cs->diag, which may not work.
-	# At -VV and above, the list below includes this information.
+	# catalogs and share.  None of it goes through $cs->diag, which
+	# may not work.  At -VV and above, the list below includes this
+	# information.
 	if ($vee == 1) {
 		print "$prog $RdKw::WwW::SiteConf::VERSION\n";
 		exit 0;
@@ -878,9 +879,10 @@ sub pK
 sub hash_lines
 {
 	my ($H) = @_;
-	join "\n", map {
+	my $Hobo = join "\n", map {
 		"\t@{[ pK($_) ]} => @{[ pq($H->{$_}) ]},"
 	} sort keys %$H;
+	length $Hobo ? "\n" . $Hobo . "\n" : $Hobo;
 }
 
 # What `-i' was told, as comment lines (none, if it was told nothing)
@@ -1058,8 +1060,8 @@ sub do_init
 		ARGS => args_comment($opt->{written}),
 		DDEF => hash_lines(\%Dx),
 		ODEF => hash_lines(\%Ox),
-		DKDEF => hash_lines(\%DK),
-		OKDEF => hash_lines(\%OK),
+		DKAR => hash_lines(\%DK),
+		OKAR => hash_lines(\%OK),
 		MODS => length($mods) ? "\n$mods\n" : "",
 		PRESET => $preset,
 		DEFHELP => $dhelp,
@@ -1105,7 +1107,7 @@ out:	while (my ($name, $dest) = each %out) {
 		} elsif ($name eq 'render') {
 			$contents = render_text($opt, $render);
 		} else {
-			die "Unreachable\n";
+			die "Unreachable";
 		}
 		open my $fh, '>:encoding(UTF-8)', $dest_fs
 			or die $cs->tagmsg($prog => $cs->diag(__(

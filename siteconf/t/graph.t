@@ -249,7 +249,7 @@ sub bad {
 	ok(!eval { plan_of($dir); 1; }, "$what: dies");
 	like($@, $re, "$what: reports the reason");
 }
-bad(lines( HAVE => [qw[ a.html ]] ), qr/You HAVE `a\.html'.*\nE: but I got `html\/a\.html'/, 'HAVE is the path from the root');
+bad(lines( HAVE => [qw[ a.html ]] ), qr/^.+: You HAVE `a\.html'.*\n^.+: but I got `html\/a\.html'/m, 'HAVE is the path from the root');
 bad(lines( HAVE => [qw[ ${A}/${a}/b.html ]] ), qr/but I got `html\/a\.html'/, 'HAVE of another file');
 bad(lines( NEED => [qw[ ${b}/b.css ]] ), qr/\$\{b\} is relative to \$\{B\}/, 'bare ${b}');
 bad(lines( NEED => [qw[ $b/b.css ]] ), qr/\$\{b\} is relative to \$\{B\}/, 'bare $b');

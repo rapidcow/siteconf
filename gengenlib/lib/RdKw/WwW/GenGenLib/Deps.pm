@@ -510,13 +510,14 @@ sub check_have
 	my $real = File::Spec->canonpath(subs_deps({ %$D, A => '.' },
 		$have, { on_missing => 'croak', prog => $prog }));
 	my $want = File::Spec->canonpath($apath);
-	$real eq $want or die _status 0, tagmsg($prog => $real ne $have
+	$real eq $want or die _status 0, tagmsg($prog => tagmsg($apath =>
+		$real ne $have
 		? diag(__(
 			# HEY!  Keep the question mark: we are as puzzled as
-			# anyone.  The (aka %q) is the expanded HAVE path
-			"%#q: You HAVE %q (aka %q),\nbut I got %q?"),
-			$apath, $have, $real, $want)
-		: diag(__("%#q: You HAVE %q,\nbut I got %q?"), $apath, $have, $want));
+			# anyone.  The (aka %q) is the expanded HAVE path.
+			"You HAVE %q (aka %q),\nbut I got %q?"),
+			$have, $real, $want)
+		: diag(__("You HAVE %q,\nbut I got %q?"), $have, $want)));
 	$real;
 }
 

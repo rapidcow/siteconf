@@ -117,13 +117,13 @@ foreach (qw( GIVE PAVE )) {
 
 # The file of the page, as the source is under ${a}, ${B}/${b} or
 # ${B}/${c}.  There may be none.
-my $inferred;
+my $implicit;
 {
 	my $real = File::Spec->canonpath($apath);
 	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
 		my $rel = uproot(File::Spec->canonpath($root), $real);
 		if (defined $rel && length $rel) {
-			$inferred = $rel;
+			$implicit = $rel;
 			last;
 		}
 	}
@@ -133,12 +133,12 @@ my $inferred;
 # locate returns is relative to.
 my $file = defined $vpath{file} ? $vpath{file}
 	: defined $head{GIVE} ? $head{GIVE}
-	: $inferred;
+	: $implicit;
 my $path = defined $vpath{path} ? $vpath{path}
 	: defined $vpath{file} ? file2uri($vpath{file}, prog => $prog)
 	: defined $head{PAVE} ? $head{PAVE}
 	: defined $head{GIVE} ? file2uri($head{GIVE}, prog => $prog)
-	: defined $inferred ? file2uri($inferred, prog => $prog)
+	: defined $implicit ? file2uri($implicit, prog => $prog)
 	: die status 0, $cs->tagmsg(E => $cs->diag(__(
 		# HEY!  Leave the ${...}s, -v, GIVE and PAVE alone.
 		'%#q should be under ${a}, ${B}/${b} or ${B}/${c}, '

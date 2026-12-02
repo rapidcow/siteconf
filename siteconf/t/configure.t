@@ -15,7 +15,7 @@ use TestPaths qw( script_path perl5lib fs_surprise );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 82;
+plan tests => 115;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -163,6 +163,38 @@ sub cof {
 	unlink 'MY/option.km' or die $!;
 	run('configure', '-q');
 	is(slurp('MY/option.km'), "www=\t1\ndirty=\t0\n", 'without MY/option.km, the defaults');
+	chdir $here or die;
+}
+
+# A root replacement must not parse the saved map it discards.
+{
+	my $here = Cwd::getcwd();
+	mkdir 'reset' or die; chdir 'reset' or die;
+	($status, $out) = run($script, 'init');
+	is($status, 0, 'init for unreadable saved maps') or diag $out;
+	foreach my $case (
+		[ D => 'config.mk', '' ], [ O => 'option.mk', '' ],
+		[ D => 'config.km', '~' ], [ O => 'option.km', '~' ],
+		[ D => 'config.km', '@' ], [ O => 'option.km', '@' ],
+		[ D => 'config.km', '!' ], [ O => 'option.km', '!' ],
+	) {
+		my ($kind, $name, $reset) = @$case;
+		run('configure', '-q');
+		my $file = "MY/$name";
+		open my $fh, '>', $file or die "$file: $!";
+		print {$fh} "missing equals sign\n";
+		close $fh or die "$file: $!";
+		($status, $out) = run('configure', '-q');
+		isnt($status, 0, "$file cannot be parsed without a reset");
+		my ($before, $after) = ($name =~ /\.mk\z/)
+			? ('before=1', 'after=2') : ('before@', 'after!');
+		($status, $out) = run('configure', '-q', "-$kind$before",
+			"-$kind", $reset, "-$kind$after");
+		is($status, 0, "-$kind '$reset' skips reading $file") or diag $out;
+		my $saved = slurp($file);
+		unlike($saved, qr/^before=/m, "$file discards arguments before the reset");
+		like($saved, qr/^after=\t[02]$/m, "$file keeps arguments after the reset");
+	}
 	chdir $here or die;
 }
 

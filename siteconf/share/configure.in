@@ -283,13 +283,24 @@ my $Bdir = un_fs(getcwd());
 
 # The second pass, on what ${B}/MY has saved: or, the first time,
 # on the defaults.  A sidecar that was never saved is the default.
+my ($D_reset, $Dk_reset, $O_reset, $Ok_reset);
+foreach (@defs) {
+	my ($kind, $arg) = @$_;
+	if ($kind eq 'D') {
+		$D_reset = 1 if $arg eq '';
+		$Dk_reset = 1 if $arg eq '~' || $arg eq '@' || $arg eq '!';
+	} else {
+		$O_reset = 1 if $arg eq '';
+		$Ok_reset = 1 if $arg eq '~' || $arg eq '@' || $arg eq '!';
+	}
+}
 my (%oD, %oO, %D, %O, %Dk, %Ok);
-%oD = read_make("MY/config.mk", prog => $prog) if -f "MY/config.mk";
-%oO = read_make("MY/option.mk", prog => $prog) if -f "MY/option.mk";
-%D = -f "MY/config.mk" ? %oD : %Dd;
-%O = -f "MY/option.mk" ? %oO : %Od;
-%Dk = -f "MY/config.km" ? read_make("MY/config.km", prog => $prog) : %DK;
-%Ok = -f "MY/option.km" ? read_make("MY/option.km", prog => $prog) : %OK;
+%oD = read_make("MY/config.mk", prog => $prog) unless !-f "MY/config.mk" || $D_reset;
+%oO = read_make("MY/option.mk", prog => $prog) unless !-f "MY/option.mk" || $O_reset;
+%D = !-f "MY/config.mk" || $D_reset ? %Dd : %oD;
+%O = !-f "MY/option.mk" || $O_reset ? %Od : %oO;
+%Dk = !-f "MY/config.km" || $Dk_reset ? %DK : read_make("MY/config.km", prog => $prog);
+%Ok = !-f "MY/option.km" || $Ok_reset ? %OK : read_make("MY/option.km", prog => $prog);
 # Absent keys in %D and %O inherit from our defaults.
 foreach ([ \%D, \%Dd ], [ \%O, \%Od ]) {
 	my ($H, $Hd) = @$_;

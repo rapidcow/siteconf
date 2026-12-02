@@ -142,7 +142,7 @@ sub read_make
 			"%#q line %d: missing `='"), $file, $.));
 		$k =~ s/^[$SP]+|[$SP]+$//g;
 		$v =~ s/^[$SP]+|[$SP]+$//g;
-		$k = '' if $k eq '.ROOT';
+		$k = '' if $k eq '.';
 		$k eq '' or $k =~ $MAKE_NAME or die _status 0, tagmsg($prog => diag(__(
 			"%#q line %d: bad name: %q"), $file, $., $k));
 		$k =~ tr|.|/|;
@@ -170,7 +170,7 @@ sub write_make
 			# other than a letter, a digit, `_', or `/' between
 			# parts, or an empty part.
 			$prog => diag(__("bad name: %q"), $k));
-		(my $name = length $k ? $k : '.ROOT') =~ tr|/|.|;
+		(my $name = length $k ? $k : '.') =~ tr|/|.|;
 		my $s = defined $H->{$k} ? escape_vars($H->{$k}) : '${.UNDEF}';
 		$text .= "$name=\t" . $s . "\n";  # no $opt
 	}

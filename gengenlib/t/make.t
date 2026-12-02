@@ -142,10 +142,10 @@ sub dies
 	}
 	write_make($f, { '' => 1, www => 0 });
 	open $fh, '<:raw', $f or die $!;
-	is(do { local $/; <$fh>; }, ".ROOT=\t1\nwww=\t0\n",
-		'write_make: the empty name is .ROOT, and first');
+	is(do { local $/; <$fh>; }, ".=\t1\nwww=\t0\n",
+		'write_make: the empty name is ., and first');
 	close $fh;
-	is_deeply(+{ read_make($f) }, { '' => 1, www => 0 }, 'read_make: .ROOT is the empty name');
+	is_deeply(+{ read_make($f) }, { '' => 1, www => 0 }, 'read_make: . is the empty name');
 }
 
 # --- fancify_vars and dullify_vars

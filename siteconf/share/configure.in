@@ -231,14 +231,14 @@ sub replay
 	foreach (@defs) {
 		my ($k, $arg) = @$_;
 		next if $k ne $class;
-		my ($key, $info) = parse_opts($H, $Hk, $arg, $class, $Hd,
+		my ($key, @info) = parse_opts($H, $Hk, $arg, $class, $Hd,
 			$spec ? (spec => $spec) : (), prog => $prog); 1;
 		# The empty name is the root of all names:
 		# it may be reset, but must not have a value.
-		$key eq '' && defined $info->[1] and die status 0,
+		$key eq '' && defined $info[1] and die status 0,
 			$cs->tagmsg(E => $cs->diag(__(
 			"%s: empty name."), "-$class"));
-		$reset[$_] ||= defined($info->[$_]) foreach 0..1;
+		$reset[$_] ||= defined($info[$_]) foreach 0..1;
 	}
 	@reset;
 }

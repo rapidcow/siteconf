@@ -123,6 +123,8 @@ Revision history of WwW-GenGenLib
     + parse_opts, split_opts: sidecar modifier-aware parsers
       for -D -O options in siteconf -i/configure.
       (split_opts does pure parsing without argument merging.)
+    + read_make also takes a forgive_missing argument,
+      in which case it returns the empty list.
 
 
 0.00_03  2026-11-08  RC

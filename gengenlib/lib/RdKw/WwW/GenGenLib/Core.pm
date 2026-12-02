@@ -131,10 +131,12 @@ sub read_make
 	local ($_, $.);
 	my ($file, %opt) = @_;
 	my $prog = _getprog(\%opt, 'read_make');
+	my $missing_ok = $opt{forgive_missing};
 	my $kwds = { prog => $prog };
 
-	open my $fh, '<', to_fs($file, $kwds)
-		or die tagmsg($prog => diag(__(
+	open (my $fh, '<', to_fs($file, $kwds)) or
+		$!{ENOENT} && $missing_ok ? return :
+		die tagmsg($prog => diag(__(
 			"cannot open file %q: %m"), $file));
 	binmode $fh, ':encoding(UTF-8)';
 

@@ -87,7 +87,7 @@ require RdKw::WwW::GenGenLib::Deps;
 
 =over
 
-=item B<read_make> I<file>[, B<prog> => 'read_make']
+=item B<read_make> I<file>[, B<prog> => 'read_make', B<forgive_missing> => 0]
 
 This reads user-configured F<MY/*.mk> files.
 They're kind of like DOS-INI / GNU libconfini, but
@@ -113,7 +113,12 @@ name, which is the root of all names to L</parse_opts> and
 L</save_mdir>.
 
 Errors are prefixed with B<prog>, else C<'read_make'>.
-The B<prog> option and escaped values were added in 0.0100.
+The B<forgive_missing> behaves like the same option in
+L</read_deps>, and returns an empty list on files not found.
+The default is also to not forgive (0, or false).
+
+The B<prog> option, the B<forgive_missing> option, and
+escaped values were added in 0.0100.
 
 =item B<write_make> I<file>, I<\%vars>[, B<prog> => 'write_make']
 
@@ -472,8 +477,8 @@ one that cannot be encoded for the file system is an error,
 forgiven or not.
 
 B<forgive_missing> is an optional boolean that decides
-whether a file that cannot be opened to begin with can
-be forgiven.  Defaults to 0 (false; do not forgive).
+whether a file that cannot be found is forgiven.
+Defaults to 0 (false; do not forgive).
 
 B<lines> is an optional reference to a hash, which is filled with
 the line numbers of what is read, in the shape of the result: a
@@ -488,7 +493,7 @@ that, the scan gives up.  A header that has begun is read to its end,
 however long.  Defaults to 31, so a header may begin as late as line
 32.  A B<sniff> of 0 has no limit.
 
-The B<forgive_missing> option was added in 0.0002.
+The B<forgive_missing> option was added in 0.002.
 The B<prog>, B<lines>, and B<sniff> options were added in 0.0100.
 
 =item B<enroot> I<root>, I<path>...

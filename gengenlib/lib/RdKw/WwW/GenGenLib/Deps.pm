@@ -172,9 +172,10 @@ sub read_deps
 	%$L = ();
 
 	# An unencodable path is an error, even when missing files are allowed.
-	open (my $fh, '<', to_fs($file, { prog => $prog })) or ($missing_ok
-		? return ()
-		: die tagmsg($prog => diag(__("cannot open file %q: %m"), $file)));
+	open (my $fh, '<', to_fs($file, { prog => $prog })) or
+		$missing_ok && $!{ENOENT} ? return :
+		die tagmsg($prog => diag(__(
+			"cannot open file %q: %m"), $file));
 
 	while (<$fh>) {
 		# Not UTF-8 is not text, and so has no header: give up on the
@@ -587,8 +588,10 @@ sub walk_deps
 				# Only a regular file has a header to read: a directory
 				# opens fine but cannot be read, and a FIFO would hang
 				my $file = subs_deps($D, $spec);
-				$G->{$spec} = -f to_fs($file, { prog => _getprog($kwds, 'walk_deps') })
-					? { read_deps($file, forgive_missing => 1, prog => _getprog($kwds, 'read_deps')) }
+				my $file_fs = to_fs($file, { prog => _getprog($kwds, 'walk_deps') });
+				$G->{$spec} = -f $file_fs
+					? { read_deps($file, forgive_missing => 1,
+					prog => _getprog($kwds, 'read_deps')) }
 					: {};
 			} else {
 				$G->{$spec} = undef;

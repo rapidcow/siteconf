@@ -314,9 +314,9 @@ its key, its sidecar action, and its value.  The key is canonical,
 with parts joined by C</>.  The sidecar action is C<1> for C<@>,
 C<0> for C<!>, C<-1> for C<~>, and C<undef> without a modifier.
 In list context, return three elements with the key, the sidecar
-action, and the text after the first C<=> as the value, which may
-be empty.  Without C<=>, the third element is C<undef>.
-In scalar context, return only the key.  A malformed name is an error.
+action, and the text after the first C<=> as the (possibly empty)
+value.  In scalar context, return only the key.  A malformed name
+is an error.
 
 B<flag> adds an option label to malformed-name errors, after the
 B<prog> prefix.  Supply the complete label, such as C<-O>, including

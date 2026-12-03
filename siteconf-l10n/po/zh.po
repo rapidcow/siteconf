@@ -1247,7 +1247,7 @@ msgstr "%#q 第 %d 行：缺少 `='"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:151
 msgid "%#q line %d: bad name: %q"
-msgstr "%#q 第 %d 行：名称有误：%q"
+msgstr "%#q 第 %d 行：无效名称：%q"
 
 #. HEY!  The name is bad because it has a character
 #. other than a letter, a digit, `_', or `/' between
@@ -1259,7 +1259,7 @@ msgstr "%#q 第 %d 行：名称有误：%q"
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:585
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:721
 msgid "bad name: %q"
-msgstr "名称有误：%q"
+msgstr "无效名称：%q"
 
 #. HEY!  The first %q is a name that has a value,
 #. and the second a name under it, as in

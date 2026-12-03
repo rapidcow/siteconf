@@ -914,15 +914,15 @@ sub args_comment
 sub spec_mark
 {
 	my ($spec, $arg, $at) = @_;
-	my ($key, $mod, @val) = split_opts($arg, prog => $prog);
+	my ($key, $car, $val) = split_opts($arg, prog => $prog);
 	my $e = $spec->{$key};
 	$e->[2] = $at;
-	if (@val) {
+	if (defined $val) {
 		$e->[3] = 0;
-	} elsif (!length $mod) {
+	} elsif (!defined $car) {
 		$e->[3] = 1;
 	}
-	$e->[4] = $mod eq '~' ? 1 : 0 if length $mod;
+	$e->[4] = $car == -1 ? 1 : 0 if defined $car;
 	return;
 }
 
@@ -982,10 +982,10 @@ sub do_init
 			# A setting is a value or its default, and -D selects its
 			# file.  A reset of the root would also reset what -D set,
 			# so -S may not name the root.
-			my ($k, $mod) = split_opts($arg, prog => $prog);
+			my ($k, $car) = split_opts($arg, prog => $prog);
 			length $k or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 				"%s: empty name."), "-S"));
-			length $mod and die _status 0,
+			defined $car and die _status 0,
 				$cs->tagmsg($prog => $cs->tagmsg("-S$arg" => __(
 				"modifiers don't make sense in -S; apply them to -D.")));
 			exists $Dd{$k} or die _status 0,

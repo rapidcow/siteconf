@@ -307,16 +307,20 @@ Errors are prefixed with B<prog>, else C<'load_mdir'>.
 
 Added in 0.0100.
 
-=item B<split_opts> I<arg>[, B<prog> => 'split_opts']
+=item B<split_opts> I<arg>[, B<prog> => 'split_opts', B<flag> => undef]
 
 Split a single option argument, as L</parse_opts> reads it, into
 its key, its sidecar action, and its value.  The key is canonical,
 with parts joined by C</>.  The sidecar action is C<1> for C<@>,
 C<0> for C<!>, C<-1> for C<~>, and C<undef> without a modifier.
-The value is C<undef> without C<=>; otherwise, it is the text after
-the first C<=>, which may be empty.  The list always has three
-elements.  In scalar context, return only the key.
-A malformed name is an error.
+In list context, return three elements with the key, the sidecar
+action, and the text after the first C<=> as the value, which may
+be empty.  Without C<=>, the third element is C<undef>.
+In scalar context, return only the key.  A malformed name is an error.
+
+B<flag> adds an option label to malformed-name errors, after the
+B<prog> prefix.  Supply the complete label, such as C<-O>, including
+the leading hyphen.  An undefined or empty label adds no prefix.
 
     split_opts('www.base_url@=/')   # ('www/base_url', 1, '/')
     split_opts('www~')              # ('www', -1, undef)

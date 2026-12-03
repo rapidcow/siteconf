@@ -586,7 +586,7 @@ sub split_opts
 	my ($arg, %opt) = @_;
 	my $prog = _getprog(\%opt, 'split_opts');
 	my $me = $opt{flag};
-	my ($name, @val) = length $arg ? split(/=/, $arg, 2) : ('');
+	my ($name, $val) = length $arg ? split(/=/, $arg, 2) : ('');
 	my ($key, $mod) = ($name =~ /\A(\w+(?:[.\/]\w+)*|)([@!~]?)\z/)
 		or die _status 0, tagmsg($prog =>
 			tagmsg($me => diag(__(
@@ -597,7 +597,7 @@ sub split_opts
 		: $mod eq '!' ? 0
 		: $mod eq '~' ? -1
 		: undef;
-	wantarray ? ($key, $car, @val) : $key;
+	wantarray ? ($key, $car, $val) : $key;
 }
 
 sub parse_opts
@@ -639,7 +639,7 @@ sub parse_opts
 CHMOD:
 	my $modval = do {
 		if ($car != -1) {
-			$Ok->{$key} = 0;
+			$Ok->{$key} = $car;
 			$car;
 		} else {
 			_o_reset($Ok, {}, $key);
@@ -649,7 +649,7 @@ CHMOD:
 	_o_reset($Ok, {}, _o_kids($key, $Ok));
 	_o_write($opt{spec}, $key, 0, $modval) if $opt{spec};
 SHINE:
-	wantarray ? ($key, $car, ($val) x defined($val)) : $key;
+	wantarray ? ($key, $car, $val) : $key;
 }
 
 sub _o_parents

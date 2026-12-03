@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 172;
+use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 172 + 4;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -172,6 +172,10 @@ foreach my $case (
 		}
 	}
 	dies(sub { split_opts('www@@', prog => 'test'); }, qr/^test: bad name/, 'split_opts www@@');
+	dies(sub { split_opts('www@@', prog => 'test', flag => '-O'); },
+		qr/\Atest: -O: bad name/, 'split_opts tags a malformed name with the complete flag');
+	dies(sub { split_opts('www@@', prog => 'test', flag => ''); },
+		qr/\Atest: bad name/, 'split_opts omits an empty flag prefix');
 }
 
 # Two tests: the code dies, and the error matches `re'.

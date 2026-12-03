@@ -5,31 +5,11 @@ Revision history of WwW-SiteConf
     BIG Unicode (I18N) update!  Due to the sheer size of
     this patch, many items aren't written by me.
 
-    *** The generators are RdKw::WwW::SiteConf::Builder::Name, found
-        by name: each part of the name (a-z and 0-9, beginning with
-        a letter; parts joined by `-') capitalized, so -G gmake is
-        Builder::Gmake.  make, bmake (new: the Makefile of make, for
-        bmake) and gmake ship here.  ninja is no longer part of
-        WwW-SiteConf: it is WwW-SiteConf-Ninja, released with it at
-        the same version.  -G redo (WwW-SiteConf-Redo, the same)
-        writes a .do file for each target and goal.  -G task
-        (WwW-SiteConf-Task, the same) writes Taskfile.yml.  -G of
-        one that is not installed reports the error, and lists those that are.
-    *** -g: the header of a build file records the goals as they were
-        selected (the default goal first, as -t ,goal or -t ,; then
-        -t goal, NEED: as no prefix, each once).
-        -t is split by commas into fields, and each by POSIX white
-        space into goals (-t "$*"); a -t of nothing (-t '') has no
-        fields.  An empty field (-t ,) opts into the default goal:
-        what the next field names (-t ,goal), or the first of the
-        manifest, as without -t.  The default goal is
-        the first, and with redo is all.do (or as set by -o).  -o
-        /dev/null writes no build file (only MY/MANIFEST).
     *** Perl 5.8 is required, and so is GenGenLib 0.0100.
-        Two new modules are required (RdKw::I18N::CodeSets and
-        RdKw::L10N::TextDomain, the former requires Encode::Locale.)
+        Two new modules are required ([RdKw::]I18N::CodeSets and
+        [RdKw::]L10N::TextDomain, the former requires Encode::Locale.)
     *** File names, arguments, and messages use the encodings from
-        RdKw::I18N::CodeSets, which is now required and depends on
+        I18N::CodeSets, which is now required and depends on
         Encode::Locale.  The locale supplies the defaults, overridden
         by SITECONF_CODESETS in siteconf, configure, and render.  All three take -C codeset
         too, but only at the beginning of the command line argv.
@@ -128,22 +108,21 @@ Revision history of WwW-SiteConf
       "also known as", is shorter, and possibly helps non-
       English speakers read better than relative clauses. :)
       (Directly inspired by C compiler diagnostic messages
-      (like clang's).  Of course, there is also plan for
-      gettext translation like Debian adduser... but this
-      will do the trick for now.)
+      (like clang's).
     * reworked comments in generated scripts
     + -M-module is understood to mean -Mmodule=  (for those
       who may prefer the perl syntax for `no module'...)
     + siteconf, configure, and render translate diagnostics using the
       siteconf text domain when WwW-SiteConf-L10N provides the catalog
       location and Locale::Messages can read a matching translation.
-      Otherwise, they use the original message IDs.  RdKw::L10N::TextDomain is required.
-    *** Messages quote names as CodeSets' %q does (`name', or
-        "escaped" if not printable ASCII), and format system errors with %m.
-    * configure -h: its tables (and the descriptions of -D and -O) are translated as well, aligned in columns.
-      English is as it was.
-    * configure and render translate diagnostics into the locale language
-      too.
+      Otherwise, they use the original message IDs.
+    *** Messages quote names as CodeSets' %q does (`name',
+        or "escaped" if not printable ASCII), and format
+        system errors with %m.
+    * configure -h: its tables (and the descriptions of -D and -O)
+      are translated as well, aligned in columns.
+    * configure and render translate diagnostics into the
+      locale language too.
     + Targets, sources and prerequisites may contain spaces with
       -G gmake or -G ninja: escape them as ${U+20} or ${U+0020}, and
       use :Q in recipes.  Resolved manifests preserve the escapes;
@@ -284,6 +263,28 @@ Revision history of WwW-SiteConf
 
     *** The clean rules put at most 16 KiB of file names on each
         `rm -f --' line, and use more lines for more files.
+    + The generators now live in WwW::SiteConf::Builder::<Name>,
+      loaded by name: each part of the name (a-z and 0-9, beginning
+      with a letter; parts joined by `-') capitalized, so -G gmake
+      is Builder::Gmake.  make, bmake (new: the Makefile of make,
+      for bmake) and gmake ship here.  ninja is no longer part of
+      WwW-SiteConf: it is WwW-SiteConf-Ninja, released with it at
+      the same version.  -G redo (WwW-SiteConf-Redo, the same)
+      writes a .do file for each target and goal.  -G task
+      (WwW-SiteConf-Task, the same) writes Taskfile.yml.  -G of
+      a generator that is not installed reports the error.
+    + -g: the header of a build file records the goals as they were
+      selected (the default goal first, as -t ,goal or -t ,; then
+      -t goal, NEED: as no prefix, each once).  -t is split by commas
+      into fields, and each by POSIX white space into goals; a -t
+      of nothing (-t '') has no fields and is effectively a no-op.
+      (These are so -t "$*" may work without special handling of
+      empty arguments).  An empty field (-t ,) opts into the default
+      goal: what the next field names (-t ,goal), or the first of
+      the manifest, as without -t.  The default goal is the first,
+      and with redo is all.do (unless set by -o).  -o /dev/null
+      writes no build file (only MY/MANIFEST).
+
     * siteconf -i: the options comment of configure leaves out what a
       later argument replaces, and keeps the rest in the order given:
       -Owww.a=1 -Ob=2 -Owww.a@ is written as -Ob=2 -Owww.a@=1.
@@ -460,7 +461,7 @@ Revision history of WwW-SiteConf
           You must pass -f, or (in a script) pass -q and read the
           exit status to see if configure was ever updated.
 
-    * general configure manual: RdKw::WwW::SiteConf::Configure.
+    * general configure manual: [RdKw::]WwW::SiteConf::Configure.
       Written by GPT-6 based on man/configure.pod from cooper-www.
 
     *** A file with the name `render' in the project directory no longer

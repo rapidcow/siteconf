@@ -14,7 +14,7 @@ use File::Basename qw( dirname );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use TestPaths qw( script_path perl5lib fs_surprise );
-use Tools qw( gmake_since );
+use Tools qw( make_cmd gmake_since );
 use RdKw::WwW::GenGenLib qw( write_make escape_dep );
 
 my $script = script_path();
@@ -291,8 +291,11 @@ SKIP: {
 	($status, $out) = run($dir, $^X, $script, '-g', '-q', '-G', 'make');
 	is($status, 0, 'POSIX Make names them in a prerequisite') or diag $out;
 	SKIP: {
-		skip 'no make', 1 unless -x '/usr/bin/make' || $gmake;
-		($status, $out) = run($dir, -x '/usr/bin/make' ? '/usr/bin/make' : $gmake);
+		# The make on $PATH, or $MAKE.  Solaris /usr/bin/make cannot
+		# read a `\' in a prerequisite; its $PATH has GNU make first.
+		my $make = make_cmd();
+		skip 'no make', 1 if system("printf 'all:\\n' | $make -f - >/dev/null 2>&1");
+		($status, $out) = run($dir, $make);
 		ok($status == 0 && -f "$dir/site/a.html", '... and make builds it') or diag $out;
 	}
 	# GNU Make cannot escape a tab in a target;

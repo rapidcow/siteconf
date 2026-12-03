@@ -9,6 +9,7 @@ use Test::More tests => 36;
 use File::Temp qw( tempdir );
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
+use RdKw::I18N::CodeSets ();
 use RdKw::WwW::SiteConf;
 
 # read_manifest does not look at the configuration; fake an object.
@@ -60,7 +61,13 @@ bad("MAKE\n", qr/exactly one goal/, 'nameless goal');
 bad("FROB x\n", qr/expected MAKE/, 'unknown keyword');
 bad("# nothing\n", qr/no goal/, 'empty');
 
-# Names are unescaped (by GenGenLib) before anything else looks at them
-@g = parse("MAKE all\n\tNEED \${A}/x\${U+002E}html\n\tWANT r\${U+00E9}sum\${U+00E9}.html\n");
-is_deeply(files($g[0]{need}), ['x.html'], 'escapes: ${U+...} and ${A}/');
-is_deeply(files($g[0]{want}), ["r\x{e9}sum\x{e9}.html"], '... to what is not ASCII');
+# Names are unescaped (by GenGenLib) before anything else looks at them.
+# Parsing encodes each name for the file system without touching it;
+# pin filesys:UTF-8 so the result does not depend on the host locale.
+{
+	local $RdKw::I18N::CodeSets::LOCALE =
+		RdKw::I18N::CodeSets->locale->new(filesys => 'UTF-8');
+	@g = parse("MAKE all\n\tNEED \${A}/x\${U+002E}html\n\tWANT r\${U+00E9}sum\${U+00E9}.html\n");
+	is_deeply(files($g[0]{need}), ['x.html'], 'escapes: ${U+...} and ${A}/');
+	is_deeply(files($g[0]{want}), ["r\x{e9}sum\x{e9}.html"], '... to what is not ASCII');
+}

@@ -1,4 +1,4 @@
-fbd42cfd584e2245f1686a674b3b6caa96e6128f	refs/heads/master
+99968ec2bc5647bc67628fb040dd917a9d2ec83e	refs/heads/master
 c3c406e598c108b81f139b21245c94193a99110c	refs/notes/amends
 1b1b84356422db63d21aa5e57dccdd1069c3b75b	refs/notes/commits
 68521cda12891a6150fe13425c2dfe89635344fd	refs/tags/codesets/v0.00_00
@@ -49,8 +49,8 @@ ac8aabb12318e7b43d74e5d3d5e63e4c1a660e9f	refs/tags/genlib/v0.03_00
 03c1693f1757adeeea2ce3fbc8728528322dae92	refs/tags/genlib/v0.03_00^{}
 e2b9fee5b1da0771fc808553d89a641771c196a4	refs/tags/siteconf-doit/v0.03_00
 03c1693f1757adeeea2ce3fbc8728528322dae92	refs/tags/siteconf-doit/v0.03_00^{}
-34d51cf9a7697cc28fcc8680405ac190d5cd43e3	refs/tags/siteconf-l10n/v0.03_00
-03c1693f1757adeeea2ce3fbc8728528322dae92	refs/tags/siteconf-l10n/v0.03_00^{}
+24038694c5f06ae9a7988d4a28046a0ccbf2ec2c	refs/tags/siteconf-l10n/v0.03_00
+99968ec2bc5647bc67628fb040dd917a9d2ec83e	refs/tags/siteconf-l10n/v0.03_00^{}
 aeea8c04b077cbf6d225ca8b02ca8c0805d8c515	refs/tags/siteconf-ninja/v0.03_00
 ffb786c9fef121dcf1c15522641afbd5a11e3b04	refs/tags/siteconf-ninja/v0.03_00^{}
 f58122b5366b9327ef0b105556b1fe379b6c3804	refs/tags/siteconf-redo/v0.03_00

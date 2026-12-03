@@ -309,14 +309,17 @@ Added in 0.0100.
 
 =item B<split_opts> I<arg>[, B<prog> => 'split_opts', B<flag> => undef]
 
+(Note that the "s" in "opts" does not indicate plurality,
+but rather short for "string".)
+
 Split a single option argument, as L</parse_opts> reads it, into
 its key, its sidecar action, and its value.  The key is canonical,
 with parts joined by C</>.  The sidecar action is C<1> for C<@>,
 C<0> for C<!>, C<-1> for C<~>, and C<undef> without a modifier.
 In list context, return three elements with the key, the sidecar
 action, and the text after the first C<=> as the (possibly empty)
-value.  In scalar context, return only the key.  A malformed name
-is an error.
+value; if there is no C<=>, the third element is C<undef>.  In
+scalar context, return only the key.  A malformed name is an error.
 
 B<flag> adds an option label to malformed-name errors, after the
 B<prog> prefix.  Supply the complete label, such as C<-O>, including

@@ -1,7 +1,9 @@
 Revision history of WwW-SiteConf-Task
 
 
-0.03_00  2026-11-24  AI
+0.03_00  2026-12-02  RC
+    (AI-generated.)
+
     First release.  WwW::SiteConf::Builder::Task writes
     Taskfile.yml for Task 3 (siteconf -g -G task).
     * Each directory has a marker task, as with make; -Smkpath=1

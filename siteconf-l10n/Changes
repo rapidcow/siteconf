@@ -1,7 +1,7 @@
 Revision history of WwW-SiteConf-L10N
 
 
-0.03_00  2026-11-24  RC
+0.03_00  2026-12-02  RC
     (The module, Makefile.PL, and mkintl.pl are mostly LLM generated.)
 
     + $WwW::SiteConf::L10N::LOCALEDIR, where the catalogs of the

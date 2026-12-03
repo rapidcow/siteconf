@@ -5,10 +5,11 @@ Revision history of WwW-GenGenLib-Template-Provider
     (Based on nginx and Neocities providers; this too is
      mostly written by Claude... but what else is new eh.)
 
-    + RdKw::WwW::GenGenLib::Template::Provider: a Template
-      Toolkit provider that encodes file names according to RdKw::I18N::CodeSets (filesys of its locale), and knows what the source
-      declares in its header, and what those declare in
-      theirs (walk_deps):
+    + WwW::GenGenLib::Template::Provider: a Template
+      Toolkit provider that encodes file names according to
+      I18N::CodeSets (filesys of its locale), and knows
+      what the source declares in its header, and what
+      those declare in theirs (walk_deps):
         ALLOW_DEPS (on): what is declared may be loaded, even
           by a name ABSOLUTE or RELATIVE would refuse;
         CHECK_DEPS (on): only what is declared may be;
@@ -41,7 +42,3 @@ Revision history of WwW-GenGenLib-Template-Provider
     + access NAME: the file that fetch and load would load
       for NAME, and whether they may: (path, undef), or
       (undef, what is wrong), or nothing if it is not there.
-
-    - Tests encode diagnostics using the locale encoding, escaping
-      unrepresentable characters as \x{...} to avoid Wide character warnings.
-    * System errors are formatted with %m of diag instead of "$!".

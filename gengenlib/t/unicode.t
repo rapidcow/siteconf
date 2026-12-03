@@ -18,7 +18,7 @@ use File::Temp qw( tempdir );
 use RdKw::I18N::CodeSets ();
 use RdKw::WwW::GenGenLib qw(
 	read_make write_make write_file load_vars load_opts
-	read_deps walk_deps );
+	read_deps walk_deps save_mdir );
 
 # What we name files here; if the locale encoding cannot represent them, there is
 # nothing for us to test (and we would rather not guess).
@@ -29,7 +29,7 @@ for my $name (@names) {
 		or plan skip_all => "locale_fs ($Encode::Locale::ENCODING_LOCALE_FS)"
 			. " cannot encode our file names";
 }
-plan tests => 15;
+plan tests => 17;
 
 my $dir = tempdir(CLEANUP => 1);
 my $udir = Encode::decode(locale_fs => $dir);
@@ -54,6 +54,15 @@ is($bad, "x\x{D800}", '... leaving the name be');
 	is_deeply({ read_make($f) }, { name => 'résumé' }, 'read_make: by character name');
 	cmp_ok(write_file($f, "name=\trésumé\n"), '==', 0,
 		'write_file: unchanged is unchanged');
+}
+
+# --- save_mdir: the sidecar name is encoded once
+{
+	my $md = "$udir/var";
+	save_mdir($md, "$udir/config.mk", { 'ディレクトリ/索引' => 'résumé' },
+		{}, { '' => 1 }, {}, prog => 'test');
+	ok(-f fs("$md/ディレクトリ/索引"), 'save_mdir: sidecar under its locale name');
+	ok(!-e fs(fs("$md/ディレクトリ")), '... and not encoded twice');
 }
 
 # --- load_vars, load_opts

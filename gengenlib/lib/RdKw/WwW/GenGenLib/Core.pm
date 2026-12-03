@@ -726,7 +726,11 @@ sub save_mdir
 			"%s: empty name."), $md));
 		$key =~ $NAME or die tagmsg($prog => diag(__(
 			"bad name: %q"), $key));
-		$paths{$key} = to_fs(File::Spec->catfile($md, split('/', $key)), $kwds);
+		# The paths stay characters, since write_file encodes its
+		# own.  Encode each one here anyway, so that a name the file
+		# system encoding cannot encode fails before anything is written.
+		$paths{$key} = File::Spec->catfile($md, split('/', $key));
+		to_fs($paths{$key}, $kwds);
 		exists $O->{$key} && _o_keep($key, $Ok, $OK) or next;
 		my $value = defined $O->{$key} ? "$O->{$key}\n" : "";
 		$want{$key} = to_env($value);
@@ -741,8 +745,9 @@ sub save_mdir
 	foreach my $key (sort { length($b) <=> length($a) || $a cmp $b } keys %all) {
 		next if exists $want{$key};
 		my $path = $paths{$key};
-		unless (-d $path && !-l $path) {
-			if (unlink $path) {
+		my $path_fs = to_fs($path, $kwds);
+		unless (-d $path_fs && !-l $path_fs) {
+			if (unlink $path_fs) {
 				$opt{report}->($key, -1) if $opt{report};
 			} else {
 				$!{ENOENT} || $!{ENOTDIR}
@@ -764,11 +769,10 @@ sub save_mdir
 		}
 	}
 	foreach my $key (sort keys %want) {
-		my $dir_fs = dirname($paths{$key});
-		File::Path::make_path($dir_fs, { error => \my $err });
+		my $dir = dirname($paths{$key});
+		File::Path::make_path(to_fs($dir, $kwds), { error => \my $err });
 		foreach (@$err) {
 			my (undef, $why) = %$_;
-			my $dir = RdKw::I18N::CodeSets->locale->un_fs($dir_fs);
 			die _status 0, tagmsg($prog => diag(__(
 				# HEY!  %s is the system error message.
 				"cannot create directory %q: %s"), $dir, $why));

@@ -240,7 +240,7 @@ sub replay
 			defined($val) and die status 0,
 				$cs->tagmsg(E => $cs->diag(__(
 				"%s: empty name."), "-$class"));
-			$reset[0 + defined($car)] = 1;
+			$reset[defined($car)] = 1;
 		}
 	}
 	@reset;

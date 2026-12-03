@@ -640,18 +640,19 @@ sub parse_opts
 	goto SHINE unless $mod;
 
 CHMOD:
+	my $modval = undef;
 	if ($mod eq '@') {
-		$car = 1;
+		$car = $modval = 1;
 		$Ok->{$key} = 1;
 	} elsif ($mod eq '!') {
-		$car = 0;
+		$car = $modval = 0;
 		$Ok->{$key} = 0;
 	} else {
-		$car = undef;
+		$car = -1;
 		_o_reset($Ok, {}, $key);
 	}
 	_o_reset($Ok, {}, _o_kids($key, $Ok));
-	_o_write($opt{spec}, $key, 0, $car) if $opt{spec};
+	_o_write($opt{spec}, $key, 0, $modval) if $opt{spec};
 SHINE:
 	wantarray ? ($key, $car, $val) : $key;
 }

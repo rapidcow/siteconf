@@ -1,5 +1,5 @@
 # pack-refs with: peeled fully-peeled sorted 
-3a0babf85d7cf85b68563018b9a50bd805d3131c refs/heads/master
+d99e61db5202680c656cb5753731fa9e16672c67 refs/heads/master
 c3c406e598c108b81f139b21245c94193a99110c refs/notes/amends
 cb39b97d1a71507eb9b535a51f7cc9db2c85b586 refs/notes/commits
 68521cda12891a6150fe13425c2dfe89635344fd refs/tags/codesets/v0.00_00
@@ -58,8 +58,8 @@ f58122b5366b9327ef0b105556b1fe379b6c3804 refs/tags/siteconf-redo/v0.03_00
 ^03c1693f1757adeeea2ce3fbc8728528322dae92
 53a79268bfdd8ca72050c5bb7933bc7d1be72ea5 refs/tags/siteconf-task/v0.03_00
 ^03c1693f1757adeeea2ce3fbc8728528322dae92
-7ce0bf950602374eb82ee73c58a03978d0713a5a refs/tags/siteconf/v0.03_00
-^3a0babf85d7cf85b68563018b9a50bd805d3131c
+bb1fc28367762481ffbc989f072bad78fdf334a7 refs/tags/siteconf/v0.03_00
+^d99e61db5202680c656cb5753731fa9e16672c67
 7109cfe86547c56dd89b20c105c386c301a2ae72 refs/tags/template-provider/v0.00_00
 ^7e2227bbf44228ad9632bff708e3f6d7e8cbbcbe
 7cc7896273dc8b75705afb56f8bff843412f7010 refs/tags/textdomain/v0.00_00

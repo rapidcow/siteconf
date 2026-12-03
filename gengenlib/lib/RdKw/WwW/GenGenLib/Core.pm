@@ -585,15 +585,7 @@ sub split_opts
 {
 	my ($arg, %opt) = @_;
 	my $prog = _getprog(\%opt, 'split_opts');
-	my ($key, $mod, $val) = _split_opts($arg, $prog);
-	my $car = $mod eq '@' ? 1 : $mod eq '!' ? 0 : $mod eq '~' ? -1 : undef;
-	wantarray ? ($key, $car, $val) : $key;
-}
-
-# split_opts, with the errors tagged by the option `me' if it is defined.
-sub _split_opts
-{
-	my ($arg, $prog, $me) = @_;
+	my $me = $opt{flag};
 	my ($name, @val) = length $arg ? split(/=/, $arg, 2) : ('');
 	my ($key, $mod) = ($name =~ /\A(\w+(?:[.\/]\w+)*|)([@!~]?)\z/)
 		or die _status 0, tagmsg($prog =>
@@ -601,7 +593,11 @@ sub _split_opts
 			"bad name: %q"), $name)));
 	# Canonical hash map key delimiter is `/'
 	$key =~ tr|.|/|;
-	($key, $mod, @val);
+	my $car = $mod eq '@' ? 1
+		: $mod eq '!' ? 0
+		: $mod eq '~' ? -1
+		: undef;
+	wantarray ? ($key, $car, @val) : $key;
 }
 
 sub parse_opts
@@ -611,13 +607,12 @@ sub parse_opts
 	my $me = defined $flag ? "-$flag" : undef;
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
 
-	my ($key, $mod, $val) = _split_opts($arg, $prog, $me);
-	my $car;
+	my ($key, $car, $val) = split_opts($arg, prog => $prog, flag => $me);
 	if (!defined $val) {
 		# In the absence of `=', exactly one of
 		# $O and $Ok is mutated depending on the
 		# modifier's presence: branch accordingly.
-		goto CHMOD if $mod;
+		goto CHMOD if defined($car);
 		_o_reset($O, $Od, $key, _o_kids($key, $O, $Od));
 		_o_write($opt{spec}, $key, 1) if $opt{spec};
 		goto SHINE;
@@ -639,24 +634,22 @@ sub parse_opts
 	}
 	$O->{$key} = $val;
 	_o_write($opt{spec}, $key, 1, $val) if $opt{spec};
-	goto SHINE unless $mod;
+	goto SHINE unless defined($car);
 
 CHMOD:
-	my $modval = undef;
-	if ($mod eq '@') {
-		$car = $modval = 1;
-		$Ok->{$key} = 1;
-	} elsif ($mod eq '!') {
-		$car = $modval = 0;
-		$Ok->{$key} = 0;
-	} else {
-		$car = -1;
-		_o_reset($Ok, {}, $key);
-	}
+	my $modval = do {
+		if ($car != -1) {
+			$Ok->{$key} = 0;
+			$car;
+		} else {
+			_o_reset($Ok, {}, $key);
+			undef;
+		}
+	};
 	_o_reset($Ok, {}, _o_kids($key, $Ok));
 	_o_write($opt{spec}, $key, 0, $modval) if $opt{spec};
 SHINE:
-	wantarray ? ($key, $car, $val) : $key;
+	wantarray ? ($key, $car, ($val) x defined($val)) : $key;
 }
 
 sub _o_parents

@@ -585,7 +585,9 @@ sub split_opts
 {
 	my ($arg, %opt) = @_;
 	my $prog = _getprog(\%opt, 'split_opts');
-	_split_opts($arg, $prog);
+	my ($key, $mod, $val) = _split_opts($arg, $prog);
+	my $car = $mod eq '@' ? 1 : $mod eq '!' ? 0 : $mod eq '~' ? -1 : undef;
+	wantarray ? ($key, $car, $val) : $key;
 }
 
 # split_opts, with the errors tagged by the option `me' if it is defined.

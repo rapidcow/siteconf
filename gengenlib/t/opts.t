@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12;
+use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 172;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -147,22 +147,31 @@ foreach my $case (
 	is_deeply($spec{'www/title'}, [undef, ''], 'empty value survives bookkeeping');
 }
 
+# Both parsers return the original value and distinguish every sidecar action.
 {
-	# split_opts: the value is left out without `=', and empty after it.
-	foreach my $case (
-		[ 'www.base_url@=/', [ 'www/base_url', '@', '/' ] ],
-		[ 'www/title!', [ 'www/title', '!' ] ],
-		[ 'www~=', [ 'www', '~', '' ] ],
-		[ 'a=b=c', [ 'a', '', 'b=c' ] ],
-		[ 'www', [ 'www', '' ] ],
-		[ '', [ '', '' ] ],
-		[ '~', [ '', '~' ] ],
-	) {
-		my ($arg, $want) = @$case;
-		is_deeply([ split_opts($arg) ], $want, "split_opts '$arg'");
+	foreach my $name ('', 'www', 'www.title') {
+		(my $key = $name) =~ tr|.|/|;
+		foreach my $policy ([ '' => undef ], [ '@' => 1 ], [ '!' => 0 ], [ '~' => -1 ]) {
+			my ($mod, $car) = @$policy;
+			foreach my $value ([ '' => undef ], [ '=' => '' ], [ '=a=b' => 'a=b' ]) {
+				my ($suffix, $val) = @$value;
+				my $arg = "$name$mod$suffix";
+				my $want = [ $key, $car, $val ];
+				is_deeply([ split_opts($arg) ], $want, "split_opts '$arg' returns key, sidecar action, and value");
+				is(scalar split_opts($arg), $key, "split_opts '$arg' returns the key in scalar context");
+				foreach my $spec (0, 1) {
+					my (%O, %Ok, %spec);
+					is_deeply([ parse_opts(\%O, \%Ok, $arg, 'O', {},
+						$spec ? (spec => \%spec) : ()) ], $want,
+						"parse_opts '$arg' returns the tuple with spec=$spec");
+				}
+				my (%O, %Ok);
+				is(scalar parse_opts(\%O, \%Ok, $arg, 'O', {}), $key,
+					"parse_opts '$arg' returns the key in scalar context");
+			}
+		}
 	}
 	dies(sub { split_opts('www@@', prog => 'test'); }, qr/^test: bad name/, 'split_opts www@@');
-	is_deeply([ split_opts('=x') ], [ '', '', 'x' ], 'split_opts leaves the empty name to the caller');
 }
 
 # Two tests: the code dies, and the error matches `re'.

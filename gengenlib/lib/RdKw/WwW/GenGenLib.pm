@@ -310,14 +310,16 @@ Added in 0.0100.
 =item B<split_opts> I<arg>[, B<prog> => 'split_opts']
 
 Split a single option argument, as L</parse_opts> reads it, into
-its key, its modifier, and its value.  The key is canonical, with
-parts joined by C</>, and the modifier is C<@>, C<!>, C<~>, or empty.
-Without C<=>, the value is left out, so that the list has two
-elements; otherwise, it is the text after the first C<=>, which may
-be empty.  A malformed name is an error.
+its key, its sidecar action, and its value.  The key is canonical,
+with parts joined by C</>.  The sidecar action is C<1> for C<@>,
+C<0> for C<!>, C<-1> for C<~>, and C<undef> without a modifier.
+The value is C<undef> without C<=>; otherwise, it is the text after
+the first C<=>, which may be empty.  The list always has three
+elements.  In scalar context, return only the key.
+A malformed name is an error.
 
-    split_opts('www.base_url@=/')   # ('www/base_url', '@', '/')
-    split_opts('www~')              # ('www', '~')
+    split_opts('www.base_url@=/')   # ('www/base_url', 1, '/')
+    split_opts('www~')              # ('www', -1, undef)
 
 Added in 0.0100.
 
@@ -337,6 +339,11 @@ new keys may materialize freely.
 B<spec> is an optional hash reference to store
 the canonical command-line specifications, for
 display purposes.
+
+Return the same key, sidecar action, and original argument value as
+L</split_opts>.  In scalar context, return only the key.  Restoring
+defaults does not change the returned value, and C<spec> does not
+change the return format.
 
 =item B<save_mdir> I<md>, I<mf>, I<O>, I<oO>, I<Ok>, I<OK>[, B<prog> => 'save_mdir', B<report> => \&report ]
 

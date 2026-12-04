@@ -18,7 +18,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
-plan tests => 34;
+plan tests => 34 + 7;
 
 my $dir = tempdir(CLEANUP => 1);
 make_path("$dir/MY", "$dir/none");
@@ -91,6 +91,20 @@ like($err, qr/\AE: -e .\$\{nope\}.: undefined variable: \$\{nope\}$/m,
 like($err, qr/undefined variable: \$\{nul\}/, 'an undefined value is an error alone');
 ($out, $err, $ok) = expand('-e', '${nope:T}');
 like($err, qr/undefined variable: \$\{nope\}/, '... and with :T');
+# An undefined variable is status 1, and -q leaves out its message;
+# any other error is still reported, with a status above 1.
+($out, $err) = expand('-e', '${a}', '-e', '${nope}');
+is($? >> 8, 1, 'an undefined variable: status 1');
+($out, $err) = expand('-q', '-e', '${a}', '-e', '${nope}');
+is($? >> 8, 1, '-q: status 1 too');
+is($out . $err, '', '... and nothing on stdout or stderr');
+($out, $err) = expand('-q', '-e', '${nope:U${nope2}}');
+is($? >> 8, 1, '... and in a nested expansion');
+($out, $err) = expand('-q', '-e', '${nul:T}');
+is($? >> 8, 1, '... and in a modifier');
+($out, $err) = expand('-q', '-e', '${a');
+cmp_ok($? >> 8, '>', 1, '-q: another error is status above 1');
+like($err, qr/unterminated/, '... and is reported');
 ($out, $err, $ok) = expand('-e', '${a:Q}');
 like($err, qr/:Q \(shell quote\) is not valid in an expression/, ':Q is an error');
 ($out, $err, $ok) = expand('-e', '${a');

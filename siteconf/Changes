@@ -361,6 +361,10 @@ Revision history of WwW-SiteConf
     * siteconf -i -P web: the help of configure describes the site URL
       and the base URL even when they have no default.
     * The web and tem renders call the map of -v variables %varg.
+    + siteconf -e: an undefined variable is exit status 1, and any
+      other error a status above 1.  -q leaves out the message of an
+      undefined variable, so the status alone tells it from an empty
+      value.
 
 
 0.02_03  2026-11-09  RC

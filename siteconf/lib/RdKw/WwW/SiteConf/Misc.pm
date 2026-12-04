@@ -45,7 +45,7 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 our @EXPORT_OK = qw(
 	$SP $STR
-	_status _die _to_fs _un_fs _blame _check_file
+	_status _die _die_undef _to_fs _un_fs _blame _check_file
 	_to_build _key _unkey _mine );
 
 # POSIX white space.
@@ -58,6 +58,14 @@ sub _status { $! = 0; $? = shift; @_; }
 
 # Die with an `E:' error.  The arguments are those of diag.
 sub _die { die _status 0, tagmsg(E => diag(@_)); }
+
+# Likewise, for a variable that is undefined: the error is an
+# RdKw::WwW::SiteConf::Undefined, which siteconf -e tells apart from
+# the others.
+sub _die_undef
+{
+	die _status 0, RdKw::WwW::SiteConf::Undefined->new(tagmsg(E => diag(@_)));
+}
 
 # Convert file names between characters and file system bytes;
 # or an error prefixed `E:'.
@@ -151,7 +159,26 @@ sub _check_file
 sub _mine
 {
 	my ($spec) = @_;
-	($spec =~ m{\A\$\{B\}/MY/(?:(?:config|option)\.(?:mk|km)|MANIFEST|(?:var|opt)/.+)\z}s) ? 1 : 0;
+	$spec =~ m{\A\$\{B\}/MY/(?:(?:config|option)\.(?:mk|km)|MANIFEST|(?:var|opt)/.+)\z}s;
+}
+
+# The error of a variable that is undefined.  It is its message to
+# anyone who prints it or matches it.
+package RdKw::WwW::SiteConf::Undefined;
+
+use overload '""' => sub { $_[0]{msg} }, fallback => 1;
+
+sub new
+{
+	my ($class, $msg) = @_;
+	bless { msg => $msg }, $class;
+}
+
+# The same error, with `where' in front, as `E: where: message'.
+sub at
+{
+	my ($self, $where) = @_;
+	ref($self)->new("E: $where: $self->{msg}");
 }
 
 1;

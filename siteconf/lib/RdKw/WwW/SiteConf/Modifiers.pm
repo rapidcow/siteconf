@@ -132,6 +132,7 @@ and GBK.
 
 
 use RdKw::I18N::CodeSets::Functions qw( diag );
+use RdKw::WwW::SiteConf::Misc ();
 # Use the same gettext domain as SiteConf.pm.
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
@@ -390,8 +391,9 @@ sub _apply
 				: defined $val && length $val;
 			$val = _join(\@piece, $o{expand}) if $take;
 		} elsif (!defined $val) {
-			die _status 0, diag(__("undefined variable: %s"),
-				defined $o{name} ? $o{name} : '${}') . "\n";
+			die _status 0, RdKw::WwW::SiteConf::Undefined->new(
+				diag(__("undefined variable: %s"),
+				defined $o{name} ? $o{name} : '${}') . "\n");
 		} elsif ($WORD{$c}) {
 			$val = $WORD{$c}->($val) if length $val;
 		} elsif ($c eq 'Q') {

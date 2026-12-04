@@ -349,7 +349,9 @@ Added in 0.0200.
 
 Print only errors: not the C<WANT>s that were dropped, nor the
 files that are written, updated, or removed, nor what to run to
-build.  (F<configure> takes C<-q> too.)
+build.  (F<configure> takes C<-q> too.)  With C<-e>, leave out the
+error of an undefined variable; the exit status is still 1 (see
+B<-e>).
 
 Support for C<-g> was added in 0.0101.
 
@@ -459,6 +461,13 @@ C<x> is, prints nothing at all, not even the newline; with any text
 joined to it, it is defined (see
 L<RdKw::WwW::SiteConf::Modifiers/:U>).  So an empty value prints a
 newline alone.
+
+The exit status is 0 if every I<expr> has a value, 1 if one of them
+names a variable that is undefined (as C<${x}> or C<${x:T}> of an
+undefined C<x>), and greater than 1 for any other error.  With C<-q>,
+an undefined variable is not reported, and only the status tells.  The
+status tells an undefined variable from an empty one, as C<${x:U}>
+cannot in the shell's C<$(...)>, which strips the newline.
 
 The output is in the stdout encoding (C<-C stdout:UTF-8>, for
 example), and a value that it cannot represent is an error.
@@ -964,7 +973,16 @@ sub do_expand
 	my @out;
 	foreach my $expr (@{ $opt->{e} }) {
 		my $where = $cs->diag('-e %q', $expr);
-		my $val = $mk->expand($expr, where => $where);
+		my $val;
+		eval { $val = $mk->expand($expr, where => $where); 1; } or do {
+			my $e = $@;
+			ref $e && $e->isa('RdKw::WwW::SiteConf::Undefined')
+				or die _status 0, $e;
+			# An undefined variable is no syntax error: the status is
+			# 1, and -q leaves out the message.
+			$opt->{q} and exit 1;
+			die _status 1 << 8, "$e";
+		};
 		defined $val or next;
 		my $bytes = eval {
 			Encode::encode($enc, "$val\n", Encode::FB_CROAK() | Encode::LEAVE_SRC());

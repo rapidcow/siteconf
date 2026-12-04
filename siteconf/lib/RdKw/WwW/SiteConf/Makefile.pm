@@ -68,7 +68,7 @@ use File::Spec ();
 use RdKw::WwW::GenGenLib 0.01_00 qw( norm_dep uproot );
 use RdKw::WwW::SiteConf::Misc qw(
 	$SP $STR
-	_status _die _to_fs _un_fs _blame _check_file
+	_status _die _die_undef _to_fs _un_fs _blame _check_file
 	_to_build _key _mine );
 use RdKw::WwW::SiteConf::Modifiers ();
 
@@ -322,7 +322,7 @@ sub _subst
 			# only if a modifier such as :U says what it is then.
 			(my $key = $x) =~ tr|.|/|;
 			defined $D->{$key} or defined $mods && $mods =~ /\A[UD+-]/
-				or _die(__("%s: undefined variable: %s"),
+				or _die_undef(__("%s: undefined variable: %s"),
 				$where, "\${$x}");
 			$val = $D->{$key};
 		}
@@ -347,7 +347,12 @@ sub _subst
 					name => "\${$x}",
 				);
 				1;
-			} or die $@ =~ /\AE: / ? $@ : "E: $where: $@";
+			} or do {
+				my $e = $@;
+				$e =~ /\AE: / and die $e;
+				die ref $e && $e->isa('RdKw::WwW::SiteConf::Undefined')
+					? $e->at($where) : "E: $where: $e";
+			};
 		}
 		unless (defined $val) {
 			# Only an expression that is all of the line stays

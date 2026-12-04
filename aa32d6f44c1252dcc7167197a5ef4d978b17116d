@@ -1,0 +1,768 @@
+$ ~/tree/utils/diff-range rpi/master 541 master
+# Yes, you are not reading it wrong: this really
+# goes back to master~541.  I don't know HOW i'm
+# alive at this point lmfaooo :,>
+ORIG = 39be5e835b319be3efabf198995beb1b0118f178 (rpi/master)
+HEAD = e01eb13023756b38ce1c9871ca886fb0ccc052a8 (master)
+  0: 39be5e83 =   0: e01eb130 Missing letter in comment
+  1: 7c68e87f =   1: 417da980 Manifest.pm is NOT a file format spec!
+  2: 99968ec2 =   2: d3a3df7c update line offsets
+  3: fbd42cfd =   3: f48d69b6 use 4 spaces for perl code example indent!
+  4: ac8c4b67 =   4: af981a51 explicit close + use a TT2 error category
+  5: d99e61db =   5: 526a6d6b and maybe rename these global variables
+  6: b01f67d8 =   6: 47a309ca maybe don't embed the line terminator at the end
+  7: 3a0babf8 =   7: 09607842 Merge branch `master' of T480s:my/project/siteconf
+  8: 5d8933aa =   8: 1a654739 Make two siteconf tests independent of the host locale and make
+  9: 1a37e317 =   9: e2461c9c we need an indent after this
+ 10: e4e47d55 =  10: 2cd3a9fb put each our @NEED on a separate damn line
+ 11: 81c97c76 =  11: aaa306af this seems okay enough
+ 12: 0646b0c7 =  12: b1e772cf move misplaced claude changelog down yet again
+ 13: ffb786c9 =  13: a6590bae the AI disclaimer note is a bit unbased in ninja
+ 14: 7e2227bb =  14: 64a4270e this also sucks
+ 15: 4f9a00a2 =  15: 89c9b400 this still sucks.
+ 16: 03c1693f =  16: a7aa67c8 i'll just tag this whatever
+ 17: efa806bb !  17: 09c33675 Do not encode path names for -D@ / -O@
+--- a/efa806bbbdd0e89818ac82fcd71ea5d42844235e	2026-12-03 01:04:00
++++ b/09c33675a8d6465f351b9c9026d816f96201e799	2026-12-03 01:04:00
+@@ -1,7 +1,7 @@
+ tree 59b43e9afb743a9a647a2c009dd96f23f77927bf
+ parent [18]
+-author Ethan Meng <rapidcow@RCs-Mac-mini.local> 1796259840 -0600
++author Claude Opus 5.5 <claude@anthropic.com> 1796259840 -0600
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1796259840 -0600
+ 
+ Do not encode path names for -D@ / -O@
+ 
+ 18: d01500a5 =  18: 16ec4b72 bad names are malformed, not wrong
+ 19: 1055110f =  19: 34561072 clarify my intent here
+ 20: 71483daf =  20: b9b2b918 Revert my line
+ 21: b0bd3675 =  21: 3e7a5d86 fix split/parse_opts caller issues
+ 22: 451cb06e =  22: 553a4a6d do not use a hidden function
+ 23: b18a7621 =  23: 132ab321 Test this
+ 24: 2e65359e =  24: 37cfb70f $car should not use undef
+ 25: 36546b24 =  25: f9ef08ad Don't clobber my $val !!!
+ 26: 8e640cb7 =  26: 2d48e1af -O@= should die too
+ 27: 696bfaad =  27: 4f60bd84 these guys are mutually exclusive
+ 28: 637a8261 =  28: a943283d GPT advice
+ 29: 8af3815e =  29: 91fd6fe2 and you are unpleasantly long sir
+ 30: e68b89f8 =  30: 57e0bae5 nnmph wait, i didn't actually mean that...
+ 31: 8f03200c =  31: 67999236 Smarter way to get reset early
+ 32: 378c983b =  32: 66af9a2e tidy clean up + check for readline errors
+ 33: 206555b7 =  33: b3e2236e Write this out slightly differently
+ 34: 44671d46 =  34: d1e4177b configure: skip reading files we reset
+ 35: c7a2b8be =  35: 5bc31425 add forgive_missing to read_make
+ 36: faa0dc01 =  36: cce8a970 Move web claude's change log to the end
+ 37: b74d94d6 =  37: f9e770cb separate lines please
+ 38: 1a852ec9 =  38: 40a6534b write a brief change log for doit
+ 39: a667dfcf =  39: 4dbc42be these changelog entries suck ass
+ 40: eb7a7952 =  40: 5a5ba8c0 move chronologically NEW changes to the BOTTOM
+ 41: 3b43e9d5 =  41: 2f90bb83 genlib too....
+ 42: 6fe3b735 =  42: 3490be0a there's another prefix in NAME?
+ 43: e84f58b2 =  43: 6b9c1c09 wrap
+ 44: 93ee39ee =  44: 350e8c78 Also don't include our namespace in NAME...
+ 45: 03d8ceab =  45: 07d704e4 Don't begin NAME with "the"
+ 46: 94ff7304 =  46: a6356c0d Clean up
+ 47: 3270db39 =  47: bc70264c Move load_mdir doc down
+ 48: 0b4be033 =  48: 35962cd3 Factor our load_opts / load_vars redundancy?
+ 49: a8dcc65d =  49: c685ce8a Include MANIFEST too
+ 50: 5d7fdb91 =  50: a0406ba4 Mark {config,option}.km as ours
+ 51: c46416c1 =  51: 267c681d drop (what it needs) from skip reason
+ 52: 9dd736a0 =  52: 65ed1dfe translate fuzzy strings
+ 53: 8afff665 =  53: df626927 update po
+ 54: 335dfe4e =  54: 2a4b97b1 use a longer prefix for Make dialect detection
+ 55: 1e64e443 =  55: dfb1266d Require ${A} be absent for special source syntax
+ 56: 108a3cd1 =  56: 0c7e6566 for sanity, require JUST-dep on ${B}/MY files too
+ 57: 6c768ecc =  57: 27d7d97a Use JUST-dependency in render scripts.
+ 58: c2b05f50 =  58: 541f74d8 Ban root label in mdir
+ 59: 7801d316 =  59: 74aebb4e Use . for root label
+ 60: 97214c2c =  60: b1eac338 Modify gengenlib change log
+ 61: 51f9f83d =  61: de81e108 Order-preserving deduplication for -i options
+ 62: 5587e9ca =  62: b757fe4f Merge branch `master' of T480:my/project/siteconf
+ 63: 8cc87f7c =  63: 28b7609d Tag twice uniformly
+ 64: 9fe19b74 =  64: 6ea8271a Promote $apath to a proper prefix
+ 65: e5c11795 =  65: add07e4a nits
+ 66: d7066438 =  66: fd0560c9 fold @NEED
+ 67: 9fd38988 =  67: fd1479f9 neatify the newer parts
+ 68: fbd007f9 =  68: 0ecf5f83 relax prefix restriction
+ 69: 5713d5c0 =  69: 22153b91 use foreach my ... and foreach suffix
+ 70: 4c6810fb =  70: d65b39b2 don't memoize the empty hash
+ 71: d0a87c4b =  71: e9d9d5c3 Return bookkeeping entry
+ 72: 64a6a8d2 =  72: b5bb9777 Apply new option defaults; a reset restores missing defaults
+ 73: 78930a5d =  73: b579b20c slight line offset
+ 74: a86e0765 =  74: 2617fb59 siteconf-l10n: draft the fuzzy and untranslated messages
+ 75: ed5010cd =  75: 28e3a344 -D -O argument should be optional
+ 76: ae03d2fe =  76: 155b5481 Update po
+ 77: b7f8406a =  77: 31fecd7b Insert Builder in dist names
+ 78: fc59d775 =  78: d02f1b7c Merge branch `master' of git.rapidcow.org:pub/project/siteconf
+ 79: c75b3227 =  79: 445c803d Update stale -Osite_url line
+ 80: a99f24b6 =  80: 9bfdf89a configure: minimal tweaks
+ 81: 076955a2 =  81: bed6c26e Merge Claude Cloud's option enhancement branch
+ 82: 4f0599dc =  82: b3dc8241 siteconf: the web preset gives www.base_url no default
+ 83: ccb257c2 =  83: 0006c2b2 genlib: parse_base takes `/' as a path, and an empty site_url
+ 84: ab20ce84 =  84: 2b4d945e siteconf: the tem renderer needs no GenLib
+ 85: 7198f07e =  85: bacaef62 siteconf: two-pass configure with sidecars; render path and file
+ 86: d7b0f9e0 =  86: 28cadaac gengenlib: write_mdir reports a directory by its own name
+ 87: d112d9bc =  87: b1900532 gengenlib: read_make and write_make name the empty name .ROOT
+ 88: 08a1002d =  88: ec89813d template-provider: CHECK_DEPS and CHECK_HAVE are on by default
+ 89: dc4374d9 =  89: f82bedf4 genlib: parse_base and locate take site_url and base_url
+ 90: f1536e7a =  90: 60031e12 gengenlib: add check_have; test GIVE and PAVE
+ 91: c51d89fd =  91: 6b038aef Support SysV wildcards via S: /w
+ 92: 0c000e69 =  92: 2392a8e3 frame it positively
+ 93: 30407142 =  93: de3f6ade Explicit intermediate sources + :F :B modifiers
+ 94: 227e1cb4 =  94: e9c8badc forgot to modify this
+ 95: 5ccd1e52 =  95: 1dea36df marginal improvements
+ 96: b0f3c250 =  96: 31f8fc37 link to manual pages with L<name(sec)>
+ 97: 1f0fdd5f =  97: b3f2218a bind __p and __np
+ 98: 444229a0 =  98: 0aa2be69 Split PATH into GIVE/PAVE
+ 99: 5a271e85 =  99: 45d2973e inline _rune
+100: d7a87ca4 = 100: a8924f17 abbreviate _code_point to _rune
+101: c08eaa0d = 101: ec1565e5 We actually consume this now, not just ignore it
+102: ad588835 = 102: cc934c8d Names with parts: `/' in memory, `.' in make files
+103: f7ef2a46 = 103: 4484c2d3 rename _load_make_file to _load_make
+104: 77ba5b35 = 104: f0fa859e write_mdir: make it unmistakably clear that empty iff undef
+105: 0ebd2053 = 105: bbfcb679 codesets/t/diag.t: suppress surrogate UTF-8 warning
+106: 5ce79e47 = 106: bf590db7 Require Test::More 0.88 in every package
+107: d5909f88 ! 107: 21d7ea0f Revert "compat fix: print the ENOENT note without Test::More::note"
+--- a/d5909f88caceb86d548456d2369ecd5a6c136e04	2026-12-01 09:39:22
++++ b/21d7ea0fa69cb333fbb418479876af9b2e299e37	2026-12-01 09:39:22
+@@ -4,8 +4,8 @@
+ committer Ethan Meng <meng69@INFO-COL-A2080.ad.wisc.edu> 1796117962 -0600
+ 
+ Revert "compat fix: print the ENOENT note without Test::More::note"
+ 
+-This reverts commit d89358eedb743b70fb48d471055edbc1dba3211d.
++This reverts commit 0cccd6d61f37ac24ea257b39cfa1d99d549c2c4d.
+ The next commit requires Test::More 0.88, which has note.
+ 
+ (i'm awake now so i'm not appending the [AUTO] prefix :)
+108: 9b1512fa = 108: 356ec288 Merge compat fixes
+109: d89358ee = 109: 0cccd6d6 [AUTO] compat fix: print the ENOENT note without Test::More::note
+110: 7b743982 = 110: e95b0c9d [AUTO] compat fix: quote surrogates without a regex before 5.14
+111: 0225e1da = 111: d22b268f compat fix: drop done_testing
+112: 62ee6fb6 = 112: 7f37cae5 compat fix: defined ? ... better protected
+113: 5238f265 = 113: c5d40974 compat fix: load IO::Handle for $fh->input_line_number
+114: df5fd25c = 114: 77f85ce1 Merge Claude Code Cloud's branch
+115: b545634e = 115: 2222af72 load_vars, load_opts: read MY/var and MY/opt; list policies
+116: 60a5f1fe = 116: b76a6f5d Point comments at the real home of what they cite
+117: 9ec871ea = 117: 19aebe11 Move the generator methods' POD to Builder.pm
+118: 75f5459b = 118: de191866 Test hierarchical option parsing and policy overrides
+119: d95b849f = 119: 5e53159e correctionify siteconf backend NAMEs as well
+120: 59eaf40e = 120: b4bd3e3d Remove namespace from NAME
+121: c3471fa1 = 121: 32856813 Merge Claude Code Cloud's branch
+122: e116766c = 122: 15150929 Split SiteConf.pm
+123: 4d1d26b5 = 123: f34f5715 declare versions separately
+124: 0f607b23 = 124: 5cfb8512 update manifest
+125: f36a300b = 125: 14614ee6 Split GenGenLib.pm itself
+126: ac1c7d7b = 126: 5464f45d unescape_deps does not exist
+127: 1dc43a49 = 127: 88255342 one too many
+128: 8f738f0c = 128: 82187bd5 Split load_state into load_*s
+129: ea61c7f2 = 129: 74af219c Split load_state
+130: 535cb22b = 130: 4719e11a align this?
+131: 81ce78a4 = 131: ecb41b44 configure: get rid of FindBin
+132: 531d918e = 132: 2abfc8d8 write_mdir: remove old keys in $oO but not in $O
+133: 787bfa76 = 133: 0fe27b2c Port mkpath error aggregator
+134: 5447a6dc = 134: 4855dc4f Re-accept ENOTEMPTY
+135: 3975b372 = 135: e9a26da8 use %! (and don't import global errnos!)
+136: dafaaefe = 136: 7b1cd020 gengenlib: remove invalidation caveats
+137: 408251de = 137: b5a0ce1c codesets: use foreach
+138: 297e4d7d = 138: 43feadc6 don't squeeze
+139: 43b38cc0 = 139: 5dde4486 other bits i found && really stress how flat list is wrong
+140: 00899651 = 140: 6a1bb384 pass
+141: f774e215 = 141: 28125f41 un-slopif.... (i give up)
+142: 855247f9 = 142: 0fd999b8 capture $! very early
+143: 5bceebac = 143: 4e876ffe emphasize that this is the string, and not some constant()
+144: da857ce7 = 144: 98d0e1aa this comment SUCKS
+145: c61437d4 = 145: 163cf5fd document to_env and un_env
+146: 4b550746 = 146: 2487408c fix against claude's regression tests
+147: 1e727101 = 147: d6641a3e test to_env and un_env
+148: 39e88c97 = 148: 0cfe5b3d Remove unnecessary $enc call
+149: 1a6738f1 = 149: 376df785 this is very dumb
+150: fb7a0d87 = 150: 7bcc104b add to_env un_env for this
+151: 4127f7ce = 151: a9d4da24 debug more
+152: b817e62a = 152: 450eba00 i'm also pretty true tr//c is better for this
+153: e1e2394a = 153: d498a56c Direct the probe here
+154: e6513543 = 154: 085f3134 and why are we computing this twice...
+155: c64f6798 = 155: c69e9ab2 fix that test
+156: 1271eba7 = 156: fba4b10e make write_mdir more monolithic
+157: a1be1fc4 = 157: 9a63b363 use relative time for utime test
+158: d3acd7e9 = 158: 57568eec Merge ChatGPT patch
+159: ef24462c = 159: 2ac163a2 clean up
+160: c94f2582 = 160: b3b0e15f write_mdir draft
+161: 649227ac = 161: 4569e8f2 exclude root node
+162: 07db13d3 = 162: 3f728622 slightly different names
+163: af603958 = 163: d2100a1c don't merge with the %OK map
+164: c7a00c09 = 164: 5f5d21b2 Guarantee at least one arg
+165: f9868f76 = 165: 32790a13 typos
+166: 21ebc0a2 = 166: 7dd9a6ee parse_opts: reset to default
+167: ead3faaa = 167: b1ab6aa5 This can be longer
+168: 91303673 = 168: b8f083d2 parse_opts: don't reuse @kids
+169: 012dbcbf = 169: 8b8e3f4d parse_opts: refined rules WIP
+170: fcd86796 = 170: 16162dd0 uniform typography by man page conventions
+171: 4b94c29e = 171: 2f96e292 try out new documentation style
+172: 6eecfcf6 = 172: d30fb118 Remove forced-anon-hash paranoia
+173: 116b7d77 = 173: 84564267 Declare $VERSION as a simple assignment on its own line
+174: f47fa3de = 174: 1c69ed3c It is not necessary to localize anymore
+175: b7c5e2d0 = 175: d0cd41b8 fixup: tidy up preserve tests as t/globals.t
+176: 4d2b30bf ! 176: 90bac94a Preserve caller globals in translation and diagnostic functions
+--- a/4d2b30bfd5443cd0ed64d1e78d04acc127806ccd	2026-11-30 18:08:46
++++ b/90bac94a576e0f1df3a29af930e7bb979f4f653f	2026-11-30 18:08:46
+@@ -11,9 +11,9 @@
+ how it is really evaluated; plus this would be an
+ implementation detail by the standards of some other
+ languages (like ANSI C, iirc.)), $. is reset to 0
+ before it can be serialized as string, in
+-84aef0bab0254a8aac2334b274b4625dffc739e0, by
++ac72bbe3cfbdaf832d68f6e68b700c00c8b0d2f6, by
+ capturing $. in a lexical variable.
+ 
+ This is, i think, ultimately a bug with `__', which
+ like tagmsg and diag_* functions, should be respectful
+177: 8430f7c8 = 177: 7f51a68f Implicit test termination
+178: 9c97b65c = 178: 77f30261 Reinforce semicolon in inner code
+179: 1bb73bc1 = 179: 09207511 more spec...
+180: 6f989cf5 = 180: 3f7993c6 Re-canonicalize for command option string
+181: d94814bf = 181: f02f14f5 drop me again
+182: d608eef0 = 182: 203aaacf keep modifiers
+183: cf9c70cc = 183: 4e942668 Me suitable for interpolation context
+184: 6cf6b740 = 184: 80d827a5 hash ref + forget me
+185: c6edc36b = 185: aed4be2b $opt{ not $opt->{
+186: befa2b3b = 186: 1f8f798b cut not back
+187: 835fd820 = 187: d9bcafb8 undefined variable fix
+188: 6f7b0eb2 = 188: f692c73c parse_opts: closed mode for -S flags
+189: c067c60a = 189: 074da429 parse_opts: parse @! modifiers
+190: 8b0c3f8b = 190: 6e9d69d0 init.t should expect real undef out of read_make
+191: 913d847c = 191: 6679ecf6 and yes, we can tell `prog' is for errors
+192: 8fe99653 = 192: 9dea4518 Unnecessary
+193: 747850bf = 193: 8e5d23ae gengenlib: read ${.UNDEF} back as undef; make parse_opts compile
+194: 0b62a92e = 194: c7fbeaef parse_opts sketch
+195: fba8740f = 195: d30f399d gengenlib: it's parse_defs
+196: 02510402 = 196: d6adf7f5 Revert "Delete nosy tests"
+197: 99d278bd = 197: 54c78312 Delete nosy tests
+198: fed134c3 = 198: c1e45ad8 please the tests
+199: c311cf3d = 199: 6a633251 reorganize import & tidy -V output
+200: 88e77c8f = 200: 4d26cc48 codesets: Extend/generalize tagmsg
+201: 0c198a99 = 201: 2f384491 Move to the front
+202: 097a41fd = 202: c29c3620 Separate Builder methods and utilities in a new module
+203: 1126f5bf = 203: 656847cc redo: Ask perl for where sh lives
+204: 9ef29c8c = 204: 91e7195a even more foreach replacements
+205: 67303ffc = 205: 59586eda More foreach???
+206: 4aa7ad74 = 206: 83e8a146 fix my typos, as claude instructed
+207: 1216e3ba = 207: 79ea0865 do line wrap + improve comment/POD
+208: a64707e4 = 208: 5ecca4f6 mark gengenlib 0.01_00 as VERY UNSTABLE
+209: abde618b = 209: b043aaf0 permit different spellings of GenGenLib 0.01 in tests
+210: 2c5e4670 = 210: c8fd54b3 style fix + test fix
+211: 32cac737 = 211: 2fd122c3 RE^2-name mandatory to essential (and cleanups)
+212: 4cb2a632 = 212: 2c01d9cf Wrap very long lines
+213: 8841e096 = 213: 43a152cf Codesets: change log
+214: 84aef0ba = 214: ac72bbe3 read_deps: Fix and test line number check
+215: 4ad0e9b0 = 215: 67f55993 read_deps: actually, reinstate single-quote
+216: 453be6e3 = 216: 21d8504c read_deps: Support roff comments
+217: 3774f268 = 217: a6f007eb read_deps: Recognize comment label in Fortran/asm/D/ReST/Forth/m4...
+218: 9867d620 = 218: cf8bdbfd Fixup genlib comments
+219: c7685725 = 219: 4f469141 read_deps: Require punct-space-only prefix
+220: f8c84798 = 220: 78acba6a read_deps: re-allow dep lists to be self-terminated
+221: af57f567 = 221: 2905ad1c read_deps: new sniff parameter
+222: c15d55ba = 222: 11fecc01 read_deps: Restore the ellipsis here
+223: ba0d1730 = 223: 2fc5a6b4 Deep clean
+224: b8b07964 = 224: 0694f659 Fix my lousy negative lookahed
+225: 5ecd1256 = 225: 5ec9ce48 Revert from "illegal" to "bad"
+226: 413f57b3 = 226: ddc3b866 De-couple bad escape and rune errors in subs_deps too
+227: beea68f8 = 227: b158821a Adopt plan9/Go terminology of a "rune"
+228: 0ac1c7ad = 228: 66a8a194 tidy up escape error msg
+229: 945bda65 ! 229: 56a3bf4b gengenlib: Harden overshot rune tests
+--- a/945bda651e9effd08456fff8c24c16095092fd69	2026-11-28 13:56:25
++++ b/56a3bf4b432624f5e602bad0f309305a6b908640	2026-11-28 13:56:25
+@@ -4,9 +4,9 @@
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1795874185 -0600
+ 
+ gengenlib: Harden overshot rune tests
+ 
+-reverts 0ea80ebc1ae721c49c8d479fcccba9c4eecf283a
++reverts 7233f53ece5782c311b73e3bff1aa9410eb7c38e
+ 
+ partially in the tests, which were correct
+ (again, out of respect for UTF-16 surrogates,
+ and the Unicode consortium...)
+230: c0d42887 = 230: ed89434a MAX_RUNE invalidation: with detailed messages?
+231: 41187616 = 231: b768c25f Balance text wrapping (+ improve write_file)
+232: cbf151cf ! 232: 01e77a0b Raise GNU Make floor to 4.0, but only for \:
+--- a/cbf151cfcba28e4970a0b295d995906eb85889bd	2026-11-28 13:11:41
++++ b/01e77a0b64b9102091c7ee9e8993592615598817	2026-11-28 13:11:41
+@@ -8,9 +8,9 @@
+ the GPL gate is a red herring :[
+ 
+ 3.82 is the first GPLv3-above-only Gmake;
+ but the fix didn't land until 4.0.  i've
+-gone over this in 403ad62147c6fb00fdbadcd8b301e679d9685034
++gone over this in 1ca138519a885e0800a846f23691ca78505f635b
+ (which yes, i let claude write the code,
+ but i did the research.... most of the
+ time i'm just too ashamed to give myself
+ credit :x (the commit concerns provenance
+233: 23d29d13 = 233: b775c5b5 Explain "why" make -v is insufficient.
+234: d10bdb85 = 234: 2b7ac732 this is actually worse.
+235: ad8f7321 = 235: 706c161f this was mine
+236: 69ffc253 = 236: 2595b364 paren is okay here!
+237: d50fd155 = 237: 7bf806a4 not necessary.
+238: e0d652a6 = 238: d57e03f2 Specify when
+239: 8cac7af3 = 239: c85d8940 Get rid of almost-all Claude-generated parentheticals
+240: a6fedc2b = 240: 6168d11c partial revert
+241: 8eff9346 = 241: fb9993c6 reinforce style guide...
+242: 117e4302 = 242: 815ec826 WIP: clean up and better options?
+243: 7d55b8fb = 243: 1815c6e5 chmod with umask
+244: 39087896 = 244: eca40b3b fix in the wakes of the aftermath
+245: fa56f617 = 245: c5203eab nullable defaults
+246: 1ffb25a4 = 246: f9fa2460 now we can use perl-ish quotes for default
+247: 20b25013 = 247: 201a7332 codesets: %Q mode (and remove diag_name)
+248: 84b1dc7a = 248: c79d9938 Allow undef variables + make ${c} officially core
+249: 9409cf1c = 249: 9e873c06 Remove SEE ALSO from configure
+250: d5d33a21 = 250: 897ef5bd configure: Relax undef constraint
+251: 7c143db6 = 251: 7459f95e genlib: parse_base: mandate trailing slash
+252: a7a37051 = 252: 77b0954b genlib: Forbid absolute paths
+253: 6f9305ef = 253: b40b791d rename update_file to write_file (more thoroughly)
+254: 965649ee = 254: 22ce5b8e Rename update_file to write_file
+255: 208ff6b2 = 255: 059b5073 Clarify semicolon rules
+256: 33ee57d3 = 256: 703d6a17 Require semicolon on almost-all blocks
+257: afc30efe = 257: ebe6c0cd configure: Mask $@ only on actual missing modules
+258: 4f3815f0 = 258: 535ca802 Explicitly check core modules in configure
+259: e634b737 = 259: 30e6ca49 codify this
+260: ba6652d6 = 260: fb86769b Add semicolons for all inline blocks
+261: fd998c1d = 261: 03efc867 Relax upper bound on all backend builders
+262: b5755569 = 262: de94bd8b redo: Nicer messages
+263: aae72585 = 263: 648e4ef3 redo: accurate shell probe for multi-word cmd
+264: 5ff16f62 = 264: 2d47b5a6 task: don't even try running non-existent $cmd
+265: b2a506d3 = 265: a8c2f105 Merge ../siteconf-doit
+266: 5af29019 = 266: f7f657e4 Unify HAVE mismatch diagnostic message
+267: bbb62da1 = 267: 410b9855 template-provider: prefix prog on user messages
+268: 4ebe8974 = 268: cab93ba7 doit: More common chdir prologues
+269: b7f5b95e = 269: 276a51df redo: wait to ensure ctime is increased
+270: 38025c50 = 270: 71a6decc redo: Rename $o to $O
+271: 459e0b06 = 271: 8a7b7a0d redo: define $o to be the $@
+272: c02e6a16 = 272: 30ef513b redo: Spoof ${.TARGET} as $3 by default
+273: 3f67b0b5 = 273: dff151d0 redo: Check that they share the same directory
+274: 5b289070 = 274: ac6cdbf2 redo: spoof redo/redo-ifchange by PATH
+275: 979e96f3 = 275: 29fff343 redo tests: add env vars for sh interp
+276: bd25b81b = 276: 87e00feb Require interior nodes to be JUST-depended on
+277: ca656e63 = 277: 862385fc tem template: also load HAVE declarations
+278: 4755fce3 = 278: 88eb5d91 Render tutorial!
+279: e324d8bb = 279: ecd827a8 Actually check task(1) is Go task not taskwarrior
+280: dc0b239e = 280: a3913c6d Try go-task first
+281: 82e91671 = 281: 52b677f5 consistent + concise NAME
+282: d30b5f38 = 282: 15121d4f doit/task: Explicitly disambiguate env overrides
+283: 4455c2ee = 283: 3b6b9777 Prefer direct to pronoun
+284: 911554fc = 284: fbbb7db4 update po
+285: 159f4d34 = 285: d79aae1b siteconf generator compatibility caveat
+286: 5cb70091 = 286: a15277f8 Merge branch `master' of macmini:my/project/siteconf
+287: cfcc0850 = 287: 5555ecfa Merge ../siteconf-builder-docs
+288: da0fab4b = 288: 1e3f1972 append SEE ALSO
+289: 9347e940 = 289: 059b6360 Finish up Builder.pod
+290: fba6b746 = 290: 2a3aa27f Update Po
+291: c9362811 = 291: d7d11bb8 Link to the File::Temp RT in code
+292: 638d48a1 = 292: 6bfe91ea Do not insist on requiring PERMS
+293: 74c0613a = 293: 4e7393fc Die plainly at programming errors
+294: 89da4ae4 = 294: 6d547b7f Gengenlib text fixup
+295: 7f3d08cc = 295: 671e54ce Enforce errno preservation + plan everywhere
+296: 7f4ce0c3 = 296: 38c7f7b8 clear error status for non-syscall errors
+297: 73e07788 = 297: a5f00731 use [ consistently + shell command settings
+298: a7e3a8dd = 298: ddcec988 Use F<...> for file names uniformly
+299: e7c870df = 299: a1d751e6 update line offsets
+300: defea94b = 300: ee17a5fa Mention other backends less
+301: 15312006 = 301: e222684c One more backend: Taskfile!
+302: 9aeaf8ca = 302: 7aefb496 Rename Backend to Builder
+303: adabc573 = 303: 0b1b1610 actually never mind we can lower-casify
+304: 7e9cf1bf = 304: bc5906f6 Give bmake some love in the preamble!
+305: 2de338a9 = 305: e3cafcaa update line numbers
+306: 8c496bc7 = 306: e19b1322 Scan for misplaced HEY! and inconsistent indentation
+307: 8342342d = 307: 39af656c Further stylistic tweaks
+308: 95681319 = 308: 1527684f Generalize dep headers + manifest entries
+309: f7c23223 = 309: cfde68ce re-wrap and probably use up the whole line
+310: 5389d622 = 310: 0ff4ca5c i missed target, actually
+311: 1ac7a5a9 = 311: c402d9d3 Don't assume mo/ lives in the cwd
+312: 80c38c8f = 312: 9657a80a fix template test for C locale
+313: 9eb12635 = 313: 90a8e4e9 fix regex check on -iPweb
+314: 091b21b9 = 314: fc9a0533 Demarcate another variable + explain shell trick
+315: 232ffd43 = 315: 16079498 Recommend quoting all args
+316: fe1ce581 = 316: f187a9c0 why is this in SCREAMING case
+317: b85d1c54 = 317: 3854ffc3 don't say "now"
+318: 62b10cc8 = 318: ec5b796d release
+319: a29c5d8e = 319: e74a219d Spell some of these fully
+320: 1813b41f = 320: 017d8d95 Add siteconf -l -s
+321: 356f1afa = 321: e3d0e94f un-link-ify other self-references
+322: fb8fec70 = 322: 628c651e Defer "Since ..." notes as much as we can
+323: 6c6102c3 = 323: 72f1b64a Associate cross-refs found by Claude
+324: 5aec5ffa = 324: 03491822 get rid of the other "guessing"
+325: 81ba7b18 = 325: 3103b5c8 NO GUESSING
+326: 77c0db40 = 326: f6db4bf4 Pick some cross-refs i saw
+327: 47c82ac8 = 327: e6cc4332 Apply Claude's patch from manpage build
+328: 0daaffe6 = 328: 689a2f3c Merge branch `master' of rpi-4b:pub/project/siteconf
+329: 262aa4eb = 329: 0f56f414 Actually exiting is enough
+330: cb9e476f = 330: ebe73755 why are you exit "STRING"
+331: cc1082de = 331: 6d41fc1b Relocate translation comments
+332: 04228f4c = 332: 31ad2fdb Update + fixup translation strings
+333: 8cb12bea = 333: 01f87df2 redo: -Sclean, -Spurge, -Sarg_prefix; and -Sarg_max for all
+334: e949b295 = 334: 22637151 Add -- in weird cases
+335: 52e851d0 = 335: 34d4fa0a doit: Options string + shorter escapes for specials
+336: 10989620 = 336: 72930463 doit: Add top-level remark for consistency?
+337: 94a9a388 = 337: da2e538a doit: Make way for argv
+338: 3995f39d = 338: 32e6dec0 Print paths for external binaries
+339: 16467bd1 = 339: fb70085f just say "no redo"
+340: 2cbdf902 = 340: 92457105 Fix directory issues with devel/redo
+341: 0e14f17e = 341: 4a1e2aba redo: add shebang and chmod +x on *.do files
+342: 1d0bef08 = 342: f3c6d361 devel/redo needs executable *.do files
+343: 0e2688c2 = 343: 7027780b Do a real probe for redo
+344: ff41faff = 344: 0c0f51bd Merge ../siteconf-doit
+345: e20a6e72 = 345: 0b541a5d doit: opt-out chdir extraction && native mkdir -p
+346: 1a4f37e5 = 346: 18ef82a5 doit: -Sclean -Spurge; and heuristic shell unwrap
+347: 0b59135a = 347: cd4693ac Merge ../siteconf into siteconf-doit
+348: 80ad9118 = 348: db746841 doit (dodo.py) Backend
+349: 1afd1130 = 349: 8d568d90 Terser error messages
+350: b61ddad7 = 350: 072dcd70 Concise error message for missing backends
+351: 1d012a62 = 351: acc5df59 update_file: Use a truly unique file name
+352: f60ea2d5 = 352: f42a91d1 glue -S options like siteconf -i does; and omit -F -R -o
+353: 9acbd043 = 353: d2d60a0a Name -G in the header of generated build scripts
+354: f3adba28 = 354: f572b02c -t "" is empty, not a singleton of empty string
+355: 6b1aff28 = 355: e5a562a9 redo: make leading comma select default rule
+356: 65fe344a = 356: debcb3b4 redo: Treat -t "" as the empty list, and -t "," as the default
+357: f34a3603 = 357: f263ec28 redo: canon -t cmdline + lenient comma/space split
+358: c25536d8 = 358: bdcc76fb More granular -t options header for redo
+359: cbe42d80 = 359: c4ebb927 redo: allow directory-adjacent targets; omit -t from non-goal *.do files
+360: 47690eda = 360: c37882f2 Ensure -t "" means default everywhere
+361: 65b17103 = 361: 5bd0a0c8 redo: designate the empty target as default
+362: f6791ef5 = 362: c953b7be redo: more accurate build hint
+363: 28b1b25b = 363: 9b047ce3 Require that numbers do not get preceded by `-'
+364: 48f12e63 = 364: 4efb9538 Split out back end... (and add NetBSD compat bmake)
+365: 98222e3e = 365: 6b01e50b Move path-check logic out of SiteConf.pm
+366: d0fd24eb = 366: 438f64d6 Allow dollar signs
+367: e6b517f8 = 367: 7622ba04 Allow semicolon and vertical bars
+368: d2b6f660 = 368: 523ac222 Limit Make 4.0 version guard to colon escapes
+369: 403ad621 = 369: 1ca13851 Require Make 4.0 or newer for colon escape tests
+370: d32a37f9 = 370: 9fce0221 E2E tests for colon file names
+371: 7cd771f8 = 371: 2ae79a73 parenthesize boolean / list context =~
+372: 561e580c = 372: 3a1a632e Accept file names with colons for gmake and ninja
+373: 00ab7540 = 373: 9ba8627e Rephrase AUGMENT error message
+374: 3f64552e = 374: 40eb73c8 fixup translation
+375: 1bc4f4e6 = 375: dc3a1525 fix fuzzy strings
+376: cbc581e9 = 376: 38f5934c update po
+377: 7d2ef874 = 377: 3547a0b4 rework INCLUDE/AUGMENT
+378: a9b3e50c = 378: 6bddb897 wacky stuff: INCLUDE/AUGMENT for manifest/makefile???
+379: 1f5170a0 = 379: 30c35b31 more line numbers
+380: 8de5c199 = 380: 051a1425 Passive voice
+381: fb567f48 = 381: baea9455 Separate options with a blank line
+382: 32a1421d = 382: ee70c776 better diagnostic messages
+383: 8cd49514 = 383: 0af84be7 Write one MANIFEST
+384: 98bb55cc = 384: 07c1347c We don't need to branch
+385: b8c472d4 = 385: 2a662f3b Allow rm argument to be quoted
+386: 4389ce9d = 386: 8917debd Isolate clean-recurse rule as -Spurge
+387: 27817d63 = 387: 80cf5d78 rename clean_intermed to clean_all
+388: 54b2d887 = 388: c1a0404c Exempt directories from phony target checks
+389: 4d36de3b = 389: 0f410f81 Clean only top-level artifacts; and Unicode clean names
+390: 7087aefb = 390: 61c75bf7 Update translation strings
+391: aaecf122 = 391: 9cb3bfe1 Add -Sorder for GNU Make; move -Dclean to -Sclean
+392: 79a43312 = 392: 6652d856 Rename Again to ABORT
+393: 00423a77 = 393: 536edb20 Do not die at JUST-class switch in siteconf -g
+394: 862e9dd1 = 394: 1fc18ecf Explain the order in better words
+395: 1dc4b79d = 395: 6e383b2b adjust expectations for soft-dep exclusion
+396: b20c8988 = 396: a2edf30e REname soft => 1 to mandatory => 0
+397: 3a6d9eef = 397: 72aeac55 Implement what i mean
+398: 601268ef = 398: 3b9c6926 fixup walk_deps docs
+399: 9e411e1b = 399: d748a6f9 tentative ehhh..... "tag-moving"
+400: 783ce837 = 400: 0a05d754 favor vectorizable *_deps variants
+401: 6ce66fe8 = 401: fda20ebd fix test text
+402: f5432ad8 = 402: f460a3c9 Test descriptions
+403: ed364430 = 403: f31fd5ee it's metacharacter, not special
+404: 0e45e9db = 404: f7c8a768 Tentative translation
+405: 64191e4e = 405: 825c57e9 very minor tweaks
+406: 46cf902c = 406: 98427303 merge catalog!
+407: 6fbbc4d4 = 407: 02ab01c3 Re-locate new option sentence to the end
+408: 13d5754f = 408: cf7c194f NEW JUST qualifiers; hard/leaf-only walk_deps
+409: 4c971144 = 409: 2ff224aa Wrap a very long line i saw
+410: 10280c10 = 410: 11e78db0 Ban :Q outside shell context + more escapes for :S
+411: 5d714c9f = 411: 0d447462 don't strip prefixes we know aren't there!
+412: 2547bad2 = 412: a6fd0331 String literals; basic assignments; and goal inclusion
+413: d276a3a7 = 413: 87e4e05f WIP: DWIM cmd when encodings have ASCII overlaps
+414: 2ae8adea = 414: cea02102 support [] for gmake + correct quoting model
+415: 57c0f70c = 415: ac877115 this can be on a separate line
+416: e2035042 = 416: 504eabdc oh crap wait, claude already added this one
+417: 53a7f9ad = 417: 6cfa4833 bump siteconf and genlib dates
+418: e527da5b = 418: b64f6223 update po
+419: 8c51ec52 = 419: cb720ec2 Resolve prereqs against project root
+420: a1df94bd = 420: 38ed2869 siteconf -g: cap clean rules at 16 KiB per command
+421: e0835803 = 421: 7f971e4f genlib: accept non-web non-file URI schemes
+422: 5e15c23e = 422: d107e3bd t/provider.t: please do not interpolate externally
+423: a4ba055a = 423: 358e6994 should we also put genlib on multiple lines....
+424: 220d5353 = 424: a6ad0a59 Space adj
+425: 2482e65e = 425: 91406b48 Update line numbers
+426: 641d47a2 = 426: f0782108 move $prog back up
+427: 6463dcd6 = 427: a73814c4 it doesn't make sense to defer so long
+428: 124dac0d = 428: 528e94d7 rename inner to soft
+429: 0c7bc830 = 429: 7c4b3d63 defaults for who?
+430: 19f0910d = 430: 6885ee56 (minor) inconsistency
+431: 57ded688 ! 431: 55a39c7c l10n: [AUTO] resolve fuzzy entries for ${A}, ${B} messages
+--- a/57ded688905966789259ba8f28dc8e9b29a93251	2026-11-18 21:49:54
++++ b/55a39c7c96f26d4c5575677147bdc7df4a0f4e5b	2026-11-18 21:49:54
+@@ -1,7 +1,7 @@
+ tree 6f17ba54d3d141a5a73d3d8a02347cbe07ef493d
+ parent [432]
+-author Ethan Meng <rapidcow@RCs-Mac-mini.local> 1795038560 -0600
++author Claude Sonnet 5.5 <claude@anthropic.com> 1795038560 -0600
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1795038594 -0600
+ 
+ l10n: [AUTO] resolve fuzzy entries for ${A}, ${B} messages
+ 
+432: 5b09f4d9 = 432: c18b30d2 actually let's change that too
+433: f6e33b16 = 433: 5b1ed8a4 Rename $srcdir => $Adir, $Babs => $Bdir
+434: 3b062be1 = 434: f68ffa49 inaccuracy
+435: 45c71b12 = 435: 7bf9e035 update translation
+436: 5f391848 = 436: a0f0bc55 wanted to improve this too
+437: a270f387 = 437: cb8f7b1b do { ... } is redundant here.
+438: c2925bf3 = 438: 940fbeca clean --mkpath more thoroughly
+439: 959ecece = 439: 1fcbe805 This change log entry is unnecessary
+440: a5bfd0a7 = 440: 233df7e1 ./configure is still ugly
+441: 29273dd7 = 441: 5b474e61 protect rm -f args with --
+442: 6e07bea6 = 442: 1513616c Drop explicit @NEED on (our) core libs
+443: cf36155c = 443: 4d771caa add a verb
+444: 3230485f = 444: 0e160618 consistency....
+445: 6f5c0e41 = 445: 9fb725c6 hint that dependency can be removed with -M-mod
+446: 885bedc1 = 446: 760219d0 LLM disclaimer
+447: d1ec8dd1 = 447: 6c5edf74 don't hide sub _section
+448: 96fa11c2 = 448: 33ce7a71 ugh fine i'll bump the date
+449: 0eb1b501 = 449: 6809a2cd slight tem mod
+450: 330be5a2 = 450: 98e11407 chmod -x siteconf/share/presets/web.render
+451: d5074335 = 451: 75d1e3e6 update outdated PO comment
+452: 5e48463b = 452: 0aeac64d siteconf-l10n: translate the URI message; fix broken msgstrs
+453: a7c8916a = 453: ab055a42 regen po
+454: 40229359 = 454: 572d9baa Merge branch `ccr-895b9ed7-y1ikun' of github
+455: dc1630fc = 455: 56299d22 genlib no longer needs Encode directly
+456: ecd25528 = 456: f5d978b5 genlib: file2uri and uri2file spell UTF-8 with a private CodeSets
+457: 4cd905d3 = 457: f5fc9750 yet another egregious error
+458: 3b9c9006 = 458: 51ca3f80 [PULL] codesets: better error message
+459: 2f5c6bd5 = 459: 5d583847 codesets: take perl's ' at FILE line N.' off Encode's errors
+460: d199df94 = 460: b907941a codesets: say what cannot be spelled, and why
+461: 80f13ab7 = 461: ec8fe3c6 Claude critque: comment correctness
+462: d11e64a3 = 462: 415100c8 Claude critique: genlib typos
+463: db6b4a7f = 463: 9aca9975 POD coverage test
+464: a1f93066 = 464: b4897bb5 Bump genlib and siteconf dates & typo change
+465: 5eb8645a = 465: ec89961a Call these fellas Unicode strings
+466: db7a332f = 466: c8fad490 Make file2uri/uri2file use Unix path by default
+467: 00bfe35a = 467: 8ab2a9de genlib: add file2uri and uri2file; web.render: location is a URI path
+468: 1b7f069a = 468: 7a7d0bf7 genlib: relapath: compare segments to choose '.'
+469: 6d6af7ed = 469: 3eba75f7 Let GenLib.pm synopsis use the new format
+470: cd9a8750 = 470: 540c7c22 make plans for all
+471: 6727bc48 = 471: 72681ea8 Add test count
+472: bde97480 = 472: 7c71557c Merge into macmini:my/project/siteconf
+473: 2a8a20ea = 473: 85c60ecd update po
+474: 6f686475 ! 474: 8c9414ec do not interpret configure's -D/-O either
+--- a/6f68647584568527f43fa9831a59d072ccd278cb	2026-11-17 11:09:46
++++ b/8c9414ec2a68072e4a69dbd10a8efa7bf76278f6	2026-11-17 11:09:46
+@@ -4,10 +4,10 @@
+ committer Ethan Meng <rapidcow@RCs-T480s.local> 1794913786 -0600
+ 
+ do not interpret configure's -D/-O either
+ 
+-when i reverted b13fbde31a8f521ecc8b3d72a9950d08dfb2b24f
+-in 3d73fe9d0fbf5f47501de4703dca0775c146cf9f apparently
++when i reverted b0c58a32b49e76e09a557be3cbaf5541aac55a9e
++in 59cc2b7abeb7d0cb30e7bcaf7db620f57abbc878 apparently
+ that was only half the trouble... :,)
+ 
+ (i know, i kept seeing this; i just thought
+ i always had a stale install... until i tried
+475: 7cab79b9 = 475: 963cd709 Update remark for genlib/t/relapath.t
+476: a99b5196 = 476: defc1da0 Narrower inverse definition
+477: 82a87a70 = 477: 4e55e747 pin the weird tests
+478: 71d1bb05 = 478: 621b3e06 update po offsets
+479: 7085c8cd = 479: 923ca7f2 Merge branch `master' of rpi-4b:pub/project/siteconf
+480: 19441b99 = 480: 05fa47ba chomp
+481: 0d1667c9 = 481: 319620e2 correct phrasing
+482: c0cf0ac2 = 482: 13b2a0cf embrace context; use the vector form
+483: 332b481c = 483: 1e25d676 update po
+484: c4500e7b = 484: 41e27d41 genlib bug fix: special-case the empty file name
+485: 8642c4f8 = 485: af8ef88b Unset environment SITECONF_CODESETS
+486: 42f767a4 = 486: f1cd22ed siteconf/t/unicode.t: Compare Unicode to Unicode
+487: 254a5d34 = 487: 250c05eb Merge us into macmini:my/project/siteconf
+488: 1877e2b3 = 488: 9e7525ee Specify what are in the share directory
+489: 1e54e85a = 489: 6e137065 Merge us into macmini:my/project/siteconf
+490: f5fa549b = 490: 69cca369 NO UNICODE ELIIPSIS
+491: e1a25202 = 491: d6ceb755 siteconf/t/unicode.t: cd ${A} before cp
+492: 5d6ec826 = 492: 471ddf9e LLM guide correction: only ShareDir is really at risk
+493: 68b699dd = 493: 191b67a7 LLM guide: test instructions
+494: 441ec255 = 494: ec9ea644 Accept a flat hash for fixed-arity functions
+495: df35db93 = 495: 6ebd3e33 Marin's guide
+496: 501689a2 = 496: fab387a4 Get the history right
+497: 8867dfaa = 497: a4feef71 Write Makefile with filesys encoding
+498: f883c864 = 498: f1c9080b Prefer mutating the CodeSets::LOCALE singleton
+499: 83a53285 = 499: 1d48bc39 Fix my terrible substitutions in TT Provider.pm
+500: 0fc594a8 = 500: e2ef2d13 Merge branch `master' of T480:my/project/siteconf
+501: 838f4705 = 501: b45c2a67 Turn you into a note
+502: 593e7ce9 = 502: b19004ff Check just the basename
+503: e2b0525a = 503: f18ccac1 Show me what names are wrong, fs_surprise...
+504: b5e7e7e0 = 504: 5af29114 Fix translation & soft-quote more file names
+505: 05d2bb8e = 505: 20573f56 Merge us into macmini:my/project/siteconf
+506: 63b309ac = 506: 2cc25af8 provider: isolate translation text from class prefix
+507: af73e770 = 507: 9f112f2e Skip tests on C locale
+508: 7e573edb = 508: 0a764e00 Say "is empty" instead of "no name"
+509: fd25eb33 = 509: 01e50672 soft-quote all bare file names
+510: fa583a65 = 510: 4ecbc980 Update translation
+511: ae48f291 = 511: 154dbba4 siteconf/t/render.t: check that dangerous paths are quoted
+512: 8633080b = 512: 4f918754 Use tagmsg for siteconf -g backends
+513: 35bf4dbd = 513: 9e84059c Do not use errno for non-syscall non-wait errors
+514: f097b92e = 514: ca89e45e Do not prefix soft-dep failures with E:
+515: 1f0b5b7c = 515: ec210476 have read_manifest respect prog & use tagmsg everywhere
+516: 0b5bd706 = 516: 3dc663ec REALLY don't call tagmsg as a function
+517: 16233e16 = 517: d9c3b629 Call tagmsg as a method in ./render too
+518: d8afe630 = 518: 57e187dc suppress once warning on SiteConf/L10N.pm vars
+519: e71d3be2 = 519: e9006695 Add a third -V to help text
+520: b93f727a = 520: 2a47896b Merge us into rpi-4b:pub/project/siteconf
+521: cd2751bb = 521: 3e62f525 update po
+522: 3fac5adf = 522: 2d6ad64e siteconf/t/unicode.t: force ASCII on Android
+523: adcc9251 = 523: d5319174 termux siteconf/t/unicode.t issue: revised fix
+524: 75087a79 = 524: 2107a4a9 Revert fix
+525: ade425ea = 525: 72abb0c9 termux siteconf/t/unicode.t issue: Claude's fix
+526: f8a26223 = 526: b0eeacf9 termux siteconf/t/unicode.t issue: GPT's fix
+527: 36c3a79e = 527: 6c24cc25 clarify what is actually new
+528: 68ced162 = 528: f0c89e77 Document versions in which these guys were added
+529: 1336601f = 529: 43aac33f idea: siteconf -gA
+530: f3725f57 = 530: 3ec81a57 Sort imports
+531: 76ff6290 = 531: e5d350b9 Call $cs->tagmsg consistently in ./configure
+532: 0f92d73d = 532: 1b598ad4 revert web preset check branching code
+533: 8e217772 = 533: 46911458 Document siteconf -VVV
+534: fc04c485 = 534: 85ec5d84 update POT line numbers
+535: cc578c67 = 535: 22d3b7d0 show paths everywhere
+536: ef7bd645 = 536: b68a976d different names
+537: 83cd6c86 = 537: e379c29f more robust version checks debugs
+538: 16d553d4 = 538: 9ea62908 update changelog dates for WIP modules
+539: 69290f1b = 539: a23c9b7b Fix HEY! remarks; move tagmsg to codesets
+540: c80428a0 = 540: b4013f47 conditionally upgrade parse_base; and use tagmsg
+541: b1a5a1b3 = 541: 9afcbdab Use tagmsg uniformly for configure script too
+542: 9e14b091 = 542: 6e15bd71 have GenLib.pm use tagmsg too
+543: 20052249 = 543: 20c2c3a0 call read/write_make with a hash
+544: 80a0b71f = 544: 5a8817d5 Fix tests
+545: 3a4bee38 = 545: 8210865f upgrade to new gengenlib subs
+546: 6eb2dbcf = 546: 9ba86b3d Consistency
+547: 7ca5ef80 = 547: df7a35d0 use utf8 at the top + explain why quote
+548: 72b642e7 = 548: 1313cf22 Fit error checks with my new message
+549: d635dd6b = 549: 833e6149 WIP: accept trailing hash as option
+550: 3d73fe9d ! 550: 59cc2b7a NO PARSE -D
+--- a/3d73fe9d0fbf5f47501de4703dca0775c146cf9f	2026-11-14 21:06:44
++++ b/59cc2b7abeb7d0cb30e7bcaf7db620f57abbc878	2026-11-14 21:06:44
+@@ -20,9 +20,9 @@
+ trying be as obnoxious as JSON having every-
+ one fit their paths through an escape mecha-
+ nism when NOBODY ASKED.)
+ 
+-this reverts b13fbde31a8f521ecc8b3d72a9950d08dfb2b24f,
++this reverts b0c58a32b49e76e09a557be3cbaf5541aac55a9e,
+ though git doesn't have revert on a single
+ file, so i just ran checkout <rev>^ -- <path>.
+ 
+ (and to those of you who think i am accepting
+551: 0ea80ebc ! 551: 7233f53e rename make to vars
+--- a/0ea80ebc1ae721c49c8d479fcccba9c4eecf283a	2026-11-14 20:48:17
++++ b/7233f53ece5782c311b73e3bff1aa9410eb7c38e	2026-11-14 20:48:17
+@@ -15,9 +15,9 @@
+ i even EXPLICITLY removed it from un_fs and
+ to_fs simply because it was very unclear without
+ context what the second argument even means.)
+ 
+-commit 9bcbf9c2e06a7d499344b1eb5475f81eca7ba40a
++commit 15a7d8d64ee35415098c79c45c5cb931b4626a89
+ Author: Claude Sonnet 5.5 (Cloud) <claude@anthropic.com>
+ Date:   Sat Nov 14 02:43:32 2026 -0000
+ 
+     gengenlib: read_make/write_make hold any value
+552: 7507f8af = 552: eec356fb Keep unescape dumb
+553: a5100c8d = 553: c5e55f36 ${U+...} was NEVER a variable name
+554: 1e02f1eb = 554: ec779b86 Extend read_make and drop `include MY/config.mk'
+555: b13fbde3 = 555: b0c58a32 siteconf: no include of MY/config.mk; -D and -O say escapes
+556: 9bcbf9c2 = 556: 15a7d8d6 gengenlib: read_make/write_make hold any value
+557: 545f6423 = 557: 84f0f559 Scalar everything
+558: f1bf4fe9 = 558: 86d91387 siteconf: modifiers take a value as one name
+559: 0a84cb57 = 559: 28d085df siteconf: expansions never split names
+560: 0972c48c = 560: f7aa6561 just make @NEED global again
+561: 4a13f0af = 561: 98a0f325 Merge macmini:my/project/siteconf
+562: 39a2af15 = 562: 0dc389ff actually remove the subtest
+563: 5805c071 = 563: 0c17a4ff [AUTO] Accept bare definition and option defaults during init
+564: b467d38e = 564: 9d8dbc37 [AUTO] Allow selecting optional build goals with -g -t
+565: 9f7e1315 = 565: 96f2765e Update translation text
+566: 93e439d3 = 566: 0d65321f tell ai to not copy my emoji
+567: 549473b4 = 567: 5e819ab8 error messages + Spell "GNU Make" with a capital M
+568: 1246bccd = 568: 357e1af2 wishlist: build with spaced targets and deps
+569: 316a4402 = 569: ee159ca1 more things that broke
+570: 3456284a = 570: 96347e3d update line numbers
+571: 10f0bfeb = 571: 34d9c1d6 put Template initializer options on multiple lines
+572: 51ea62cf = 572: 20616796 soft-quote Writing/Updating
+573: b8770e99 = 573: 8301f35a Merge Cloud Claude's branch `ccr-fe77eb55-11f2ui' on GitHub
+574: c96d89cb = 574: f9a5adc3 t: move fs_surprise to TestPaths, and ask it in graph.t too
+575: 48d651f9 = 575: b64c2762 Merge macmini:my/project/siteconf
+576: e968746f = 576: 0e9f9121 t/{graph,list}.t: pretend filesys:UTF-8
+577: eef13104 = 577: 0e0d9cb2 Merge Cloud Claude's branch `ccr-fe77eb55-11f2ui' on GitHub
+578: 2aa2835a = 578: a8a5ab74 configure.t: ask the file system, not the locale
+579: 3632a727 = 579: 68447abc Skip unicode name test on C-locale file systems
+580: 9a22a3db = 580: a494612a Merge macmini:my/project/siteconf
+581: 0dad607e = 581: fb9321e8 Add all pseudo-category; and make sense of return values
+582: 67d6c1d7 = 582: 63cd0580 Add reinitstd to changelog and Functions
+583: b1f785e6 = 583: d9d1403b Test reinitstd
+584: c8f1d8db = 584: 27962fc3 caveat: locale should unset value
+585: ecedd043 = 585: b88620d6 we don't actually use `E:' for this any more
+586: e132546e = 586: 241c2790 tentative re^?-tag for CI
+587: 99e0caa0 = 587: c04bbda9 request no translation in non-E2E tests
+588: d004b897 = 588: ff772f9f update po
+589: e26ee19c = 589: 8720c5f7 Unquote file updates by siteconf -g too
+590: d151a36e = 590: e6aaf6ea Drop the three asterisks
+591: 46f71969 = 591: 376665bc stray change?
+592: 92a7ef58 = 592: f5d6c09b additional justification
+593: 2cf70a32 = 593: 0f25b9bf not enough space
+594: ff1d2270 = 594: 5bc7b7b3 let undef through
+595: 78e37fb9 = 595: 57d73476 soft quote capitalized user-facing messages
+596: 2ec1b29c = 596: 0a178f46 match bare quoting in tests
+597: 252aa174 = 597: e039c997 match test with error message
+598: b71d311a = 598: e4fc79b4 consistent-ize the render scripts
+599: 5a28ab72 = 599: c1931484 update po
+600: df3328b4 = 600: 1c707142 "record separator" is a better name
+601: a33197b2 = 601: 589cd761 maybe we can provide native $0's at the start
+602: 82b4be8f = 602: 31dc34b5 purge every instance of uncanny speak in configure.in
+603: c8043e2e = 603: 30b0c9c4 reinitstd + miscellaneous comment changes
+604: b2beb024 = 604: e79fcc50 correctness
+605: af9b6e72 = 605: 4a1856b1 Permanently upgrade to gengenlib 0.01
+606: b14afd24 = 606: 85df9b1d NOT TAGGED; NOTHING IS TAGGED
+607: 4d2483b6 = 607: 7c028b64 drop ugly un_argv wrappers
+608: 520f6631 = 608: ab9d8132 Make $cs->parse an (atomic!) mutator
+609: d3b28461 = 609: a03f7637 shorter synop
+610: e4057983 = 610: 9efb7e68 restore HEY! remarks in line-folded code
+611: 0f6639a0 = 611: af79a1ef point
+612: db4fe1d6 = 612: 5c53120c [AUTO] un-fuzzy en and zh
+613: d11eff81 = 613: 98828951 [AUTO] catch tests up with reworded diagnostics
+614: e230e5be = 614: 2937b8bf update po before i hand off
+615: 24537099 = 615: 13c9d3ec only reject what we don't want
+616: 3448c274 = 616: 974f34f6 un-break stuff
+617: a1e1d09e = 617: 7f963d0c Unconditionally generate use 5.008
+618: 62b52dd8 = 618: 2ed9718a restore use utf8 in ./configure
+619: b4bda838 = 619: 685ff6ea migrate scripts setup (+ DO NOT USE UTF8)
+620: 8844cdb0 = 620: ec8d4165 BRIEF
+621: 98d61d33 = 621: 7a738b6d Hide ugly globs with CodeSets::Functions
+622: 40c4534d = 622: dd4cf5c3 Reduce AI speak
+623: 5d2853ae = 623: d0dd4c85 Use version->parse instead of eval
+624: 8430c471 = 624: a36d2bc1 don't call import() on the module we inherit from
+625: 6d1ada9f = 625: 0e5344ec version and inheritance first
+626: e35a20cd = 626: aee445bf Provide frequent-enough one-off wrappers
+627: b8539750 = 627: fc89e879 remove quotes in gengenlib test
+628: 6c357c67 = 628: c2bac7e7 we usually just say 行 on its own
+629: a41f0510 = 629: eba9d6b4 update po
+630: 9b937e9c = 630: 426825de lazily write $where
+631: c8ec9191 = 631: 40421599 Add %#q for inner-word quoting
+632: d7e89183 = 632: 0a901d43 missed brace when i was rewriting this
+633: 55253283 = 633: 9bf6f25e add more context to "misplaced %s"
+634: fea03983 = 634: 3d2ab7c6 wrap & reword
+635: 2010c7eb = 635: 64b25ef5 merge po into siteconf-l10n + rename engine to siteconf
+636: 5026fbb6 ! 636: 9e951d52 convert $cs->diag %s "$!" to %m; and hook gettext everywhere
+--- a/5026fbb6ae8233987134d27d54b3af51e4ec65fb	2026-11-12 18:31:23
++++ b/9e951d526305b594c0ff0366c09eae275914d04b	2026-11-12 18:31:23
+@@ -1,7 +1,7 @@
+ tree 501b3dd42339e2f8b524569271ba15c1b81cf4fb
+ parent c3c84db3845e823aa348a6aaa44910413ca6e3c1
+-author Ethan Meng <claude@anthropic.com> 1794508283 -0600
++author Claude Opus 5.5 <claude@anthropic.com> 1794508283 -0600
+ committer Ethan Meng <meng69@INFO-COL-A419.ad.wisc.edu> 1794508283 -0600
+ 
+ convert $cs->diag %s "$!" to %m; and hook gettext everywhere
+ 

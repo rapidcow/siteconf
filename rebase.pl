@@ -55,8 +55,26 @@ foreach my $this (`git rev-list --all`) {
 	}
 }
 
+# Commits whose author must be replaced; the timestamp stays.
+my %AUTHOR = (
+	'efa806bbbdd0e89818ac82fcd71ea5d42844235e' => 'Claude Opus 5.5 <claude@anthropic.com>',
+	'57ded688905966789259ba8f28dc8e9b29a93251' => 'Claude Sonnet 5.5 <claude@anthropic.com>',
+	'5026fbb6ae8233987134d27d54b3af51e4ec65fb' => 'Claude Opus 5.5 <claude@anthropic.com>',
+);
+
 my %refs = map { chomp; split } split /^/, <<MAP;
-6045658139d5c4c1293256813a29b1fb5301f6ac refs/heads/master
+39be5e835b319be3efabf198995beb1b0118f178 refs/heads/master
+68521cda12891a6150fe13425c2dfe89635344fd refs/tags/codesets/v0.00_00
+479c53cf693472461288f6b2a761601f0ba2c4d8 refs/tags/gengenlib/v0.01_00
+ac8aabb12318e7b43d74e5d3d5e63e4c1a660e9f refs/tags/genlib/v0.03_00
+e2b9fee5b1da0771fc808553d89a641771c196a4 refs/tags/siteconf-doit/v0.03_00
+b0c144d11cc8bb54b958688f941cd611b49d4ad4 refs/tags/siteconf-l10n/v0.03_00
+aeea8c04b077cbf6d225ca8b02ca8c0805d8c515 refs/tags/siteconf-ninja/v0.03_00
+f58122b5366b9327ef0b105556b1fe379b6c3804 refs/tags/siteconf-redo/v0.03_00
+53a79268bfdd8ca72050c5bb7933bc7d1be72ea5 refs/tags/siteconf-task/v0.03_00
+cb8575e267b65e3b963db87e9be9aa0b93bf079b refs/tags/siteconf/v0.03_00
+7109cfe86547c56dd89b20c105c386c301a2ae72 refs/tags/template-provider/v0.00_00
+7cc7896273dc8b75705afb56f8bff843412f7010 refs/tags/textdomain/v0.00_00
 MAP
 # Annotated tags are their own object (tagger/message/etc.) pointing
 # at a commit via an "object" header, unlike branches and lightweight
@@ -211,6 +229,12 @@ my $i = 1; foreach (@walk) {
 	while (<$tempfh>) {
 		chomp;
 		last unless 1 .. /^$/;
+		if (exists $AUTHOR{$this} && (my $new = $_) =~
+			s{^author .+ <[^>]*> (\d+ [-+]\d{4})$}{author $AUTHOR{$this} $1})
+		{
+			replace_header($tempfh, \$mem, $_, $new);
+			last;
+		}
 		if ((my $new = $_) =~
 			s{^author Claude Opus 5\.5 \(Cloud\) <noreply\@anthropic\.com> }
 			 {author Claude Opus 5.5 (Cloud) <claude\@anthropic.com> })

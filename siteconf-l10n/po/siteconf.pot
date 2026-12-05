@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 00:31+0000\n"
+"POT-Creation-Date: 2026-12-05 19:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -167,7 +167,7 @@ msgstr ""
 #: ../siteconf/script/siteconf:1228 ../siteconf/script/siteconf:1259
 #: ../siteconf/script/siteconf:1267 ../siteconf/script/siteconf:1303
 #, perl-format
-msgid "%s and %s are the same thing; pick one."
+msgid "conflicting options: %s and %s"
 msgstr ""
 
 #. HEY!  %s is an option, as -Sa (and likewise in the next few)

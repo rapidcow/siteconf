@@ -109,7 +109,7 @@ is($status, 0, '-DA is accepted') or diag $out;
 like(slurp('tools/da'), qr/^\tA => "\/some\/where",$/m, '-DA is baked in');
 ($status, $out) = invoke('init', '-SA=x', '-DA=y', '-o', 'tools/sada');
 isnt($status, 0, '-SA with -DA is rejected');
-like($out, qr/-SA and -DA are the same thing/, '... and reports the error');
+like($out, qr/conflicting options: -SA and -DA/, '... and reports the error');
 foreach my $arg (qw( -SA@=x -SA! -SA~ )) {
 	($status, $out) = invoke('init', $arg, '-o', 'tools/samod');
 	isnt($status, 0, "$arg is rejected");
@@ -361,12 +361,12 @@ for my $case (
 	is($status, 0, '-Svar.perl names nothing, so -Dbin.perl=VALUE is fine') or diag $out;
 	foreach my $case (
 		[ [ '-Svar.perl=bin.perl', '-Dbin.perl=/x' ],
-			qr/-Svar\.perl=bin\.perl and -Dbin\.perl are the same thing/ ],
+			qr/conflicting options: -Svar\.perl=bin\.perl and -Dbin\.perl/ ],
 		[ [ '-Dbin.sh', '-Svar.sh=bin.sh' ],
-			qr/-Svar\.sh=bin\.sh and -Dbin\.sh are the same thing/ ],
-		[ [ '-Svar.perl=a' ], qr/-Svar\.perl=a and -Sa are the same thing/ ],
+			qr/conflicting options: -Svar\.sh=bin\.sh and -Dbin\.sh/ ],
+		[ [ '-Svar.perl=a' ], qr/conflicting options: -Svar\.perl=a and -Sa/ ],
 		[ [ '-Svar.perl=x', '-Svar.sh=x' ],
-			qr/-Svar\.sh=x and -Svar\.perl=x are the same thing/ ],
+			qr/conflicting options: -Svar\.sh=x and -Svar\.perl=x/ ],
 		[ [ '-Svar.perl=x=1' ], qr/-Svar\.perl=x=1: .x=1. should be a name/ ],
 		[ [ '-Svar.bogus=1' ], qr/-Svar\.bogus: no such setting/ ],
 	) {
@@ -405,7 +405,7 @@ for my $case (
 		[ [ '-P', 'web', '-Sopt.base_url=a=1' ],
 			qr/-Sopt\.base_url=a=1: `a=1' should be a name/ ],
 		[ [ '-P', 'web', '-Sopt.base_url=www.site_url' ],
-			qr/-Sopt\.site_url=www\.site_url and -Sopt\.base_url=www\.site_url are the same thing/ ],
+			qr/conflicting options: -Sopt\.site_url=www\.site_url and -Sopt\.base_url=www\.site_url/ ],
 		[ [ '-Sopt.site_url=x' ], qr/-Sopt\.site_url needs the web preset/ ],
 	) {
 		($status, $out) = invoke('init', '-o', 'configure:opt-bad',

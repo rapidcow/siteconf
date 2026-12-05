@@ -1225,7 +1225,7 @@ sub do_init
 	foreach my $k (sort keys %Ds) {
 		exists $Ss{$k} && (defined $Ds{$k}[2] || $Ds{$k}[4]) and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
-			"%s and %s are the same thing; pick one."),
+			"conflicting options: %s and %s"),
 			"-S$k", "-D$k"));
 	}
 	foreach my $k (sort keys %Dd) {
@@ -1256,7 +1256,7 @@ sub do_init
 		my $other = exists $Dd{$name} ? "-S$name" : $said{$name};
 		defined $other and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
-			"%s and %s are the same thing; pick one."), $opt, $other));
+			"conflicting options: %s and %s"), $opt, $other));
 		$said{$name} = $opt;
 		$Dauto{$name} = $k;
 		# Given -Svar.perl, configure finds the value of bin.perl, and
@@ -1264,7 +1264,7 @@ sub do_init
 		my $e = $Ds{$name};
 		exists $Ss{$k} && $e && (defined $e->[2] || $e->[4]) and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
-			"%s and %s are the same thing; pick one."),
+			"conflicting options: %s and %s"),
 			$opt, '-D' . format_opts($name)));
 	}
 
@@ -1300,7 +1300,7 @@ sub do_init
 			$opt = "-S" . format_opts($k, undef, "", format_opts($name));
 			exists $Oweb{$name} and die _status 0,
 				$cs->tagmsg($prog => $cs->diag(__(
-				"%s and %s are the same thing; pick one."), $opt,
+				"conflicting options: %s and %s"), $opt,
 				"-S" . format_opts($Oweb{$name}, undef, "", format_opts($name))));
 			$Oweb{$name} = $k;
 		}

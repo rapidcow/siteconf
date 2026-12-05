@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 00:31+0000\n"
+"POT-Creation-Date: 2026-12-05 19:31+0000\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -165,8 +165,8 @@ msgstr "%s: no such setting (valid: %s)"
 #: ../siteconf/script/siteconf:1228 ../siteconf/script/siteconf:1259
 #: ../siteconf/script/siteconf:1267 ../siteconf/script/siteconf:1303
 #, perl-format
-msgid "%s and %s are the same thing; pick one."
-msgstr "%s and %s are the same thing; pick one."
+msgid "conflicting options: %s and %s"
+msgstr "conflicting options: %s and %s"
 
 #. HEY!  %s is an option, as -Sa (and likewise in the next few)
 #: ../siteconf/script/siteconf:1235
@@ -1621,6 +1621,10 @@ msgstr "relative paths are not allowed (RELATIVE is unset)"
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:480
 msgid "%#q: not a file"
 msgstr "%#q: not a file"
+
+#, perl-format
+#~ msgid "%s and %s are the same thing; pick one."
+#~ msgstr "%s and %s are the same thing; pick one."
 
 #~ msgid "%s: %q should be D, D{}, O, or O{}"
 #~ msgstr "%s: %q should be D, D{}, O, or O{}"

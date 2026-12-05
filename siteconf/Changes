@@ -351,9 +351,10 @@ Revision history of WwW-SiteConf
         -Spurge=purge make the rules that they used to.
     + siteconf -e EXPR: print EXPR, as the value of an assignment in
       Makefile.in, followed by a newline; an undefined value prints
-      nothing.  -Suse selects the maps: D{} (the default) for the
-      names of MY/config.mk, O for those of MY/option.mk under O.,
-      and so on; -Suse= selects none.
+      nothing.  -Suse selects the names: D= (the default) for those
+      of MY/config.mk, O for those of MY/option.mk under O.,
+      D={a,b} for a and b alone, O=o for those of MY/option.mk under
+      o., and so on; D{} and -Suse= select none.
     + siteconf -i -P web -Sopt.site_url=NAME and -Sopt.base_url=NAME
       select the options that configure and the render read as the
       site URL and the base URL.  The defaults are www.site_url and

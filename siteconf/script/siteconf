@@ -84,7 +84,7 @@ siteconf - configurable build script generator
     siteconf -l -0 -F ${B}/MY/MANIFEST -t all |
         tar -c -f site.tar -C ${B}/${b} --null -T -
 
-    siteconf -e expr [-e expr ...] [-B builddir] [-Suse[=D{},O]]
+    siteconf -e expr [-e expr ...] [-B builddir] [-Suse[=D=,O]]
     siteconf -e '${b}' -e '${A}/${a}'         # one line each
     siteconf -Suse=O -e '${O.www.site_url:U}'
 
@@ -472,20 +472,43 @@ cannot in the shell's C<$(...)>, which strips the newline.
 The output is in the stdout encoding (C<-C stdout:UTF-8>, for
 example), and a value that it cannot represent is an error.
 
-C<-Suse> selects the maps that I<expr> sees, from F<MY/config.mk>
+C<-Suse> selects the names that I<expr> sees, from F<MY/config.mk>
 (C<D>) and F<MY/option.mk> (C<O>) in C<-B> (the current directory by
-default).  It is a list, separated by commas.  C<D{}> puts the names of
-C<D> at the top, so C<${a}> is C<a> of F<MY/config.mk>; C<D> alone puts
-them under C<D.>, as in C<${D.a}>.  C<O{}> and C<O> are the same for
-F<MY/option.mk>.  If two maps have the same name, the later one wins.
-A file is read only if it is selected, and with a shared lock (see
-L<RdKw::WwW::GenGenLib/lock_mdir>).  Like any C<-S>, the last
-C<-Suse> wins.
+default).  It is a list, separated by commas, of items without spaces.
+An item is C<D> or C<O>, then C<=>I<prefix>, then C<{>I<names>C<}>;
+either part may be left out:
 
-    (none), -Suse   D{}: ${a}
-    -Suse=O         O: ${O.www.site_url}
-    -Suse=D{},O     both: ${a} and ${O.www.site_url}
-    -Suse=          nothing
+=over
+
+=item I<prefix>
+
+The names go under I<prefix>, as C<${D.a}> is C<a> under C<D>.  Without
+C<=>, the prefix is the map itself, so C<D> is C<D=D>.  An empty prefix
+puts the names at the top, so with C<D=>, C<${a}> is C<a> of
+F<MY/config.mk>.  The parts of a prefix are joined by C<.> or C</>, as
+in C<D=my.conf>.
+
+=item I<names>
+
+Only the names in the list, separated by commas, as in C<D={a,b}>; a
+C<.> in a name is a C</>.  Without C<{...}>, every name of the map is
+there.  An empty list, as in C<D{}>, has none: a list built from
+nothing selects nothing.  A name in the list that the map does not have
+is undefined.
+
+=back
+
+If two items give the same name, the later one wins.  A file is read
+only if an item selects names from it, and with a shared lock (see
+L<RdKw::WwW::GenGenLib/lock_mdir>).  Like any C<-S>, the last C<-Suse>
+wins.
+
+    (none), -Suse       D=: ${a}
+    -Suse=O             O: ${O.www.site_url}
+    -Suse=D=,O          both: ${a} and ${O.www.site_url}
+    -Suse=D={a,b},O=o   ${a}, ${b}, and ${o.www.site_url}
+    -Suse=D{a}          ${D.a} alone
+    -Suse=              nothing
 
 Whatever is selected, C<${^X}>, C<${.SHELL}>, C<${U+>I<hex>C<}>,
 C<${">I<...>C<"}> and C<$$> are there.  C<:Q> is an error, as it is in
@@ -576,7 +599,7 @@ my $usage = do {
 		. "$pad         [-o file] [-t [NEED:|WANT:]goal ...] [-Sopt[=val] ...]",
 		"-l [-B builddir] [-F manifest] [-s] [-0[octal]]\n"
 		. "$pad         [-t [goal][:NEED|:WANT] ...]",
-		"-e expr [-e expr ...] [-B builddir] [-Suse[=D{},O]]",
+		"-e expr [-e expr ...] [-B builddir] [-Suse[=D=,O]]",
 		"-V [-V [-V]]";
 };
 
@@ -950,22 +973,41 @@ sub do_expand
 {
 	my ($opt) = @_;
 	my $use = $opt->{S}{use};
-	defined $use or $use = 'D{}';
+	defined $use or $use = 'D=';
 	my $B = defined $opt->{B} ? $opt->{B} : '.';
+	my $name = qr/\w+(?:[.\/]\w+)*/;
 	my %var;
-	foreach my $item (split /,/, $use, -1) {
-		my ($map, $top) = ($item =~ /\A([DO])(\{\})?\z/) or die _status 0,
-			$cs->tagmsg($prog => $cs->diag(__(
-			# HEY!  The first %s is the option, as -Suse=D{},O,
-			# and %q one item of its list.
-			"%s: %q should be D, D{}, O, or O{}"),
+	# The commas of a {...} list are not those of the items.
+	foreach my $item (length $use ? split(/,(?![^{]*\})/, $use, -1) : ()) {
+		my ($map, $eq, $prefix, $names) = ($item =~ /\A([DO])(?:(=)($name)?)?(?:\{([^{}]*)\})?\z/)
+			or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+			# HEY!  The first %s is the option, as -Suse=D=,O,
+			# and %q one item of its list.  Leave D, O, = and
+			# {...} alone.
+			"%s: %q should be D or O, then =prefix, {names}, or both"),
 			"-Suse=$use", $item));
+		$prefix = $eq ? '' : $map unless defined $prefix;
+		$prefix =~ tr|.|/|;
+		my @pick;
+		if (defined $names) {
+			length $names or next;
+			foreach my $n (split /,/, $names, -1) {
+				$n =~ /\A$name\z/ or die _status 0,
+					$cs->tagmsg($prog => $cs->diag(__(
+					"%s: %q should be a name, as %s"),
+					"-Suse=$use", $n, 'www.site_url'));
+				(my $k = $n) =~ tr|.|/|;
+				push @pick, $k;
+			}
+		}
+		my @how = (@pick ? (pick => \@pick, optional => 1, nullable => 1) : (),
+			prog => $prog);
 		my %map = $map eq 'D'
-			? RdKw::WwW::GenGenLib::load_vars($B, prog => $prog)
-			: RdKw::WwW::GenGenLib::load_opts($B, prog => $prog);
+			? RdKw::WwW::GenGenLib::load_vars($B, @how)
+			: RdKw::WwW::GenGenLib::load_opts($B, @how);
 		# ${O.www.title} is the name O/www/title.
-		foreach (keys %map) {
-			$var{ $top ? $_ : "$map/$_" } = $map{$_};
+		foreach (@pick ? @pick : keys %map) {
+			$var{ length $prefix ? "$prefix/$_" : $_ } = $map{$_};
 		}
 	}
 	my $mk = RdKw::WwW::SiteConf::Makefile->new(D => \%var);

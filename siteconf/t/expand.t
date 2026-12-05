@@ -18,7 +18,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
-plan tests => 34 + 7;
+plan tests => 34 + 7 + 6;
 
 my $dir = tempdir(CLEANUP => 1);
 make_path("$dir/MY", "$dir/none");
@@ -62,16 +62,26 @@ like($err, qr/-e .\$\{uni\}.: the value should be representable in .*stdout/,
 ($out, $err, $ok) = expand('-Suse=O', '-e', '${O.www.title}', '-e', '${O.e}',
 	'-e', '${a:Ux}');
 is($ok ? $out : $err, "T\n\nx\n", '-Suse=O: the options under O., and no D');
-($out, $err, $ok) = expand('-Suse=D{},O', '-e', '${b}/${O.www.title}');
-is($ok ? $out : $err, "site/T\n", '-Suse=D{},O: both');
-($out, $err, $ok) = expand('-Suse=D,O{}', '-e', '${D.b}/${www.title}');
-is($ok ? $out : $err, "site/T\n", '-Suse=D,O{}: the other way');
-($out, $err, $ok) = expand('-Suse=D{},O{}', '-e', '${k}');
+($out, $err, $ok) = expand('-Suse=D=,O', '-e', '${b}/${O.www.title}');
+is($ok ? $out : $err, "site/T\n", '-Suse=D=,O: both');
+($out, $err, $ok) = expand('-Suse=D,O=', '-e', '${D.b}/${www.title}');
+is($ok ? $out : $err, "site/T\n", '-Suse=D,O=: the other way');
+($out, $err, $ok) = expand('-Suse=D=,O=', '-e', '${k}');
 is($ok ? $out : $err, "from O\n", 'a name in two maps: the later wins');
-($out, $err, $ok) = expand('-Suse=O{},D{}', '-e', '${k}');
+($out, $err, $ok) = expand('-Suse=O=,D=', '-e', '${k}');
 is($ok ? $out : $err, "from D\n", '... whichever it is');
 ($out, $err, $ok) = expand('-Suse=O', '-Suse', '-e', '${a}');
 is($ok ? $out : $err, "html\n", '-Suse alone is the default again: the last -S wins');
+($out, $err, $ok) = expand('-Suse=D={a,www.title},O={www.title,nope}', '-e', '${a}',
+	'-e', '${b:Unone}', '-e', '${www/title}', '-e', '${nope:Unone}');
+is($ok ? $out : $err, "html\nnone\nT\nnone\n",
+	'D={a,...}: those names alone, with . as /, and the last wins');
+($out, $err, $ok) = expand('-Suse=D=my.conf{a},O=o', '-e', '${my.conf.a}/${o.www.title}');
+is($ok ? $out : $err, "html/T\n", 'a prefix, dotted, and with {...}');
+($out, $err, $ok) = expand('-Suse=D{a},D=D', '-e', '${D.a}', '-e', '${D.b}');
+is($ok ? $out : $err, "html\nsite\n", 'D{a} and D=D: under D.');
+($out, $err, $ok) = expand('-B', 'none', '-Suse=D{},O={}', '-e', '${a:Unone}');
+is($ok ? $out : $err, "none\n", '{}: no names, and nothing read');
 ($out, $err, $ok) = expand('-Suse=', '-e', '${a:Unone}', '-e', '${.SHELL}');
 is($ok ? $out : $err, "none\n$Config{sh}\n", '-Suse=: nothing, but what is always there');
 ($out, $err, $ok) = expand('-B', 'none', '-Suse=', '-e', '${^X:T}');
@@ -109,11 +119,15 @@ like($err, qr/unterminated/, '... and is reported');
 like($err, qr/:Q \(shell quote\) is not valid in an expression/, ':Q is an error');
 ($out, $err, $ok) = expand('-e', '${a');
 like($err, qr/unterminated/, 'an unterminated expression is an error');
-($out, $err, $ok) = expand('-Suse=D{},X', '-e', 'x');
+($out, $err, $ok) = expand('-Suse=D=,X', '-e', 'x');
 is($ok, '', '-Suse with an unknown map is an error');
-like($err, qr/-Suse=D\{\},X: .X. should be D, D\{\}, O, or O\{\}/, '... which names it');
+like($err, qr/-Suse=D=,X: .X. should be D or O, then =prefix/, '... which names it');
 ($out, $err, $ok) = expand('-Suse=D,', '-e', 'x');
-like($err, qr/.. should be D, D\{\}, O, or O\{\}/, '... and an empty one');
+like($err, qr/.. should be D or O, then =prefix/, '... and an empty one');
+($out, $err, $ok) = expand('-Suse=D={a, b}', '-e', 'x');
+like($err, qr/-Suse=D=\{a, b\}: . b. should be a name/, 'a space is not a name');
+($out, $err, $ok) = expand('-Suse=D=a=b', '-e', 'x');
+like($err, qr/.D=a=b. should be D or O, then =prefix/, 'nor is a prefix with =');
 
 # Options of other modes
 foreach my $c (

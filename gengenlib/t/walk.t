@@ -107,7 +107,7 @@ spew('must-not-be-read', '');
 		'${a}/../../secret',
 		'tem/../../secret',
 		'${B}/${b}/../../../secret',
-		"$top/secret",
+		RdKw::WwW::GenGenLib::escape_deps("$top/secret"),
 		'/etc/passwd',
 		'${A}//etc/passwd',
 		'${a}//etc/passwd',

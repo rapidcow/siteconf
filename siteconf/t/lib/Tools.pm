@@ -60,7 +60,8 @@ sub bmake_cmd { $ENV{BSD_MAKE} || 'bmake'; }
 sub gmake_since
 {
 	my ($major, $minor) = @_;
-	(grep {
+	# (...)[0] is a slice a test due to lack of a $ sigil.
+	scalar +(grep {
 		my $v = `$_ --version 2>/dev/null`;
 		$v =~ /\AGNU Make (\d+)\.(\d+)/ && ($1 > $major || $1 == $major && $2 >= $minor);
 	} grep { defined } $ENV{GNU_MAKE}, 'gmake', 'make')[0];

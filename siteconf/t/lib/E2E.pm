@@ -45,7 +45,17 @@ sub make
 {
 	my $make = make_cmd();
 	system("printf 'all:\\n' | $make -f - >/dev/null 2>&1") == 0
-		or plan skip_all => "no make";
+		and return $make;
+
+	# In case a non-POSIX make read `-f -' as open("<", "-")
+	# literally, try harder.
+	$dir = tempdir(CLEANUP => 1);
+	my $mk = File::Spec->catfile($dir, 'tmp.mk');
+	open my $fh, '>', $mk or die;
+	print $fh "all:\n" or die;
+	close $fh or die;
+	my $ok = system("$make -f '$mk' >/dev/null 2>&1") == 0;
+	$ok or plan skip_all => "no make";
 	$make;
 }
 

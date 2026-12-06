@@ -30,6 +30,10 @@ See L<RdKw::WwW::GenGenLib/enroot>.
 
 See L<RdKw::WwW::GenGenLib/uproot>.
 
+=item B<uproot_native>
+
+See L<RdKw::WwW::GenGenLib/uproot_native>.
+
 =item B<norm_deps>
 
 See L<RdKw::WwW::GenGenLib/norm_deps>.
@@ -302,6 +306,34 @@ sub uproot
 	return;
 }
 
+# Whether a host pathname is relative, has no volume, and has no updir.
+sub _relative_host_path
+{
+	my ($path) = @_;
+	return if File::Spec->file_name_is_absolute($path);
+	my ($volume, $directories) = File::Spec->splitpath($path, 1);
+	return if length $volume;
+	my $updir = File::Spec->updir;
+	return if grep { $_ eq $updir } File::Spec->splitdir($directories);
+	1;
+}
+
+sub uproot_native
+{
+	my ($base, $path) = @_;
+	foreach my $arg ($base, $path) {
+		next if File::Spec->file_name_is_absolute($arg);
+		my ($volume) = File::Spec->splitpath($arg);
+		return if length $volume;
+	}
+	$base = File::Spec->curdir unless length $base;
+	my $rel = File::Spec->abs2rel($path, $base);
+	return unless _relative_host_path($rel);
+	return '' if $rel eq File::Spec->curdir;
+	my (undef, $directories) = File::Spec->splitpath($rel, 1);
+	join '/', File::Spec->splitdir($directories);
+}
+
 sub norm_deps
 {
 	my $kwds = _getkwds(\@_);
@@ -544,14 +576,11 @@ sub follow_ok
 	# Build dependents are terminal
 	return if $root =~ /\A\$\{B\}(?:\/|\z)/;
 	my $name = subs_deps($D, $path);
-	# Nor does a path that has left the root lead anywhere safe,
-	# however it got there: not just "/etc" but also ${a}//etc
-	return if $name =~ m{\A/};
-	# Directory traversal is bad: this part we must
-	# also expand fully ahead of time, since it may be
-	# concatenated from seemingly innocent components
-	# For example, ${A}${A} may expand to ".." when ${A} is ".".
-	return if $name =~ /(?:\A|\/)\.\.(?:\/|\z)/;
+	# The part after a symbolic root must stay relative and must not climb.
+	# Expand it fully ahead of time, since it may be concatenated from
+	# seemingly innocent components.  For example, ${A}${A} may expand
+	# to ".." when ${A} is ".".
+	return unless _relative_host_path($name);
 	1;
 }
 

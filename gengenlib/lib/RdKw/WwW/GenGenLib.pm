@@ -25,7 +25,7 @@ WwW::GenGenLib - general-purpose generation utilities
 
         read_deps norm_deps norm_dep subs_deps subs_dep
         escape_deps escape_dep split_dep walk_deps follow_ok
-        check_have enroot uproot
+        check_have enroot uproot uproot_native
 
         read_manifest
     );
@@ -65,7 +65,7 @@ my %FROM = (
 		read_deps norm_deps norm_dep subs_deps subs_dep
 		escape_deps escape_dep
 		split_dep walk_deps follow_ok
-		check_have enroot uproot ) ],
+		check_have enroot uproot uproot_native ) ],
 );
 
 our @EXPORT_OK = ( (map { @$_ } values %FROM), 'read_manifest' );
@@ -665,6 +665,24 @@ the rest, and may begin with a slash itself, as in
 C<uproot('a', 'a//x')>.)
 
 Added in 0.0002.
+
+=item B<uproot_native> I<root>, I<path>
+
+Un-plant a host pathname from a host root directory.  Both arguments
+are character strings in the host's L<File::Spec> syntax.  The result
+uses C</> separators, ready for L</escape_dep> or another serialized
+path format.  It is empty if I<root> and I<path> are equivalent.
+
+Return undef if I<path> is outside I<root>, if the relative path has
+an updir component, or if either argument is drive-relative.  An empty
+I<root> is the current directory, as C<"."> is.
+
+This is lexical host path processing.  It does not resolve filesystem
+aliases or symbolic links.  Use L</uproot> for dependency specifications,
+whose separator is always C</> and whose backslashes are ordinary
+characters.
+
+Added in 0.0100.
 
 =item B<norm_dep> I<spec>, [ B<strict> => 0, B<pass_thru> => 0 ]
 

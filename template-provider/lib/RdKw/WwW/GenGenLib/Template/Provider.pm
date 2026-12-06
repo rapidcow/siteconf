@@ -151,7 +151,7 @@ use Template::Constants qw(
 use RdKw::WwW::GenGenLib 0.0100 qw(
 	read_deps walk_deps follow_ok
 	norm_deps subs_deps split_dep
-	escape_dep uproot );
+	escape_dep uproot_native );
 
 use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_fs un_fs );
 # Use the same gettext domain as our (distant) parent GenGenLib.pm.
@@ -326,14 +326,8 @@ sub _alias
 		my $dir = eval { $self->_norm($prefix) };
 		defined $dir or next;
 		my ($l, $r);
-		if ($dir eq '.') {
-			File::Spec->file_name_is_absolute($path) || $path =~ m{\A\.\.(?:/|\z)}
-				and next;
-			($l, $r) = (0, $path);
-		} else {
-			defined($r = uproot($dir, $path)) or next;
-			$l = length $dir;
-		}
+		defined($r = uproot_native($dir, $path)) or next;
+		$l = $dir eq '.' ? 0 : length $dir;
 		next if defined $best and $l <= $len;
 		($best, $len, $rest) = ($prefix, $l, $r);
 	}

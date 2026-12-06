@@ -6,6 +6,7 @@ use 5.008;
 use strict;
 use warnings;
 use Test::More tests => 21 + 4 + 8 + 6 + 5 + 8;
+use File::Spec ();
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( read_make save_mdir lock_mdir );
 
@@ -52,60 +53,21 @@ foreach my $key (qw( first second )) {
 		no warnings 'redefine';
 		local *RdKw::WwW::GenGenLib::Core::write_file = sub {
 			my $result = $write->(@_);
-			die "interrupted\n" if $_[0] eq "$dir/$key";
+			die "interrupted\n" if $_[0] eq File::Spec->catfile($dir, $key);
 			$result;
 		};
 		$success = eval { save_mdir($dir, $mf, { 'www/child' => 'child' },
 			{ '' => 1 }, { $key => 'new' }, { '' => 1 }, {}); 1; };
 	}
-{
-#   Failed test 'interruption after first publication'
-#   at t/mdir.t line 62.
-#          got: '1'
-#     expected: undef
-
-#   Failed test 'interruption after second publication'
-#   at t/mdir.t line 62.
-#          got: '1'
-#     expected: undef
-	local $TODO = "BUG" if $^O eq 'MSWin32';
 	is($success, undef, "interruption after $key publication");
-}
 	is(content("$dir/$key"), "new\n", "$key was published");
 	my %pending = read_make($journal, forgive_missing => 1);
-{
-#   Failed test 'first recorded in journal'
-#   at t/mdir.t line 65.
-#          got: undef
-#     expected: '1'
-
-#   Failed test 'second recorded in journal'
-#   at t/mdir.t line 65.
-#          got: undef
-#     expected: '1'
-# Looks like you failed 4 tests of 52.
-
-	local $TODO = "BUG" if $^O eq 'MSWin32';
 	is($pending{$key}, 1, "$key recorded in journal");
 }
-}
 my %pending = read_make($journal, forgive_missing => 1);
-{
-#   Failed test 'earlier journal key survives second interruption'
-#   at t/mdir.t line 68.
-#          got: undef
-#     expected: '1'
-
-#   Failed test 'orphan removed without old map'
-#   at t/mdir.t line 70.
-#          got: '1'
-#     expected: '0'
-# Looks like you failed 2 tests of 52.
-local $TODO = "BUG" if $^O eq 'MSWin32';
 is($pending{first}, 1, 'earlier journal key survives second interruption');
 save_mdir($dir, $mf, {}, {}, { final => 'done' }, { '' => 1 }, {});
 is(-e "$dir/second" ? 1 : 0, 0, 'orphan removed without old map');
-}
 is(-e $journal ? 1 : 0, 0, 'journal removed after recovery');
 
 # The empty name is refused before anything is written.

@@ -101,6 +101,7 @@ Errors use the format C<read_manifest: >I<file>C< line >I<n>C<: ...>.
 
 use Cwd qw( abs_path );
 use Encode ();
+use File::Spec ();
 use RdKw::WwW::GenGenLib qw( subs_deps );
 use RdKw::WwW::GenGenLib::Misc qw( _getkwds _getprog _decode_string _words );
 
@@ -179,8 +180,9 @@ sub _read_file
 		open $fh, '<', $path or die tagmsg($prog => defined $at
 			? diag(__("%s: cannot open file %q: %m"), $at, $input)
 			: diag(__("cannot open file %q: %m"), $input));
-		# (a file is the same file whatever path names it)
+		# A file is the same file whatever path names it.
 		$key = abs_path($path);
+		$key = File::Spec->canonpath($key) if defined $key;
 		defined $key or $key = $path;
 		$st->{open}{$key} and die _status 0, tagmsg($prog => diag(__(
 			"%s: include cycle through %q"), $at, $input));

@@ -36,7 +36,7 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 use Getopt::Long qw( GetOptions );
 use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
-	subs_deps uproot check_have escape_dep fancify_vars );
+	subs_deps uproot_native check_have escape_dep fancify_vars );
 use Template;
 @USE_PROVIDER@
 # The definitions and options this renderer reads, and so what
@@ -115,7 +115,7 @@ my $inferred;
 {
 	my $real = File::Spec->canonpath($apath);
 	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
-		my $rel = uproot(File::Spec->canonpath($root), $real);
+		my $rel = uproot_native(File::Spec->canonpath($root), $real);
 		if (defined $rel && length $rel) {
 			$inferred = $rel;
 			last;

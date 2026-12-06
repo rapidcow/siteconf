@@ -149,16 +149,8 @@ bad("MAKE a\nNEED x\${U+0000}\n", qr/has a NUL/, 'NUL');
 	ok(!eval { read_manifest({}, 'MANIFEST'); 1; }, 'INCLUDE: an undefined variable dies');
 	like($@, qr/\Aread_manifest: MANIFEST line 3: bad substitution: \$\{p\}$/, '... identifies the input location');
 	$put->('part/one', "INCLUDE ./MANIFEST\n");
-{
-#   Failed test '... identifies the input location'
-#   at t\manifest.t line 153.
-#                   'read_manifest: ./MANIFEST line 1: goal `all' is already made
-# '
-#     doesn't match '(?^:\Aread_manifest: part/one line 1: include cycle through `\./MANIFEST'$)'
 	ok(!eval { read_manifest({ p => 'part' }, 'MANIFEST'); 1; }, 'INCLUDE: a cycle dies');
-	local $TODO = "BUG?" if $^O eq 'MSWin32';
 	like($@, qr/\Aread_manifest: part\/one line 1: include cycle through `\.\/MANIFEST'$/, '... identifies the input location');
-}
 	chdir '/' or die;
 }
 

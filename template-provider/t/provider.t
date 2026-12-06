@@ -174,32 +174,13 @@ like("$err", qr/absent: not found/, '... and not found, used');
 		'site/a b' => '${a}/a${U+0020}b',             # as a header would write it
 	);
 	for my $path (sort keys %alias) {
-#   Failed test 'PREFIXES: site/t/deep/x'
-#   at t/provider.t line 157.
-#          got: '${a}/t/deep/x'
-#     expected: '${deep}/x'
-
-#   Failed test 'PREFIXES: site/t/x'
-#   at t/provider.t line 157.
-#          got: '${a}/t/x'
-#     expected: '${tem}/x'
-		local $TODO = "BUG" if $^O eq 'MSWin32'
-			&& defined $alias{$path}
-			&& $alias{$path} =~ /\$\{(deep|tem)\}/;
 		is($p->_alias($path), $alias{$path}, "PREFIXES: $path");
 	}
 	is(provider(DEFINITION => { %D, B => '.' }, PREFIXES => [ qw( ${B}/${c} ${B}/${b} ) ])
 		->_alias('public/x'), '${B}/${c}/x', '... in the order given');
 	is(provider(PREFIXES => [ qw( ${A} ${a} ) ])->_alias('site/x'), '${a}/x',
 		'... and ${A}, if it is given, only if nothing else is');
-{
-#   Failed test 'by default, ${a} ${B}/${b} ${B}/${c}'
-#   at t/provider.t line 163.
-#          got: undef
-#     expected: '${B}/${b}/x'
-	local $TODO = "BUG" if $^O eq 'MSWin32';
 	is(provider()->_alias('B/public/x'), '${B}/${b}/x', 'by default, ${a} ${B}/${b} ${B}/${c}');
-}
 	is($P->new({ SOURCE => 'site/entry', CHECK_DEPS => 0, CHECK_HAVE => 0 })
 		->_alias('site/x'), undef,
 		'... and none, without the variables');
@@ -326,15 +307,7 @@ is($out, 'secret', '... and it is a Template::Provider') or diag $err;
 spew('site/entry', "[%#\n# HAVE: elsewhere\n-%]\n");
 ok(eval { provider() }, 'HAVE is not ours to check without CHECK_HAVE') or diag $@;
 ok(!eval { provider(CHECK_HAVE => 1) }, '... unless CHECK_HAVE');
-{
-#   Failed test '... which reports the error (and as a header would)'
-#   at t\provider.t line 323.
-#                   'E: site/entry: You HAVE `elsewhere', but I got `site\entry'
-# '
-#     doesn't match '(?^:You HAVE `elsewhere', but I got `site\\entry' \(aka `\$\{a\}/entry'\)$)'
-local $TODO = "BUG" if $^O eq 'MSWin32';
 like($@, qr/You HAVE `elsewhere', but I got `\Q$src_entry\E' \(aka `\$\{a\}\/entry'\)$/, '... which reports the error (and as a header would)');
-}
 ok(!eval { provider(CHECK_HAVE => 1, ALLOW_DEPS => 0) }, '... with nothing else, too');
 spew('site/entry', "[%#\n# HAVE: \${A}/site/entry\n-%]\n");
 ok(eval { provider(CHECK_HAVE => 1) }, '... through any equivalent path') or diag $@;
@@ -370,26 +343,12 @@ my $src_allowed = File::Spec->canonpath('site/allowed');
 $p = provider(CHECK_DEPS => 1);
 ($data, $status) = $p->fetch('allowed');
 is($status, STATUS_ERROR(), 'an undeclared namesake earlier in the path is not skipped');
-{
-local $TODO = "BUG" if $^O eq 'MSWin32';
-#   Failed test '... and formatted using header path syntax'
-#   at t\provider.t line 369.
-#                   '`allowed': undeclared dependency: `site\allowed''
-#     doesn't match '(?^:undeclared dependency: `site\\allowed' \(aka `\$\{a\}/allowed'\)$)'
 like($data, qr/undeclared dependency: `\Q$src_allowed\E' \(aka `\$\{a\}\/allowed'\)$/,
 	'... and formatted using header path syntax');
-}
 spew('site/a b$', 'x');
 my $src_gibberish = File::Spec->canonpath('site/a b$');
 ($data, $status) = $p->fetch('a b$');
-{
-local $TODO = "BUG" if $^O eq 'MSWin32';
-#   Failed test '... escaped, so that it is one name there'
-#   at t\provider.t line 386.
-#                   '`a b$': undeclared dependency: `site\a b$''
-#     doesn't match '(?^:`site\\a\ b\$' \(aka `\$\{a\}/a\$\{U\+0020\}b\$\{\$\}'\)$)'
 like($data, qr/`\Q$src_gibberish\E' \(aka `\$\{a\}\/a\$\{U\+0020\}b\$\{\$\}'\)$/, '... escaped, so that it is one name there');
-}
 unlink File::Spec->canonpath('site/a b$');
 unlink File::Spec->canonpath('site/allowed');
 

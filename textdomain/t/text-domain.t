@@ -8,6 +8,9 @@ use 5.008;
 use strict;
 use warnings;
 use Test::More tests => 40;
+use FindBin;
+use lib "$FindBin::Bin/lib";
+use E2E qw( capture );
 
 use File::Spec;
 use File::Temp qw( tempdir );
@@ -72,7 +75,9 @@ for my $bad ([], [':moduel', 'T::L10N'], [':module'], [':module', 'T::L10N', 'x'
 
 # --- without Locale::Messages, as it is written
 {
-	my $code = <<\CODE;
+	my $pl = File::Spec->catfile($tmp, 'no-gettext.pl');
+	open my $fh, '>', $pl or die "$pl: $!";
+	print $fh <<\CODE;
 BEGIN { unshift @INC, sub { die "hidden\n" if $_[1] eq "Locale/Messages.pm"; return; }; }
 package P;
 use RdKw::L10N::TextDomain "test", $ARGV[0];
@@ -81,8 +86,9 @@ print join "|", __("hello"), __n("one file", "%d files", 2),
 	__p("menu", "Open"), __np("menu", "one file", "%d files", 2), N__("x"),
 	eval { require Locale::Messages; 1 } ? "has" : "hasnot";
 CODE
+	close $fh or die $!;
 	my @inc = map { "-I$_" } grep { !ref } @INC;
-	my $out = `"$^X" @inc -e '$code' '$mo'`;
+	my $out = capture($^X, @inc, $pl, $mo);
 	is($?, 0, 'without Locale::Messages: loads');
 	is($out, 'hello|%d files|Open|%d files|x|hasnot', '... and returns the original message ID');
 }
@@ -159,9 +165,8 @@ PO
 	unless (defined $locale && $locale =~ $XPG) {
 		my @try;
 		no warnings 'exec';
-		if (open my $ph, '-|', 'locale', '-a') {
-			@try = grep { /$XPG/ } map { chomp; $_; } <$ph>;
-			close $ph;
+		if (defined(my $list = eval { capture('locale', '-a') })) {
+			@try = grep { /$XPG/ } split /\r?\n/, $list;
 		}
 		push @try, qw( en_US.UTF-8 en_GB.UTF-8 );
 		undef $locale;

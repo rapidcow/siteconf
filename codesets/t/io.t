@@ -10,8 +10,10 @@ use Test::More tests => 116;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
+use E2E qw( capture );
 
 use File::Spec;
+use File::Temp qw( tempdir );
 
 use RdKw::I18N::CodeSets;
 my $CS = 'RdKw::I18N::CodeSets';
@@ -181,10 +183,22 @@ like($@, qr/\Ato_fs: cannot encode file name "\\x\{e9\}"/, '... identifies the i
 	ok(!eval { $lat->un_env('x', { chekc => 0 }); 1; }, 'un_env: unknown option');
 }
 
+# Run Perl code in a temporary file and return its standard output, setting $?.
+sub run_perl
+{
+	my ($name, $prog) = @_;
+	my $dir = tempdir(CLEANUP => 1);
+	my $pl = File::Spec->catfile($dir, "$name.pl");
+	open my $fh, '>', $pl or die "$pl: $!";
+	print $fh $prog;
+	close $fh or die $!;
+	my $lib = File::Spec->rel2abs("$FindBin::Bin/../lib");
+	capture($^X, "-I$lib", $pl);
+}
+
 # --- initstd, in a process of its own
 {
-	my $lib = File::Spec->rel2abs("$FindBin::Bin/../lib");
-	my $prog = <<'EOP';
+	my $out = run_perl('initstd', <<'EOP');
 use RdKw::I18N::CodeSets;
 my $cs = RdKw::I18N::CodeSets->new(stdout => 'latin1');
 $cs->initstd for 1, 2;
@@ -194,9 +208,6 @@ print "\x{263a}";
 binmode STDOUT, ':raw';
 print join ',', grep /encoding/, PerlIO::get_layers(STDERR);
 EOP
-	open my $fh, '-|', $^X, "-I$lib", '-e', $prog or die "cannot run $^X: $!";
-	my $out = do { local $/; <$fh>; };
-	close $fh;
 	is($?, 0, 'initstd: ran');
 	like($out, qr/\A\xe9\\x\{263a\}/, 'initstd: once, however often, and with fallback');
 	like($out, qr/encoding\(\Q@{[ Encode::find_encoding('console_out')->name ]}\E\)\z/,
@@ -205,8 +216,7 @@ EOP
 
 # --- reinitstd, likewise: only the files it is given
 {
-	my $lib = File::Spec->rel2abs("$FindBin::Bin/../lib");
-	my $prog = <<'EOP';
+	my $out = run_perl('reinitstd', <<'EOP');
 use RdKw::I18N::CodeSets;
 my $cs = RdKw::I18N::CodeSets->new(stdout => 'latin1', stderr => 'latin1');
 sub layers { join '+', grep /encoding/, PerlIO::get_layers($_[0]) }
@@ -228,11 +238,8 @@ push @r, 'after=' . layers(*STDOUT) . '/' . layers(*STDERR);
 binmode STDOUT, ':raw';
 print "$_\n" for map { (my $r = $_) =~ s{\n\z}{}; $r } @r;
 EOP
-	open my $fh, '-|', $^X, "-I$lib", '-e', $prog or die "cannot run $^X: $!";
-	my @out = <$fh>;
-	close $fh;
-	chomp @out;
 	is($?, 0, 'reinitstd: ran');
+	my @out = split /\n/, $out;
 	is($out[0], "\xe9", 'reinitstd: stdout as it is set');
 	is($out[1], '\x{263a}', '... with fallback');
 	is($out[2], "\xe9", '... a code set changed later is not used yet');

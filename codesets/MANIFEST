@@ -9,4 +9,5 @@ t/diag.t
 t/functions.t
 t/globals.t
 t/io.t
+t/lib/E2E.pm
 t/lib/TestConsole.pm

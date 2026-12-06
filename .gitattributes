@@ -16,3 +16,8 @@
 # This project uses Unix LF for text files.
 #
 * text=auto eol=lf
+
+# Vendor-specific files.
+AGENTS.md export-ignore
+CLAUDE.md export-ignore
+ai export-ignore

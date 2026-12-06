@@ -1181,8 +1181,8 @@ sub do_init
 		$Dm{$_} = N__('Perl interpreter');
 	}
 	for ('var/sh') {
-		$De{$_} = 'do { require Config; $cs->un_fs($Config::Config{sh}); }',
-		$De{$_} = N__('Bourne shell');
+		$De{$_} = 'do { require Config; $cs->un_fs($Config::Config{sh}); }';
+		$Dm{$_} = N__('Bourne shell');
 	};
 	# The options that the web preset reads as its site URL and base
 	# URL.  -Sopt.site_url=NAME and -Sopt.base_url=NAME name others;

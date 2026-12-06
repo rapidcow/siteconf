@@ -12,7 +12,7 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
 
-use RdKw::WwW::GenGenLib qw( enroot uproot uproot_native );
+use RdKw::WwW::GenGenLib qw( enroot uproot );
 
 is(enroot('site', ''), 'site/', 'affix trailing slash for empty file component');
 is(enroot('site', '', ''), 'site/', 'affixation is idempotent');
@@ -76,21 +76,21 @@ is(uproot('site', 'site/a\b'), 'a\b', 'uproot preserves a literal backslash');
 # Native paths use File::Spec, but their relative parts use header separators.
 my $cwd = getcwd();
 my $root = File::Spec->catdir($cwd, 'root');
-is(uproot_native('site', File::Spec->catfile('site', 'x', 'y')), 'x/y',
-	'uproot_native splits native directory separators');
-is(uproot_native('site', 'site'), '', 'uproot_native identifies a root with itself');
-is(uproot_native('site', File::Spec->catfile('site2', 'x')), undef,
-	'uproot_native rejects a sibling directory');
-is(uproot_native('site', File::Spec->catfile('site', '..', 'secret')), undef,
-	'uproot_native rejects traversal');
-is(uproot_native('.', 'x'), 'x', 'uproot_native accepts the identity root');
-is(uproot_native('', 'x'), 'x', 'uproot_native accepts the empty identity root');
-is(uproot_native($root, File::Spec->catfile($root, 'x', 'y')), 'x/y',
-	'uproot_native handles absolute paths');
-is(uproot_native($root, File::Spec->catfile($cwd, 'secret')), undef,
-	'uproot_native rejects an absolute path outside the root');
-is(uproot_native('site', File::Spec->rel2abs(File::Spec->catfile('site', 'x', 'y'))),
-	'x/y', 'uproot_native reconciles relative and absolute spellings');
-is(uproot_native($root, $root), '', 'uproot_native identifies an absolute root with itself');
-is(uproot_native('C:base', 'C:base/x'), $^O eq 'MSWin32' ? undef : 'x',
-	'uproot_native treats drive-relative names according to the host');
+is(uproot('site', File::Spec->catfile('site', 'x', 'y'), { native => 1 }), 'x/y',
+	'native uproot splits native directory separators');
+is(uproot('site', 'site', { native => 1 }), '', 'native uproot identifies a root with itself');
+is(uproot('site', File::Spec->catfile('site2', 'x'), { native => 1 }), undef,
+	'native uproot rejects a sibling directory');
+is(uproot('site', File::Spec->catfile('site', '..', 'secret'), { native => 1 }), undef,
+	'native uproot rejects traversal');
+is(uproot('.', 'x', { native => 1 }), 'x', 'native uproot accepts the identity root');
+is(uproot('', 'x', { native => 1 }), 'x', 'native uproot accepts the empty identity root');
+is(uproot($root, File::Spec->catfile($root, 'x', 'y'), { native => 1 }), 'x/y',
+	'native uproot handles absolute paths');
+is(uproot($root, File::Spec->catfile($cwd, 'secret'), { native => 1 }), undef,
+	'native uproot rejects an absolute path outside the root');
+is(uproot('site', File::Spec->rel2abs(File::Spec->catfile('site', 'x', 'y')), { native => 1 }),
+	'x/y', 'native uproot reconciles relative and absolute spellings');
+is(uproot($root, $root, { native => 1 }), '', 'native uproot identifies an absolute root with itself');
+is(uproot('C:base', 'C:base/x', { native => 1 }), $^O eq 'MSWin32' ? undef : 'x',
+	'native uproot treats drive-relative names according to the host');

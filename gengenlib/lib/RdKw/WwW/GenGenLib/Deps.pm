@@ -30,10 +30,6 @@ See L<RdKw::WwW::GenGenLib/enroot>.
 
 See L<RdKw::WwW::GenGenLib/uproot>.
 
-=item B<uproot_native>
-
-See L<RdKw::WwW::GenGenLib/uproot_native>.
-
 =item B<norm_deps>
 
 See L<RdKw::WwW::GenGenLib/norm_deps>.
@@ -288,7 +284,9 @@ sub enroot
 
 sub uproot
 {
+	my $kwds = _getkwds(\@_);
 	my ($base, $path) = @_;
+	return _uproot_native($base, $path) if $kwds->{native};
 	if ($base eq '' || $base eq '.') {
 		return $path unless $path =~ /\A\//;
 		return;
@@ -318,7 +316,7 @@ sub _relative_host_path
 	1;
 }
 
-sub uproot_native
+sub _uproot_native
 {
 	my ($base, $path) = @_;
 	foreach my $arg ($base, $path) {

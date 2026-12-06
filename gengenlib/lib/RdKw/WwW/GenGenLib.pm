@@ -25,7 +25,7 @@ WwW::GenGenLib - general-purpose generation utilities
 
         read_deps norm_deps norm_dep subs_deps subs_dep
         escape_deps escape_dep split_dep walk_deps follow_ok
-        check_have enroot uproot uproot_native
+        check_have enroot uproot
 
         read_manifest
     );
@@ -65,7 +65,7 @@ my %FROM = (
 		read_deps norm_deps norm_dep subs_deps subs_dep
 		escape_deps escape_dep
 		split_dep walk_deps follow_ok
-		check_have enroot uproot uproot_native ) ],
+		check_have enroot uproot ) ],
 );
 
 our @EXPORT_OK = ( (map { @$_ } values %FROM), 'read_manifest' );
@@ -649,7 +649,7 @@ to I<root>.
 
 Added in 0.0002.
 
-=item B<uproot> I<root>, I<path>
+=item B<uproot> I<root>, I<path>[, { B<native> => 0 }]
 
 Un-plant I<path> from the I<root> directory, if
 possible.  This function returns the empty string
@@ -664,25 +664,19 @@ the other way around.  (What is returned is merely
 the rest, and may begin with a slash itself, as in
 C<uproot('a', 'a//x')>.)
 
-Added in 0.0002.
+Without B<native>, both arguments are in the slash-only syntax of
+dependency specifications, where a backslash is an ordinary character.
 
-=item B<uproot_native> I<root>, I<path>
+B<native> is an optional boolean.  When it is true, I<root> and
+I<path> are host pathnames in the syntax of L<File::Spec>, and the
+result uses C</> separators, ready for L</escape_dep>.  The result is
+empty if I<root> and I<path> are equivalent.  It is undef if I<path>
+is outside I<root>, if the relative path has an updir component, or
+if either argument is drive-relative.  An empty I<root> is the current
+directory, as C<"."> is.  The comparison is lexical: it does not
+resolve filesystem aliases or symbolic links.
 
-Un-plant a host pathname from a host root directory.  Both arguments
-are character strings in the host's L<File::Spec> syntax.  The result
-uses C</> separators, ready for L</escape_dep> or another serialized
-path format.  It is empty if I<root> and I<path> are equivalent.
-
-Return undef if I<path> is outside I<root>, if the relative path has
-an updir component, or if either argument is drive-relative.  An empty
-I<root> is the current directory, as C<"."> is.
-
-This is lexical host path processing.  It does not resolve filesystem
-aliases or symbolic links.  Use L</uproot> for dependency specifications,
-whose separator is always C</> and whose backslashes are ordinary
-characters.
-
-Added in 0.0100.
+Added in 0.0002.  The B<native> option was added in 0.0100.
 
 =item B<norm_dep> I<spec>, [ B<strict> => 0, B<pass_thru> => 0 ]
 

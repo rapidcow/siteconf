@@ -137,8 +137,9 @@ sub dies
 	}
 	foreach my $line ("a/b=\t1\n", ".UNDEF=\t1\n") {
 		write_file($f, "# ok\n$line");
+		chomp (my $name = $line);
 		dies(sub { read_make($f); }, qr/ line 2: bad name: /,
-			"read_make: a name of the line $line");
+			"read_make: a name of the line `$name'");
 	}
 	write_make($f, { '' => 1, www => 0 });
 	open $fh, '<:raw', $f or die $!;

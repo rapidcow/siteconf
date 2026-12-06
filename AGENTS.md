@@ -123,7 +123,7 @@ returns a true value on success.
     eval { $mod->VERSION(0.01); 1; }  # likewise
     eval { $mod->VERSION(0.01); 1 }   # no!
     map { $_->name } @items           # good (single-statement exception)
-    $pid = eval { open2(...) }        # likewise
+    $pid = eval { open2(...) };       # likewise
 
 e.g. (*exempli gratia*, "for example") should always be followed by comma.
 i.e. (*id est*, "that is") should probably followed by comma most of the time.

@@ -9,6 +9,7 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 
 use Cwd ();
+use E2E qw( capture );
 use File::Temp qw( tempdir );
 use TestPaths qw( script_path perl5lib fs_surprise );
 
@@ -23,13 +24,7 @@ chdir $tmp or die $!;
 sub slurp { open my $fh, '<:encoding(UTF-8)', $_[0] or die "$_[0]: $!"; local $/; <$fh>; }
 
 sub run {
-	open my $fh, '-|' or do {
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, @_;
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ stderr => 1 }, $^X, @_);
 	($? >> 8, $out);
 }
 

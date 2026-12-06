@@ -10,6 +10,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use E2E qw( capture );
 use File::Basename qw( dirname );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
@@ -128,14 +129,7 @@ SKIP: {
 sub run
 {
 	my ($dir, @cmd) = @_;
-	open my $fh, '-|' or do {
-		chdir $dir or die $!;
-		open STDERR, '>&', STDOUT or die $!;
-		exec @cmd;
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ dir => $dir, stderr => 1 }, @cmd);
 	($? >> 8, $out);
 }
 

@@ -10,6 +10,7 @@ use lib "$FindBin::Bin/lib";
 
 use Config;
 use Cwd qw(getcwd);
+use E2E qw( capture );
 use Encode ();
 use Encode::Locale ();
 use File::Basename qw(basename);
@@ -28,23 +29,11 @@ chdir $tmp or die $!;
 make_path('tools', 'bin', 'project');
 
 sub invoke {
-	open my $fh, '-|' or do {
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, $script, @_;
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ stderr => 1 }, $^X, $script, @_);
 	return ($? >> 8, $out);
 }
 sub invoke_configure {
-	open my $fh, '-|' or do {
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, @_;
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ stderr => 1 }, $^X, @_);
 	return ($? >> 8, $out);
 }
 sub slurp {
@@ -360,7 +349,7 @@ for my $case (
 		$n++;
 		my ($status, $out) = invoke('init', '-o', "bare-$n", $arg);
 		is($status, 0, "init $arg") or diag $out;
-		my $check = `"$^X" -c bare-$n 2>&1`;
+		my $check = capture({ stderr => 1 }, $^X, '-c', "bare-$n");
 		is($?, 0, "... configure compiles") or diag $check;
 	}
 }

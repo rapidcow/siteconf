@@ -9,6 +9,7 @@ use Test::More tests => 19;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use E2E qw( capture );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use TestPaths qw( script_path perl5lib );
@@ -46,14 +47,7 @@ write_make("$dir/MY/config.mk", {
 	F => "$dir/MANIFEST", R => "$dir/Makefile.in",
 }, prog => 'test');
 sub run {
-	open my $fh, '-|' or do {
-		chdir $dir or die $!;
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, $script, @_;
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ dir => $dir, stderr => 1 }, $^X, $script, @_);
 	($? >> 8, $out);
 }
 

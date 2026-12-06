@@ -12,6 +12,7 @@ use Test::More tests => 16;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use E2E qw( capture );
 use TestPaths qw( perl5lib );
 use Encode ();
 
@@ -21,15 +22,12 @@ $ENV{PERL5LIB} = perl5lib();
 sub in_enc
 {
 	my ($enc, $code) = @_;
-	local $ENV{SITECONF_CODESETS} = "filesys:$enc,console:ascii";
 	# This parses SITECONF_CODESETS as the script does.
-	open my $fh, '-|', $^X, '-e', "use strict; use warnings;
+	capture({ env => { SITECONF_CODESETS => "filesys:$enc,console:ascii" } },
+		$^X, '-e', "use strict; use warnings;
 		use RdKw::I18N::CodeSets; use RdKw::WwW::SiteConf; use RdKw::WwW::SiteConf::Builder;
 		RdKw::I18N::CodeSets->locale->parse_from_env('SITECONF_CODESETS', prog => 't');
-		\n$code" or die "$!";
-	my $out = do { local $/; <$fh>; };
-	close $fh;
-	$out;
+		\n$code");
 }
 
 sub hex_of { join ' ', map { sprintf '%02x', ord } split //, $_[0]; }
@@ -77,10 +75,7 @@ is(hex_of($out), hex_of("'\x95\x5c'\\''\x82\xa0' 'a\$\$b\x81\x5b'"),
 	'a word is quoted by bytes, and a $ is $$') or diag hex_of($out);
 {
 	(my $sh = $out) =~ s/\$\$/\$/g;	# (make reads $$ as $)
-	open my $fh, '-|', 'sh', '-c', "printf %s $sh" or die $!;
-	binmode $fh;
-	my $got = do { local $/; <$fh>; };
-	close $fh;
+	my $got = capture({ raw => 1 }, 'sh', '-c', "printf %s $sh");
 	is(hex_of($got), hex_of("\x95\x5c'\x82\xa0a\$b\x81\x5b"), 'the shell gets the bytes, a trail byte of \\ too');
 }
 
@@ -94,10 +89,7 @@ print map { @$_ } RdKw::WwW::SiteConf::Builder::recipe_to_make([ [ [ word => $s,
 CODE
 {
 	(my $sh = $out) =~ s/\$\$/\$/g;
-	open my $fh, '-|', 'sh', '-c', "printf %s $sh" or die $!;
-	binmode $fh;
-	my $got = do { local $/; <$fh>; };
-	close $fh;
+	my $got = capture({ raw => 1 }, 'sh', '-c', "printf %s $sh");
 	my $want = Encode::encode('iso-2022-jp', "\x{3042}'\x{4e9c}");
 	is(hex_of($got), hex_of($want), 'iso-2022-jp: a word comes back as it was, with its ESC and $');
 }

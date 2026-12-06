@@ -13,6 +13,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use E2E qw( capture );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use TestPaths qw( project_root script_path perl5lib );
@@ -46,15 +47,9 @@ sub spew {
 
 # Write the renderer the way anybody gets one
 {
-	open my $fh, '-|' or do {
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, $script, 'init', '-P', 'web', '-SA=project',
-			'-o', 'render:bin/render-page',
-			'-M', "RdKw::WwW::GenLib=$RdKw::WwW::GenLib::VERSION";
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ stderr => 1 }, $^X, $script, 'init', '-P', 'web', '-SA=project',
+		'-o', 'render:bin/render-page',
+		'-M', "RdKw::WwW::GenLib=$RdKw::WwW::GenLib::VERSION");
 	ok($? == 0 && -f 'project/bin/render-page', 'siteconf init writes the renderer')
 		or BAIL_OUT("init failed:\n$out");
 }
@@ -73,14 +68,8 @@ sub render {
 	my $header = defined $have ? "[%\n# HAVE: $have\n-%]\n" : '';
 	spew("project/$file", $header . $body);
 	unlink 'project/out.html';
-	open my $fh, '-|' or do {
-		chdir 'project' or die $!;
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, 'bin/render-page', '-B', "$tmp/B", @vopt, $file, 'out.html';
-		die "exec: $!";
-	};
-	my $err = do { local $/; <$fh>; };
-	close $fh;
+	my $err = capture({ dir => 'project', stderr => 1 },
+		$^X, 'bin/render-page', '-B', "$tmp/B", @vopt, $file, 'out.html');
 	my $status = $? >> 8;
 	return ($status, $status ? $err : slurp('project/out.html'));
 }
@@ -179,25 +168,13 @@ for my $case (
 	write_make('B/MY/config.mk', {
 		A => '.', B => 'bld', a => 'src', b => 'public', c => 'temp' }, prog => 'test');
 	spew('project/bld/temp/t/x.html', "[%# HAVE: \${B}/\${c}/t/x.html: -%]\n$body");
-	open my $fh, '-|' or do {
-		chdir 'project' or die $!;
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, 'bin/render-page', '-B', "$tmp/B", 'bld/temp/t/x.html';
-		die "exec: $!";
-	};
-	my $got = do { local $/; <$fh>; };
-	close $fh;
+	my $got = capture({ dir => 'project', stderr => 1 },
+		$^X, 'bin/render-page', '-B', "$tmp/B", 'bld/temp/t/x.html');
 	is($got, "t/x.html|t/x.html\n", 'a source under ${B}/${c}, to the standard output');
 
 	spew('project/elsewhere/x.html', "[%# HAVE: elsewhere/x.html: -%]\n$body");
-	open $fh, '-|' or do {
-		chdir 'project' or die $!;
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, 'bin/render-page', '-B', "$tmp/B", 'elsewhere/x.html';
-		die "exec: $!";
-	};
-	$got = do { local $/; <$fh>; };
-	close $fh;
+	$got = capture({ dir => 'project', stderr => 1 },
+		$^X, 'bin/render-page', '-B', "$tmp/B", 'elsewhere/x.html');
 	like($got, qr/elsewhere\/x\.html should be under \$\{a\}/, 'no path: fails, and says why');
 }
 
@@ -242,14 +219,7 @@ SKIP: {
 	eval { require RdKw::WwW::GenGenLib::Template::Provider; 1; }
 		or skip 'RdKw::WwW::GenGenLib::Template::Provider is not installed', 3;
 	my $run = sub {
-		open my $fh, '-|' or do {
-			chdir 'project' or die $!;
-			open STDERR, '>&', STDOUT or die $!;
-			exec $^X, @_;
-			die "exec: $!";
-		};
-		my $out = do { local $/; <$fh>; };
-		close $fh;
+		my $out = capture({ dir => 'project', stderr => 1 }, $^X, @_);
 		($? >> 8, $out);
 	};
 	my ($status, $out) = $run->($script, 'init', '-q', '-P', 'web',
@@ -270,16 +240,10 @@ SKIP: {
 # -Sopt.site_url and -Sopt.base_url name the options that the render
 # reads as its URLs.
 {
-	open my $fh, '-|' or do {
-		chdir 'project' or die $!;
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, $script, 'init', '-q', '-P', 'web', '-o', 'configure:/dev/null',
-			'-o', 'render:bin/render-named',
-			'-Sopt.site_url=site.url', '-Sopt/base_url=site.base';
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ dir => 'project', stderr => 1 },
+		$^X, $script, 'init', '-q', '-P', 'web', '-o', 'configure:/dev/null',
+		'-o', 'render:bin/render-named',
+		'-Sopt.site_url=site.url', '-Sopt/base_url=site.base');
 	is($?, 0, 'init with -Sopt.site_url and -Sopt.base_url') or diag $out;
 	like(slurp('project/bin/render-named'), qr/^my \@OPTS = qw\( site\/url site\/base \);$/m,
 		'... which the render reads');
@@ -287,13 +251,7 @@ SKIP: {
 		'www/base_url' => '/', 'site/url' => 'https://named.test',
 		'site/base' => '/sub/' }, prog => 'test');
 	spew('project/src/x.html', "[%\n# HAVE: \${a}/x.html\n-%]\n[% locate('//y.html') %]\n");
-	open $fh, '-|' or do {
-		chdir 'project' or die $!;
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, 'bin/render-named', '-B', "$tmp/B", 'src/x.html', 'out.html';
-		die "exec: $!";
-	};
-	$out = do { local $/; <$fh>; };
-	close $fh;
+	$out = capture({ dir => 'project', stderr => 1 },
+		$^X, 'bin/render-named', '-B', "$tmp/B", 'src/x.html', 'out.html');
 	is($? ? $out : slurp('project/out.html'), "https://named.test/sub/y.html\n", '... and locate uses them');
 }

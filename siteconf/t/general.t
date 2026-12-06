@@ -8,6 +8,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use E2E qw( capture );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use TestPaths qw( project_root script_path perl5lib );
@@ -24,13 +25,7 @@ make_path('html');
 
 sub run
 {
-	open my $fh, '-|' or do {
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, @_;
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ stderr => 1 }, $^X, @_);
 	($? >> 8, $out);
 }
 sub slurp { open my $fh, '<:encoding(UTF-8)', $_[0] or return ''; local $/; <$fh>; }

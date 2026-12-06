@@ -14,6 +14,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use E2E qw( capture );
 use Encode ();
 use Encode::Locale ();
 use File::Temp qw( tempdir );
@@ -68,15 +69,7 @@ sub run
 {
 	my ($dir, $env, @cmd) = @_;
 	my @argv = map { encode_strict(locale => $_) } @cmd;
-	open my $fh, '-|' or do {
-		chdir fs($dir) or die "chdir: $!";
-		@ENV{keys %$env} = values %$env;
-		open STDERR, '>&', STDOUT or die $!;
-		exec $^X, @argv;
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ dir => fs($dir), env => $env, stderr => 1 }, $^X, @argv);
 	($? >> 8, $out);
 }
 sub spew
@@ -263,10 +256,9 @@ SKIP: {
 # is what we do about a locale that cannot, not how it came to be.
 sub c_locale_is_ascii
 {
-	local $ENV{LC_ALL} = 'C';
-	my $cmd = qq("$^X" -MPOSIX=setlocale,LC_ALL -MI18N::Langinfo=langinfo,CODESET)
-		. q( -e "setlocale(LC_ALL, q()); print langinfo(CODESET)");
-	my $codeset = `$cmd`;
+	my $codeset = capture({ env => { LC_ALL => 'C' }, stderr => 1 },
+		$^X, '-MPOSIX=setlocale,LC_ALL', '-MI18N::Langinfo=langinfo,CODESET',
+		'-e', 'setlocale(LC_ALL, q()); print langinfo(CODESET)');
 	return 0 if $? or !defined $codeset or $codeset eq '';
 	(Encode::resolve_alias($codeset) || '') eq 'ascii';
 }

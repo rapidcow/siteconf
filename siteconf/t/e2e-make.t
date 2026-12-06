@@ -10,7 +10,7 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 
 use Cwd ();
-use E2E;
+use E2E qw( run slurp lines capture );
 use TestDiag qw( fold );
 use File::Find;
 use File::Path qw( make_path );
@@ -39,7 +39,7 @@ is($again, $text, 'configure is generated deterministically');
 	print $fh "die 'not here';\n1;\n";
 	close $fh;
 	local $ENV{PERL5LIB} = "$stub:$ENV{PERL5LIB}";
-	my $out = `$^X ./configure 2>&1`;
+	my $out = capture({ stderr => 1 }, $^X, './configure');
 	isnt($?, 0, 'configure without Template fails');
 	like($out, qr/E: failed to load Template: not here.*\nE: 1 module missing/, '... and reports the error');
 }
@@ -50,7 +50,7 @@ is($again, $text, 'configure is generated deterministically');
 	print $fh "use RdKw::Nope::Dep;\n1;\n";
 	close $fh;
 	local $ENV{PERL5LIB} = "$stub:$ENV{PERL5LIB}";
-	my $out = `$^X ./configure 2>&1`;
+	my $out = capture({ stderr => 1 }, $^X, './configure');
 	isnt($?, 0, 'configure with a broken Template fails');
 	like($out, qr/E: failed to load Template: Can't locate RdKw\/Nope\/Dep\.pm in \@INC/, '... and reports the module that Template lacks');
 }
@@ -132,7 +132,7 @@ ok(!-e 'build/site/index.html', 'clean');
 open my $fh, '>>', 'MANIFEST' or die;
 print $fh "MAKE broken\n\tNEED ghost.html\n\tNEED extra/index.html\n";
 close $fh;
-my $bad = `$^X $script -g -q -B build -t broken 2>&1`;
+my $bad = capture({ stderr => 1 }, $^X, $script, qw( -g -q -B build -t broken ));
 isnt($?, 0, 'NEED of the missing is fatal');
 like($bad, qr/goal `broken' NEEDs `ghost\.html'.*\n(?:.*\n)*?.*goal `broken' NEEDs `extra\/index\.html'.*\n(?:.*\n)*?.*2 problems/,
 	'all problems are reported at once');

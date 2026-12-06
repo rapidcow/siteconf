@@ -10,6 +10,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use E2E qw( capture );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use TestPaths qw( script_path perl5lib );
@@ -30,14 +31,7 @@ my $X = q{d$llar $(x) ${y} $$ $ '$' "$" a|b `x`};
 sub run
 {
 	my ($dir, @cmd) = @_;
-	open my $fh, '-|' or do {
-		chdir $dir or die $!;
-		open STDERR, '>&', STDOUT or die $!;
-		exec @cmd;
-		die "exec: $!";
-	};
-	my $out = do { local $/; <$fh>; };
-	close $fh;
+	my $out = capture({ dir => $dir, stderr => 1 }, @cmd);
 	($? >> 8, $out);
 }
 

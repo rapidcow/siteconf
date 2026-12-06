@@ -15,7 +15,7 @@ use TestPaths qw( script_path perl5lib fs_surprise );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 124;
+plan tests => 129;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -82,6 +82,14 @@ like($out, qr/Unknown option: mkpath/, '... and is reported as unknown');
 
 ($status, $out) = run('configure', '-h');
 unlike($out, qr/Use of uninit/, 'no warnings');
+($status, $out) = run($script, 'init', '-o', 'help-cfg', '-Dx=', '-Oy=0');
+is($status, 0, 'init with empty and zero defaults') or diag $out;
+($status, $out) = run('help-cfg', '-h');
+is($status, 0, 'configure -h with empty and zero defaults') or diag $out;
+like($out, qr/^\s+-Dx\s+\(default: ""\)$/m, 'empty default is shown in -h');
+like($out, qr/^\s+-Oy\s+\(default: 0\)$/m, 'zero default is shown in -h');
+like($out, qr/^\s+-h\s+This help message \(alias: --help, -\?\)$/m,
+	'undef default is hidden in -h');
 
 # --- c, the cache: -Dc, then -Sc, then temp
 sub cof {

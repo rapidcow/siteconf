@@ -159,11 +159,9 @@ sub section
 		my ($flag, $msgid, $default, $alias) = @$_;
 		my @line = split /\n/, length $msgid ? __($msgid) : '';
 		@line or @line = ('');
-		if ($default) {
+		if (defined $default) {
 			my $last = pop @line;
-			my @value = ref($default) ? $default->()
-				: defined $default ? ('%#Q', $default)
-				: ('%s', '<undef>');
+			my @value = ref($default) ? $default->() : ('%#Q', $default);
 			unless (@value) {
 				push @line, $last;
 			} else {

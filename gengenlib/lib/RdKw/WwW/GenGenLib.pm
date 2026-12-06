@@ -651,8 +651,13 @@ Added in 0.0002.
 
 =item B<uproot> I<root>, I<path>[, { B<native> => 0 }]
 
-Un-plant I<path> from the I<root> directory, if
-possible.  This function returns the empty string
+Un-plant I<path> from the I<root> directory, if possible.
+B<native> is an optional boolean that selects the syntax of
+both arguments.  Defaults to 0 (false).
+
+When B<native> is false, both arguments are in the slash-only
+syntax of dependency specifications, where a backslash is an
+ordinary character.  This function returns the empty string
 if I<root> and I<path> are equivalent modulo at
 most one trailing slash, undef if I<root> and
 I<path> are unrelated, and a non-empty string if
@@ -664,17 +669,16 @@ the other way around.  (What is returned is merely
 the rest, and may begin with a slash itself, as in
 C<uproot('a', 'a//x')>.)
 
-Without B<native>, both arguments are in the slash-only syntax of
-dependency specifications, where a backslash is an ordinary character.
-
-B<native> is an optional boolean.  When it is true, I<root> and
-I<path> are host pathnames in the syntax of L<File::Spec>, and the
-result uses C</> separators, ready for L</escape_dep>.  The result is
-empty if I<root> and I<path> are equivalent.  It is undef if I<path>
-is outside I<root>, if the relative path has an updir component, or
-if either argument is drive-relative.  An empty I<root> is the current
-directory, as C<"."> is.  The comparison is lexical: it does not
-resolve filesystem aliases or symbolic links.
+When B<native> is true, I<root> and I<path> are host pathnames
+in the syntax of L<File::Spec>, and the result uses C</> separators,
+ready for L</escape_dep>.  L<File::Spec/abs2rel> compares them, so a
+relative I<root> may contain an absolute I<path> in the current
+directory, and the round trip through L</enroot> does not hold.
+The result is empty if I<root> and I<path> are equivalent.  It is
+undef if I<path> is outside I<root>, if the relative path has an
+updir component, or if either argument is drive-relative.  An empty
+I<root> is the current directory, as C<"."> is.  The comparison is
+lexical: it does not resolve filesystem aliases or symbolic links.
 
 Added in 0.0002.  The B<native> option was added in 0.0100.
 

@@ -28,3 +28,5 @@
 	permission = rwx
 [shell "meng69@INFO-COL-A2080.ad.wisc.edu"]
 	permission = rwx
+[shell "rapidcow@WIN11.RCs-T480.local"]
+	permission = rwx

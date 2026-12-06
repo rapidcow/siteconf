@@ -699,7 +699,7 @@ CHMOD:
 	} else {
 		my ($ocar, $oaka) = _o_rec($Ok->{$key}, $prog);
 		if (defined $car) {
-			# A flag replaces the flags under it, and keeps their aliases.
+			# A flag replaces the flags under it, but keeps their aliases.
 			$ocar = $car;
 			foreach (_o_kids($key, $Ok)) {
 				_o_put($Ok, $_, undef, (_o_rec($Ok->{$_}, $prog))[1]);

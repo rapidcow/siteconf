@@ -21,7 +21,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 235 + 27 + 17;
+plan tests => 235 + 27 + 17 + 3;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -232,6 +232,13 @@ for my $case (
 	my %O = read_make('defaults-state/MY/option.mk');
 	is_deeply([@D{qw(tailwind explicit chain separate)}], [undef, '', 'a=b', undef], 'definition defaults');
 	is_deeply([@O{qw(theme empty message chain separate)}], [undef, '', 'hello world', 'a=b', undef], 'option defaults');
+TODO: {
+	local $TODO = 'siteconf -i bare -D/-O resets instead of reserving an undef slot';
+	is_deeply([map { exists $D{$_} ? 1 : 0 } qw(tailwind separate)], [1, 1],
+		'bare definitions reserve undef slots');
+	is_deeply([map { exists $O{$_} ? 1 : 0 } qw(theme separate)], [1, 1],
+		'bare options reserve undef slots');
+}
 	($status, $out) = invoke('init', '-o', 'defaults-repeat',
 		'-Dtailwind=old', '-Dtailwind', '-Otheme=old', '-Otheme', '-Otheme=new');
 	is($status, 0, 'repeated values accepted') or diag $out;
@@ -241,6 +248,11 @@ for my $case (
 	%D = read_make('repeat-state/MY/config.mk');
 	%O = read_make('repeat-state/MY/option.mk');
 	is_deeply([$D{tailwind}, $O{theme}], [undef, 'new'], 'last value wins, including a bare name');
+TODO: {
+	local $TODO = 'siteconf -i bare -D/-O resets instead of reserving an undef slot';
+	is(exists $D{tailwind} ? 1 : 0, 1,
+		'repeated bare definition reserves an undef slot');
+}
 	# ... and a value escapes characters that cannot appear literally, as in configure
 	($status, $out) = invoke('init', '-o', 'escaped', '-Dpath=evil path', '-Oraw=a${U+20}b',
 		"-Onl=a\nb", "-Ovuln= a b\t");

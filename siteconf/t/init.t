@@ -255,7 +255,7 @@ for my $case (
 	like($out, qr/^  -Dbin\.python3$/m, 'reserved undef slot hides default in -h');
 	($status, $out) = invoke_configure('slot-bin', '-q', '-DB=slot-state', '-Dbin.python3.x=1');
 	isnt($status, 0, 'configure rejects child under reserved undef slot');
-	like($out, qr/conflicts with reserved name .bin\/python3./, '... and says why');
+	like($out, qr/conflicts with reserved name `bin\/python3'/, '... and says why');
 	($status, $out) = invoke_configure('slot-bin', '-q', '-DB=slot-state',
 		'-Dbin.python3=/usr/bin/python3');
 	is($status, 0, 'configure accepts value for reserved slot') or diag $out;
@@ -279,8 +279,8 @@ for my $case (
 	is_deeply([exists $D{'bin/python3'} ? 1 : 0, $D{'bin/python3'}, exists $D{bin} ? 1 : 0],
 		[1, undef, 0], '... child undef slot replaces parent undef slot');
 	foreach my $case (
-		[ [ '-Da/x' ], qr/conflicts with defined name .a./ ],
-		[ [ '-Dbin=1', '-Dbin/python3' ], qr/conflicts with defined name .bin./ ],
+		[ [ '-Da/x' ], qr/conflicts with defined name `a'/ ],
+		[ [ '-Dbin=1', '-Dbin/python3' ], qr/conflicts with defined name `bin'/ ],
 	) {
 		($status, $out) = invoke('init', '-o', 'slot-bad', @{ $case->[0] });
 		isnt($status, 0, "reject @{ $case->[0] }");

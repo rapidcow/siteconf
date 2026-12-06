@@ -174,9 +174,13 @@ In error messages, state the desireable state with
 
 Prescriptive statements are distracting and should be avoided.
 
-Spell `foreach` out unless you are using the C-style
-`for (init; step; cond)` (including the infinite loop
-`for (;;)`) or variable aliasing (ilke `for (ME) { chomp; s/RE/PL/; }`.).
+Use `for` for C-style for-loops (`for (init; step; cond)`,
+`for (;;)` as infinite loop) and for variable aliasing
+`for (ME) { chomp; s/RE/PL/; }`.
+
+Using either `for` or `foreach` for array iteration
+is fine; just be consistent with the surrounding code.
+(Use `foreach` to play it safe. ;)
 
 Continue arguments following a translatable string on
 a new line if the line itself is already pretty long.

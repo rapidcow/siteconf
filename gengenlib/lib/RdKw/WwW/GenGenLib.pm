@@ -631,7 +631,7 @@ that, the scan gives up.  A header that has begun is read to its end,
 however long.  Defaults to 31, so a header may begin as late as line
 32.  A B<sniff> of 0 has no limit.
 
-The B<forgive_missing> option was added in 0.002.
+The B<forgive_missing> option was added in 0.0002.
 The B<prog>, B<lines>, and B<sniff> options were added in 0.0100.
 
 =item B<enroot> I<root>, I<path>...

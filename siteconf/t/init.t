@@ -21,7 +21,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 235 + 27 + 17 + 3;
+plan tests => 235 + 27 + 17 + 3 + 17;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -232,13 +232,10 @@ for my $case (
 	my %O = read_make('defaults-state/MY/option.mk');
 	is_deeply([@D{qw(tailwind explicit chain separate)}], [undef, '', 'a=b', undef], 'definition defaults');
 	is_deeply([@O{qw(theme empty message chain separate)}], [undef, '', 'hello world', 'a=b', undef], 'option defaults');
-TODO: {
-	local $TODO = 'siteconf -i bare -D/-O resets instead of reserving an undef slot';
 	is_deeply([map { exists $D{$_} ? 1 : 0 } qw(tailwind separate)], [1, 1],
 		'bare definitions reserve undef slots');
 	is_deeply([map { exists $O{$_} ? 1 : 0 } qw(theme separate)], [1, 1],
 		'bare options reserve undef slots');
-}
 	($status, $out) = invoke('init', '-o', 'defaults-repeat',
 		'-Dtailwind=old', '-Dtailwind', '-Otheme=old', '-Otheme', '-Otheme=new');
 	is($status, 0, 'repeated values accepted') or diag $out;
@@ -248,11 +245,47 @@ TODO: {
 	%D = read_make('repeat-state/MY/config.mk');
 	%O = read_make('repeat-state/MY/option.mk');
 	is_deeply([$D{tailwind}, $O{theme}], [undef, 'new'], 'last value wins, including a bare name');
-TODO: {
-	local $TODO = 'siteconf -i bare -D/-O resets instead of reserving an undef slot';
 	is(exists $D{tailwind} ? 1 : 0, 1,
 		'repeated bare definition reserves an undef slot');
-}
+	# Bare -Dname reserves an undef slot in configure and hides its default in -h.
+	mkdir $_ or die "mkdir $_: $!" for qw( slot-state slot-clobber-state slot-child-state );
+	($status, $out) = invoke('init', '-o', 'slot-bin', '-Dbin/python3');
+	is($status, 0, 'init -Dbin/python3') or diag $out;
+	($status, $out) = invoke_configure('slot-bin', '-h');
+	like($out, qr/^  -Dbin\.python3$/m, 'reserved undef slot hides default in -h');
+	($status, $out) = invoke_configure('slot-bin', '-q', '-DB=slot-state', '-Dbin.python3.x=1');
+	isnt($status, 0, 'configure rejects child under reserved undef slot');
+	like($out, qr/conflicts with reserved name .bin\/python3./, '... and says why');
+	($status, $out) = invoke_configure('slot-bin', '-q', '-DB=slot-state',
+		'-Dbin.python3=/usr/bin/python3');
+	is($status, 0, 'configure accepts value for reserved slot') or diag $out;
+	($status, $out) = invoke_configure('slot-bin', '-q', '-DB=slot-state', '-Dbin.python3');
+	is($status, 0, 'configure resets reserved slot back to undef') or diag $out;
+	%D = read_make('slot-state/MY/config.mk');
+	is_deeply([exists $D{'bin/python3'} ? 1 : 0, $D{'bin/python3'}], [1, undef],
+		'... keeping its undef slot in config.mk');
+	($status, $out) = invoke('init', '-o', 'slot-clobber', '-Dbin/python3', '-Dbin');
+	is($status, 0, 'init -Dbin/python3 -Dbin') or diag $out;
+	($status, $out) = invoke_configure('slot-clobber', '-q', '-DB=slot-clobber-state');
+	is($status, 0, '... configure runs') or diag $out;
+	%D = read_make('slot-clobber-state/MY/config.mk');
+	is_deeply([exists $D{bin} ? 1 : 0, $D{bin}, exists $D{'bin/python3'} ? 1 : 0],
+		[1, undef, 0], '... parent reset clobbers child undef slot');
+	($status, $out) = invoke('init', '-o', 'slot-child', '-Dbin', '-Dbin/python3');
+	is($status, 0, 'init -Dbin -Dbin/python3') or diag $out;
+	($status, $out) = invoke_configure('slot-child', '-q', '-DB=slot-child-state');
+	is($status, 0, '... configure runs') or diag $out;
+	%D = read_make('slot-child-state/MY/config.mk');
+	is_deeply([exists $D{'bin/python3'} ? 1 : 0, $D{'bin/python3'}, exists $D{bin} ? 1 : 0],
+		[1, undef, 0], '... child undef slot replaces parent undef slot');
+	foreach my $case (
+		[ [ '-Da/x' ], qr/conflicts with defined name .a./ ],
+		[ [ '-Dbin=1', '-Dbin/python3' ], qr/conflicts with defined name .bin./ ],
+	) {
+		($status, $out) = invoke('init', '-o', 'slot-bad', @{ $case->[0] });
+		isnt($status, 0, "reject @{ $case->[0] }");
+		like($out, $case->[1], '... and reports the conflict');
+	}
 	# ... and a value escapes characters that cannot appear literally, as in configure
 	($status, $out) = invoke('init', '-o', 'escaped', '-Dpath=evil path', '-Oraw=a${U+20}b',
 		"-Onl=a\nb", "-Ovuln= a b\t");

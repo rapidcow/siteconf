@@ -1201,10 +1201,7 @@ sub do_init
 	%Dx = %Dd;
 	foreach my $def (@{ $opt->{defs} }) {
 		my ($kind, $arg, $at) = @$def;
-		if ($kind eq 'O') {
-			parse_opts(\%Ox, \%OK, $arg, 'O', {},
-				spec => \%Os, prog => $prog);
-		} elsif ($kind eq 'S') {
+		if ($kind eq 'S') {
 			# A setting is a value or its default, and -D selects its
 			# file.  A reset of the root would also reset what -D set,
 			# so -S may not name the root.
@@ -1231,8 +1228,27 @@ sub do_init
 					closed => 1, spec => \%Ss, prog => $prog);
 			}
 		} else {
-			parse_opts(\%Dx, \%DK, $arg, 'D', \%Dd,
-				spec => \%Ds, prog => $prog);
+			my ($H, $Hk, $Hd) = $kind eq 'O'
+				? (\%Ox, \%OK, {}) : (\%Dx, \%DK, \%Dd);
+			my ($k, $car, $aka, $val) = parse_opts($H, $Hk, $arg, $kind, $Hd,
+				spec => $spec{$kind}, prog => $prog);
+			# Bare -Dname or -Oname reserves an undef slot for configure
+			# when it has no default, rather than deleting the key.
+			if (length $k && !defined $car && !defined $aka && !defined $val) {
+				my $p = $k;
+				while ($p =~ s{/[^/]+\z}{}) {
+					defined $H->{$p} and die _status 0,
+						$cs->tagmsg($prog => $cs->tagmsg("-$kind" => $cs->diag(__(
+						"%q conflicts with defined name %q"),
+						$k, $p)));
+					delete $H->{$p};
+					exists $Hd->{$p} and die _status 0,
+						$cs->tagmsg($prog => $cs->tagmsg("-$kind" => $cs->diag(__(
+						"%q conflicts with reserved name %q"),
+						$k, $p)));
+				}
+				exists $H->{$k} or $H->{$k} = undef;
+			}
 		}
 		spec_mark($spec{$kind}, $arg, $at);
 	}
@@ -1403,12 +1419,13 @@ sub do_init
 		"\t[ " . pq("-D$name") . qq(, "", $Dv ],);
 	} @Duser;
 	# The options of the web preset are there even without a default.
+	my %Oseen;
 	my $Ohelp = join "\n", map {
 		(my $name = $_) =~ tr|/|.|;
 		my $Om = exists $O{$_} ? 'N__(' . pq($Om{ $O{$_} }) . ')' : qq("");
 		my $Ov = '$Od{' . pK($_) . '}';
 		"\t[ " . pq("-O$name") . qq(, $Om, $Ov ],);
-	} sort keys %Ox, keys %O;
+	} grep { !$Oseen{$_}++ } sort keys %Ox, keys %O;
 	my $text = slurp(share_file('configure.in'));
 	my %subs = (
 		PROG => $prog,

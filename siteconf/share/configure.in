@@ -138,22 +138,14 @@ our %OK = (@OKAR@);
 # Help text: [ flag, description, default ]
 # The default is deferred in a lambda for some reason.
 our @DHELP = (
-	[ '-DA', N__('Project root, seen from current directory'),
-		sub { ('%#Q', $Dd{A}); } ],
-	[ '-DB', N__('Build directory, seen from the source tree'),
-		sub { ('%#Q', $Dd{B}); } ],
-	[ '-Da', N__('Source directory, seen from the source tree'),
-		sub { ('%#Q', $Dd{a}); } ],
-	[ '-Db', N__('Target directory, seen from the build directory'),
-		sub { ('%#Q', $Dd{b}); } ],
-	[ '-Dc', N__('Cache directory, seen from the build directory'),
-		sub { ('%#Q', $Dd{c}); } ],
-	[ '-DR', N__('Transformation rules, from current directory'),
-		sub { ('%#Q', $Dd{R}); } ],
-	[ '-DF', N__('Manifest, from current directory'),
-		sub { ('%#Q', $Dd{F}); } ],
-	[ '-De', N__('Directory marker'),
-		sub { ('%#Q', $Dd{e}); } ],
+	[ '-DA', N__('Project root, seen from current directory'), sub { ('%#Q', $Dd{A}); } ],
+	[ '-DB', N__('Build directory, seen from the source tree'), sub { ('%#Q', $Dd{B}); } ],
+	[ '-Da', N__('Source directory, seen from the source tree'), sub { ('%#Q', $Dd{a}); } ],
+	[ '-Db', N__('Target directory, seen from the build directory'), sub { ('%#Q', $Dd{b}); } ],
+	[ '-Dc', N__('Cache directory, seen from the build directory'), sub { ('%#Q', $Dd{c}); } ],
+	[ '-DR', N__('Transformation rules, from current directory'), sub { ('%#Q', $Dd{R}); } ],
+	[ '-DF', N__('Manifest, from current directory'), sub { ('%#Q', $Dd{F}); } ],
+	[ '-De', N__('Directory marker'), sub { ('%#Q', $Dd{e}); } ],
 @VARHELP@);
 our @OHELP = (@OPTHELP@);
 our @HELP = (

@@ -1086,11 +1086,21 @@ sub pK
 
 sub hash_lines
 {
-	my ($H) = @_;
-	my $Hobo = join "\n", map {
-		"\t@{[ pK($_) ]} => @{[ pq($H->{$_}) ]},"
-	} sort keys %$H;
-	length $Hobo ? "\n" . $Hobo . "\n" : $Hobo;
+	no locale;
+	my ($H, $Hauto) = @_;
+	# NOTE: this may have been Hbody but the b
+	# ran to the front and the d is gone and
+	# there is a second o and... well.  it's just
+	# how i feel now.
+	my $Hoboy = join "\n", map {
+		"\t" . pK($_->[0]) . ' => ' . $_->[1] . ',';
+	} sort {
+		$a->[0] cmp $b->[0];
+	} (
+		map ([ $_, pq($H->{$_}) ], keys %$H),
+		map ([ $_, $Hauto->{$_} ], keys %$Hauto),
+	);
+	length $Hoboy ? "\n" . $Hoboy . "\n" : $Hoboy;
 }
 
 # What `-i' was told, as comment lines (none, if it was told nothing)
@@ -1165,11 +1175,15 @@ sub do_init
 	# -Svar.perl= too, is the default again, which is none.
 	my %Svd = ( 'var/perl' => '', 'var/sh' => '' );
 	my %Svx = %Svd;
-	my %auto = (
-		'var/perl' => [ '$cs->un_fs($^X)', N__('Perl interpreter') ],
-		'var/sh' => [ 'do { require Config; $cs->un_fs($Config::Config{sh}); }',
-			N__('Bourne shell') ],
-	);
+	my (%De, %Dm);
+	for ('var/perl') {
+		$De{$_} = '$cs->un_fs($^X)';
+		$Dm{$_} = N__('Perl interpreter');
+	}
+	for ('var/sh') {
+		$De{$_} = 'do { require Config; $cs->un_fs($Config::Config{sh}); }',
+		$De{$_} = N__('Bourne shell');
+	};
 	# The options that the web preset reads as its site URL and base
 	# URL.  -Sopt.site_url=NAME and -Sopt.base_url=NAME name others;
 	# -Sopt.site_url alone is the default again.
@@ -1179,9 +1193,10 @@ sub do_init
 		'opt/site_url' => N__('Absolute base URL'),
 		'opt/base_url' => N__('Host-relative base URL'),
 	);
-	# The defaults that configure gets (%Dx, %Ox) and their sidecars
-	# (%DK, %OK), as -S, -D and -O set them, in order.
-	my (%Dx, %DK, %Ox, %OK, %Ss, %Ds, %Os);
+	# The defaults that configure gets (%Dex, %Dx, %Ox) and their
+	# sidecars (%DK, %OK), as -S, -D and -O set them, in order.
+	my (%D, %Dx, %DK, %Ss, %Ds);
+	my (%O, %Ox, %OK, %Os);
 	my %spec = (S => \%Ss, D => \%Ds, O => \%Os);
 	%Dx = %Dd;
 	foreach my $def (@{ $opt->{defs} }) {
@@ -1240,7 +1255,7 @@ sub do_init
 				"%s must be a relative path."), "-S$k"));
 	}
 	# The names of -Svar.perl and -Svar.sh, as read_make reads them.
-	my (%Dauto, %said);
+	my (%said);
 	foreach my $k (sort keys %Svd) {
 		my $v = $Svx{$k};
 		defined $v && length $v or next;
@@ -1258,7 +1273,7 @@ sub do_init
 			$cs->tagmsg($prog => $cs->diag(__(
 			"conflicting options: %s and %s"), $opt, $other));
 		$said{$name} = $opt;
-		$Dauto{$name} = $k;
+		$D{$name} = $k;
 		# Given -Svar.perl, configure finds the value of bin.perl, and
 		# -D may not give it one; -Dbin.perl@ is fine, as -Sa=src -Da@ is.
 		my $e = $Ds{$name};
@@ -1268,7 +1283,9 @@ sub do_init
 			$opt, '-D' . format_opts($name)));
 	}
 
-	# -SA: where render goes, too
+	# -SA is project root, which scripts like render should resolve against.
+	# (Claude calls this ``tools'' which I don't like, but if you hear that
+	# floating around... it's the same idea yeah.)
 	my $A = $Dx{A};
 
 	my $preset = '';
@@ -1287,7 +1304,6 @@ sub do_init
 	# -Sopt.site_url and -Sopt.base_url: the web preset reads the options
 	# that they name, which @URL_OPTS@ lists in its configure part and
 	# its render.
-	my %Oweb;
 	if (defined $opt->{P} && $opt->{P} eq 'web') {
 		foreach my $k (sort keys %Sod) {
 			my $v = $Sox{$k};
@@ -1298,13 +1314,13 @@ sub do_init
 				$cs->tagmsg($prog => $cs->diag(__(
 				"%s: %q should be a name, as %s"), $opt, $v, $Sod{$k}));
 			$opt = "-S" . format_opts($k, undef, "", format_opts($name));
-			exists $Oweb{$name} and die _status 0,
+			exists $O{$name} and die _status 0,
 				$cs->tagmsg($prog => $cs->diag(__(
 				"conflicting options: %s and %s"), $opt,
-				"-S" . format_opts($Oweb{$name}, undef, "", format_opts($name))));
-			$Oweb{$name} = $k;
+				"-S" . format_opts($O{$name}, undef, "", format_opts($name))));
+			$O{$name} = $k;
 		}
-		my %url = reverse %Oweb;
+		my %url = reverse %O;
 		$opt->{url_opts} = join ' ', @url{qw( opt/site_url opt/base_url )};
 		$preset =~ s/\@URL_OPTS\@/$opt->{url_opts}/g;
 	} else {
@@ -1320,7 +1336,7 @@ sub do_init
 	# module[=version]' lines), then -Mmodule or -Mmodule=version.  Keyed
 	# by module, so that a later one replaces the earlier.  -M-module
 	# (or -Mmodule=, with nothing after the =) drops it.
-	my %mods = ();
+	my (%mods, $mods);
 	my @spec = ($preset =~ /^# USE: (\S+)$/mg, @{ $opt->{M} });
 	my %user;
 	for my $m (@spec) {
@@ -1364,13 +1380,7 @@ sub do_init
 		# provider is true only when -M asks for it: no preset does.
 		$opt->{provider} = $user{$PROVIDER} && exists $mods{$PROVIDER};
 	}
-	my $mods = join "", map {
-		"\t\t[ "
-			. pq($_)
-			. ", "
-			. pq($mods{$_})
-		. " ],\n";
-	} sort keys %mods;
+	$mods = join "", map { "\t\t[ " . pq($_) .  ", " . pq($mods{$_}) . " ],\n"; } sort keys %mods;
 	exists $opt->{output}{render} && !defined $render
 		and die _status 0, $cs->tagmsg($prog => __(
 			"preset does not supply a render output"));
@@ -1380,36 +1390,25 @@ sub do_init
 	# Names are written with `.' on the command line.
 	# The definitions of -Svar.perl and -Svar.sh come first, with what
 	# configure computes for them.
-	my @Duser = grep { !exists $Dd{$_} && !exists $Dauto{$_} } sort keys %Dx;
+	my @Duser = grep { !exists $Dd{$_} && !exists $D{$_} } sort keys %Dx;
+	my %Dauto = map { $_ => $De{ $D{$_} } } keys %D;
 	my $Dhelp = join "\n", (map {
+		my $Dm = 'N__(' . pq($Dm{ $D{$_} }) . ')';
 		my $Dv = '$Dd{' . pK($_) . '}';
 		(my $name = $_) =~ tr|/|.|;
-		"\t[ "
-			. pq("-D$name")
-			. ', N__(' . pq($auto{ $Dauto{$_} }[1]) . ')'
-			. qq[, sub { defined $Dv ? ('%#Q', $Dv) : (); }]
-		. " ],";
-	} sort keys %Dauto), map {
+		"\t[ " . pq("-D$name") . qq(, $Dm, $Dv ],);
+	} sort keys %D), map {
 		my $Dv = '$Dd{' . pK($_) . '}';
 		(my $name = $_) =~ tr|/|.|;
-		"\t[ "
-			. pq("-D$name")
-			. qq[, ""]
-			. qq[, sub { defined $Dv ? ('%#Q', $Dv) : (); }]
-		. " ],";
+		"\t[ " . pq("-D$name") . qq(, "", $Dv ],);
 	} @Duser;
 	# The options of the web preset are there even without a default.
-	my %Ohelp = map { $_ => 1 } keys %Ox, keys %Oweb;
 	my $Ohelp = join "\n", map {
 		(my $name = $_) =~ tr|/|.|;
-		my $text = exists $Oweb{$_} ? 'N__(' . pq($Om{ $Oweb{$_} }) . ')' : qq[""];
-		my $default = '$Od{' . pK($_) . '}';
-		"\t[ "
-			. pq("-O$name")
-			. qq[, $text]
-			. qq[, sub { defined $default ? ('%#Q', $default) : (); }]
-		. " ],";
-	} sort keys %Ohelp;
+		my $Om = exists $O{$_} ? 'N__(' . pq($Om{ $O{$_} }) . ')' : qq("");
+		my $Ov = '$Od{' . pK($_) . '}';
+		"\t[ " . pq("-O$name") . qq(, $Om, $Ov ],);
+	} sort keys %Ox, keys %O;
 	my $text = slurp(share_file('configure.in'));
 	my %subs = (
 		PROG => $prog,
@@ -1418,11 +1417,7 @@ sub do_init
 			sort { $a->[0] <=> $b->[0] }
 			values(%{ $opt->{said} }),
 			map { spec_args($_, $spec{$_}) } qw( S D O ) ]),
-		DDEF => hash_lines(\%Dx),
-		DAUTO => join('', map {
-			my $Dv = '$Dd{' . pK($_) . '}';
-			"exists $Dv or $Dv = $auto{ $Dauto{$_} }[0];\n";
-		} sort keys %Dauto),
+		DDEF => hash_lines(\%Dx, \%Dauto),
 		ODEF => hash_lines(\%Ox),
 		DKAR => hash_lines(\%DK),
 		OKAR => hash_lines(\%OK),

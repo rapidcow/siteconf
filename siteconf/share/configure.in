@@ -131,21 +131,18 @@ our %Od = (@ODEF@);
 our %DK = (@DKAR@);
 our %OK = (@OKAR@);
 
-# Defaults that are found when this runs, as `@PROG@ -i -Svar.perl'
-# and `-Svar.sh' name them: the perl that runs this, and its shell.
-# A default that -D set already stays.
-@DAUTO@
 # Help text: [ flag, description, default ]
-# The default is deferred in a lambda for some reason.
+# The default may be a plain scalar or a lambda that
+# returns the format parameters passed to $cs->diag.
 our @DHELP = (
-	[ '-DA', N__('Project root, seen from current directory'), sub { ('%#Q', $Dd{A}); } ],
-	[ '-DB', N__('Build directory, seen from the source tree'), sub { ('%#Q', $Dd{B}); } ],
-	[ '-Da', N__('Source directory, seen from the source tree'), sub { ('%#Q', $Dd{a}); } ],
-	[ '-Db', N__('Target directory, seen from the build directory'), sub { ('%#Q', $Dd{b}); } ],
-	[ '-Dc', N__('Cache directory, seen from the build directory'), sub { ('%#Q', $Dd{c}); } ],
-	[ '-DR', N__('Transformation rules, from current directory'), sub { ('%#Q', $Dd{R}); } ],
-	[ '-DF', N__('Manifest, from current directory'), sub { ('%#Q', $Dd{F}); } ],
-	[ '-De', N__('Directory marker'), sub { ('%#Q', $Dd{e}); } ],
+	[ '-DA', N__('Project root, seen from current directory'), $Dd{A} ],
+	[ '-DB', N__('Build directory, seen from the source tree'), $Dd{B} ],
+	[ '-Da', N__('Source directory, seen from the source tree'), $Dd{a} ],
+	[ '-Db', N__('Target directory, seen from the build directory'), $Dd{b} ],
+	[ '-Dc', N__('Cache directory, seen from the build directory'), $Dd{c} ],
+	[ '-DR', N__('Transformation rules, from current directory'), $Dd{R} ],
+	[ '-DF', N__('Manifest, from current directory'), $Dd{F} ],
+	[ '-De', N__('Directory marker'), $Dd{e} ],
 @VARHELP@);
 our @OHELP = (@OPTHELP@);
 our @HELP = (
@@ -159,12 +156,14 @@ sub section
 	my ($w, @row) = @_;
 	my $text = '';
 	for (@row) {
-		my ($syntax, $msgid, $default, $alias) = @$_;
+		my ($flag, $msgid, $default, $alias) = @$_;
 		my @line = split /\n/, length $msgid ? __($msgid) : '';
 		@line or @line = ('');
 		if ($default) {
 			my $last = pop @line;
-			my @value = $default->();
+			my @value = ref($default) ? $default->()
+				: defined $default ? ('%#Q', $default)
+				: ('%s', '<undef>');
 			unless (@value) {
 				push @line, $last;
 			} else {
@@ -179,11 +178,10 @@ sub section
 			push @line, $cs->diag(__("%s (alias: %s)"), $last, $alias);
 		}
 		my $first = shift @line;
-		$first = "  " . $first if length($first);
-		$text .= sprintf("  %-*s%s\n", $w, $syntax, $first);
+		$first = ' ' x 2 . $first if length($first);
+		$text .= sprintf("  %-*s%s\n", $w, $flag, $first); # XXX: $flag may be full-width!
 		$text .= ' ' x ($w + 3) . "$_\n" for @line;
 	}
-	$text =~ s/ +$//mg;
 	$text;
 }
 
@@ -202,8 +200,9 @@ my $usage = do {
 	. "\n" . __("See also WwW::SiteConf::Configure.") . "\n";
 };
 
-# -D and -O are kept in order, and parsed twice: once to find ${A}
-# and ${B}, and once more on what ${B}/MY has saved.
+# -D and -O are recorded in order so we can parse them through
+# two passes: once to find ${A} and ${B}, and once more to load
+# the previous configuration saved in ${B}/MY.
 my (@defs, $shutup);
 @ARGV = $cs->un_argv(@ARGV, { start => 1 + $offset, prog => $prog });
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
@@ -218,7 +217,7 @@ GetOptions(
 @ARGV and die status 0, $cs->diag("%#q: %s\n", $prog, __("too many arguments"));
 
 # Apply the -D (or -O) arguments, in order, to the map $H and
-# its sidecar $Hk.  $spec records what the command line set.
+# its sidecar $Hk.  $spec records the command-line options.
 sub replay
 {
 	my ($class, $H, $Hk, $Hd, $spec) = @_;
@@ -229,9 +228,9 @@ sub replay
 		my ($key, $car, $aka) = parse_opts($H, $Hk, $arg,
 			$class, $Hd, $spec ? (spec => $spec) : (),
 			prog => 'E');
-		# The empty name is the root of all names.  Alone, it resets
-		# the values; with `~', it resets the sidecars.  parse_opts
-		# refuses a value or an alias for it.
+		# The empty name is the root of all names.  Without
+		# modifiers ($car undefined), it resets the values;
+		# with `~' ($car == -1), it resets the sidecars.
 		if ($key eq '') {
 			$reset[0] = 1 unless defined($car) || defined($aka);
 			$reset[1] = 1 if defined($car) && $car < 0;
@@ -240,7 +239,7 @@ sub replay
 	@reset;
 }
 
-# What every configure has must have a value that is not empty.
+# Ensure that core variables are never empty.
 sub check_core
 {
 	my ($D, $name) = @_;
@@ -330,9 +329,7 @@ $D{B} = $B;
 $D{A} = File::Spec->file_name_is_absolute($A)
 	? $A : File::Spec->abs2rel($Adir, $Bdir);
 
-# If there is a preset, have it validate our state.
-preset_finish(\%D, \%O) if defined &preset_finish;
-
+# Validate the current state: core first, then preset.
 foreach (qw( a b c R F e )) {
 	check_core(\%D, $_);
 }
@@ -349,6 +346,7 @@ foreach (qw( b c )) {
 }
 $D{e} =~ m!/! and die status 0, $cs->tagmsg(E => $cs->diag(__(
 	'${%s} may not contain a directory component.'), 'e'));
+preset_finish(\%D, \%O) if defined &preset_finish;
 
 foreach (
 	[ config => 'var', \%d, \%dk, \%D, \%Dk, \%DK ],

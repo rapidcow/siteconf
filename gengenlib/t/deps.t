@@ -601,14 +601,20 @@ like($@, qr/^deps-test:/, 'read_deps: chosen prefix');
 # --- check_have: HAVE names the source, after expansion
 {
 	my %D = ( a => 'html', sub => 'blog' );
-	is(check_have(\%D, 'html/x.html', '${a}/x.html'), 'html/x.html',
-		'check_have returns the expanded HAVE');
+	# Use to OS-native paths (namely, DOS uses \.)
+	my $xpath = File::Spec->canonpath('html/x.html');
+	my $ypath = File::Spec->canonpath('html/y.html');
+	is(check_have(\%D, 'html/x.html', '${a}/x.html'),
+		$xpath, 'check_have returns the expanded HAVE');
 	is(check_have(\%D, './html//blog/x.html', '${A}/${a}/${sub}/x.html'),
-		'html/blog/x.html', 'check_have compares canonical paths, with ${A} as .');
+		File::Spec->canonpath('html/blog/x.html'),
+		'check_have compares canonical paths, with ${A} as .');
 	like(eval { check_have(\%D, 'html/x.html', undef); 1; } ? '' : $@,
 		qr/html\/x\.html.*missing HAVE/, 'check_have: no HAVE');
+	# "aka" is the canonicalized path, so we'll
+	# need to compare it to OS-native paths too.
 	like(eval { check_have(\%D, 'html/y.html', '${a}/x.html'); 1; } ? '' : $@,
-		qr/You HAVE .*\(aka .*html\/x\.html.*\),\n.*but I got .*html\/y\.html/,
+		qr/You HAVE .*\(aka .*\Q$xpath\E.*\),\n.*but I got .*\Q$ypath\E/,
 		'check_have: another file, with its expansion');
 	like(eval { check_have(\%D, 'html/x.html', '${nope}/x.html'); 1; } ? '' : $@,
 		qr/bad substitution: \$\{nope\}/, 'check_have: an undefined variable');

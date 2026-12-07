@@ -10,5 +10,5 @@ Revision history of WwW-SiteConf-Ninja
     + A marker's directory is made with mkdir -- DIR,
       so a directory that begins with - is made too.
       -Smkpath=1 makes no markers; each command begins
-      with `mkdir -p -- DIR &&'.  Use -Scmd_mkdir and
-      -Scmd_mkdir_p to override them.
+      with `mkdir -p -- DIR &&'.  Use -Scmd.mkdir and
+      -Scmd.mkdir_p to override them.

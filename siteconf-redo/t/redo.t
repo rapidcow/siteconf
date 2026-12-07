@@ -80,11 +80,11 @@ EOF
 		'... ${@} is $O, ${@:Q} is "$O", and there is no mv');
 	like($f->{'site/a b/$z.do'}, qr/^O='a b\/'\$\{3##\*\/\}\n(?:.*\n)*\( touch site\/"\$O" \)\n\z/m,
 		'... with its directory quoted');
-	local $plan->{opt} = { arg_prefix => 'sc_', cmd_mv_f => 'mv -v --' };
+	local $plan->{opt} = { arg_prefix => 'sc_', 'cmd.mv_f' => 'mv -v --' };
 	$do = files($plan)->{'site/d/y.png.do'};
 	like($do, qr/^sc_O=d\/\$\{3##\*\/\}\n(?:.*\n)*\( convert in\/y png:\$sc_O \)/m, '... -Sarg_prefix: $sc_O');
 	like(files($plan)->{'site/x.do'}, qr/\nmv -v -- site\/x "\$sc_o"\n\z/,
-		'... and a recipe that does not reference ${@} writes the target, moved by -Scmd_mv_f');
+		'... and a recipe that does not reference ${@} writes the target, moved by -Scmd.mv_f');
 }
 
 {
@@ -220,10 +220,10 @@ EOF
 	like(files($plan)->{'clean.do'}, qr/^rm -f -- site\/x \.\/-y\nrm -f -- 'a b'\n\z/m, '-Sarg_max=11: lines of no more than 11 bytes of names');
 	$plan->{opt} = { arg_max => 0 };
 	like(files($plan)->{'clean.do'}, qr/^rm -f -- site\/x \.\/-y 'a b'\n\z/m, '-Sarg_max=0: one line');
-	$plan->{opt} = { cmd_rm_f => q( sh -c 'rm -f -- "$@"' sh ), cmd_mv_f => "\tmv --\n" };
+	$plan->{opt} = { 'cmd.rm_f' => q( sh -c 'rm -f -- "$@"' sh ), 'cmd.mv_f' => "\tmv --\n" };
 	$f = files($plan);
-	like($f->{'clean.do'}, qr/^sh -c 'rm -f -- "\$\@"' sh site\/x \.\/-y 'a b'\n\z/m, '-Scmd_rm_f: as it is, without the blanks at the ends');
-	like($f->{'site/x.do'}, qr/\nmv -- site\/x "\$o"\n\z/, '-Scmd_mv_f');
+	like($f->{'clean.do'}, qr/^sh -c 'rm -f -- "\$\@"' sh site\/x \.\/-y 'a b'\n\z/m, '-Scmd.rm_f: as it is, without the blanks at the ends');
+	like($f->{'site/x.do'}, qr/\nmv -- site\/x "\$o"\n\z/, '-Scmd.mv_f');
 	$plan->{opt} = { sh => " /data/data/com.termux/files/usr/bin/sh -e\r\n" };
 	$f = files($plan);
 	ok(!grep({ !/\A#!\/data\/data\/com\.termux\/files\/usr\/bin\/sh -e\n/; } values %$f), '-Ssh: the #! of every .do, which may have words');
@@ -235,9 +235,9 @@ EOF
 	eval { files($plan); 1; };
 	like($@, qr/-Ssh: no interpreter to run/,
 		'... and not blank');
-	$plan->{opt} = { cmd_mv_f => "mv\n-f" };
+	$plan->{opt} = { 'cmd.mv_f' => "mv\n-f" };
 	eval { files($plan); 1; };
-	like($@, qr/-Scmd_mv_f: a command is one line/,
+	like($@, qr/-Scmd.mv_f: a command is one line/,
 		'... which is one line');
 	$plan->{opt} = { arg_max => 'lots' };
 	eval { files($plan); 1; };
@@ -262,13 +262,13 @@ EOF
 	ok(eval { files($plan); 1; }, '... but defaults is all right') or diag $@;
 	{
 		# The cleaning options are recorded only in the cleaning .do
-		local $plan->{args} = [ qw( -t all -Sclean -Spurge=p -Sarg_max=40 -Scmd_rm_f=rm -Sarg_prefix= ) ];
+		local $plan->{args} = [ qw( -t all -Sclean -Spurge=p -Sarg_max=40 -Scmd.rm_f=rm -Sarg_prefix= ) ];
 		my $g = files($plan);
 		$plan->{args} = [ qw( -t all -Sarg_prefix= ) ];
 		my $h = files($plan);
-		is($g->{'site/x.do'}, $h->{'site/x.do'}, "a target's .do is the same with -Sclean -Spurge -Sarg_max -Scmd_rm_f");
+		is($g->{'site/x.do'}, $h->{'site/x.do'}, "a target's .do is the same with -Sclean -Spurge -Sarg_max -Scmd.rm_f");
 		is($g->{'all.do'}, $h->{'all.do'}, "... and a goal's");
-		like($g->{'defaults.do'}, qr/^# options: -Sclean -Spurge=p -Sarg_max=40 -Scmd_rm_f=rm -Sarg_prefix=$/m, '... but the cleaning .do records them');
+		like($g->{'defaults.do'}, qr/^# options: -Sclean -Spurge=p -Sarg_max=40 -Scmd.rm_f=rm -Sarg_prefix=$/m, '... but the cleaning .do records them');
 	}
 	local $plan->{clean} = [ { name => 'top', files => [] } ];
 	eval { files($plan, 'top.do'); 1; };
@@ -284,7 +284,7 @@ EOF
 		'a .do is not written over a target');
 }
 
-is_deeply([ sort $class->options ], [ qw( arg_max arg_prefix clean cmd_mv_f cmd_rm_f literal_target purge sh ) ], 'options');
+is_deeply([ sort $class->options ], [ qw( arg_max arg_prefix clean cmd.mv_f cmd.rm_f literal_target purge sh ) ], 'options');
 
 is_deeply([ $class->build_command('redo', 'build', undef, 'all') ], [ qw[ ( cd build && redo all ) ] ], 'to build: cd to B, then redo the goal');
 is_deeply([ $class->build_command('redo', '.', undef, 'a b') ], [ 'redo', "'a b'" ], '... quoted, in B already');

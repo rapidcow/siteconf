@@ -639,7 +639,7 @@ msgstr ""
 msgid "%s: expected a number of bytes, or auto"
 msgstr ""
 
-#. HEY!  %s is the option, as -Scmd_rm_f
+#. HEY!  %s is the option, as -Scmd.rm_f
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:448
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:316
 #, perl-format
@@ -888,7 +888,7 @@ msgstr ""
 msgid "%s: make cannot represent a line terminator in %q (it ends a command)"
 msgstr ""
 
-#. HEY!  the first %s is the option (-Scmd_rm_f), the second
+#. HEY!  the first %s is the option (-Scmd.rm_f), the second
 #. a character (U+000A).
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:321
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:206
@@ -1036,7 +1036,7 @@ msgid ""
 "Taskfile.yml is UTF-8"
 msgstr ""
 
-#. HEY!  %s is the option, as -Scmd_rm_f.
+#. HEY!  %s is the option, as -Scmd.rm_f.
 #: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:271
 #, perl-format
 msgid ""

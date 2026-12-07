@@ -20,7 +20,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
 
-plan tests => 26;
+plan tests => 39;
 
 my $dir = tempdir(CLEANUP => 1);
 make_path("$dir/MY", "$dir/html");
@@ -94,6 +94,35 @@ is($head, <<'H', 'the header records the generator options, with -S and without 
 # options: -Sclean=clean -Sorder=1
 #
 H
+
+# -Scmd resets the names under it, and the header records only -Scmd.
+($status, $out) = run('-g', '-q', '-Sclean=clean', '-Scmd.rm_f=echo',
+	'-Scmd.mkdir=x', '-Scmd', '-o', 'Reset.mk');
+is($status, 0, '-Scmd after -Scmd.rm_f and -Scmd.mkdir succeeds') or diag $out;
+like(slurp('Reset.mk'), qr/^# options: -Sclean=clean -Scmd\n/m, '... and the header records -Scmd alone');
+like(slurp('Reset.mk'), qr/^\trm -f -- /m, '... and rm has its default');
+($status, $out) = run('-g', '-q', '-Scmd', '-Scmd.rm_f=echo', '-o', 'Reset.mk');
+like(slurp('Reset.mk'), qr/^# options: -Scmd -Scmd\.rm_f=echo\n/m, 'a name set after -Scmd is kept');
+($status, $out) = run('-g', '-q', '-Scmd/rm_f=echo', '-Scmd.mkdir=x', '-o', 'Reset.mk');
+like(slurp('Reset.mk'), qr/^# options: -Scmd\.mkdir=x -Scmd\.rm_f=echo\n/m, 'cmd/rm_f is cmd.rm_f');
+($status, $out) = run('-g', '-q', '-Sclean=clean', '-S', '', '-Scmd.rm_f=echo', '-o', 'Reset.mk');
+like(slurp('Reset.mk'), qr/^# options: -Scmd\.rm_f=echo\n/m, "-S '' resets every option before it");
+($status, $out) = run('-g', '-q', '-Sclean=clean', '-S', '-o', 'Reset.mk');
+unlike(slurp('Reset.mk'), qr/^# options:/m, '-S alone, before another option, takes no argument');
+($status, $out) = run('-g', '-q', '-Sclean=clean', '-o', 'Reset.mk', '-S');
+unlike(slurp('Reset.mk'), qr/^# options:/m, '... nor at the end');
+($status, $out) = run('-g', '-Scmd=', '-o', '/dev/null');
+isnt($status, 0, '-Scmd= fails, since make has options under cmd');
+like($out, qr/^E: -Scmd= conflicts with child options of generator make\.$/m,
+	'... and says why') or diag $out;
+($status, $out) = run('-g', '-Smkpath.kid=1', '-o', '/dev/null');
+like($out, qr/^E: -Smkpath\.kid=1 conflicts with parent options of generator make\.$/m,
+	'-Smkpath.kid=1 fails, since mkpath is an option') or diag $out;
+($status, $out) = run('-g', '-Sa=1', '-Sa.b=2', '-o', '/dev/null');
+like($out, qr/conflicts with defined name `a'/, '-Sa=1 -Sa.b=2 fails') or diag $out;
+($status, $out) = run('-g', '-Sclean@', '-o', '/dev/null');
+like($out, qr/^siteconf: `-Sclean\@': modifiers don't make sense in -S with -g or -e\.$/m,
+	'-Sclean@ fails') or diag $out;
 
 # A goal with a NEED reference reports the dependency location and goal name
 put('MANIFEST', "MAKE site\n\tNEED media\nMAKE media\n\tNEED art.gif\n");

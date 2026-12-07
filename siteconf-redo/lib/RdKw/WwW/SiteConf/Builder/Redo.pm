@@ -56,7 +56,7 @@ So if you need the original name, C<${@:S///}> is one way to preserve it.
 
 A recipe that uses no plain C<${@}> or C<${@:Q}> (or C<${.TARGET}>)
 must write the target at its own path in the build directory.  The
-F<.do> file then moves the target to C<$3> with C<cmd_mv_f>.
+F<.do> file then moves the target to C<$3> with C<cmd.mv_f>.
 C<-Sliteral_target=1> substitutes the target's own name everywhere, and moves
 the target (see L</OPTIONS>).  What the recipe writes to the standard
 output goes to the standard error, so that redo does not take it for
@@ -129,9 +129,9 @@ runs C<rm> with each name an argument of its own, so
 C<-Sarg_max=auto> is an eighth of C<sysconf(_SC_ARG_MAX)>, with no other
 limit.  See L<RdKw::WwW::SiteConf::Builder/parse_arg_max>.
 
-=item C<cmd_rm_f>
+=item C<cmd.rm_f>
 
-=item C<cmd_mv_f>
+=item C<cmd.mv_f>
 
 The command that removes the files of a cleaning rule (C<rm -f -->
 by default), and the one that moves the target to C<$3> (C<mv -f -->
@@ -177,8 +177,8 @@ They change with siteconf: they are not a stable interface.
 
 =item B<options>
 
-L</arg_prefix>, C<clean>, C<purge>, L</arg_max>, C<cmd_rm_f>,
-C<cmd_mv_f>, L</sh> and L</literal_target>.
+L</arg_prefix>, C<clean>, C<purge>, L</arg_max>, C<cmd.rm_f>,
+C<cmd.mv_f>, L</sh> and L</literal_target>.
 
 =item B<recipe_target> I<options>
 
@@ -253,7 +253,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 sub _status { $! = 0; $? = shift; @_; }
 
-sub options { qw( arg_prefix clean purge arg_max cmd_rm_f cmd_mv_f sh literal_target ); }
+sub options { qw( arg_prefix clean purge arg_max cmd.rm_f cmd.mv_f sh literal_target ); }
 
 # True if ${@} in a recipe expands to $3 (see DESCRIPTION and _target).
 # -Sliteral_target=1 makes ${@} the target's own path instead.
@@ -283,7 +283,7 @@ sub emit
 	# left alone.  The #! comes first: a redo may run a .do as a program,
 	# by execve(2).  The options of the cleaning rules are recorded only
 	# in their own .do (a redo makes a target again if its .do changes)
-	my $clean_opt = qr/\A-S(?:clean|purge|arg_max|cmd_rm_f)(?:=|\z)/;
+	my $clean_opt = qr/\A-S(?:clean|purge|arg_max|cmd\.rm_f)(?:=|\z)/;
 	my $sh = _sh($plan->{opt});
 	my $head = sub {
 		my ($all, @goal) = @_;
@@ -295,8 +295,8 @@ sub emit
 	my $v = _vars($plan->{opt});
 	my $marker = qr{(?:\A|/)\Q$plan->{D}{e}\E\z};
 	# The commands of -S go in as they are: a .do is a shell script.
-	my $mv = _cmd($plan->{opt}, cmd_mv_f => q(mv -f --));
-	my $rm = _cmd($plan->{opt}, cmd_rm_f => q(rm -f --));
+	my $mv = _cmd($plan->{opt}, 'cmd.mv_f' => q(mv -f --));
+	my $rm = _cmd($plan->{opt}, 'cmd.rm_f' => q(rm -f --));
 	my @file;
 
 	# Check for illegal goal names: a file, which redo would take for
@@ -468,7 +468,7 @@ sub _cmd
 	my $b = RdKw::WwW::SiteConf::Builder::parse_cmd_option($opt, $name, $default);
 	$b =~ /([\n\cK\f\r])/
 		and die _status 0, tagmsg(E => diag(__(
-			# HEY!  the first %s is the option (-Scmd_rm_f), the second
+			# HEY!  the first %s is the option (-Scmd.rm_f), the second
 			# a character (U+000A).
 			"%s: a command is one line, and this one has %s in it"),
 			"-S$name", sprintf('U+%04X', ord $1)));

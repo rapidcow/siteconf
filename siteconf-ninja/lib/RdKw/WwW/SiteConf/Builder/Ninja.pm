@@ -61,7 +61,7 @@ They change with siteconf: they are not a stable interface.
 
 =item B<options>
 
-C<mkpath>, C<cmd_mkdir> and C<cmd_mkdir_p>, as for
+C<mkpath>, C<cmd.mkdir> and C<cmd.mkdir_p>, as for
 L<RdKw::WwW::SiteConf::Builder::Make/Options>, but a C<@>, C<-> or C<+>
 in front of a command is as it is: ninja reads nothing in front of
 a command.  A C<$> in a command is the shell's (ninja reads it as
@@ -99,7 +99,7 @@ sub _fs { RdKw::WwW::SiteConf::Builder::fs_text($_[0]); }
 
 # Every string from the plan goes through _fs, so the result is bytes
 # throughout.  Make.pm reports the reason.
-sub options { qw( mkpath cmd_mkdir cmd_mkdir_p ); }
+sub options { qw( mkpath cmd.mkdir cmd.mkdir_p ); }
 
 sub default_output { 'build.ninja'; }
 
@@ -122,8 +122,8 @@ sub _text
 	# markers to make)
 	my $mkpath = $plan->{opt} && $plan->{opt}{mkpath} ? 1 : 0;
 	my @dirs = $mkpath ? () : @{ $plan->{dirs} };
-	my $mkdir = _cmd($plan->{opt}, cmd_mkdir => q(mkdir --));
-	my $mkdir_p = _cmd($plan->{opt}, cmd_mkdir_p => q(mkdir -p --));
+	my $mkdir = _cmd($plan->{opt}, 'cmd.mkdir' => q(mkdir --));
+	my $mkdir_p = _cmd($plan->{opt}, 'cmd.mkdir_p' => q(mkdir -p --));
 
 	my $out = "#\n# build.ninja!\n" . RdKw::WwW::SiteConf::Builder::header_comment($plan) . "#\n" . <<NINJA;
 ninja_required_version = 1.3
@@ -201,7 +201,7 @@ sub _cmd
 	my $b = RdKw::WwW::SiteConf::Builder::parse_cmd_option($opt, $name, $default);
 	$b =~ /([\n\cK\f\r])/
 		and die _status 0, tagmsg(E => diag(__(
-			# HEY!  the first %s is the option (-Scmd_rm_f), the second
+			# HEY!  the first %s is the option (-Scmd.rm_f), the second
 			# a character (U+000A).
 			"%s: a command is one line, and this one has %s in it"),
 			"-S$name", sprintf('U+%04X', ord $1)));

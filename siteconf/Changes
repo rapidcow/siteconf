@@ -209,11 +209,14 @@ Revision history of WwW-SiteConf
       command and a space (Linux takes no argument of sh -c longer
       than 128 KiB).
     * -G make, bmake, gmake: -Smkpath=1 makes no directory markers;
-      each recipe begins with mkdir -p -- DIR.  -Scmd_mkdir,
-      -Scmd_touch, -Scmd_mkdir_p and -Scmd_rm_f set the commands of
+      each recipe begins with mkdir -p -- DIR.  -Scmd.mkdir,
+      -Scmd.touch, -Scmd.mkdir_p and -Scmd.rm_f set the commands of
       the rules (mkdir --, @>, mkdir -p --, rm -f --).  A @, - or +
       in front of one goes in front of its line, and a $ in it is
       the shell's.  A command is one line, and not blank.
+      -Scmd resets all of them, and -Scmd= is an error.  With -g
+      and -e, a.b and a/b name the same option, -S alone resets all,
+      and a modifier is an error.
     *** -Dclean is gone, and so is the clean rule unless asked for.
         -g takes -S, the options of the generator.  -Sclean makes the
         opposite of `make': the rule `clean' removes the files that the

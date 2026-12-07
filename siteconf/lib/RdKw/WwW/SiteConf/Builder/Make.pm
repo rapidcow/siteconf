@@ -101,7 +101,7 @@ rule makes once the directory is there: C<[ -d >I<dir>C< ] || mkdir --
 its marker. With C<-Smkpath=1>, there are no markers, and the recipe of each
 file begins with C<mkdir -p -- >I<dir>.
 
-=item C<cmd_mkdir>, C<cmd_touch>, C<cmd_mkdir_p>, C<cmd_rm_f>
+=item C<cmd.mkdir>, C<cmd.touch>, C<cmd.mkdir_p>, C<cmd.rm_f>
 
 The commands of the rules above, which the names follow as words of
 their own: C<mkdir --> and C<< @> >> make a directory and its marker,
@@ -111,9 +111,9 @@ describes how a command is read.  A command must be one line: a line
 feed, vertical tab, form feed or carriage return in it is an error.
 The C<@>, C<-> and C<+> in front of one are
 for make, and go in front of the line it is on:
-C<-Scmd_mkdir='@mkdir --'> writes C<@[ -d >I<dir>C< ] || mkdir -- >I<dir>.
+C<-Scmd.mkdir='@mkdir --'> writes C<@[ -d >I<dir>C< ] || mkdir -- >I<dir>.
 A C<$> in the rest is the shell's (make reads it as C<$$>), so
-C<-Scmd_rm_f='sh -c '\''rm -fv -- "$@"'\'' sh'> runs the C<sh -c>
+C<-Scmd.rm_f='sh -c '\''rm -fv -- "$@"'\'' sh'> runs the C<sh -c>
 specified in the option.
 
 =back
@@ -205,10 +205,10 @@ sub _text
 		my @target = map { $name->($plan->{node}{$_}{bpath}) } @{ $goal->{files} };
 		$out .= $arg->($goal->{name}) . ": @target\n";
 	}
-	my ($rm_at, $rm) = $class->_command($plan->{opt}, cmd_rm_f => q(rm -f --));
+	my ($rm_at, $rm) = $class->_command($plan->{opt}, 'cmd.rm_f' => q(rm -f --));
 	my $max = RdKw::WwW::SiteConf::Builder::parse_arg_max($plan->{opt},
 		ARG_LEN - length(RdKw::WwW::SiteConf::Builder::parse_cmd_option(
-			$plan->{opt}, cmd_rm_f => q(rm -f --))) - 1);
+			$plan->{opt}, 'cmd.rm_f' => q(rm -f --))) - 1);
 	foreach my $rule (@{ $plan->{clean} }) {
 		$out .= $arg->($rule->{name}) . ":\n";
 		# Chunk file names by the total wire length so that
@@ -235,9 +235,9 @@ sub _text
 	};
 
 	# Each command of -S, as make reads it; see _command.
-	my ($mkdir_at, $mkdir) = $class->_command($plan->{opt}, cmd_mkdir => q(mkdir --));
-	my ($touch_at, $touch) = $class->_command($plan->{opt}, cmd_touch => q(@>));
-	my ($mkdir_p_at, $mkdir_p) = $class->_command($plan->{opt}, cmd_mkdir_p => q(mkdir -p --));
+	my ($mkdir_at, $mkdir) = $class->_command($plan->{opt}, 'cmd.mkdir' => q(mkdir --));
+	my ($touch_at, $touch) = $class->_command($plan->{opt}, 'cmd.touch' => q(@>));
+	my ($mkdir_p_at, $mkdir_p) = $class->_command($plan->{opt}, 'cmd.mkdir_p' => q(mkdir -p --));
 	foreach my $dir (@dirs) {
 		my $d = _quote($fs->($dir->{dir}));
 		$out .= $name->($dir->{marker}, 'target') . ": " . $deps->(@{ $dir->{deps} }) . "\n";
@@ -260,7 +260,7 @@ sub _text
 	$out;
 }
 
-sub options { qw( clean purge arg_max mkpath cmd_mkdir cmd_mkdir_p cmd_rm_f cmd_touch ); }
+sub options { qw( clean purge arg_max mkpath cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch ); }
 
 sub default_output { 'Makefile'; }
 
@@ -316,7 +316,7 @@ sub _command
 		or die _status 0, tagmsg(E => diag(__("%s: no command to run"), "-S$name"));
 	$cmd =~ /([\n\cK\f\r])/
 		and die _status 0, tagmsg(E => diag(__(
-			# HEY!  the first %s is the option (-Scmd_rm_f), the second
+			# HEY!  the first %s is the option (-Scmd.rm_f), the second
 			# a character (U+000A).
 			"%s: a command is one line, and this one has %s in it"),
 			"-S$name", sprintf('U+%04X', ord $1)));

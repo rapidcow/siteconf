@@ -9,6 +9,7 @@ use warnings;
 use Test::More;
 
 use Cwd ();
+use File::Spec;
 use File::Temp qw( tempdir );
 use TestPaths qw( project_root script_path perl5lib );
 use Tools qw( make_cmd );
@@ -64,14 +65,29 @@ sub make
 	$make;
 }
 
+# Quote an argument for CommandLineToArgvW on MSWin32; Perl's Win32
+# spawner does not escape embedded double quotes.
+sub _win32_quote
+{
+	my ($s) = @_;
+	return $s unless $s eq '' || $s =~ /[ \t\n\x0b"]/;
+	$s =~ s/(\\*)"/$1$1\\"/g;
+	$s =~ s/(\\+)\z/$1$1/;
+	return qq("$s");
+}
+
 # Run @cmd without a shell and return its output, setting $?.
 # An optional leading hashref accepts dir (working directory),
 # env (environment overrides), stderr (true to merge standard error
-# into the returned output), and raw (true to read in binary mode).
+# into the returned output, or a scalar reference to capture it
+# separately), and raw (true to read in binary mode).
 sub capture
 {
 	my $opt = ref $_[0] eq 'HASH' ? shift : {};
 	my @cmd = @_;
+	if ($^O eq 'MSWin32' && @cmd > 1) {
+		@cmd = ($cmd[0], map { _win32_quote($_) } @cmd[1..$#cmd]);
+	}
 
 	my $cwd;
 	if (defined $opt->{dir}) {
@@ -81,9 +97,22 @@ sub capture
 	local @ENV{keys %{ $opt->{env} }} = values %{ $opt->{env} }
 		if $opt->{env} && %{ $opt->{env} };
 
+	my ($err_dir, $err_file, $save_err);
+	if (ref $opt->{stderr} eq 'SCALAR') {
+		$err_dir = tempdir(CLEANUP => 1);
+		$err_file = File::Spec->catfile($err_dir, 'err');
+		open $save_err, '>&', \*STDERR or die "dup STDERR: $!";
+		if (!open STDERR, '>', $err_file) {
+			my $e = $!;
+			close $save_err;
+			chdir $cwd if defined $cwd;
+			die "$err_file: $e";
+		}
+	}
+
 	my ($ph, $pid);
 	my $ok = eval {
-		if ($opt->{stderr}) {
+		if (!ref $opt->{stderr} && $opt->{stderr}) {
 			require IPC::Open3;
 			$pid = IPC::Open3::open3(my $in, $ph, '', @cmd);
 			close $in;
@@ -97,15 +126,32 @@ sub capture
 		1;
 	};
 	my $err = $@;
+	if (defined $save_err) {
+		open STDERR, '>&', $save_err or die "restore STDERR: $!";
+		close $save_err;
+	}
 	if (defined $cwd) {
 		chdir $cwd or die "$cwd: $!";
 	}
 	die $err unless $ok;
 
-	binmode $ph if $opt->{raw};
+	if ($opt->{raw}) {
+		binmode $ph;
+	} elsif ($^O eq 'MSWin32') {
+		# IPC::Open2 on MSWin32 before 5.22 leaves the pipe handle in binary mode.
+		binmode $ph, ':crlf';
+	}
 	my $out = do { local $/; <$ph>; };
 	close $ph;
 	waitpid $pid, 0 if defined $pid;
+	if (defined $err_file) {
+		my $status = $?;
+		open my $efh, '<', $err_file or die "$err_file: $!";
+		binmode $efh if $opt->{raw};
+		${ $opt->{stderr} } = do { local $/; <$efh>; };
+		close $efh;
+		$? = $status;
+	}
 	$out;
 }
 

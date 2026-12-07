@@ -6,10 +6,12 @@ use strict;
 use warnings;
 use Test::More tests => 51;
 
+use Config;
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use FindBin;
 use lib "$FindBin::Bin/lib";
+use E2E qw( capture );
 use TestPaths qw( script_path perl5lib );
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use RdKw::WwW::GenGenLib qw( write_make );
@@ -177,7 +179,7 @@ is(gen_error("tmp") . join('', map { open my $fh, '<', "$dir/d/$_" or die; <$fh>
 # --- siteconf -VV lists the generators and the codesets; -VVV where
 # each generator is
 {
-	local $ENV{PERL5LIB} = join ':', $lib, perl5lib();
+	local $ENV{PERL5LIB} = join $Config{path_sep}, $lib, perl5lib();
 	# Keep module loading available, but restrict discovery to the fixtures.
 	mkdir "$lib/Local" and open my $fh, '>', "$lib/Local/Patch.pm" or die;
 	print $fh <<\PM;
@@ -195,9 +197,10 @@ sub import
 1;
 PM
 	close $fh or die;
-	my $vv = `"$^X" "-MLocal::Patch=$lib" "$script" -VV 2>&1`;
+	my $vv = capture({ stderr => 1 }, $^X, "-MLocal::Patch=$lib", $script, '-VV');
 	like($vv, qr/^generator broken many needs-dep tmp$/m, '-VV: the generators');
 	like($vv, qr/^argv:\S* env:\S* filesys:/m, '... and the codesets');
-	like(`"$^X" "-MLocal::Patch=$lib" "$script" -VVV 2>&1`, qr/^generator many "\Q$lib\E\/RdKw\/WwW\/SiteConf\/Builder\/Many\.pm"$/m,
+	like(capture({ stderr => 1 }, $^X, "-MLocal::Patch=$lib", $script, '-VVV'),
+		qr/^generator many "\Q$lib\E\/RdKw\/WwW\/SiteConf\/Builder\/Many\.pm"$/m,
 		'-VVV: where each generator is');
 }

@@ -10,6 +10,7 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 
 use Config;
+use E2E qw( capture );
 use Encode ();
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
@@ -30,12 +31,10 @@ write_make("$dir/MY/option.mk", { 'www/title' => 'T', k => 'from O', e => '' },
 # expand returns stdout, as bytes; stderr; and whether it went well.
 sub expand
 {
-	my @arg = map { "'$_'" } '-C', 'stdout:UTF-8', @_;
-	my $out = `cd '$dir' && '$^X' '$script' @arg 2>err`;
-	my $ok = $? == 0;
-	open my $fh, '<', "$dir/err" or die;
-	my $err = do { local $/; <$fh>; };
-	($out, $err, $ok);
+	my $err;
+	my $out = capture({ dir => $dir, stderr => \$err },
+		$^X, $script, '-C', 'stdout:UTF-8', @_);
+	($out, $err, $? == 0);
 }
 
 my ($out, $err, $ok) = expand('-e', '${a}');

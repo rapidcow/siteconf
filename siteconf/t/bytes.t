@@ -15,19 +15,30 @@ use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
 use TestPaths qw( perl5lib );
 use Encode ();
+use File::Spec;
+use File::Temp qw( tempdir );
 
 $ENV{PERL5LIB} = perl5lib();
 
+my $dir = tempdir(CLEANUP => 1);
 # Perl code run with the file system encoding $enc; what it prints, in hex
 sub in_enc
 {
 	my ($enc, $code) = @_;
-	# This parses SITECONF_CODESETS as the script does.
+	my $pl = File::Spec->catfile($dir, 'in_enc.pl');
+	open my $fh, '>', $pl or die "$pl: $!";
+	print $fh <<'PREAMBLE', "\n", $code;
+use strict;
+use warnings;
+use RdKw::I18N::CodeSets;
+use RdKw::WwW::SiteConf;
+use RdKw::WwW::SiteConf::Builder;
+# This parses SITECONF_CODESETS as the script does.
+RdKw::I18N::CodeSets->locale->parse_from_env('SITECONF_CODESETS', prog => 't');
+PREAMBLE
+	close $fh or die $!;
 	capture({ env => { SITECONF_CODESETS => "filesys:$enc,console:ascii" } },
-		$^X, '-e', "use strict; use warnings;
-		use RdKw::I18N::CodeSets; use RdKw::WwW::SiteConf; use RdKw::WwW::SiteConf::Builder;
-		RdKw::I18N::CodeSets->locale->parse_from_env('SITECONF_CODESETS', prog => 't');
-		\n$code");
+		$^X, $pl);
 }
 
 sub hex_of { join ' ', map { sprintf '%02x', ord } split //, $_[0]; }
@@ -73,7 +84,9 @@ print map { @$_ } RdKw::WwW::SiteConf::Builder::recipe_to_make([ \@run ]);
 CODE
 is(hex_of($out), hex_of("'\x95\x5c'\\''\x82\xa0' 'a\$\$b\x81\x5b'"),
 	'a word is quoted by bytes, and a $ is $$') or diag hex_of($out);
-{
+my $has_sh = eval { capture({ stderr => 1 }, 'sh', '-c', ':'); $? == 0; };
+SKIP: {
+	skip 'no POSIX sh', 1 unless $has_sh;
 	(my $sh = $out) =~ s/\$\$/\$/g;	# (make reads $$ as $)
 	my $got = capture({ raw => 1 }, 'sh', '-c', "printf %s $sh");
 	is(hex_of($got), hex_of("\x95\x5c'\x82\xa0a\$b\x81\x5b"), 'the shell gets the bytes, a trail byte of \\ too');
@@ -87,7 +100,8 @@ binmode STDOUT;
 my $s = "\x{3042}'\x{4e9c}";
 print map { @$_ } RdKw::WwW::SiteConf::Builder::recipe_to_make([ [ [ word => $s, 'here' ] ] ]);
 CODE
-{
+SKIP: {
+	skip 'no POSIX sh', 1 unless $has_sh;
 	(my $sh = $out) =~ s/\$\$/\$/g;
 	my $got = capture({ raw => 1 }, 'sh', '-c', "printf %s $sh");
 	my $want = Encode::encode('iso-2022-jp', "\x{3042}'\x{4e9c}");

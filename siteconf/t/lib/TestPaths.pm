@@ -8,6 +8,7 @@ use Exporter ();
 our @ISA = qw( Exporter );
 our @EXPORT_OK = qw( project_root script_path perl5lib fs_surprise );
 
+use Config;
 use Cwd qw( abs_path );
 use Data::Dumper ();
 use File::Basename qw( dirname );
@@ -49,7 +50,7 @@ sub script_path
 # Call before chdir so child processes can use the same modules as the test.
 sub perl5lib
 {
-	join ':', map { abs_path($_) } grep { defined && !ref && -d } @INC;
+	join $Config{path_sep}, map { abs_path($_) } grep { defined && !ref && -d } @INC;
 }
 
 sub pq

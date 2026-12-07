@@ -9,6 +9,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use E2E qw( capture );
 use Encode ();
 use File::Temp qw( tempdir );
 use TestPaths qw( script_path perl5lib );
@@ -32,12 +33,10 @@ sub list
 {
 	# Exercise list syntax with a known encoding, even in a C locale.
 	# A later -C can override this for the encoding checks below.
-	my @arg = map { "'$_'" } '-C', 'filesys:UTF-8', @_;
-	my $out = `cd '$dir' && '$^X' '$script' @arg 2>err`;
-	my $ok = $? == 0;
-	open my $fh, '<', "$dir/err" or die;
-	my $err = do { local $/; <$fh>; };
-	($out, $err, $ok);
+	my $err;
+	my $out = capture({ dir => $dir, stderr => \$err },
+		$^X, $script, '-C', 'filesys:UTF-8', @_);
+	($out, $err, $? == 0);
 }
 
 put('MANIFEST', <<'M');

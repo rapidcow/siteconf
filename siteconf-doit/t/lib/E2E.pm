@@ -9,9 +9,11 @@ use strict;
 use warnings;
 use Test::More;
 
+use Config;
 use Cwd qw( abs_path );
 use File::Basename qw( dirname );
 use File::Temp qw( tempdir );
+use IPC::Open3 ();
 
 use Exporter ();
 our @ISA = qw( Exporter );
@@ -37,7 +39,7 @@ sub setup
 	defined $root && -f $script && -d $fixture
 		or plan skip_all => "no built siteconf next to us (set SITECONF_DIR)";
 	# Whatever lets us load our modules lets the children do so
-	$ENV{PERL5LIB} = join ':', map { abs_path($_) } grep { defined && !ref && -d } @INC;
+	$ENV{PERL5LIB} = join $Config{path_sep}, map { abs_path($_) } grep { defined && !ref && -d } @INC;
 
 	$dir = tempdir(CLEANUP => 1);
 	system('cp', '-R', "$fixture/.", $dir) == 0 or die "cp: $?";
@@ -45,10 +47,26 @@ sub setup
 	$script;
 }
 
+sub _win32_quote
+{
+	my ($s) = @_;
+	return $s unless $s eq '' || $s =~ /[ \t\n\x0b"]/;
+	$s =~ s/(\\*)"/$1$1\\"/g;
+	$s =~ s/(\\+)\z/$1$1/;
+	return qq("$s");
+}
+
 sub run
 {
 	my ($desc, @cmd) = @_;
-	my $out = `@cmd 2>&1`;
+	if ($^O eq 'MSWin32' && @cmd > 1) {
+		@cmd = ($cmd[0], map { _win32_quote($_) } @cmd[1..$#cmd]);
+	}
+	my $pid = IPC::Open3::open3(my $in, my $ph, '', @cmd);
+	close $in;
+	my $out = do { local $/; <$ph>; };
+	close $ph;
+	waitpid $pid, 0;
 	my $ok = ok($? == 0, $desc);
 	diag $out unless $ok;
 	$out;

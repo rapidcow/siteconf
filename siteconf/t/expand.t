@@ -8,13 +8,13 @@ use warnings;
 use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
+use E2E qw( capture );
+use TestPaths qw( script_path perl5lib );
 
 use Config;
-use E2E qw( capture );
 use Encode ();
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
-use TestPaths qw( script_path perl5lib );
 use RdKw::WwW::GenGenLib qw( write_make );
 
 my $script = script_path();

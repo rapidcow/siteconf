@@ -9,12 +9,12 @@ use warnings;
 use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
+use Tools qw( task_cmd task_check );
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use File::Temp qw( tempdir );
 use RdKw::I18N::CodeSets;
 use RdKw::WwW::SiteConf::Builder::Task;
-use Tools qw( task_cmd task_check );
 
 my $task = task_cmd();
 task_check($task);

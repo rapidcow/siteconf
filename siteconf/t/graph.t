@@ -7,15 +7,15 @@ use warnings;
 use Test::More tests => 260;
 use FindBin;
 use lib "$FindBin::Bin/lib";
+use E2E qw( lines );
+use TestPaths qw( fs_surprise );
+use TestDiag qw( fold );
 
 use Cwd ();
-use E2E qw( lines );
 use Encode ();
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use RdKw::I18N::CodeSets ();
-use TestPaths qw( fs_surprise );
-use TestDiag qw( fold );
 use RdKw::WwW::GenGenLib qw( write_make escape_dep );
 use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder ();

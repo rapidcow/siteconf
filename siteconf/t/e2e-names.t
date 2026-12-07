@@ -9,13 +9,13 @@ use warnings;
 use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
-
 use E2E qw( capture );
+use TestPaths qw( script_path perl5lib fs_surprise );
+use Tools qw( make_cmd gmake_since );
+
 use File::Basename qw( dirname );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
-use TestPaths qw( script_path perl5lib fs_surprise );
-use Tools qw( make_cmd gmake_since );
 use RdKw::WwW::GenGenLib qw( write_make escape_dep );
 
 my $script = script_path();

@@ -7,9 +7,9 @@ use warnings;
 use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
+use E2E qw( capture );
 
 use Config;
-use E2E qw( capture );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.

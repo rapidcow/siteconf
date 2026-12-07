@@ -11,9 +11,9 @@ use warnings;
 use Test::More tests => 16;
 use FindBin;
 use lib "$FindBin::Bin/lib";
-
 use E2E qw( capture );
 use TestPaths qw( perl5lib );
+
 use Encode ();
 use File::Spec;
 use File::Temp qw( tempdir );

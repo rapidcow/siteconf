@@ -13,12 +13,12 @@ use warnings;
 use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
-
 use E2E qw( capture );
+use TestPaths qw( script_path perl5lib fs_surprise );
+
 use Encode ();
 use Encode::Locale ();
 use File::Temp qw( tempdir );
-use TestPaths qw( script_path perl5lib fs_surprise );
 use RdKw::WwW::GenGenLib qw( read_deps read_make subs_dep );
 
 eval { require File::ShareDir; 1; }

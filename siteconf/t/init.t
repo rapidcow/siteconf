@@ -7,16 +7,16 @@ use warnings;
 use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
+use E2E qw( capture );
+use TestPaths qw( script_path perl5lib fs_surprise );
 
 use Config;
 use Cwd qw(getcwd);
-use E2E qw( capture );
 use Encode ();
 use Encode::Locale ();
 use File::Basename qw(basename);
 use File::Path qw(make_path);
 use File::Temp qw(tempdir);
-use TestPaths qw( script_path perl5lib fs_surprise );
 use RdKw::WwW::GenGenLib qw( read_make read_deps subs_dep );
 use RdKw::WwW::SiteConf::Builder ();
 

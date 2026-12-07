@@ -8,10 +8,10 @@ use warnings;
 use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
-
-use Cwd ();
 use E2E qw( run slurp lines capture );
 use TestDiag qw( fold );
+
+use Cwd ();
 use File::Find;
 use File::Path qw( make_path );
 use File::Spec;

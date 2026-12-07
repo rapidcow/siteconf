@@ -1,0 +1,29 @@
+# Non-human identities reachable from master.
+# Each line maps a name and email to itself, so git shows it unchanged.
+# Human identities are not listed here.
+
+# Anthropic Claude models
+Claude Opus 5 <claude@anthropic.com> Claude Opus 5 <claude@anthropic.com>
+Claude Opus 5.5 <claude@anthropic.com> Claude Opus 5.5 <claude@anthropic.com>
+Claude Opus 5.5 (Cloud) <claude@anthropic.com> Claude Opus 5.5 (Cloud) <claude@anthropic.com>
+Claude Opus 5.5 <meng69@INFO-COL-A2080.ad.wisc.edu> Claude Opus 5.5 <meng69@INFO-COL-A2080.ad.wisc.edu>
+Claude Opus 5.5 <rapidcow@RCs-Mac-mini.local> Claude Opus 5.5 <rapidcow@RCs-Mac-mini.local>
+Claude Sonnet 5 <claude@anthropic.com> Claude Sonnet 5 <claude@anthropic.com>
+Claude Sonnet 5.5 <claude@anthropic.com> Claude Sonnet 5.5 <claude@anthropic.com>
+Claude Sonnet 5.5 (Cloud) <claude@anthropic.com> Claude Sonnet 5.5 (Cloud) <claude@anthropic.com>
+Claude Fable 5.2 <claude@anthropic.com> Claude Fable 5.2 <claude@anthropic.com>
+Claude Fable 5.2 (Cloud) <claude@anthropic.com> Claude Fable 5.2 (Cloud) <claude@anthropic.com>
+
+# OpenAI GPT models
+GPT-6 Astra <codex@openai.com> GPT-6 Astra <codex@openai.com>
+GPT-6.1 Sol <codex@openai.com> GPT-6.1 Sol <codex@openai.com>
+GPT-6.2 Astra <codex@openai.com> GPT-6.2 Astra <codex@openai.com>
+GPT-6.2 Sol <codex@openai.com> GPT-6.2 Sol <codex@openai.com>
+GPT-6.2 (Chat) <chatgpt@openai.com> GPT-6.2 (Chat) <chatgpt@openai.com>
+
+# Google Gemini
+Gemini 4 Hydrogen <gemini@google.com> Gemini 4 Hydrogen <gemini@google.com>
+
+# Moonshot Kimi
+Kimi K2.8 Preview <kimi@moonshot.cn> Kimi K2.8 Preview <kimi@moonshot.cn>
+Kimi K3.1 Pro <kimi@moonshot.cn> Kimi K3.1 Pro <kimi@moonshot.cn>

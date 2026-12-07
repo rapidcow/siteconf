@@ -387,10 +387,8 @@ keeps the F<.html> names:
     {
         my ($uri) = @_;
         if ($O{$site_url} =~ m{^https?://}i) {
-            my $index;
             if ($uri =~ s{([^/]+)\.html$}{(
-                ($is_index = $1 eq "index")
-                ? "" : $1 )}eig)
+                $1 eq "index" ? "" : $1 )}eig)
             {
                 $uri = '.' if length "";
                 $uri =~ s{/$}{} if $uri =~ m{(?:\A|/)\.\./\z};

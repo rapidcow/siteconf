@@ -471,9 +471,8 @@ sub load_mdir
 	my $nullable = _load_policy('nullable', $opt{nullable}, $pick, $prog);
 	# The lock makes the sidecar map, the leaves, and the make file agree.
 	my $lock = $opt{lock} || _lock_mdir($md, LOCK_SH, $prog);
-	my %Ok = defined $mf
-		? read_make("$mf.km", prog => $prog, forgive_missing => 1) : ();
-	my %vars = _load_leaves($md, $mf, \%Ok, $opt{sidecar}, $pick, $prog);
+	my $Ok = defined $mf ? _load_map("$mf.km", $prog) : undef;
+	my %vars = _load_leaves($md, $mf, $Ok, $pick, $prog);
 	foreach my $key (@$pick) {
 		if (!exists $vars{$key}) {
 			$optional->{$key}
@@ -554,20 +553,29 @@ sub _load_policy
 	+{ map { $_ => 1 } @$policy };
 }
 
-# The values of the picked names.  A name that the sidecar maps `Ok'
-# and `OK' turn on is read from its own file in `md' if there is one,
-# as save_mdir writes it, and otherwise from the make file `mf.mk' if
-# `mf' is defined.  A name in neither is left out.  Without `OK', a
-# name that `Ok' neither turns on nor off is looked for in its file.
+# The sidecar map `km' as a hash reference, or undef if there is no
+# such file.  An empty map and a missing one differ: save_mdir never
+# leaves an empty map, and a missing map reads no leaf.
+sub _load_map
+{
+	my ($km, $prog) = @_;
+	-f to_fs($km, { prog => $prog }) or return;
+	+{ read_make($km, prog => $prog) };
+}
+
+# The values of the picked names.  A name that the sidecar map `Ok'
+# turns on is read from its own file in `md' if there is one, as
+# save_mdir writes it, and otherwise from the make file `mf.mk' if
+# `mf' is defined.  A name in neither is left out.  If `Ok' is undef,
+# no name is read from its own file, unless `mf' is undef too: then
+# every name is.
 sub _load_leaves
 {
-	my ($md, $mf, $Ok, $OK, $pick, $prog) = @_;
-	my @maps = ($Ok, $OK ? $OK : ());
+	my ($md, $mf, $Ok, $pick, $prog) = @_;
 	my (%vars, $make);
 	foreach my $key (@$pick) {
-		my $car = _o_car($key, $prog, @maps);
-		if (defined $car ? $car : !$OK) {
-			my $path = _o_aka($key, $prog, @maps);
+		if ($Ok ? _o_car($key, $prog, $Ok) : !defined $mf) {
+			my $path = $Ok ? _o_aka($key, $prog, $Ok) : $key;
 			my $leaf = File::Spec->catfile($md, split(/\//, $path));
 			my ($found, $value) = _load_leaf($leaf, $prog);
 			if ($found) {
@@ -656,10 +664,11 @@ sub format_opts
 
 sub parse_opts
 {
-	my ($O, $Ok, $arg, $flag, $Od, %opt) = @_;
+	my ($O, $Ok, $arg, $flag, $Od, $OK, %opt) = @_;
 	my $prog = _getprog(\%opt, 'parse_opts');
 	my $me = defined $flag ? "-$flag" : undef;
 	$Od or $Od = { map {( $_ => undef )} keys %$O };
+	$OK or $OK = {};
 
 	my ($key, $car, $aka, $val) = split_opts($arg, prog => $prog, flag => $me);
 	my $chmod = defined $car || defined $aka;
@@ -693,9 +702,12 @@ sub parse_opts
 
 CHMOD:
 	if (defined $car && $car == -1) {
-		# A reset removes the sidecar records of the whole subtree.
-		_o_reset($Ok, {}, $key, _o_kids($key, $Ok));
-		_o_put($Ok, $key, undef, $aka) if defined $aka && length $aka;
+		# A reset restores the default records of the whole subtree.
+		_o_reset($Ok, $OK, $key, _o_kids($key, $Ok, $OK));
+		if (defined $aka && length $aka) {
+			my ($ocar) = _o_rec($Ok->{$key}, $prog);
+			_o_put($Ok, $key, $ocar, $aka);
+		}
 	} else {
 		my ($ocar, $oaka) = _o_rec($Ok->{$key}, $prog);
 		if (defined $car) {
@@ -705,7 +717,9 @@ CHMOD:
 				_o_put($Ok, $_, undef, (_o_rec($Ok->{$_}, $prog))[1]);
 			}
 		}
-		$oaka = length $aka ? $aka : undef if defined $aka;
+		# Empty braces restore the default alias.
+		$oaka = length $aka ? $aka : (_o_rec($OK->{$key}, $prog))[1]
+			if defined $aka;
 		_o_put($Ok, $key, $ocar, $oaka);
 	}
 	if ($opt{spec}) {
@@ -796,31 +810,27 @@ sub _o_put
 	}
 }
 
-# The flag of `key': the first explicit flag of the name or its
-# parents, nearest first, in each map in turn.  Undef if none has one.
+# The flag of `key' in the sidecar map `Ok': the first explicit flag
+# of the name or its parents, nearest first.  The root is implicitly
+# off, so a name without a flag has no file.
 sub _o_car
 {
-	my ($key, $prog, @maps) = @_;
-	foreach my $map (@maps) {
-		foreach ($key, _o_parents($key)) {
-			exists $map->{$_} or next;
-			my ($car) = _o_rec($map->{$_}, $prog);
-			return $car if defined $car;
-		}
+	my ($key, $prog, $Ok) = @_;
+	foreach ($key, _o_parents($key)) {
+		exists $Ok->{$_} or next;
+		my ($car) = _o_rec($Ok->{$_}, $prog);
+		return $car if defined $car;
 	}
-	return;
+	0;
 }
 
-# The path of `key' under the sidecar directory: the first alias of
-# the name itself in the maps, else the name.
+# The path of `key' under the sidecar directory: the alias of the name
+# itself in the sidecar map `Ok', else the name.
 sub _o_aka
 {
-	my ($key, $prog, @maps) = @_;
-	foreach my $map (@maps) {
-		my (undef, $aka) = _o_rec($map->{$key}, $prog);
-		return $aka if defined $aka;
-	}
-	$key;
+	my ($key, $prog, $Ok) = @_;
+	my (undef, $aka) = _o_rec($Ok->{$key}, $prog);
+	defined $aka ? $aka : $key;
 }
 
 sub lock_mdir
@@ -852,17 +862,15 @@ sub _lock_mdir
 
 sub save_mdir
 {
-	my ($md, $mf, $o, $ok, $O, $Ok, $OK, %opt) = @_;
+	my ($md, $mf, $o, $ok, $O, $Ok, %opt) = @_;
 	my $prog = _getprog(\%opt, 'save_mdir');
 	my $kwds = { prog => $prog };
 	my $lock = $opt{lock} || _lock_mdir($md, LOCK_EX, $prog);
 
-	foreach my $map ($Ok, $OK) {
-		foreach my $key (sort keys %$map) {
-			my (undef, $aka) = _o_rec($map->{$key}, $prog);
-			length $key || !defined $aka or die _status 0, tagmsg($prog => __(
-				"the empty name should have no alias."));
-		}
+	foreach my $key (sort keys %$Ok) {
+		my (undef, $aka) = _o_rec($Ok->{$key}, $prog);
+		length $key || !defined $aka or die _status 0, tagmsg($prog => __(
+			"the empty name should have no alias."));
 	}
 
 	# The journal holds every path that this call or an interrupted
@@ -877,10 +885,10 @@ sub save_mdir
 			"%s: empty name."), $md));
 		$key =~ $NAME or die tagmsg($prog => diag(__(
 			"bad name: %q"), $key));
-		$all{ _o_aka($key, $prog, $ok, $OK) } = 1;
-		my $path = _o_aka($key, $prog, $Ok, $OK);
+		$all{ _o_aka($key, $prog, $ok) } = 1;
+		my $path = _o_aka($key, $prog, $Ok);
 		$all{$path} = 1;
-		exists $O->{$key} && _o_car($key, $prog, $Ok, $OK) or next;
+		exists $O->{$key} && _o_car($key, $prog, $Ok) or next;
 		exists $owner{$path} and die _status 0, tagmsg($prog => diag(__(
 			# HEY!  The first %q is a path, and the others are names.
 			"sidecar %q of %q should not also be that of %q"),

@@ -24,25 +24,24 @@ sub content
 	defined $s ? $s : '';
 }
 my %O = ( 'www/title' => 'hello', 'www/url' => '', absent => undef );
-my %Ok = ( www => 1, 'www/url' => 0 );
-my %OK = ( 'www/url' => 1, absent => 1 );
-save_mdir($dir, $mf, {}, {}, \%O, \%Ok, \%OK);
+my %Ok = ( www => 1, 'www/url' => 0, absent => 1 );
+save_mdir($dir, $mf, {}, {}, \%O, \%Ok);
 is(content("$dir/www/title"), "hello\n", 'enabled value with LF');
-is(-e "$dir/www/url" ? 1 : 0, 0, 'override beats default');
+is(-e "$dir/www/url" ? 1 : 0, 0, 'child flag beats parent flag');
 is(-s "$dir/absent" ? 1 : 0, 0, 'undefined value empty');
 is(-e $journal ? 1 : 0, 0, 'journal removed after success');
 my $ancient = time - 60;
 utime $ancient, $ancient, "$dir/www/title" or die $!;
-save_mdir($dir, $mf, \%O, \%Ok, \%O, \%Ok, \%OK);
+save_mdir($dir, $mf, \%O, \%Ok, \%O, \%Ok);
 is((stat "$dir/www/title")[9], $ancient, 'unchanged sidecar retains mtime');
-save_mdir($dir, $mf, \%O, \%Ok, \%O, { '' => 0 }, \%OK);
-is(-e "$dir/www/title" ? 1 : 0, 0, 'root override disables');
-save_mdir($dir, $mf, \%O, { '' => 0 }, \%O, { '' => 1 }, \%OK);
-is(content("$dir/www/url"), "\n", 'root override beats specific default');
-save_mdir($dir, $mf, \%O, { '' => 1 }, { www => 'leaf' }, { '' => 1 }, {});
+save_mdir($dir, $mf, \%O, \%Ok, \%O, { 'www/url' => 1 });
+is(-e "$dir/www/title" ? 1 : 0, 0, 'a name without a flag has no file');
+save_mdir($dir, $mf, \%O, { 'www/url' => 1 }, \%O, { '' => 1, 'www/url' => 0 });
+is(content("$dir/www/title"), "hello\n", 'root flag turns on what has no flag');
+save_mdir($dir, $mf, \%O, { '' => 1, 'www/url' => 0 }, { www => 'leaf' }, { '' => 1 });
 is(content("$dir/www"), "leaf\n", 'directory becomes leaf');
 save_mdir($dir, $mf, { www => 'leaf' }, { '' => 1 },
-	{ 'www/child' => 'child' }, { '' => 1 }, {});
+	{ 'www/child' => 'child' }, { '' => 1 });
 is(content("$dir/www/child"), "child\n", 'leaf becomes directory');
 
 # Interrupt after a sidecar has actually been published, twice.
@@ -57,7 +56,7 @@ foreach my $key (qw( first second )) {
 			$result;
 		};
 		$success = eval { save_mdir($dir, $mf, { 'www/child' => 'child' },
-			{ '' => 1 }, { $key => 'new' }, { '' => 1 }, {}); 1; };
+			{ '' => 1 }, { $key => 'new' }, { '' => 1 }); 1; };
 	}
 	is($success, undef, "interruption after $key publication");
 	is(content("$dir/$key"), "new\n", "$key was published");
@@ -66,14 +65,14 @@ foreach my $key (qw( first second )) {
 }
 my %pending = read_make($journal, forgive_missing => 1);
 is($pending{first}, 1, 'earlier journal key survives second interruption');
-save_mdir($dir, $mf, {}, {}, { final => 'done' }, { '' => 1 }, {});
+save_mdir($dir, $mf, {}, {}, { final => 'done' }, { '' => 1 });
 is(-e "$dir/second" ? 1 : 0, 0, 'orphan removed without old map');
 is(-e $journal ? 1 : 0, 0, 'journal removed after recovery');
 
 # The empty name is refused before anything is written.
 my $before = content("$dir/final");
 my $success = eval { save_mdir($dir, $mf, { final => 'done' }, { '' => 1 },
-	{ '' => 'value' }, { '' => 1 }, {}, prog => 'test'); 1; };
+	{ '' => 'value' }, { '' => 1 }, prog => 'test'); 1; };
 is($success, undef, 'empty name refused');
 like($@, qr/\Atest: .*: empty name\.\n\z/, '... with the -i message') or diag $@;
 is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
@@ -84,28 +83,28 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 	is_deeply({ read_make("$mf.mk") }, { final => 'done' }, 'stem.mk has the options');
 	is_deeply({ read_make("$mf.km") }, { '' => 1 }, 'stem.km has the sidecar map');
 	save_mdir($dir, $mf, { final => 'done' }, { '' => 1 },
-		{ final => 'done' }, {}, { '' => 1 });
+		{ final => 'done' }, {});
 	is(-e "$mf.km" ? 1 : 0, 0, 'an empty sidecar map has no file');
-	ok(-f "$dir/final", '... and the defaults apply');
+	is(-e "$dir/final" ? 1 : 0, 0, '... and no name has a file');
 }
 
 # The alias is the path, relative to the sidecar directory.
 {
 	my %O = ( B => 'b', 'www/title' => 't' );
 	save_mdir($dir, $mf, { final => 'done' }, {}, \%O,
-		{ B => '1,build_root' }, {});
+		{ B => '1,build_root' });
 	is(content("$dir/build_root"), "b\n", 'an alias in Ok names the path');
 	is(-e "$dir/B" || -e "$dir/final" ? 1 : 0, 0, '... and no other file is left');
 	save_mdir($dir, $mf, \%O, { B => '1,build_root' }, \%O,
-		{ B => 1 }, { B => ',build.path' });
-	is(content("$dir/build/path"), "b\n", 'a flag in Ok keeps the alias of OK');
+		{ B => '1,build.path' });
+	is(content("$dir/build/path"), "b\n", 'an alias may have parts');
 	is(-e "$dir/build_root" ? 1 : 0, 0, '... and the old path is removed');
-	save_mdir($dir, $mf, \%O, { B => 1 }, \%O,
-		{ B => '1,B' }, { B => ',build.path' });
-	is(content("$dir/B"), "b\n", 'an explicit alias to the name itself wins');
+	save_mdir($dir, $mf, \%O, { B => '1,build.path' }, \%O,
+		{ B => '1,B' });
+	is(content("$dir/B"), "b\n", 'an explicit alias to the name itself');
 	is(-e "$dir/build" ? 1 : 0, 0, '... and the old directory is removed');
 	save_mdir($dir, $mf, \%O, { B => '1,B' }, \%O,
-		{ www => '1,site', B => '0,build_root' }, {});
+		{ www => '1,site', B => '0,build_root' });
 	is(content("$dir/www/title"), "t\n", 'an alias does not move the names under it');
 	is(-e "$dir/B" || -e "$dir/site" || -e "$dir/build_root" ? 1 : 0, 0,
 		'an alias-only or disabled record writes nothing of its own');
@@ -114,15 +113,15 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 # Paths that overlap are refused before anything is written.
 {
 	my %O = ( a => 1, b => 2, c => 3 );
-	save_mdir($dir, $mf, {}, {}, \%O, { '' => 1 }, {});
+	save_mdir($dir, $mf, {}, {}, \%O, { '' => 1 });
 	foreach my $case (
-		[ { a => ',b' }, qr/sidecar .b. of .a. should not also be that of .b./ ],
-		[ { a => ',b/x' }, qr/sidecar .b\/x. of .a. should not be under sidecar .b. of .b./ ],
+		[ { '' => 1, a => ',b' }, qr/sidecar .b. of .a. should not also be that of .b./ ],
+		[ { '' => 1, a => ',b/x' }, qr/sidecar .b\/x. of .a. should not be under sidecar .b. of .b./ ],
 		[ { '' => '1,x' }, qr/the empty name should have no alias/ ],
 	) {
-		my ($OK, $re) = @$case;
+		my ($Ok, $re) = @$case;
 		my $ok = eval { save_mdir($dir, $mf, \%O, { '' => 1 }, \%O,
-			{ '' => 1 }, $OK, prog => 'test'); 1; };
+			$Ok, prog => 'test'); 1; };
 		like($ok ? '' : $@, $re, "refused: $re");
 		is(join(',', map { content("$dir/$_") } sort keys %O), "1\n,2\n,3\n",
 			'... and nothing is changed');
@@ -134,15 +133,15 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 {
 	open my $fh, '>', "$dir/stray" or die "$dir/stray: $!";
 	close $fh or die "$dir/stray: $!";
-	my @res = save_mdir($dir, $mf, {}, {}, { n => 'new' }, { '' => 1 }, {});
+	my @res = save_mdir($dir, $mf, {}, {}, { n => 'new' }, { '' => 1 });
 	is("@res", '1 0', 'a changed make file is updated, the same sidecar map not');
-	@res = save_mdir($dir, $mf, {}, {}, { n => 'new' }, { '' => 1 }, {});
+	@res = save_mdir($dir, $mf, {}, {}, { n => 'new' }, { '' => 1 });
 	is("@res", '0 0', 'unchanged maps are not updated');
 	@res = save_mdir($dir, $mf, { n => 'new' }, { '' => 1 },
-		{ n => 'new' }, {}, { '' => 1 });
+		{ n => 'new' }, {});
 	is("@res", '0 -1', 'an empty sidecar map is removed');
 	@res = save_mdir($dir, $mf, { n => 'new' }, {},
-		{ n => 'new' }, {}, { '' => 1 });
+		{ n => 'new' }, {});
 	is("@res", '0 0', '... and stays away');
 	is(-e "$dir/stray" ? 1 : 0, 1, 'a file that no map names stays');
 }
@@ -150,7 +149,7 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 # A malformed record and a lock that the caller holds.
 {
 	my $ok = eval { save_mdir($dir, $mf, {}, {}, { a => 1 },
-		{ a => '1,' }, {}, prog => 'test'); 1; };
+		{ a => '1,' }, prog => 'test'); 1; };
 	like($ok ? '' : $@, qr/\Atest: sidecar .1,. should be 0, 1, or empty/,
 		'a record with an empty alias is refused');
 	ok(-f "$dir.lck", 'the lock file is next to the directory');
@@ -158,7 +157,7 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 	$ok = eval {
 		local $SIG{ALRM} = sub { die "deadlock\n"; };
 		alarm 10;
-		save_mdir($dir, $mf, {}, {}, { a => 'x' }, { '' => 1 }, {},
+		save_mdir($dir, $mf, {}, {}, { a => 'x' }, { '' => 1 },
 			lock => $lock);
 		alarm 0;
 		1;
@@ -168,7 +167,7 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 	close $lock;
 	my $shared = lock_mdir($dir, shared => 1);
 	ok(lock_mdir($dir, shared => 1), 'shared locks overlap');
-	$ok = eval { save_mdir($dir, $mf, {}, {}, { a => 'y' }, { '' => 1 }, {},
+	$ok = eval { save_mdir($dir, $mf, {}, {}, { a => 'y' }, { '' => 1 },
 		prog => 'test'); 1; };
 	like($ok ? '' : $@, qr/\Atest: cannot lock file .*another process holds a lock/,
 		'a writer does not wait for a reader');

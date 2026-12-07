@@ -101,9 +101,11 @@ A modifier after the name selects what has a file:
     ./configure -Owww@ -Owww.secret! -Odraft@=1
 
 C<@> selects the name and every name under it, C<!> deselects them, and
-C<~> leaves the choice to what is above the name.  The choice for a name
-is the one for the name itself, or else for the nearest name above it.
-Nothing is selected by default.  A modifier may come with a value, as in
+C<~> restores the defaults of F<configure> for them.  The choice for a
+name is the one for the name itself, or else for the nearest name above
+it.  A name without a choice is not selected.  F<configure> selects
+nothing unless C<siteconf -i> gave it defaults with these modifiers.
+A modifier may come with a value, as in
 C<-Odraft@=1>, or alone, which leaves the value as it is.  C<-O@> selects
 every option.
 
@@ -113,8 +115,9 @@ path instead, under F<MY/var> or F<MY/opt>.
     ./configure -DB@{build_root} -Owww.title{heading}
 
 An alias belongs to its own name; C<-Owww{site}> does not move
-F<MY/opt/www/title>.  C<@> and C<!> keep the aliases, C<{}> removes the
-alias of the name, and C<~> removes the aliases of the name and of every
+F<MY/opt/www/title>.  C<@> and C<!> keep the aliases, C<{}> restores
+the default alias of the name, or removes the alias if there is no
+default, and C<~> restores the default aliases of the name and of every
 name under it.  C<{>I<name>C<}> with the name itself keeps the file where
 the name is, even if the default is an alias.  The empty name has no
 alias.  Two names whose files would be at the same path, or one under the
@@ -127,9 +130,11 @@ directory, F<MY/config.mk> and F<MY/option.mk>, and applies the
 command line to it, in order.  The first time, there is no saved
 configuration, and the command line applies to the defaults.  A
 definition that has a default and is not saved gets the default.  The
-choices of files of their own that the command line made are saved in
-F<MY/config.km> and F<MY/option.km>; the defaults apply where they say
-nothing.  C<-D~> and C<-O~> forget the saved choices.
+choices of files of their own are saved in F<MY/config.km> and
+F<MY/option.km>.  Without such a file, F<configure> starts from its
+defaults.  A saved file holds every choice, so a later change to the
+defaults does not change it.  C<-D~> and C<-O~> forget the saved
+choices and restore the defaults.
 
 C<A> and C<B> are special: the build directory comes from this
 invocation's command line and the generated defaults, never from a saved
@@ -380,16 +385,16 @@ build scripts do not read this file: they contain the expanded values.
 The saved choices of what has a file of its own: a name, then C<1> for
 selected, C<0> for not, or nothing, then optionally a comma and an alias,
 as in C<B=1,build_root>.  C<.ROOT> is the empty name.  A file is written
-only if it has a choice, so the defaults of F<configure> apply without
-one.
+only if it has a choice.  Without the file, readers such as C<load_opts>
+of L<RdKw::WwW::GenGenLib> read no file in F<MY/var> or F<MY/opt>.
 
 =item F<${B}/MY/var>, F<${B}/MY/opt>
 
 The definitions and options that have files of their own.  F<configure>
 removes only the files that the saved values and F<MY/config.km> or
 F<MY/option.km> name.  A file that they do not name stays: for example,
-one left after C<-D ''>, or after the project changes the default alias
-of a name.  Remove such a file by hand.
+one left after C<-D ''> or C<-D~>, which do not read the saved files.
+Remove such a file by hand.
 
 =item F<${B}/MY/var.lck>, F<${B}/MY/opt.lck>
 

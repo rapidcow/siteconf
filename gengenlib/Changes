@@ -127,25 +127,28 @@ Revision history of WwW-GenGenLib
       in which case it returns the empty list.
     + split_opts, parse_opts: an alias in braces after the modifier
       (B@{build_root}, B{x}, B{}) sets the path of the file of a
-      name, relative to the sidecar directory; {} removes it.  Both
+      name, relative to the sidecar directory.  Both
       return (KEY, CAR, AKA, VAL).  A sidecar record is FLAG[,ALIAS]
       (1,build_root or ,build_root), and @ or ! keeps the alias.
       The empty name may have neither a value nor an alias.
+    + parse_opts(O, Ok, ARG, NAME, Od, OK): ~ replaces the records
+      of the name and the names under it with those of OK, and {}
+      restores the alias of the name in OK, or removes it.
     + format_opts: the argument that split_opts splits.
     *** parse_opts spec entries are [CAR, AKA, VAL].
-    *** save_mdir(MD, MF, o, ok, O, Ok, OK): MF is a stem, and
+    *** save_mdir(MD, MF, o, ok, O, Ok): MF is a stem, and
         save_mdir writes MF.mk and MF.km itself (no MF.km for an
-        empty map).  The flag of a name comes from Ok, then OK,
-        each from the name up to the root; the alias from the name
-        itself in Ok, then OK.  The journal is MD.jnl, and it holds
+        empty map).  The flag of a name comes from Ok, from the name
+        up to the root, and a name without one has no file; the
+        alias from the name itself in Ok.  The journal is MD.jnl, and it holds
         paths.  The report callback gets paths.  It returns the
         results of MF.mk and MF.km (-1 when MF.km is removed).
     + lock_mdir: the lock of MD.lck.  load_mdir takes a shared lock,
       which waits; save_mdir an exclusive one, which does not.
       Both take lock => FH, a lock the caller holds.
-    *** load_mdir(MD, MF, ...): MF is a stem.  It reads MF.km, and
-        the defaults from sidecar => \%OK, to find the file of a
-        name.  Without pick, it returns all of MF.mk.  load_vars and
+    *** load_mdir(MD, MF, ...): MF is a stem.  It reads MF.km to
+        find the file of a name, and reads no file under MD if there
+        is no MF.km.  Without pick, it returns all of MF.mk.  load_vars and
         load_opts always call it.
 
 

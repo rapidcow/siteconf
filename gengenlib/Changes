@@ -150,6 +150,8 @@ Revision history of WwW-GenGenLib
       find the file of a name, and reads no file under MD if there
       is no MF.km.  Without pick, it returns all of MF.mk.
       load_vars and load_opts always call it.
+    + uproot now has a native => 1 option that (hopefully) doesn't
+      completely break on MSWin32 (strawberry).
 
 
 0.00_03  2026-11-08  RC

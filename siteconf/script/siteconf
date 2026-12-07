@@ -698,9 +698,10 @@ sub settings
 	foreach my $def (grep { $_->[0] eq 'S' } @{ $opt{defs} }) {
 		my $arg = $def->[1];
 		my (undef, $car, $aka) = split_opts($arg, prog => $prog, flag => '-S');
+		# XXX: what about -i?  Modifiers don't make sense for -S in general. :/
 		defined $car || defined $aka and die _status 0,
 			$cs->tagmsg($prog => $cs->tagmsg("-S$arg" => __(
-			"modifiers don't make sense in -S with -g or -e.")));
+			"modifiers don't make sense in -S under -g or -e.")));
 		parse_opts(\%S, {}, $arg, 'S', {}, undef, spec => \%spec, prog => $prog);
 	}
 	# A reset of the root has no record: nothing before it is left.

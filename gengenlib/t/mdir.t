@@ -148,7 +148,8 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 	# ignores case, where removing it would remove the file of b.
 	my %O = ( b => 'y', B => 'z' );
 	save_mdir($dir, $mf, {}, {}, \%O, { b => 1 });
-	open $fh, '>', "$dir/B" or die "$dir/B: $!";
+	# Append, so that where case is ignored the file of b keeps its value.
+	open $fh, '>>', "$dir/B" or die "$dir/B: $!";
 	close $fh or die "$dir/B: $!";
 	my @report;
 	save_mdir($dir, $mf, \%O, { b => 1 }, \%O, { b => 1 },

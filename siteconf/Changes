@@ -324,10 +324,13 @@ Revision history of WwW-SiteConf
     *** render with the provider: CHECK_DEPS and CHECK_HAVE are on.
     + configure, siteconf -i: an alias in braces moves the file of a
       name in ${B}/MY/var or ${B}/MY/opt (-DB@{build_root}); {}
-      removes it.  -D@ and -D! keep the aliases under the root, so
-      only -D~ skips reading MY/config.km (and likewise for -O).
-    *** MY/config.km and MY/option.km hold only what the command line
-        changed; without one, the defaults of configure apply.
+      restores the default alias.  -D@ and -D! keep the aliases
+      under the root, so only -D~ skips reading MY/config.km (and
+      likewise for -O).  ~ restores the defaults of the name and the
+      names under it.
+    *** MY/config.km and MY/option.km hold every choice.  Without
+        one, configure starts from its defaults, and load_vars and
+        load_opts read no file of MY/var or MY/opt.
         Writing, updating, and removing them is reported.
     *** configure locks MY/var.lck and MY/opt.lck, and fails at once
         if another process holds either.

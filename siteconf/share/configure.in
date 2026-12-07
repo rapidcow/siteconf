@@ -125,7 +125,9 @@ sub shell_quote
 #   %D  definitions, mostly of filesystem routing
 #   %O  options, which alter the state of the build
 # and their sidecars, which select the names written to a file of
-# their own in ${B}/MY/var and ${B}/MY/opt (see save_mdir).
+# their own in ${B}/MY/var and ${B}/MY/opt (see save_mdir).  A sidecar
+# default seeds MY/config.km or MY/option.km when there is none, and
+# `~' restores it.
 our %Dd = (@DDEF@);
 our %Od = (@ODEF@);
 our %DK = (@DKAR@);
@@ -215,16 +217,17 @@ GetOptions(
 @ARGV and die status 0, $cs->diag("%#q: %s\n", $prog, __("too many arguments"));
 
 # Apply the -D (or -O) arguments, in order, to the map $H and
-# its sidecar $Hk.  $spec records the command-line options.
+# its sidecar $Hk, with the defaults $Hd and $HK.  $spec records the
+# command-line options.
 sub replay
 {
-	my ($class, $H, $Hk, $Hd, $spec) = @_;
+	my ($class, $H, $Hk, $Hd, $HK, $spec) = @_;
 	my @reset = (0, 0);
 	foreach (@defs) {
 		my ($k, $arg) = @$_;
 		$k eq $class or next;
 		my ($key, $car, $aka) = parse_opts($H, $Hk, $arg,
-			$class, $Hd, $spec ? (spec => $spec) : (),
+			$class, $Hd, $HK, $spec ? (spec => $spec) : (),
 			prog => 'E');
 		# The empty name is the root of all names.  Without
 		# modifiers ($car undefined), it resets the values;
@@ -259,8 +262,8 @@ my ($D_reset, $Dk_reset, $O_reset, $Ok_reset);
 	my (%D, %Dk, %O, %Ok);
 	%D = %Dd;
 	%O = %Od;
-	($D_reset, $Dk_reset) = replay(D => \%D, \%Dk, \%Dd);
-	($O_reset, $Ok_reset) = replay(O => \%O, \%Ok, \%Od);
+	($D_reset, $Dk_reset) = replay(D => \%D, \%Dk, \%Dd, \%DK);
+	($O_reset, $Ok_reset) = replay(O => \%O, \%Ok, \%Od, \%OK);
 	$A = check_core(\%D, 'A');
 	$B = check_core(\%D, 'B');
 }
@@ -288,8 +291,8 @@ my $Bdir = un_fs(getcwd());
 my %lock = map { $_ => lock_mdir("MY/$_", prog => $prog) } qw( var opt );
 
 # The second pass, on what ${B}/MY has saved: or, the first time,
-# on the defaults.  The sidecar map holds only overrides: an empty one
-# follows the defaults of this script.
+# on the defaults.  A saved sidecar map is whole, and the defaults of
+# this script apply only where there is none.
 my (%d, %o, %D, %O, %dk, %ok, %Dk, %Ok);
 unless (!-f "MY/config.mk" || $D_reset) {
 	%D = %d = read_make("MY/config.mk", prog => $prog);
@@ -302,11 +305,15 @@ unless (!-f "MY/option.mk" || $O_reset) {
 	%O = %Od;
 }
 
-unless ($Dk_reset) {
-	%Dk = %dk = read_make("MY/config.km", prog => $prog, forgive_missing => 1);
+unless (!-f "MY/config.km" || $Dk_reset) {
+	%Dk = %dk = read_make("MY/config.km", prog => $prog);
+} else {
+	%Dk = %DK;
 }
-unless ($Ok_reset) {
-	%Ok = %ok = read_make("MY/option.km", prog => $prog, forgive_missing => 1);
+unless (!-f "MY/option.km" || $Ok_reset) {
+	%Ok = %ok = read_make("MY/option.km", prog => $prog);
+} else {
+	%Ok = %OK;
 }
 
 # Absent keys in %D and %O inherit from our defaults.
@@ -316,8 +323,8 @@ foreach ([ \%D, \%Dd ], [ \%O, \%Od ]) {
 		exists $H->{$_} or $H->{$_} = $Hd->{$_};
 	}
 }
-replay(D => \%D, \%Dk, \%Dd);
-replay(O => \%O, \%Ok, \%Od);
+replay(D => \%D, \%Dk, \%Dd, \%DK);
+replay(O => \%O, \%Ok, \%Od, \%OK);
 
 # Set base paths according to our knowledge.
 #   ${A}  the source tree, seen from the build dir (`.' in-tree)
@@ -347,10 +354,10 @@ $D{e} =~ m!/! and die status 0, $cs->tagmsg(E => $cs->diag(__(
 preset_finish(\%D, \%O) if defined &preset_finish;
 
 foreach (
-	[ config => 'var', \%d, \%dk, \%D, \%Dk, \%DK ],
-	[ option => 'opt', \%o, \%ok, \%O, \%Ok, \%OK ],
+	[ config => 'var', \%d, \%dk, \%D, \%Dk ],
+	[ option => 'opt', \%o, \%ok, \%O, \%Ok ],
 ) {
-	my ($name, $dir, $h, $hk, $H, $Hk, $HK) = @$_;
+	my ($name, $dir, $h, $hk, $H, $Hk) = @$_;
 	my $report = sub {
 		my ($path, $res) = @_;
 		$res or return;
@@ -362,7 +369,7 @@ foreach (
 	};
 	# save_mdir writes the sidecar map only if it has something, and
 	# removes it otherwise.
-	my @res = save_mdir("MY/$dir", "MY/$name", $h, $hk, $H, $Hk, $HK,
+	my @res = save_mdir("MY/$dir", "MY/$name", $h, $hk, $H, $Hk,
 		prog => $prog, lock => $lock{$dir},
 		report => sub {
 			my ($rel, $res) = @_;

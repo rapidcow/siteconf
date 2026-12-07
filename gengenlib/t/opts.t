@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 24 + 584 + 4 + 7 + 1;
+use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 24 + 10 + 584 + 4 + 7 + 2;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -25,7 +25,7 @@ use RdKw::WwW::GenGenLib qw(
 #	my %OK = ( 'www' => 1, 'www/base_url' => 0 );
 	my %spec = ();
 	my (%O, %Ok);
-	parse_opts(\%O, \%Ok, "www!", "O", \%Od, spec => \%spec);
+	parse_opts(\%O, \%Ok, "www!", "O", \%Od, undef, spec => \%spec);
 	is_deeply(\%O, {}, '%O: www unset');
 	is_deeply(\%Ok, { 'www' => 0 }, '%Ok: www !');
 	is_deeply(\%spec, { 'www' => [ 0, '', undef ] }, '%spec: www ! unset');
@@ -49,17 +49,17 @@ use RdKw::WwW::GenGenLib qw(
 	my (%O, %Ok, %spec);
 	my %Od = ('www/title' => 'stock', 'www/url' => undef);
 	foreach ('www@', 'www.title!=x', 'www/url=', 'www2=x') {
-		parse_opts(\%O, \%Ok, $_, 'O', \%Od, spec => \%spec);
+		parse_opts(\%O, \%Ok, $_, 'O', \%Od, undef, spec => \%spec);
 	}
 	is_deeply(\%O, {'www/title' => 'x', 'www/url' => '', 'www2' => 'x'}, 'combined assignment and empty value');
 	is_deeply(\%Ok, {'www' => 1, 'www/title' => 0}, 'child policy overrides parent');
 	is_deeply(\%spec, {'www' => [1, '', undef], 'www/title' => [0, '', 'x'], 'www/url' => [undef, '', ''], 'www2' => [undef, '', 'x']}, 'canonical keys and independent slots');
-	parse_opts(\%O, \%Ok, 'www~', 'O', \%Od, spec => \%spec);
+	parse_opts(\%O, \%Ok, 'www~', 'O', \%Od, undef, spec => \%spec);
 	is_deeply(\%Ok, {}, 'policy reset removes subtree');
 	is_deeply(\%O, {'www/title' => 'x', 'www/url' => '', 'www2' => 'x'}, 'policy reset preserves values');
 	is_deeply($spec{'www/title'}, [undef, '', 'x'], 'policy reset preserves value bookkeeping');
-	parse_opts(\%O, \%Ok, 'www!', 'O', \%Od, spec => \%spec);
-	parse_opts(\%O, \%Ok, 'www', 'O', \%Od, spec => \%spec);
+	parse_opts(\%O, \%Ok, 'www!', 'O', \%Od, undef, spec => \%spec);
+	parse_opts(\%O, \%Ok, 'www', 'O', \%Od, undef, spec => \%spec);
 	is_deeply(\%O, {'www/title' => 'stock', 'www/url' => undef, 'www2' => 'x'}, 'value reset restores defaults and preserves sibling');
 	is_deeply(\%Ok, {'www' => 0}, 'value reset preserves policy');
 	is_deeply($spec{'www'}, [0, '', undef], 'value reset preserves policy bookkeeping');
@@ -121,11 +121,11 @@ foreach my $case (
 {
 	my (%O, %Ok);
 	my %Od = ('www/title' => 'stock');
-	parse_opts(\%O, \%Ok, 'www!', 'O', \%Od, closed => 1);
+	parse_opts(\%O, \%Ok, 'www!', 'O', \%Od, undef, closed => 1);
 	is_deeply(\%Ok, {'www' => 0}, 'closed map permits namespace policy');
-	parse_opts(\%O, \%Ok, 'www/title=x', 'O', \%Od, closed => 1);
+	parse_opts(\%O, \%Ok, 'www/title=x', 'O', \%Od, undef, closed => 1);
 	is_deeply(\%O, {'www/title' => 'x'}, 'closed map permits reserved leaf');
-	eval { parse_opts(\%O, \%Ok, 'other=x', 'O', \%Od, closed => 1); 1; };
+	eval { parse_opts(\%O, \%Ok, 'other=x', 'O', \%Od, undef, closed => 1); 1; };
 	like($@, qr/illegal name/, 'closed map rejects unknown assignment');
 	foreach ('www//title=x', '.www=x', 'www.=x', 'www@@', 'www-title=x') {
 		eval { parse_opts(\%O, \%Ok, $_, 'O', \%Od); 1; };
@@ -136,12 +136,12 @@ foreach my $case (
 {
 	my (%O, %Ok, %spec);
 	foreach ('www/title@=x', 'www!') {
-		parse_opts(\%O, \%Ok, $_, 'O', {}, spec => \%spec);
+		parse_opts(\%O, \%Ok, $_, 'O', {}, undef, spec => \%spec);
 	}
 	is_deeply(\%spec, {'www' => [0, '', undef], 'www/title' => [undef, '', 'x']}, 'parent policy clears child policy bookkeeping only');
-	parse_opts(\%O, \%Ok, 'www/title=y', 'O', {}, spec => \%spec);
+	parse_opts(\%O, \%Ok, 'www/title=y', 'O', {}, undef, spec => \%spec);
 	is_deeply($spec{'www/title'}, [undef, '', 'y'], 'latest value wins');
-	parse_opts(\%O, \%Ok, 'www/title~=', 'O', {}, spec => \%spec);
+	parse_opts(\%O, \%Ok, 'www/title~=', 'O', {}, undef, spec => \%spec);
 	is_deeply(\%O, {'www/title' => ''}, 'combined reset and empty assignment');
 	is_deeply(\%Ok, {'www' => 0}, 'combined reset leaves ancestor');
 	is_deeply($spec{'www/title'}, [undef, '', ''], 'empty value survives bookkeeping');
@@ -172,17 +172,17 @@ foreach my $case (
 
 	%Ok = ();
 	foreach ('www.title!{heading}', 'www.url@', 'www@') {
-		parse_opts(\%O, \%Ok, $_, 'O', {}, spec => \%spec);
+		parse_opts(\%O, \%Ok, $_, 'O', {}, undef, spec => \%spec);
 	}
 	is_deeply(\%Ok, { www => 1, 'www/title' => ',heading' },
 		'a parent flag removes the flags under it and keeps their aliases');
 	is_deeply(\%spec, { www => [ 1, '', undef ], 'www/title' => [ undef, 'heading', undef ] },
 		'... and so does the bookkeeping');
-	parse_opts(\%O, \%Ok, 'www{site}', 'O', {}, spec => \%spec);
+	parse_opts(\%O, \%Ok, 'www{site}', 'O', {}, undef, spec => \%spec);
 	is_deeply(\%Ok, { www => '1,site', 'www/title' => ',heading' },
 		'an alias leaves the names under it alone');
-	parse_opts(\%O, \%Ok, 'www.title=T', 'O', {}, spec => \%spec);
-	parse_opts(\%O, \%Ok, '~', 'O', {}, spec => \%spec);
+	parse_opts(\%O, \%Ok, 'www.title=T', 'O', {}, undef, spec => \%spec);
+	parse_opts(\%O, \%Ok, '~', 'O', {}, undef, spec => \%spec);
 	is_deeply(\%Ok, {}, 'a root reset removes every record');
 	is_deeply(\%spec, { '' => [ undef, '', undef ], 'www/title' => [ undef, '', 'T' ] },
 		'... and its bookkeeping keeps only the values');
@@ -190,12 +190,36 @@ foreach my $case (
 		'format_opts writes an entry of spec back');
 
 	%Ok = ( B => '1,,x' );
-	dies(sub { parse_opts(\%O, \%Ok, 'B!', 'O', {}, prog => 'test'); },
+	dies(sub { parse_opts(\%O, \%Ok, 'B!', 'O', {}, undef, prog => 'test'); },
 		qr/\Atest: sidecar .1,,x. should be 0, 1, or empty/, 'a malformed record');
 	dies(sub { split_opts('B{x', prog => 'test'); }, qr/\Atest: bad name/,
 		'an unclosed brace');
 	dies(sub { split_opts('B{.x}', prog => 'test'); }, qr/\Atest: bad name/,
 		'a malformed alias');
+}
+
+# The sidecar defaults: `~' restores their records, and `{}' their alias.
+{
+	my %OK = ( '' => 1, B => '0,build_root', 'www/title' => ',heading' );
+	my %copy = %OK;
+	my (%O, %Ok);
+	my @steps = (
+		[ 'B@{b}'       => { B => '1,b' } ],
+		[ 'B{}'         => { B => '1,build_root' } ],
+		[ 'www.title{}' => { B => '1,build_root', 'www/title' => ',heading' } ],
+		[ 'www.title{t}' => { B => '1,build_root', 'www/title' => ',t' } ],
+		[ 'www~'        => { B => '1,build_root', 'www/title' => ',heading' } ],
+		[ 'B~{x}'       => { B => '0,x', 'www/title' => ',heading' } ],
+		[ 'www!'        => { B => '0,x', www => 0, 'www/title' => ',heading' } ],
+		[ 'x{}'         => { B => '0,x', www => 0, 'www/title' => ',heading' } ],
+		[ '~'           => \%copy ],
+	);
+	foreach (@steps) {
+		my ($arg, $want) = @$_;
+		parse_opts(\%O, \%Ok, $arg, 'O', {}, \%OK);
+		is_deeply(\%Ok, $want, "%Ok after $arg, with defaults");
+	}
+	is_deeply(\%OK, \%copy, 'the defaults are left alone');
 }
 
 # Both parsers return the original value and distinguish every sidecar
@@ -225,7 +249,7 @@ foreach my $case (
 				is(scalar split_opts($arg), $key, "split_opts '$arg' returns the key in scalar context");
 				foreach my $spec (0, 1) {
 					my (%O, %Ok, %spec);
-					is_deeply([ parse_opts(\%O, \%Ok, $arg, 'O', {},
+					is_deeply([ parse_opts(\%O, \%Ok, $arg, 'O', {}, undef,
 						$spec ? (spec => \%spec) : ()) ], $want,
 						"parse_opts '$arg' returns the tuple with spec=$spec");
 				}
@@ -289,6 +313,10 @@ my $dir = tempdir(CLEANUP => 1);
 	is_deeply(+{ load_opts($dir, pick => [ 'www/title' ]) }, { 'www/title' => 'mk' },
 		'pick: only the picked name, from the make file');
 	put("$dir/MY/opt/www/title", "file\n");
+	is_deeply(+{ load_opts($dir, pick => [ 'www/title' ]) }, { 'www/title' => 'mk' },
+		'pick: without option.km, no file of MY/opt is read');
+	write_make("$dir/MY/config.km", { '' => 1 }, prog => 't');
+	write_make("$dir/MY/option.km", { '' => 1 }, prog => 't');
 	is_deeply(+{ load_opts($dir, pick => [ 'www/title', 'base_url' ]) },
 		{ 'www/title' => 'file', base_url => '/' },
 		'pick: a file of MY/opt comes first, without its line feed');
@@ -316,21 +344,21 @@ my $dir = tempdir(CLEANUP => 1);
 	# save_mdir writes what load_opts reads.
 	my %O = ( 'x/title' => 'hello', 'x/url' => '', 'x/none' => undef );
 	my $stem = "$dir/MY/option";
-	save_mdir("$dir/MY/opt", $stem, {}, {}, \%O, { '' => 1 }, {});
+	save_mdir("$dir/MY/opt", $stem, {}, {}, \%O, { '' => 1 });
 	is_deeply(+{ load_opts($dir, pick => [ sort keys %O ], nullable => 1) }, \%O,
 		'pick: what save_mdir writes, read back');
 	my @report;
 	save_mdir("$dir/MY/opt", $stem, \%O, { '' => 1 }, { 'x/title' => 'bye' },
-		{ '' => 1 }, {}, report => sub { push @report, [ @_ ]; });
+		{ '' => 1 }, report => sub { push @report, [ @_ ]; });
 	is_deeply([ sort { $a->[0] cmp $b->[0] } @report ],
 		[ [ 'x/none', -1 ], [ 'x/title', 1 ], [ 'x/url', -1 ] ],
 		'report: what is removed, and what is updated');
 	@report = ();
 	save_mdir("$dir/MY/opt", $stem, { 'x/title' => 'bye' }, { '' => 1 }, {},
-		{ '' => 1 }, {}, report => sub { push @report, [ @_ ]; });
+		{ '' => 1 }, report => sub { push @report, [ @_ ]; });
 	is_deeply(\@report, [ [ 'x/title', -1 ], [ 'x/', -1 ] ],
 		'report: each directory once, by its own name');
-	save_mdir("$dir/MY/opt", $stem, {}, {}, \%O, { '' => 1 }, {});
+	save_mdir("$dir/MY/opt", $stem, {}, {}, \%O, { '' => 1 });
 	unlink "$dir/MY/opt/x/title" or die $!;
 	write_make("$dir/MY/option.mk", { 'x/title' => 'from mk' }, prog => 't');
 	is_deeply(+{ load_opts($dir, pick => [ 'x/title', 'x/url' ]) },
@@ -346,19 +374,16 @@ my $dir = tempdir(CLEANUP => 1);
 	write_make("$stem.km", { x => 0 }, prog => 't');
 	is_deeply(+{ load_opts($dir, pick => [ 'x/title' ]) }, { 'x/title' => 'from mk' },
 		'pick: a name that option.km turns off is read from the make file');
+	write_make("$stem.km", { 'x/title' => ',heading' }, prog => 't');
+	is_deeply(+{ load_opts($dir, pick => [ 'x/title' ]) }, { 'x/title' => 'from mk' },
+		'pick: a name without a flag in option.km is read from the make file');
 	unlink "$stem.km" or die $!;
-	is_deeply(+{ load_opts($dir, pick => [ 'x/title' ]) }, { 'x/title' => 'leaf' },
-		'pick: without option.km or defaults, the file of the name');
-	is_deeply(+{ load_opts($dir, pick => [ 'x/title' ], sidecar => {}) },
-		{ 'x/title' => 'from mk' }, 'pick: defaults that turn nothing on');
-	is_deeply(+{ load_opts($dir, pick => [ 'x/title' ],
-		sidecar => { x => 1, 'x/title' => ',heading' }) },
-		{ 'x/title' => 'aliased' }, 'pick: the defaults name the file');
+	is_deeply(+{ load_opts($dir, pick => [ 'x/title' ]) }, { 'x/title' => 'from mk' },
+		'pick: without option.km, the make file');
 	write_make("$stem.km", { 'x/title' => '1,x/title' }, prog => 't');
-	is_deeply(+{ load_opts($dir, pick => [ 'x/title' ],
-		sidecar => { 'x/title' => ',heading' }) },
-		{ 'x/title' => 'leaf' }, 'pick: option.km comes before the defaults');
-	unlink "$stem.km", "$dir/MY/opt/heading" or die $!;
+	is_deeply(+{ load_opts($dir, pick => [ 'x/title' ]) }, { 'x/title' => 'leaf' },
+		'pick: an alias to the name itself');
+	unlink "$dir/MY/opt/heading" or die $!;
 	{
 		my $lock = lock_mdir("$dir/MY/opt");
 		my %got = eval {
@@ -440,9 +465,13 @@ my $dir = tempdir(CLEANUP => 1);
 		qr/\Aload_mdir: undefined variable .u.\n\z/, 'load_mdir: an empty file');
 	dies(sub { load_mdir($md, undef, pick => [ 'gone' ], thing => 'option', prog => 'p'); },
 		qr/\Ap: missing option .gone.\n\z/, 'load_mdir: thing and prog');
+	write_make("$dir/mdir/nowhere.km", { '' => 1 }, prog => 't');
 	is_deeply(+{ load_mdir($md, "$dir/mdir/nowhere", pick => [ 'a' ]) },
 		{ a => 'leaf' }, 'load_mdir: the make file is not read if no name needs it');
 	write_make("$mf.mk", { a => 'mk', b => 'mk' }, prog => 't');
+	is_deeply(+{ load_mdir($md, $mf, pick => [ qw( a b ) ]) },
+		{ a => 'mk', b => 'mk' }, 'load_mdir: without a sidecar map, the make file');
+	write_make("$mf.km", { '' => 1 }, prog => 't');
 	is_deeply(+{ load_mdir($md, $mf, pick => [ qw( a b ) ]) },
 		{ a => 'leaf', b => 'mk' }, 'load_mdir: the file first, then the make file');
 	is_deeply(+{ load_mdir($md, $mf) }, { a => 'mk', b => 'mk' },

@@ -63,7 +63,7 @@ is($bad, "x\x{D800}", '... leaving the name be');
 	local $RdKw::I18N::CodeSets::LOCALE = RdKw::I18N::CodeSets->locale->new(env => 'UTF-8');
 	my $md = "$udir/var";
 	save_mdir($md, "$udir/config", {}, {}, { 'ディレクトリ/索引' => 'résumé' },
-		{ '' => 1 }, {}, prog => 'test');
+		{ '' => 1 }, prog => 'test');
 	ok(-f fs("$md/ディレクトリ/索引"), 'save_mdir: sidecar under its locale name');
 	ok(!-e fs(fs("$md/ディレクトリ")), '... and not encoded twice');
 }

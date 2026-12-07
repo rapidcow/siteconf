@@ -1218,20 +1218,20 @@ sub do_init
 				"%s: no such setting (valid: %s)"),
 				"-S$opt_k", 'ABabcRFe, var.perl, var.sh, opt.site_url, opt.base_url'));
 			if (exists $Svd{$k}) {
-				parse_opts(\%Svx, {}, $arg, 'S', \%Svd,
+				parse_opts(\%Svx, {}, $arg, 'S', \%Svd, undef,
 					closed => 1, spec => \%Ss, prog => $prog);
 			} elsif (exists $Sod{$k}) {
-				parse_opts(\%Sox, {}, $arg, 'S', \%Sod,
+				parse_opts(\%Sox, {}, $arg, 'S', \%Sod, undef,
 					closed => 1, spec => \%Ss, prog => $prog);
 			} else {
-				parse_opts(\%Dx, \%DK, $arg, 'S', \%Dd,
+				parse_opts(\%Dx, \%DK, $arg, 'S', \%Dd, undef,
 					closed => 1, spec => \%Ss, prog => $prog);
 			}
 		} else {
 			my ($H, $Hk, $Hd) = $kind eq 'O'
 				? (\%Ox, \%OK, {}) : (\%Dx, \%DK, \%Dd);
 			my ($k, $car, $aka, $val) = parse_opts($H, $Hk, $arg, $kind, $Hd,
-				spec => $spec{$kind}, prog => $prog);
+				undef, spec => $spec{$kind}, prog => $prog);
 			# Bare -Dname or -Oname reserves an undef slot for configure
 			# when it has no default, rather than deleting the key.
 			if (length $k && !defined $car && !defined $aka && !defined $val) {

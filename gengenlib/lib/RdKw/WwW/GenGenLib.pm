@@ -245,9 +245,9 @@ C<< $r > 1 ? 'created' : $r ? 'updated' : 'unchanged' >>.
 
 The B<prog>, B<raw>, and B<encoding> options were added in 0.0100.
 
-=item B<load_vars> I<B>[, B<prog> => 'load_vars', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => I<\%OK> ]
+=item B<load_vars> I<B>[, B<prog> => 'load_vars', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh> ]
 
-=item B<load_opts> I<B>[, B<prog> => 'load_opts', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => I<\%OK> ]
+=item B<load_opts> I<B>[, B<prog> => 'load_opts', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh> ]
 
 B<load_vars> returns the variables of F<${B}/MY/config.mk>, and
 B<load_opts> the options of F<${B}/MY/option.mk>, as a list of names
@@ -257,36 +257,37 @@ not there, they die kindly: you have not configured.
 They return what L</load_mdir> returns for the stem F<${B}/MY/config>
 or F<${B}/MY/option> and the directory F<${B}/MY/var> or
 F<${B}/MY/opt>, which L</save_mdir> writes.  B<pick>, B<optional>,
-B<nullable>, B<lock>, and B<sidecar> passed directly to L</load_mdir>.
+B<nullable>, and B<lock> are passed directly to L</load_mdir>.
 B<load_opts> passes B<thing> => C<__("option")>.
 
 Errors are prefixed with B<prog>, else C<'load_vars'> or C<'load_opts'>.
 
 Added in 0.0100.
 
-=item B<load_mdir> I<md>, I<mf>[, B<pick> => [...], B<prog> => 'load_mdir', B<thing> => __("variable"), B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => I<\%OK> ]
+=item B<load_mdir> I<md>, I<mf>[, B<pick> => [...], B<prog> => 'load_mdir', B<thing> => __("variable"), B<optional> => 0, B<nullable> => 0, B<lock> => I<fh> ]
 
 The picked names, as a list of names and values.  B<pick> is a
 reference to a list of names.  I<mf> is the stem of the files that
 L</save_mdir> writes: the make file F<I<mf>.mk> and the sidecar map
 F<I<mf>.km>.  Without B<pick>, return every name of F<I<mf>.mk>, as
-L</read_make> does; B<optional>, B<nullable>, and B<sidecar> have no
-effect then.  If I<mf> is undef, B<pick> is required.
+L</read_make> does; B<optional> and B<nullable> have no effect then.
+If I<mf> is undef, B<pick> is required.
 
-A name that the sidecar turns on is read first from its own file under
-I<md>, as L</save_mdir> writes it.  The sidecar is the map in
-F<I<mf>.km>, if there is one, with the defaults B<sidecar> after it;
-see L</save_mdir> for how a name finds its flag and its path.  The name
+A name that the sidecar map F<I<mf>.km> turns on is read first from
+its own file under I<md>, as L</save_mdir> writes it; see
+L</save_mdir> for how a name finds its flag and its path.  The name
 C<www/title> without an alias is the file F<www/title> there.  The file
 holds the value in the environment encoding, and a line feed at the
 end, which is not part of the value.  An empty file is undef.  Without
-B<sidecar>, a name that F<I<mf>.km> neither turns on nor off is looked
-for in its own file.
+F<I<mf>.km>, no name is read from a file under I<md>.  On a file
+system that ignores case, a leaf F<b> therefore cannot answer for the
+name C<B>.
 
 A name without such a regular file is read from F<I<mf>.mk>, and the
 make file is read only if a name needs it.  If I<mf> is undef, there is
-no sidecar map, and such a name is missing.  A name is a leaf: there
-are no wildcards, and a name of a directory is read from the make file.
+neither a sidecar map nor a make file: every name is read from its own
+file, and a name without one is missing.  A name is a leaf: there are
+no wildcards, and a name of a directory is read from the make file.
 A name is letters, digits, and C<_>, in parts joined by C</>.
 
 The files are read under a shared lock of F<I<md>.lck>, which waits
@@ -381,30 +382,31 @@ result keeps the alias that is there.
 
 =item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<name>, I<Od>, I<OK>, B<prog> => 'parse_opts', B<closed> => 0, B<spec> => I<\%S>]
 
-Parse a single option argument and updates the
+Parse a single option argument and update the
 option hash I<O> with the option sidecar I<Ok>.
 
 Optionally, the option name with I<name>; option
 defaults with I<Od> (as a read-only allowlist);
-and sidecar defaults I<OK>.
+and sidecar defaults I<OK>, which default to no records.
 
-If B<closed>, new keys not found in I<OK> may not
+If B<closed>, new keys not found in I<Od> may not
 be added.  The default is not B<closed>, meaning
 new keys may materialize freely.
 
 Each record of I<Ok> is I<FLAG>[C<,>I<ALIAS>], where I<FLAG> is C<1>,
 C<0>, or empty.  The modifier C<@> or C<!> sets the flag of the name,
 keeps its alias, and removes the flags under the name; a record left
-with neither a flag nor an alias is removed.  The modifier C<~> removes
-the records of the name and of the names under it.  An alias in braces
-then sets the alias of the name alone, and C<{}> removes it.  See
-L</save_mdir> for what the records mean.
+with neither a flag nor an alias is removed.  The modifier C<~>
+replaces the records of the name and of the names under it with those
+of I<OK>.  An alias in braces then sets the alias of the name alone,
+and C<{}> restores its alias in I<OK>, or removes it if I<OK> has none.
+See L</save_mdir> for what the records mean.
 
     -OB@{build_root}    # B => '1,build_root'
-    -OB~{build_root}    # B => ',build_root'
+    -OB~{build_root}    # B => ',build_root', with no record for B in OK
     -OB!                # B => '0', or '0,build_root' if it had that alias
     -OB@{B}             # B => '1,B'
-    -OB~                # no record for B
+    -OB~                # the record of B in OK, or none
 
 B<spec> is an optional hash reference to store
 the canonical command-line specifications, for
@@ -434,45 +436,32 @@ process that holds the lock passes its handle as B<lock> to these
 functions, since a second lock of the same file in one process would
 wait for the first.
 
-=item B<save_mdir> I<md>, I<mf>, I<o>, I<ok>, I<O>, I<Ok>, I<OK>[, B<prog> => 'save_mdir', B<report> => I<\&report>, B<lock> => I<fh> ]
+=item B<save_mdir> I<md>, I<mf>, I<o>, I<ok>, I<O>, I<Ok>[, B<prog> => 'save_mdir', B<report> => I<\&report>, B<lock> => I<fh> ]
 
 Materialize the defined options of I<O> that the sidecar turns on.
-I<o> and I<ok> are the previous options and sidecar map, I<O> and
-I<Ok> the new ones, and I<OK> the default sidecar map.  Values are
+I<o> and I<ok> are the previous options and sidecar map, and I<O> and
+I<Ok> the new ones.  Values are
 encoded in the environment encoding, with a trailing LF.  An undefined
 value is represented by an empty file, and an unencodable value
 results in an error.
 
 Each sidecar record is I<FLAG>[C<,>I<ALIAS>] (see L</parse_opts>).  The
-flag says whether a name has a file:
+flag says whether a name has a file.  To find it, search I<Ok> from the name through its parents, nearest first, ending
+at the root C<''>.  The first record with a flag wins.  If no record
+has a flag, the name has no file, as if I<Ok> held C<< '' => 0 >>.
+I<Ok> is the whole map: defaults such as those of L</parse_opts> must
+already be in it.
 
-=over
-
-=item 1.
-
-Search I<Ok> from the name through its parents, nearest first, ending
-at the root C<''>.  The first record with a flag wins.
-
-=item 2.
-
-If I<Ok> has no flag for the name, search I<OK> the same way.
-
-=item 3.
-
-If neither map has a flag, the name has no file.
-
-=back
-
-So C<-O!> turns off a name that I<OK> turns on, and a later
-C<-Okey@> turns it on again.  The alias says where the file is,
-relative to I<md>: the alias of the name itself in I<Ok>, else its
-alias in I<OK>, else the name.  An alias on C<www> has no effect on
-C<www/title>, and the root may have no alias.  Two files at the same
+The alias says where the file is, relative to I<md>: the alias of the
+name itself in I<Ok>, else the name.  An alias on C<www> has no effect
+on C<www/title>, and the root may have no alias.  Two files at the same
 path, or a file under the path of another, are an error.
 
 I<mf> is a stem.  The function writes the make file F<I<mf>.mk> with
 I<O>, and the sidecar map F<I<mf>.km> with I<Ok>.  An empty I<Ok> has
-no file, and an old one is removed.  The function returns the
+no file, and an old one is removed.  Without a sidecar map,
+L</load_mdir> reads no file under I<md>, which agrees with an empty
+I<Ok>.  The function returns the
 results of the two files: what L</write_file> returns for each, except
 C<-1> for a sidecar map that is removed, and C<0> for one that is
 absent before and after.

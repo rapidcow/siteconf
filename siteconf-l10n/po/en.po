@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 22:35-0600\n"
+"POT-Creation-Date: 2026-12-06 23:20-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -17,8 +17,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: ../siteconf/script/siteconf:591 ../siteconf/share/configure.in:192
-#: ../siteconf/share/presets/tem.render:74
-#: ../siteconf/share/presets/web.render:78
+#: ../siteconf/share/presets/tem.render:75
+#: ../siteconf/share/presets/web.render:79
 #, perl-format
 msgid "usage: %s"
 msgstr "usage: %s"
@@ -31,8 +31,8 @@ msgid "%s: empty name."
 msgstr "%s: empty name."
 
 #: ../siteconf/script/siteconf:678 ../siteconf/share/configure.in:215
-#: ../siteconf/share/presets/tem.render:71
-#: ../siteconf/share/presets/web.render:75
+#: ../siteconf/share/presets/tem.render:72
+#: ../siteconf/share/presets/web.render:76
 msgid "too late to -C now."
 msgstr "too late to -C now."
 
@@ -67,8 +67,8 @@ msgid "missing soft dependencies and -A was requested."
 msgstr "missing soft dependencies and -A was requested."
 
 #: ../siteconf/script/siteconf:878 ../siteconf/script/siteconf:1041
-#: ../siteconf/share/presets/tem.render:173
-#: ../siteconf/share/presets/web.render:194
+#: ../siteconf/share/presets/tem.render:175
+#: ../siteconf/share/presets/web.render:196
 msgid "cannot write to stdout: %m"
 msgstr "cannot write to stdout: %m"
 
@@ -138,11 +138,11 @@ msgstr "cannot read file %q: %m"
 
 #: ../siteconf/script/siteconf:1181
 msgid "Perl interpreter"
-msgstr ""
+msgstr "Perl interpreter"
 
 #: ../siteconf/script/siteconf:1185
 msgid "Bourne shell"
-msgstr ""
+msgstr "Bourne shell"
 
 #: ../siteconf/script/siteconf:1193
 msgid "Absolute base URL"
@@ -154,7 +154,7 @@ msgstr "Host-relative base URL"
 
 #: ../siteconf/script/siteconf:1214
 msgid "modifiers don't make sense in -S; apply them to -D."
-msgstr ""
+msgstr "modifiers don't make sense in -S; apply them to -D."
 
 #. HEY!  %s is the option (-Sx), and then what it may be
 #: ../siteconf/script/siteconf:1218
@@ -239,10 +239,10 @@ msgid "Not changing %#q"
 msgstr "Not changing %#q"
 
 #: ../siteconf/script/siteconf:1477
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:931
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:947
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:959
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:976
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:936
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:952
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:964
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:981
 msgid "cannot remove %q: %m"
 msgstr "cannot remove %q: %m"
 
@@ -627,7 +627,7 @@ msgstr "To build, run: %s"
 
 #. HEY!  %s is the system error message.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1281
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:970
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:975
 msgid "cannot create directory %q: %s"
 msgstr "cannot create directory %q: %s"
 
@@ -1245,19 +1245,20 @@ msgstr "To generate build script, run: %s"
 msgid "missing %q option"
 msgstr "missing %q option"
 
-#: ../siteconf/share/presets/tem.render:78
-#: ../siteconf/share/presets/web.render:82
+#. HEY!  The usage is `./render apath [bpath]', which is one or two arguments.
+#: ../siteconf/share/presets/tem.render:79
+#: ../siteconf/share/presets/web.render:83
 msgid "need one or two arguments"
 msgstr "need one or two arguments"
 
 #. HEY!  %s is the option, as -v name, and %q a built-in variable.
-#: ../siteconf/share/presets/tem.render:89
-#: ../siteconf/share/presets/web.render:93
-msgid "%s should not name the built-in variable %q"
-msgstr "%s should not name the built-in variable %q"
+#: ../siteconf/share/presets/tem.render:91
+#: ../siteconf/share/presets/web.render:95
+msgid "%s: cannot set built-in variable %q"
+msgstr "%s: cannot set built-in variable %q"
 
 #. HEY!  Leave the ${...}s, -v, GIVE and PAVE alone.
-#: ../siteconf/share/presets/web.render:145
+#: ../siteconf/share/presets/web.render:147
 #, perl-brace-format
 msgid ""
 "%#q should be under ${a}, ${B}/${b} or ${B}/${c}, or have a GIVE or PAVE, or "
@@ -1326,7 +1327,7 @@ msgstr "%#q line %d: bad name: %q"
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:525
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:629
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:887
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:913
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:918
 msgid "bad name: %q"
 msgstr "bad name: %q"
 
@@ -1441,13 +1442,13 @@ msgid "cannot lock file %q: %m"
 msgstr "cannot lock file %q: %m"
 
 #. HEY!  The first %q is a path, and the others are names.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:894
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:899
 msgid "sidecar %q of %q should not also be that of %q"
 msgstr "sidecar %q of %q should not also be that of %q"
 
 #. HEY!  The %q are a path, its name, another path
 #. that contains the first, and its name.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:906
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:911
 msgid "sidecar %q of %q should not be under sidecar %q of %q"
 msgstr "sidecar %q of %q should not be under sidecar %q of %q"
 

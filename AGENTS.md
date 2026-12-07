@@ -21,6 +21,8 @@ Before testing `siteconf-l10n`, run
 `perl Makefile.PL LINGUAS='en zh'` in that directory so both language
 catalogs are tested.
 
+Alternatively: run `make && make test` at top-level.
+
 ## Style
 
 Standard prologue:

@@ -9,12 +9,19 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use File::Spec;
+
 use E2E;
 use Tools qw( ninja_cmd );
 
+# The rules in build.ninja are POSIX sh commands, and ninja on MSWin32
+# runs each command without a shell.
+plan skip_all => "build.ninja needs a POSIX sh" if $^O eq 'MSWin32';
+
 my $script = E2E::setup();
 my $ninja = ninja_cmd();
-system("$ninja --version >/dev/null 2>&1") == 0 or plan skip_all => "no ninja";
+my $null = File::Spec->devnull;
+system("$ninja --version >$null 2>&1") == 0 or plan skip_all => "no ninja";
 plan tests => 13;
 
 run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q

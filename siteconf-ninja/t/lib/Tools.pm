@@ -41,7 +41,8 @@ sub describe
 	my $real = abs_path($path);
 	$line .= " -> $real" if -l $path && defined $real;
 	if (@version) {
-		my ($v) = split /\n/, `$cmd @version 2>/dev/null`;
+		my $null = File::Spec->devnull;
+		my ($v) = split /\n/, `$cmd @version 2>$null`;
 		$line .= " ($v)" if defined $v && length $v;
 	}
 	$line;

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 10:23-0600\n"
+"POT-Creation-Date: 2026-12-07 16:32+0000\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -16,111 +16,111 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../siteconf/script/siteconf:610 ../siteconf/share/configure.in:192
+#: ../siteconf/script/siteconf:611 ../siteconf/share/configure.in:192
 #: ../siteconf/share/presets/tem.render:75
 #: ../siteconf/share/presets/web.render:79
 #, perl-format
 msgid "usage: %s"
 msgstr "usage: %s"
 
-#: ../siteconf/script/siteconf:651 ../siteconf/script/siteconf:1241
+#: ../siteconf/script/siteconf:652
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:885
 #, perl-format
 msgid "%s: empty name."
 msgstr "%s: empty name."
 
-#: ../siteconf/script/siteconf:689 ../siteconf/share/configure.in:215
+#: ../siteconf/script/siteconf:690 ../siteconf/share/configure.in:215
 #: ../siteconf/share/presets/tem.render:72
 #: ../siteconf/share/presets/web.render:76
 msgid "too late to -C now."
 msgstr "too late to -C now."
 
-#: ../siteconf/script/siteconf:704
-msgid "modifiers don't make sense in -S under -g or -e."
-msgstr "modifiers don't make sense in -S under -g or -e."
+#: ../siteconf/script/siteconf:701
+msgid "modifiers are not allowed in -S."
+msgstr "modifiers are not allowed in -S."
 
-#: ../siteconf/script/siteconf:796
+#: ../siteconf/script/siteconf:805
 #, perl-format
 msgid "conflicting modes: %s and %s"
 msgstr "conflicting modes: %s and %s"
 
-#: ../siteconf/script/siteconf:800 ../siteconf/share/configure.in:217
+#: ../siteconf/script/siteconf:809 ../siteconf/share/configure.in:217
 msgid "too many arguments"
 msgstr "too many arguments"
 
-#: ../siteconf/script/siteconf:808
+#: ../siteconf/script/siteconf:817
 msgid "output mappings are only for init"
 msgstr "output mappings are only for init"
 
-#: ../siteconf/script/siteconf:810
+#: ../siteconf/script/siteconf:819
 msgid "unknown output name: %q"
 msgstr "unknown output name: %q"
 
-#: ../siteconf/script/siteconf:812
+#: ../siteconf/script/siteconf:821
 msgid "empty output path"
 msgstr "empty output path"
 
-#: ../siteconf/script/siteconf:821
+#: ../siteconf/script/siteconf:830
 #, perl-format
 msgid "option %s is not permitted in mode %s"
 msgstr "option %s is not permitted in mode %s"
 
-#: ../siteconf/script/siteconf:892
+#: ../siteconf/script/siteconf:901
 msgid "missing soft dependencies and -A was requested."
 msgstr "missing soft dependencies and -A was requested."
 
-#: ../siteconf/script/siteconf:908 ../siteconf/script/siteconf:1071
+#: ../siteconf/script/siteconf:917 ../siteconf/script/siteconf:1080
 #: ../siteconf/share/presets/tem.render:175
 #: ../siteconf/share/presets/web.render:196
 msgid "cannot write to stdout: %m"
 msgstr "cannot write to stdout: %m"
 
-#: ../siteconf/script/siteconf:941
+#: ../siteconf/script/siteconf:950
 msgid "%#q: not a valid ASCII octal rune"
 msgstr "%#q: not a valid ASCII octal rune"
 
-#: ../siteconf/script/siteconf:959 ../siteconf/lib/RdKw/WwW/SiteConf.pm:147
+#: ../siteconf/script/siteconf:968 ../siteconf/lib/RdKw/WwW/SiteConf.pm:147
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:116
 msgid "cannot find the source tree %q: %m"
 msgstr "cannot find the source tree %q: %m"
 
-#: ../siteconf/script/siteconf:971 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1062
+#: ../siteconf/script/siteconf:980 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1062
 msgid "%q: expected NEED or WANT, not %q"
 msgstr "%q: expected NEED or WANT, not %q"
 
 #. HEY!  the %s is the separator, as the option that
 #. specifies it: -0 for a NUL, -012 for a newline
-#: ../siteconf/script/siteconf:983
+#: ../siteconf/script/siteconf:992
 msgid "%q: %q conflicts with record separator %s"
 msgstr "%q: %q conflicts with record separator %s"
 
 #. HEY!  The first %s is the option, as -Suse=D=,O,
 #. and %q one item of its list.  Leave D, O, = and
 #. {...} alone.
-#: ../siteconf/script/siteconf:1017
+#: ../siteconf/script/siteconf:1026
 #, perl-brace-format
 msgid "%s: %q should be D or O, then =prefix, {names}, or both"
 msgstr "%s: %q should be D or O, then =prefix, {names}, or both"
 
 #. HEY!  %s is the option, as -Svar.perl=bin.perl, %q its
 #. value, and the last %s a name that it could be.
-#: ../siteconf/script/siteconf:1027 ../siteconf/script/siteconf:1315
-#: ../siteconf/script/siteconf:1361
+#: ../siteconf/script/siteconf:1036 ../siteconf/script/siteconf:1328
+#: ../siteconf/script/siteconf:1374
 msgid "%s: %q should be a name, as %s"
 msgstr "%s: %q should be a name, as %s"
 
 #. HEY!  The first %s is where, as -e `${x}', and the
 #. second the encoding of the standard output.
-#: ../siteconf/script/siteconf:1065
+#: ../siteconf/script/siteconf:1074
 #, perl-format
 msgid "%s: the value should be representable in %s (stdout)"
 msgstr "%s: the value should be representable in %s (stdout)"
 
-#: ../siteconf/script/siteconf:1084
+#: ../siteconf/script/siteconf:1093
 msgid "cannot find %q (is WwW-SiteConf installed?)"
 msgstr "cannot find %q (is WwW-SiteConf installed?)"
 
-#: ../siteconf/script/siteconf:1094
+#: ../siteconf/script/siteconf:1103
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:532
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:605
@@ -130,7 +130,7 @@ msgstr "cannot find %q (is WwW-SiteConf installed?)"
 msgid "cannot open file %q: %m"
 msgstr "cannot open file %q: %m"
 
-#: ../siteconf/script/siteconf:1097
+#: ../siteconf/script/siteconf:1106
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:609
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:608
@@ -139,109 +139,105 @@ msgstr "cannot open file %q: %m"
 msgid "cannot read file %q: %m"
 msgstr "cannot read file %q: %m"
 
-#: ../siteconf/script/siteconf:1211
+#: ../siteconf/script/siteconf:1220
 msgid "Perl interpreter"
 msgstr "Perl interpreter"
 
-#: ../siteconf/script/siteconf:1215
+#: ../siteconf/script/siteconf:1224
 msgid "Bourne shell"
 msgstr "Bourne shell"
 
-#: ../siteconf/script/siteconf:1223
+#: ../siteconf/script/siteconf:1232
 msgid "Absolute base URL"
 msgstr "Absolute base URL"
 
-#: ../siteconf/script/siteconf:1224
+#: ../siteconf/script/siteconf:1233
 msgid "Host-relative base URL"
 msgstr "Host-relative base URL"
 
-#: ../siteconf/script/siteconf:1244
-msgid "modifiers don't make sense in -S; apply them to -D."
-msgstr "modifiers don't make sense in -S; apply them to -D."
-
 #. HEY!  %s is the option (-Sx), and then what it may be
-#: ../siteconf/script/siteconf:1248
+#: ../siteconf/script/siteconf:1259
 #, perl-format
 msgid "%s: no such setting (valid: %s)"
 msgstr "%s: no such setting (valid: %s)"
 
-#: ../siteconf/script/siteconf:1272
+#: ../siteconf/script/siteconf:1283
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:687
 msgid "%q conflicts with defined name %q"
 msgstr "%q conflicts with defined name %q"
 
-#: ../siteconf/script/siteconf:1277
+#: ../siteconf/script/siteconf:1288
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:692
 msgid "%q conflicts with reserved name %q"
 msgstr "%q conflicts with reserved name %q"
 
-#: ../siteconf/script/siteconf:1289 ../siteconf/script/siteconf:1320
-#: ../siteconf/script/siteconf:1328 ../siteconf/script/siteconf:1365
+#: ../siteconf/script/siteconf:1302 ../siteconf/script/siteconf:1333
+#: ../siteconf/script/siteconf:1341 ../siteconf/script/siteconf:1378
 #, perl-format
 msgid "conflicting options: %s and %s"
 msgstr "conflicting options: %s and %s"
 
 #. HEY!  %s is an option, as -Sa (and likewise in the next few)
-#: ../siteconf/script/siteconf:1296
+#: ../siteconf/script/siteconf:1309
 #, perl-format
 msgid "%s may not be empty."
 msgstr "%s may not be empty."
 
-#: ../siteconf/script/siteconf:1301
+#: ../siteconf/script/siteconf:1314
 #, perl-format
 msgid "%s must be a relative path."
 msgstr "%s must be a relative path."
 
-#: ../siteconf/script/siteconf:1342
+#: ../siteconf/script/siteconf:1355
 msgid "bad preset name: %q"
 msgstr "bad preset name: %q"
 
-#: ../siteconf/script/siteconf:1345
+#: ../siteconf/script/siteconf:1358
 msgid "no such preset: %q"
 msgstr "no such preset: %q"
 
 #. HEY!  %s is the option, as -Sopt.site_url.
-#: ../siteconf/script/siteconf:1378
+#: ../siteconf/script/siteconf:1391
 #, perl-format
 msgid "%s needs the web preset (-P web)."
 msgstr "%s needs the web preset (-P web)."
 
 #. HEY!  %s is the option, as -MModule=version (here and
 #. in the next four)
-#: ../siteconf/script/siteconf:1394
+#: ../siteconf/script/siteconf:1407
 #, perl-format
 msgid "%s: bad module name"
 msgstr "%s: bad module name"
 
-#: ../siteconf/script/siteconf:1397
+#: ../siteconf/script/siteconf:1410
 #, perl-format
 msgid "%s: no version for what is dropped"
 msgstr "%s: no version for what is dropped"
 
-#: ../siteconf/script/siteconf:1402
+#: ../siteconf/script/siteconf:1415
 #, perl-format
 msgid "%s: bad version"
 msgstr "%s: bad version"
 
-#: ../siteconf/script/siteconf:1408
+#: ../siteconf/script/siteconf:1421
 #, perl-format
 msgid "%s: cannot drop core dependencies"
 msgstr "%s: cannot drop core dependencies"
 
-#: ../siteconf/script/siteconf:1417
+#: ../siteconf/script/siteconf:1430
 #, perl-format
 msgid "%s: version %s or later is required"
 msgstr "%s: version %s or later is required"
 
-#: ../siteconf/script/siteconf:1432
+#: ../siteconf/script/siteconf:1445
 msgid "preset does not supply a render output"
 msgstr "preset does not supply a render output"
 
-#: ../siteconf/script/siteconf:1501
+#: ../siteconf/script/siteconf:1514
 msgid "Not changing %#q"
 msgstr "Not changing %#q"
 
-#: ../siteconf/script/siteconf:1507
+#: ../siteconf/script/siteconf:1520
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:936
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:952
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:964
@@ -249,19 +245,19 @@ msgstr "Not changing %#q"
 msgid "cannot remove %q: %m"
 msgstr "cannot remove %q: %m"
 
-#: ../siteconf/script/siteconf:1520
+#: ../siteconf/script/siteconf:1533
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:386
 msgid "cannot create file %q: %m"
 msgstr "cannot create file %q: %m"
 
-#: ../siteconf/script/siteconf:1523
+#: ../siteconf/script/siteconf:1536
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:403
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:405
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:407
 msgid "cannot write file %q: %m"
 msgstr "cannot write file %q: %m"
 
-#: ../siteconf/script/siteconf:1526
+#: ../siteconf/script/siteconf:1539
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:400
 msgid "cannot chmod file %q: %m"
 msgstr "cannot chmod file %q: %m"
@@ -271,23 +267,23 @@ msgstr "cannot chmod file %q: %m"
 #. the file is simply created.  I don't know why
 #. Claude felt the need to clarify this; this
 #. seems pretty clear to me. :/
-#: ../siteconf/script/siteconf:1536
+#: ../siteconf/script/siteconf:1549
 msgid "Overwrote %#q"
 msgstr "Overwrote %#q"
 
-#: ../siteconf/script/siteconf:1536
+#: ../siteconf/script/siteconf:1549
 msgid "Wrote %#q"
 msgstr "Wrote %#q"
 
-#: ../siteconf/script/siteconf:1541
+#: ../siteconf/script/siteconf:1554
 msgid "You already have configure."
 msgstr "You already have configure."
 
-#: ../siteconf/script/siteconf:1542
+#: ../siteconf/script/siteconf:1555
 msgid "You already have configure at %q."
 msgstr "You already have configure at %q."
 
-#: ../siteconf/script/siteconf:1544
+#: ../siteconf/script/siteconf:1557
 msgid ""
 "Pass -o /dev/null if you did mean to not generate configure,\n"
 "or -f to overwrite the existing one."
@@ -1637,6 +1633,12 @@ msgstr "relative paths are not allowed (RELATIVE is unset)"
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:474
 msgid "%#q: not a file"
 msgstr "%#q: not a file"
+
+#~ msgid "modifiers don't make sense in -S under -g or -e."
+#~ msgstr "modifiers don't make sense in -S under -g or -e."
+
+#~ msgid "modifiers don't make sense in -S; apply them to -D."
+#~ msgstr "modifiers don't make sense in -S; apply them to -D."
 
 #, perl-format
 #~ msgid "%s and %s are the same thing; pick one."

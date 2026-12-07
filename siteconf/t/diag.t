@@ -121,7 +121,7 @@ like($out, qr/^E: -Smkpath\.kid=1 conflicts with parent options of generator mak
 ($status, $out) = run('-g', '-Sa=1', '-Sa.b=2', '-o', '/dev/null');
 like($out, qr/conflicts with defined name `a'/, '-Sa=1 -Sa.b=2 fails') or diag $out;
 ($status, $out) = run('-g', '-Sclean@', '-o', '/dev/null');
-like($out, qr/^siteconf: `-Sclean\@': modifiers don't make sense in -S with -g or -e\.$/m,
+like($out, qr/^siteconf: `-Sclean\@': modifiers are not allowed in -S\.$/m,
 	'-Sclean@ fails') or diag $out;
 
 # A goal with a NEED reference reports the dependency location and goal name

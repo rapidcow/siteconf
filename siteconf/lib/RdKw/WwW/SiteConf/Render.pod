@@ -379,10 +379,10 @@ This function does that when C<www.site_url> is C<http> or C<https>.  A
 build configured with a C<file:> C<www.site_url>, to be read from the disk,
 keeps the F<.html> names:
 
-    # Written for a web server that serves "x.html" as "x" and
-    # "dir/index.html" as "dir/": [% locate('usage.html') %]
-    # gives "usage", and from blog/post.html,
-    # [% locate('index.html') %] gives "..".
+    # URL rewrite for a web server that tries $uri.html
+    # and $uri/index.html in addition to a naive lookup:
+    # so for instance, $uri = "about" loads about.html,
+    # and $uri = "blog/" loads blog/index.html.
     sub rewrite
     {
         my ($uri) = @_;

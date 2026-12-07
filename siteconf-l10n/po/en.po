@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 14:19-0600\n"
+"POT-Creation-Date: 2026-12-07 15:06-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -131,7 +131,7 @@ msgid "cannot open file %q: %m"
 msgstr "cannot open file %q: %m"
 
 #: ../siteconf/script/siteconf:1129
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:623
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:628
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:608
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:260
@@ -784,39 +784,39 @@ msgstr "%s: cannot open file %q: %m"
 msgid "%s: include cycle through %q"
 msgstr "%s: include cycle through %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:582
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:587
 #, perl-format
 msgid "%s: unfinished line continuation"
 msgstr "%s: unfinished line continuation"
 
 #. HEY!  %s is where a recipe line is.  A recipe line begins
 #. with a tab, and this one has no rule above it.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:592
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:597
 #, perl-format
 msgid "%s: unexpected tabulation"
 msgstr "%s: unexpected tabulation"
 
 #. HEY!  the second %s is the keyword: INCLUDE or AUGMENT
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:609
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:614
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:246
 #, perl-format
 msgid "%s: %s takes at least one file"
 msgstr "%s: %s takes at least one file"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:621
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:626
 msgid "%s: invalid line: %q"
 msgstr "%s: invalid line: %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:635
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:640
 msgid "%s: more than one recipe for %q"
 msgstr "%s: more than one recipe for %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:659
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:664
 #, perl-format
 msgid "%s: null target list"
 msgstr "%s: null target list"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:711
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:716
 msgid ""
 "%s: %q: a prerequisite must start with NEED:, WANT:, JUST: (or JUST-NEED:) "
 "or JUST-WANT:, not %q"
@@ -825,7 +825,7 @@ msgstr ""
 "or JUST-WANT:, not %q"
 
 #. HEY!  %q is `NEED:' or `WANT:', literally.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:716
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:721
 msgid "%s: %q something?"
 msgstr "%s: %q something?"
 

@@ -1220,10 +1220,9 @@ sub do_init
 		my ($k, $expr, $msg) = @$_;
 		chomp ($De{$k} = <<"EOF");
 do {
-	require Config;
 	my \$perl = $expr;
 	unless (\$^O eq 'VMS') {
-		my \$exe = \$Config::Config{_exe};
+		my \$exe = \$Config{_exe};
 		\$perl .= \$exe if defined \$exe && length \$exe && \$x !~ /\\Q\$exe\\E\\z/i;
 	}
 	\$cs->un_fs(\$perl);

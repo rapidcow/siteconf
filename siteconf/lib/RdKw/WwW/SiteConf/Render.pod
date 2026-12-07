@@ -390,7 +390,7 @@ keeps the F<.html> names:
             if ($uri =~ s{([^/]+)\.html$}{(
                 $1 eq "index" ? "" : $1 )}eig)
             {
-                $uri = '.' if length "";
+                $uri = '.' unless length $uri;
                 $uri =~ s{/$}{} if $uri =~ m{(?:\A|/)\.\./\z};
             }
         }

@@ -84,7 +84,8 @@ use RdKw::I18N::CodeSets::Functions qw( diag tagmsg );
 # Use the same gettext domain as SiteConf.pm.
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
-# In tests, load local modules last!
+# In tests, put local modules together!
+use FindBin;
 use lib "$FindBin::Bin";
 use E2E qw( capture );
 use TestPath qw( perl5lib );

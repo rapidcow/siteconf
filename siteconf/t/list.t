@@ -6,14 +6,14 @@ use utf8;
 use strict;
 use warnings;
 use Test::More;
-
-use Encode ();
-use File::Temp qw( tempdir );
-use RdKw::WwW::GenGenLib qw( write_make );
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
 use TestPaths qw( script_path perl5lib );
+
+use Encode ();
+use File::Temp qw( tempdir );
+use RdKw::WwW::GenGenLib qw( write_make );
 
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();

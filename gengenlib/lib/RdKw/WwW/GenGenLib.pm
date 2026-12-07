@@ -126,7 +126,7 @@ escaped values were added in 0.0100.
 The reverse of L</read_make>, through L</write_file>.  A name of
 I<\%vars> is letters, digits, and C<_>, in parts joined by C</>, and
 it is written with the parts joined by C<.>.  Any other name is an
-error, but for the empty name, which is written C<.>.  The names
+error, but for the empty name, which is written as C<.>.  The names
 are sorted part by part: a shorter part first, then
 by characters, and a name before the names under it.  Values are
 escaped by L</escape_vars>, and an undef value is written C<${.UNDEF}>.

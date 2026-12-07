@@ -43,6 +43,7 @@ t/manifest.t
 t/modifiers.t
 t/options.t
 t/render.t
+t/pod-render.t
 t/lib/E2E.pm
 t/lib/Tools.pm
 t/lib/TestDiag.pm

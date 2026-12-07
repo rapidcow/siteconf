@@ -22,7 +22,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 238 + 27 + 17 + 3 + 17;
+plan tests => 242 + 27 + 17 + 3 + 17;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -109,8 +109,11 @@ is($status, 0, '-S alone is accepted') or diag $out;
 like(slurp('tools/sempty'), qr/^\tB => "\.",$/m, '... and makes -SB the default again');
 like(slurp('tools/sempty'), qr/^\tA => "z",$/m, '... but not a later -SA');
 like(slurp('tools/sempty'), qr/^# options: -S -SA=z$/m, '... and the options comment drops -SB and -Sb');
-($status, $out) = invoke('init', '-S', '-DA=y', '-o', 'tools/sempty');
-like($out, qr/conflicting options: -S and -DA/, '-S alone and -DA=y conflict, as -SA and -DA do');
+foreach my $args ([ '-S', '-DA=y' ], [ '-SA', '-DA=y' ], [ '-SA=x', '-DA' ], [ '-DA=y', '-SA' ]) {
+	($status, $out) = invoke('init', '-f', @$args, '-o', 'tools/sempty');
+	is($status, 0, "@$args: a restore conflicts with nothing") or diag $out;
+}
+like(slurp('tools/sempty'), qr/^\tA => "\.",$/m, '... and the later one wins');
 ($status, $out) = invoke('init', '-SB=x', '-DB=y', '-o', 'tools/sbdb');
 isnt($status, 0, '-SB with -DB is rejected');
 ($status, $out) = invoke('init', '-SA=', '-o', 'tools/empty');

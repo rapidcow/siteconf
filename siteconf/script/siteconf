@@ -153,9 +153,11 @@ With C<-i>, set a default standard definition, such as C<-SB=build>.
 See L<RdKw::WwW::SiteConf::Configure/PATHS> for the names and defaults.
 May be repeated.  Each standard definition must have a value that is
 not empty; C<-Sa> alone is the built-in default again, and C<-S> alone
-makes every setting the built-in default again.  The name may not have
-a modifier, in any mode: C<-Da@=src> sets the value and selects a file
-of its own, and so does C<-Sa=src -Da@>.
+makes every setting the built-in default again.  Neither conflicts with
+C<-D>, nor does C<-Da> with C<-Sa=src>: they restore a default, and the
+later argument wins.  The name may not have a modifier, in any mode:
+C<-Da@=src> sets the value and selects a file of its own, and so does
+C<-Sa=src -Da@>.
 
 C<-Svar.perl> and C<-Svar.sh> (or C<-Svar/perl> and C<-Svar/sh>) name
 the definitions that F<configure> finds when it runs: the perl that
@@ -1294,13 +1296,13 @@ sub do_init
 		spec_mark($spec{$kind}, $arg, $at);
 	}
 	# -Sa=src -Da@ is fine: -D only selects the file of a setting.
-	# -S alone sets every setting, as -Sa alone sets a.
+	# -Sa, -Da, -S and -D only restore defaults, so -Sa=src -Da and
+	# -Sa -Da=html are fine too: the later one wins.
 	foreach my $k (sort keys %Ds) {
-		my $S = exists $Ss{$k} ? "-S$k" : exists $Dd{$k} && exists $Ss{''} ? '-S' : undef;
-		defined $S && (defined $Ds{$k}[2] || $Ds{$k}[4]) and die _status 0,
+		$Ss{$k} && defined $Ss{$k}[2] && defined $Ds{$k}[2] and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			"conflicting options: %s and %s"),
-			$S, "-D$k"));
+			"-S$k", "-D$k"));
 	}
 	foreach my $k (sort keys %Dd) {
 		defined $Dx{$k} && length $Dx{$k} or die _status 0,

@@ -2,6 +2,7 @@
 use strict;
 use warnings;
 use Cwd qw(getcwd);
+use File::Spec;
 use File::Temp qw(tempdir);
 use Test::More;
 use RdKw::WwW::SiteConf::Builder::Doit;
@@ -18,7 +19,7 @@ mkdir 'sub' or die $!;
 open my $src, '>', 'sub/source $' or die $!;
 print $src "data";
 close $src or die $!;
-my $installed = system('doit --version >/dev/null 2>&1') == 0;
+my $installed = system('doit --version >' . File::Spec->devnull . ' 2>&1') == 0;
 for my $mode (qw(exec cmdline prefix)) {
 	$plan->{opt} = $mode eq 'prefix' ? { mode => 'cmdline', arg_prefix => 'saved' } : { mode => $mode };
 	$recipe[2][1] = ' && cd sub && set -- changed; cp ' if $mode eq 'prefix';

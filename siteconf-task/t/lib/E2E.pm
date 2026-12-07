@@ -11,6 +11,10 @@ use Test::More;
 
 use Cwd qw( abs_path );
 use File::Basename qw( dirname );
+use File::Copy qw( copy );
+use File::Find qw( find );
+use File::Path qw( mkpath );
+use File::Spec;
 use File::Temp qw( tempdir );
 
 use Exporter ();
@@ -40,7 +44,15 @@ sub setup
 	$ENV{PERL5LIB} = join ':', map { abs_path($_) } grep { defined && !ref && -d } @INC;
 
 	$dir = tempdir(CLEANUP => 1);
-	system('cp', '-R', "$fixture/.", $dir) == 0 or die "cp: $?";
+	find({ no_chdir => 1, wanted => sub {
+		my $to = File::Spec->catfile($dir, File::Spec->abs2rel($_, $fixture));
+		if (-d) {
+			mkpath($to);
+		}
+		else {
+			copy($_, $to) or die "copy $_: $!";
+		}
+	} }, $fixture);
 	chdir $dir or die;
 	$script;
 }

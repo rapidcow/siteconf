@@ -55,7 +55,8 @@ sub describe
 	my $real = abs_path($path);
 	$line .= " -> $real" if -l $path && defined $real;
 	if (@version) {
-		my ($v) = split /\n/, `$cmd @version 2>/dev/null`;
+		my $null = File::Spec->devnull;
+		my ($v) = split /\n/, `$cmd @version 2>$null`;
 		$line .= " ($v)" if defined $v && length $v;
 	}
 	$line;
@@ -82,9 +83,10 @@ sub bmake_cmd { $ENV{BSD_MAKE} || 'bmake'; }
 sub gmake_since
 {
 	my ($major, $minor) = @_;
+	my $null = File::Spec->devnull;
 	# (...)[0] is a slice a test due to lack of a $ sigil.
 	scalar +(grep {
-		my $v = `$_ --version 2>/dev/null`;
+		my $v = `$_ --version 2>$null`;
 		$v =~ /\AGNU Make (\d+)\.(\d+)/ && ($1 > $major || $1 == $major && $2 >= $minor);
 	} grep { defined } $ENV{GNU_MAKE}, 'gmake', 'make')[0];
 }

@@ -15,6 +15,7 @@ use Tools qw( make_cmd gmake_since );
 
 use File::Basename qw( dirname );
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make escape_dep );
 
@@ -288,7 +289,8 @@ SKIP: {
 		# The make on $PATH, or $MAKE.  Solaris /usr/bin/make cannot
 		# read a `\' in a prerequisite; its $PATH has GNU make first.
 		my $make = make_cmd();
-		skip 'no make', 1 if system("printf 'all:\\n' | $make -f - >/dev/null 2>&1");
+		my $null = File::Spec->devnull;
+		skip 'no make', 1 if system("printf 'all:\\n' | $make -f - >$null 2>&1");
 		($status, $out) = run($dir, $make);
 		ok($status == 0 && -f "$dir/site/a.html", '... and make builds it') or diag $out;
 	}

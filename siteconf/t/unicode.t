@@ -18,6 +18,7 @@ use TestPaths qw( script_path perl5lib fs_surprise );
 
 use Encode ();
 use Encode::Locale ();
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( read_deps read_make subs_dep );
 
@@ -128,7 +129,8 @@ ok(-f fs("$Bdir/MY/MANIFEST"), '... and its manifest');
 
 SKIP: {
 	my $make = $ENV{MAKE} || 'make';
-	system("printf 'all:\\n' | $make -f - >/dev/null 2>&1") == 0
+	my $null = File::Spec->devnull;
+	system("printf 'all:\\n' | $make -f - >$null 2>&1") == 0
 		or skip 'no make', 2;
 	($status, $out) = run($Bdir, {}, '-e', 'exec @ARGV', $make, '-s');
 	is(slurp("$Bdir/site/résumé.html"), "# HAVE: \${A}/\${a}/résumé.html\nrésumé\n",
@@ -144,7 +146,8 @@ is($status, 0, 'configure with relative B') or diag $out;
 is($status, 0, 'generate with relative B') or diag $out;
 SKIP: {
 	my $make = $ENV{MAKE} || 'make';
-	system("printf 'all:\\n' | $make -f - >/dev/null 2>&1") == 0
+	my $null = File::Spec->devnull;
+	system("printf 'all:\\n' | $make -f - >$null 2>&1") == 0
 		or skip 'no make', 1;
 	($status, $out) = run("$P/build-rel", {}, '-e', 'exec @ARGV', $make, '-s');
 	is(slurp("$P/build-rel/site/résumé.html"), "# HAVE: \${A}/\${a}/résumé.html\nrésumé\n",
@@ -190,7 +193,8 @@ SKIP: {
 	like($out, qr/^E: cannot encode file name "[^"]*r\\x\{e9\}sum\\x\{e9\}\.html" in US-ASCII/m, '... and reports the error');
 	SKIP: {
 		my $make = $ENV{MAKE} || 'make';
-		system("printf 'all:\\n' | $make -f - >/dev/null 2>&1") == 0
+		my $null = File::Spec->devnull;
+		system("printf 'all:\\n' | $make -f - >$null 2>&1") == 0
 			or skip 'no make', 1;
 		($status, $out) = run("$L/build", {}, '-e', 'exec @ARGV', $make, '-s');
 		is(Encode::decode('UTF-8', slurp_raw(fs("$L/build/site/") . $name), Encode::FB_CROAK()), "# HAVE: \${A}/\${a}/résumé.html\nrésumé\n",

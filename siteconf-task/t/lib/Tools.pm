@@ -12,7 +12,7 @@ our @ISA = qw( Exporter );
 our @EXPORT_OK = qw( which describe task_check task_cmd task_works );
 
 use Config;
-use Cwd qw( abs_path );
+use Cwd qw( abs_path getcwd );
 use File::Spec;
 use File::Temp qw( tempdir );
 use Test::Builder;
@@ -56,7 +56,8 @@ sub describe
 	my $real = abs_path($path);
 	$line .= " -> $real" if -l $path && defined $real;
 	if (@version) {
-		my ($v) = split /\n/, `$cmd @version 2>/dev/null`;
+		my $null = File::Spec->devnull;
+		my ($v) = split /\n/, `$cmd @version 2>$null`;
 		$line .= " ($v)" if defined $v && length $v;
 	}
 	$line;
@@ -69,7 +70,7 @@ sub task_cmd { $ENV{GO_TASK} || (which('go-task') ? 'go-task' : 'task'); }
 # Whether $cmd is Go Task: in an empty directory, it runs a Taskfile
 # whose task touches a file whose path is supplied by a variable, and the file is there.
 # Taskwarrior is also `task'; for it, TASKRC and TASKDATA are in the
-# empty directory, and stdin is /dev/null, so that it cannot read or
+# empty directory, and stdin is the null device, so that it cannot read or
 # change the user's tasks, or ask to make a .taskrc.
 sub task_works
 {
@@ -91,10 +92,13 @@ tasks:
     silent: true
 taskfile
 	close $fh or die "Taskfile.yml: $!";
-	(my $q = $dir) =~ s/'/'\\''/g;
 	local $ENV{TASKRC} = "$dir/taskrc";
 	local $ENV{TASKDATA} = $dir;
-	system("cd '$q' && $cmd </dev/null >/dev/null 2>&1");
+	my $null = File::Spec->devnull;
+	my $cwd = getcwd();
+	chdir $dir or die "$dir: $!";
+	system("$cmd <$null >$null 2>&1");
+	chdir $cwd or die "$cwd: $!";
 	$? == 0 && -f "$dir/probe.ok";
 }
 

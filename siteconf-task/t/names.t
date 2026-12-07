@@ -12,6 +12,7 @@ use lib "$FindBin::Bin/lib";
 use Tools qw( task_cmd task_check );
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
+use Cwd qw( getcwd );
 use File::Temp qw( tempdir );
 use RdKw::I18N::CodeSets;
 use RdKw::WwW::SiteConf::Builder::Task;
@@ -48,7 +49,16 @@ sub put { mkdir fs($_[0] =~ m{(.*)/} ? $1 : '.'); open my $fh, '>', fs($_[0]) or
 put($_, "1 $_") for @name;
 put('Taskfile.yml', RdKw::WwW::SiteConf::Builder::Task->_text($plan));
 
-sub run_task { my $out = `cd '$dir' && $task 2>&1`; $? == 0 or diag $out; diag $out if $ENV{T_SHOW}; $out; }
+# The output of Task, run in $dir, with standard error; $? is its status.
+sub task_out
+{
+	my $cwd = getcwd();
+	chdir $dir or die "$dir: $!";
+	my $out = `$task 2>&1`;
+	chdir $cwd or die "$cwd: $!";
+	$out;
+}
+sub run_task { my $out = task_out(); $? == 0 or diag $out; diag $out if $ENV{T_SHOW}; $out; }
 run_task();
 is(scalar(() = run_task() =~ /up to date/g), @name + 2, 'built, then up to date (the markers too)')
 	or diag `cat '$dir/Taskfile.yml'`;
@@ -84,7 +94,7 @@ run_task();
 sleep 1;
 put('zin', 'new');
 put('fail', '');
-`cd '$dir' && $task 2>&1`;
+task_out();
 ok($? != 0, 'a recipe fails');
 unlink fs('fail');
 like(run_task(), qr/^task: \[file:z\]/m, '... and runs again');

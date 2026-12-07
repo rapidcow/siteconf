@@ -2,6 +2,7 @@
 use strict;
 use warnings;
 use Test::More tests => 11;
+use File::Spec;
 use File::Temp qw(tempdir);
 use Cwd qw(getcwd);
 use RdKw::WwW::SiteConf::Builder::Doit;
@@ -33,7 +34,7 @@ for my $case (
 	like($configured->[1], qr/^options = '\Q$case->[1]\E'\n\z/m, 'normalized options at EOF');
 }
 SKIP: {
-	system('doit --version >/dev/null 2>&1') == 0 or skip 'no doit', 4;
+	system('doit --version >' . File::Spec->devnull . ' 2>&1') == 0 or skip 'no doit', 4;
 	my $cwd = getcwd();
 	chdir tempdir(CLEANUP => 1) or die $!;
 	open my $py, '>', 'dodo.py' or die $!;

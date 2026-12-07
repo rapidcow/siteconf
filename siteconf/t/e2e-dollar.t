@@ -14,6 +14,7 @@ use TestPaths qw( script_path perl5lib );
 use Tools qw( make_cmd gmake_since );
 
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make );
 
@@ -22,7 +23,8 @@ $ENV{PERL5LIB} = perl5lib();
 
 # Whatever can run a makefile at all, as -G make; GNU make, as -G gmake
 my $make = make_cmd();
-$make = undef if system("printf 'all:\\n' | $make -f - >/dev/null 2>&1");
+my $null = File::Spec->devnull;
+$make = undef if system("printf 'all:\\n' | $make -f - >$null 2>&1");
 my $gmake = gmake_since(0, 0);
 plan tests => 6;
 

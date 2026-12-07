@@ -9,6 +9,9 @@ use warnings;
 use Test::More;
 
 use Cwd ();
+use File::Copy qw( copy );
+use File::Find qw( find );
+use File::Path qw( mkpath );
 use File::Spec;
 use File::Temp qw( tempdir );
 use TestPaths qw( project_root script_path perl5lib );
@@ -39,7 +42,15 @@ sub setup
 	$ENV{PERL5LIB} = perl5lib();
 
 	$dir = tempdir(CLEANUP => 1);
-	system('cp', '-R', "$fixture/.", $dir) == 0 or die "cp: $?";
+	find({ no_chdir => 1, wanted => sub {
+		my $to = File::Spec->catfile($dir, File::Spec->abs2rel($_, $fixture));
+		if (-d) {
+			mkpath($to);
+		}
+		else {
+			copy($_, $to) or die "copy $_: $!";
+		}
+	} }, $fixture);
 	chdir $dir or die;
 	$script;
 }
@@ -50,7 +61,8 @@ sub setup
 sub make
 {
 	my $make = make_cmd();
-	system("printf 'all:\\n' | $make -f - >/dev/null 2>&1") == 0
+	my $null = File::Spec->devnull;
+	system("printf 'all:\\n' | $make -f - >$null 2>&1") == 0
 		and return $make;
 
 	# In case a non-POSIX make read `-f -' as open("<", "-")
@@ -60,7 +72,7 @@ sub make
 	open my $fh, '>', $mk or die;
 	print $fh "all:\n" or die;
 	close $fh or die;
-	my $ok = system("$make -f '$mk' >/dev/null 2>&1") == 0;
+	my $ok = system("$make -f '$mk' >$null 2>&1") == 0;
 	$ok or plan skip_all => "no make";
 	$make;
 }

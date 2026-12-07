@@ -9,12 +9,15 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
+use File::Spec;
+
 use E2E;
 use Tools qw( bmake_cmd );
 
 my $script = E2E::setup();
 my $bmake = bmake_cmd();
-system("$bmake -V MAKE_VERSION >/dev/null 2>&1") == 0 or plan skip_all => "no bmake";
+my $null = File::Spec->devnull;
+system("$bmake -V MAKE_VERSION >$null 2>&1") == 0 or plan skip_all => "no bmake";
 plan tests => 14;
 
 run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q

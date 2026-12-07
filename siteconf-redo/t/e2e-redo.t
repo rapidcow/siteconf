@@ -6,7 +6,9 @@
 use strict;
 use warnings;
 use Test::More;
+use Cwd qw( getcwd );
 use FindBin;
+use File::Spec;
 use File::Temp qw( tempdir );
 use lib "$FindBin::Bin/lib";
 
@@ -35,9 +37,12 @@ echo ok >"$3";
 probe
 	close $fh or die "probe.do: $!";
 	chmod 0777 & ~umask, "$dir/probe.do" or die "probe.do: $!";
-	(my $q = $dir) =~ s/'/'\\''/g;
-	my $err = `cd '$q' && $redo probe 2>&1 >/dev/null`;
+	my $null = File::Spec->devnull;
+	my $cwd = getcwd();
+	chdir $dir or die "$dir: $!";
+	my $err = `$redo probe 2>&1 >$null`;
 	my $status = $?;
+	chdir $cwd or die "$cwd: $!";
 	my $why = "redo could not build probe.do ($shebang)";
 	if ($status != 0) {
 		diag("redo probe: $_") for grep { /\S/ } split /\n/, $err;

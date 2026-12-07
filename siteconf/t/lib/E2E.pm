@@ -25,7 +25,12 @@ our @EXPORT_OK = ( @EXPORT, qw( capture ) );
 # List-form piped open (`-|') was not implemented on MSWin32 before Perl 5.22.
 use constant CAN_PIPE_LIST => $^O ne 'MSWin32' || $] >= 5.022;
 
-my $dir;	# (it is removed when we are)
+my $dir;	# (removed when we exit)
+my $cwd = Cwd::getcwd();
+
+END {
+	chdir $cwd;
+}
 
 # Skips the test file unless all is well; otherwise returns the
 # path to our siteconf, having cd'd to the copy of the fixture.

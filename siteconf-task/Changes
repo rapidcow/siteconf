@@ -8,6 +8,6 @@ Revision history of WwW-SiteConf-Task
     Taskfile.yml for Task 3 (siteconf -g -G task).
     * Each directory has a marker task, as with make; -Smkpath=1
       makes none, and each file's task runs mkdir -p -- DIR first.
-      -Scmd_mkdir, -Scmd_touch, -Scmd_mkdir_p and -Scmd_rm_f set the
+      -Scmd.mkdir, -Scmd.touch, -Scmd.mkdir_p and -Scmd.rm_f set the
       commands (mkdir --, touch --, mkdir -p --, rm -f --).
     * Up-to-date checks use [ ... ], as the Makefile does.

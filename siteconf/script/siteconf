@@ -71,12 +71,13 @@ siteconf - configurable build script generator
     #                      (auto: an eighth of ARG_MAX; 0 or empty: one line)
     #   -Sorder=1          (gmake) directory markers after a |
     #   -Smkpath=1         (make, gmake, ninja, task) mkdir -p, and no markers
-    #   -Scmd_mkdir='mkdir --'       (make, gmake, ninja, task) and the like:
-    #   -Scmd_mkdir_p='mkdir -p --'  the commands the rules run, which the
-    #   -Scmd_touch='@>'             names follow (touch: make, gmake, task;
-    #   -Scmd_rm_f='rm -f --'        rm: make, gmake, redo, task;
-    #   -Scmd_mv_f='mv -f --'        mv: redo)
+    #   -Scmd.mkdir='mkdir --'       (make, gmake, ninja, task) and the like:
+    #   -Scmd.mkdir_p='mkdir -p --'  the commands the rules run, which the
+    #   -Scmd.touch='@>'             names follow (touch: make, gmake, task;
+    #   -Scmd.rm_f='rm -f --'        rm: make, gmake, redo, task;
+    #   -Scmd.mv_f='mv -f --'        mv: redo)
     #   -Ssh=/bin/sh       (redo) the #! of every .do
+    #   -Scmd              every -Scmd.* back to its default
     #
 
     siteconf -l [-B builddir] [-F manifest] [-t [goal][:NEED|:WANT] ...] [-0[octal]] [-s]
@@ -180,6 +181,11 @@ C<-Sclean> makes no rule, as no C<-Sclean> does, and C<-Sorder> alone is
 the same as C<-Sorder=0>.  C<-Sclean=clean> makes a rule called
 C<clean>, which removes the files that the first goal names.  An option the generator does not recognize is reported
 to be unused, unless it has no value or C<-q> was given.
+
+A name has parts joined by C<.>, as C<-Scmd.rm_f> has.  A name without
+C<=> resets the names under it too: C<-Scmd> resets C<-Scmd.rm_f>,
+C<-Scmd.mkdir>, and the rest.  A name with options of the
+generator under it may not have a value: C<-Scmd=> is an error.
 
 With C<-e>, C<-Suse> is the only setting; see B<-e>.
 
@@ -665,6 +671,10 @@ GetOptions(
 		def_recorder('S')->(@_);
 		my ($name, $value) = split(/=/, $_[1], 2);
 		if (defined $name && length $name) {
+			# -Sname resets name and the names under it: -Scmd
+			# resets -Scmd.rm_f too.
+			defined $value or delete @{ $opt{S} }{
+				grep { index($_, "$name.") == 0 } keys %{ $opt{S} } };
 			$opt{S}{$name} = $value;
 		} else {
 			$opt{S_empty} = 1;

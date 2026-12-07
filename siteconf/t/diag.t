@@ -20,7 +20,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
 
-plan tests => 26;
+plan tests => 32;
 
 my $dir = tempdir(CLEANUP => 1);
 make_path("$dir/MY", "$dir/html");
@@ -94,6 +94,19 @@ is($head, <<'H', 'the header records the generator options, with -S and without 
 # options: -Sclean=clean -Sorder=1
 #
 H
+
+# -Scmd resets the names under it, and the header records only -Scmd.
+($status, $out) = run('-g', '-q', '-Sclean=clean', '-Scmd.rm_f=echo',
+	'-Scmd.mkdir=x', '-Scmd', '-o', 'Reset.mk');
+is($status, 0, '-Scmd after -Scmd.rm_f and -Scmd.mkdir succeeds') or diag $out;
+like(slurp('Reset.mk'), qr/^# options: -Sclean=clean -Scmd\n/m, '... and the header records -Scmd alone');
+like(slurp('Reset.mk'), qr/^\trm -f -- /m, '... and rm has its default');
+($status, $out) = run('-g', '-q', '-Scmd', '-Scmd.rm_f=echo', '-o', 'Reset.mk');
+like(slurp('Reset.mk'), qr/^# options: -Scmd -Scmd\.rm_f=echo\n/m, 'a name set after -Scmd is kept');
+($status, $out) = run('-g', '-Scmd=', '-o', '/dev/null');
+isnt($status, 0, '-Scmd= fails, since make has options under cmd');
+like($out, qr/^E: -Scmd=: generator make has options under this name, so it should have no value$/m,
+	'... and says why') or diag $out;
 
 # A goal with a NEED reference reports the dependency location and goal name
 put('MANIFEST', "MAKE site\n\tNEED media\nMAKE media\n\tNEED art.gif\n");

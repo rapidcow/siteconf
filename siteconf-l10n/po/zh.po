@@ -673,7 +673,7 @@ msgstr "未知的生成器：%q（%s 安装了吗？）"
 msgid "%s: expected a number of bytes, or auto"
 msgstr "%s：应为字节数，或 auto"
 
-#. HEY!  %s is the option, as -Scmd_rm_f
+#. HEY!  %s is the option, as -Scmd.rm_f
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:448
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:316
 #, perl-format
@@ -924,7 +924,7 @@ msgstr "GNU make 无法表示 %q（它会被当成归档成员）"
 msgid "%s: make cannot represent a line terminator in %q (it ends a command)"
 msgstr "%s：make 无法表示 %q 中的行结束符（它会结束命令）"
 
-#. HEY!  the first %s is the option (-Scmd_rm_f), the second
+#. HEY!  the first %s is the option (-Scmd.rm_f), the second
 #. a character (U+000A).
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:321
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:206
@@ -1075,7 +1075,7 @@ msgid ""
 msgstr ""
 "task 无法命名 %q：它在本区域设置的编码中不是 UTF-8，而 Taskfile.yml 是 UTF-8"
 
-#. HEY!  %s is the option, as -Scmd_rm_f.
+#. HEY!  %s is the option, as -Scmd.rm_f.
 #: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:271
 #, perl-format
 msgid ""

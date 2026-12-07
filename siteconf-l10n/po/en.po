@@ -673,7 +673,7 @@ msgstr "unknown generator: %q (is %s installed?)"
 msgid "%s: expected a number of bytes, or auto"
 msgstr "%s: expected a number of bytes, or auto"
 
-#. HEY!  %s is the option, as -Scmd_rm_f
+#. HEY!  %s is the option, as -Scmd.rm_f
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:448
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:316
 #, perl-format
@@ -924,7 +924,7 @@ msgstr "GNU make cannot name %q (reserved for archive members)"
 msgid "%s: make cannot represent a line terminator in %q (it ends a command)"
 msgstr "%s: make cannot represent a line terminator in %q (it ends a command)"
 
-#. HEY!  the first %s is the option (-Scmd_rm_f), the second
+#. HEY!  the first %s is the option (-Scmd.rm_f), the second
 #. a character (U+000A).
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:321
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:206
@@ -1080,7 +1080,7 @@ msgstr ""
 "task cannot name %q: it is not UTF-8 in the encoding of this locale, and "
 "Taskfile.yml is UTF-8"
 
-#. HEY!  %s is the option, as -Scmd_rm_f.
+#. HEY!  %s is the option, as -Scmd.rm_f.
 #: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:271
 #, perl-format
 msgid ""

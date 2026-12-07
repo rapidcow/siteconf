@@ -1158,7 +1158,9 @@ left intact, inode and mtime.
 
 The options of the generator are those supplied in B<S> to L</new>.
 Each generator knows some (see its own page); one that it does not
-know is reported as unused, if it has a value.
+know is reported as unused, if it has a value.  A name has parts joined
+by C<.>.  A name with options of the generator under it, as C<cmd> has
+C<cmd.rm_f>, must be undef.
 
 L<RdKw::WwW::SiteConf::Builder/new> loads the module of I<generator>,
 which has the methods in L<RdKw::WwW::SiteConf::Builder/GENERATOR METHODS>.
@@ -1204,6 +1206,13 @@ sub generate
 		$known{$k} and next;
 		delete $S{$k};
 		defined $self->{S}{$k} or next;
+		# A value would set the parent of options, as -Scmd= would.
+		# HEY!  The first %s is an option (e.g., -Scmd=x), and the
+		# second %s is the generator (e.g., make).
+		grep { index($_, "$k.") == 0 } keys %known and _die(__(
+			"%s: generator %s has options under this name,"
+			. " so it should have no value"),
+			"-S$k=$self->{S}{$k}", $G);
 		# HEY!  The first %s is an option (e.g., -Sclean=x), and the
 		# second %s is the generator (e.g., ninja).
 		$self->_warn(tagmsg(W => diag(__("%s: unused by generator %s"),

@@ -73,19 +73,19 @@ $text = $class->_text($plan);
 unlike($text, qr/\.ok/, '-Smkpath=1: no markers');
 like($text, qr/^  "file:site\/x":\n    deps: \["file:y"\]\n.*\n    cmds:\n      - "mkdir -p -- site"\n      - "\/bin\/sh -c 'cp /m,
 	'... and the task makes its directory');
-$plan->{opt} = { mkpath => 1, cmd_mkdir_p => " \@mkdir -p {{x}}\t", cmd_rm_f => 'rm "$@"' };
+$plan->{opt} = { mkpath => 1, 'cmd.mkdir_p' => " \@mkdir -p {{x}}\t", 'cmd.rm_f' => 'rm "$@"' };
 $text = $class->_text($plan);
-like($text, qr/^      - "\@mkdir -p \{\{\\"\{\{\\"\}\}x\}\} site"\n/m, '-Scmd_mkdir_p: as it is, a template escaped');
-like($text, qr/^      - "rm \\"\$\@\\" site\/x y"\n/m, '-Scmd_rm_f');
-$plan->{opt} = { cmd_mkdir => 'mkdir -v --', cmd_touch => ":>" };
-like($class->_text($plan), qr/^      - "\[ -d site \] \|\| mkdir -v -- site"\n      - ":> site\/\.ok"\n/m, '-Scmd_mkdir, -Scmd_touch');
-$plan->{opt} = { cmd_touch => "\x{a0}" };
+like($text, qr/^      - "\@mkdir -p \{\{\\"\{\{\\"\}\}x\}\} site"\n/m, '-Scmd.mkdir_p: as it is, a template escaped');
+like($text, qr/^      - "rm \\"\$\@\\" site\/x y"\n/m, '-Scmd.rm_f');
+$plan->{opt} = { 'cmd.mkdir' => 'mkdir -v --', 'cmd.touch' => ":>" };
+like($class->_text($plan), qr/^      - "\[ -d site \] \|\| mkdir -v -- site"\n      - ":> site\/\.ok"\n/m, '-Scmd.mkdir, -Scmd.touch');
+$plan->{opt} = { 'cmd.touch' => "\x{a0}" };
 like($class->_text($plan), qr/^      - "\xc2\xa0 site\/\.ok"\n/m, 'a no-break space is a command');
-$plan->{opt} = { cmd_touch => "\x{a0}\x{2192}" };
+$plan->{opt} = { 'cmd.touch' => "\x{a0}\x{2192}" };
 codesets('filesys:ISO-8859-1,argv:UTF-8');
 like(eval { $class->_text($plan) } || $@, qr/^E: cannot encode .*does not map/m, q(a command that the file system encoding cannot represent is an error));
-$plan->{opt} = { cmd_touch => "\x{e9}" };
-like(eval { $class->_text($plan) } || $@, qr/^E: -Scmd_touch: task cannot run it: it is not UTF-8/m, '... and so is one that is not UTF-8');
+$plan->{opt} = { 'cmd.touch' => "\x{e9}" };
+like(eval { $class->_text($plan) } || $@, qr/^E: -Scmd.touch: task cannot run it: it is not UTF-8/m, '... and so is one that is not UTF-8');
 codesets('filesys:UTF-8,argv:UTF-8');
 $plan->{opt} = {};
 

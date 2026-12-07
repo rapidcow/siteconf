@@ -197,7 +197,7 @@ Any other value is an error.
 The command that C<-S>I<name> in I<opt> specifies, as one string, or
 I<default> if there is no C<-S>I<name> or it has no value.  A generator
 puts the command in front of the names it runs on, as
-C<-Scmd_rm_f='rm -f --'> does.  The string has the file system encoding
+C<-Scmd.rm_f='rm -f --'> does.  The string has the file system encoding
 (bytes, see L</fs_text>).  A space, tab, line feed,
 vertical tab, form feed or carriage return at either end is removed.
 It is an error if nothing is left, or if the file system encoding cannot
@@ -444,7 +444,7 @@ sub parse_cmd_option
 	$s =~ s/[$SP]+\z//;
 	length $s
 		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  %s is the option, as -Scmd_rm_f
+			# HEY!  %s is the option, as -Scmd.rm_f
 			"%s: no command to run"), "-S$name"));
 	fs_text($s, "-S$name");
 }

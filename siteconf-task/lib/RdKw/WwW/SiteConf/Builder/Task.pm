@@ -117,22 +117,22 @@ arguments.
 With C<-Smkpath=1>, there are no marker tasks, and the C<cmds> of
 a file begin with C<mkdir -p --> I<dir> (see L</DESCRIPTION>).
 
-=item C<cmd_mkdir>
+=item C<cmd.mkdir>
 
 The command that makes a directory, in the task of the directory's
 marker: C<mkdir --> by default.
 
-=item C<cmd_mkdir_p>
+=item C<cmd.mkdir_p>
 
 The command that begins the C<cmds> of a file with C<-Smkpath=1>:
 C<mkdir -p --> by default.
 
-=item C<cmd_rm_f>
+=item C<cmd.rm_f>
 
 The command that removes the files of a cleaning rule: C<rm -f -->
 by default.
 
-=item C<cmd_touch>
+=item C<cmd.touch>
 
 The command that makes a directory marker, in the task of the marker:
 C<touch --> by default.
@@ -182,7 +182,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 sub _status { $! = 0; $? = shift; @_; }
 
-sub options { qw( clean purge arg_max mkpath cmd_mkdir cmd_mkdir_p cmd_rm_f cmd_touch ); }
+sub options { qw( clean purge arg_max mkpath cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch ); }
 
 sub default_output { 'Taskfile.yml'; }
 
@@ -267,7 +267,7 @@ sub _cmd
 	my ($opt, $name, $default) = @_;
 	my $c = _decode_utf8(RdKw::WwW::SiteConf::Builder::parse_cmd_option($opt, $name, $default));
 	defined $c or die _status 0, tagmsg(E => diag(__(
-		# HEY!  %s is the option, as -Scmd_rm_f.
+		# HEY!  %s is the option, as -Scmd.rm_f.
 		"%s: task cannot run it: it is not UTF-8 in the encoding of this"
 		. " locale, and Taskfile.yml is UTF-8"),
 		"-S$name"));
@@ -289,10 +289,10 @@ sub _text
 	my %made = map { $_ => 1 } (map { $plan->{node}{$_}{bpath} } @{ $plan->{order} }),
 		map { $_->{marker} } @dirs;
 	my %cmd = (
-		mkdir => _cmd($opt, cmd_mkdir => q(mkdir --)),
-		mkdir_p => _cmd($opt, cmd_mkdir_p => q(mkdir -p --)),
-		rm => _cmd($opt, cmd_rm_f => q(rm -f --)),
-		touch => _cmd($opt, cmd_touch => q(touch --)),
+		mkdir => _cmd($opt, 'cmd.mkdir' => q(mkdir --)),
+		mkdir_p => _cmd($opt, 'cmd.mkdir_p' => q(mkdir -p --)),
+		rm => _cmd($opt, 'cmd.rm_f' => q(rm -f --)),
+		touch => _cmd($opt, 'cmd.touch' => q(touch --)),
 	);
 
 	my $out = "#\n# Taskfile.yml!\n" . RdKw::WwW::SiteConf::Builder::header_comment($plan) . "#\n";

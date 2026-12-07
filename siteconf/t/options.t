@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 51;
+use Test::More tests => 53;
 
 use Config;
 use File::Path qw( make_path );
@@ -60,9 +60,9 @@ is_deeply([ RdKw::WwW::SiteConf::Builder::Make->build_command('make', '.', 'M', 
 
 # --- what a generator knows
 is_deeply([ RdKw::WwW::SiteConf::Builder::Make->options ],
-	[qw( clean purge arg_max mkpath cmd_mkdir cmd_mkdir_p cmd_rm_f cmd_touch )], 'make: what it knows');
+	[qw( clean purge arg_max mkpath cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch )], 'make: what it knows');
 is_deeply([ sort RdKw::WwW::SiteConf::Builder::Gmake->options ],
-	[qw( arg_max clean cmd_mkdir cmd_mkdir_p cmd_rm_f cmd_touch mkpath order purge )], 'gmake: the same, and order');
+	[qw( arg_max clean cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch mkpath order purge )], 'gmake: the same, and order');
 
 # --- -Smkpath, and the commands of -Scmd_*
 my $make = 'RdKw::WwW::SiteConf::Builder::Make';
@@ -75,22 +75,22 @@ for my $off ([ mkpath => 0 ], [ mkpath => '' ], [ mkpath => undef ]) {
 my $mk = emit($make, mkpath => 1);
 unlike($mk, qr/\.ok/, '-Smkpath=1: no markers');
 like($mk, qr!^site/x/y: html/y\n\tmkdir -p -- site/x\n!m, '... and the recipe makes its directory');
-like(emit($make, mkpath => 1, cmd_mkdir_p => "\t-\@ mkdir -p -v -- \n"),
-	qr!^\t-\@mkdir -p -v -- site/x\n!m, '-Scmd_mkdir_p: blanks at the ends go, and the prefix is the line\'s');
-like(emit($make, cmd_mkdir => '@mkdir --', cmd_touch => 'touch --'),
-	qr!^\t\@\[ -d site \] \|\| mkdir -- site\n\ttouch -- site/\.ok\n!m, '-Scmd_mkdir, -Scmd_touch');
-like(emit($make, cmd_mkdir => q(sh -c 'mkdir -- "$1"' sh)), qr!\|\| sh -c 'mkdir -- "\$\$1"' sh site\n!,
+like(emit($make, mkpath => 1, 'cmd.mkdir_p' => "\t-\@ mkdir -p -v -- \n"),
+	qr!^\t-\@mkdir -p -v -- site/x\n!m, '-Scmd.mkdir_p: blanks at the ends go, and the prefix is the line\'s');
+like(emit($make, 'cmd.mkdir' => '@mkdir --', 'cmd.touch' => 'touch --'),
+	qr!^\t\@\[ -d site \] \|\| mkdir -- site\n\ttouch -- site/\.ok\n!m, '-Scmd.mkdir, -Scmd.touch');
+like(emit($make, 'cmd.mkdir' => q(sh -c 'mkdir -- "$1"' sh)), qr!\|\| sh -c 'mkdir -- "\$\$1"' sh site\n!,
 	'a $ is the shell\'s');
 {
 	local $plan->{clean} = [ { name => 'clean', files => [ 'site/x/y', '$z' ] } ];
-	like(emit($make, cmd_rm_f => '+rm -f'), qr!^clean:\n\t\+rm -f site/x/y '\$\$z'\n!m, '-Scmd_rm_f');
-	like(emit($make, cmd_rm_f => '@rm', arg_max => 1), qr!^clean:\n\t\@rm site/x/y\n\t\@rm '\$\$z'\n!m,
+	like(emit($make, 'cmd.rm_f' => '+rm -f'), qr!^clean:\n\t\+rm -f site/x/y '\$\$z'\n!m, '-Scmd.rm_f');
+	like(emit($make, 'cmd.rm_f' => '@rm', arg_max => 1), qr!^clean:\n\t\@rm site/x/y\n\t\@rm '\$\$z'\n!m,
 		'... on each line');
 }
-for ([ cmd_rm_f => " \t\n", qr/^E: -Scmd_rm_f: no command to run$/m, 'blanks are no command' ],
-	[ cmd_touch => '@', qr/^E: -Scmd_touch: no command to run$/m, 'nor is a prefix alone' ],
-	[ cmd_mkdir => "mkdir\n--", qr/^E: -Scmd_mkdir: a command is one line, and this one has U\+000A in it$/m, 'a line break' ],
-	[ cmd_mkdir_p => "mkdir\r-p", qr/U\+000D/, '... or a carriage return' ]) {
+for ([ 'cmd.rm_f' => " \t\n", qr/^E: -Scmd.rm_f: no command to run$/m, 'blanks are no command' ],
+	[ 'cmd.touch' => '@', qr/^E: -Scmd.touch: no command to run$/m, 'nor is a prefix alone' ],
+	[ 'cmd.mkdir' => "mkdir\n--", qr/^E: -Scmd.mkdir: a command is one line, and this one has U\+000A in it$/m, 'a line break' ],
+	[ 'cmd.mkdir_p' => "mkdir\r-p", qr/U\+000D/, '... or a carriage return' ]) {
 	my ($k, $v, $re, $what) = @$_;
 	like(eval { emit($make, $k => $v); ''; } || $@, $re, $what);
 }
@@ -123,6 +123,10 @@ unlike(generate_stderr(q(make), S => { order => undef }), qr/unused/, q(but an o
 unlike(generate_stderr(q(make), S => { order => 1 }, quiet => 1), qr/unused/, q(-q silences it));
 like(generate_stderr('make', S => { frob => 1 }), qr/-Sfrob=1: unused by generator make/, 'nobody knows frob');
 unlike(generate_stderr('make', S => { clean => 'purge' }), qr/unused/, 'make knows clean');
+unlike(generate_stderr('make', S => { cmd => undef }), qr/unused|cmd/, 'cmd without a value: no warning');
+like(eval { generate_stderr('make', S => { cmd => '' }); ''; } || $@,
+	qr/-Scmd=: generator make has options under this name, so it should have no value/,
+	'cmd with a value is an error: it is the parent of cmd.rm_f');
 
 # --- the generators: by name (Builder::Name), and what they may not be
 sub gen_error { my ($G, $o) = @_; eval { RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->generate($G, $o); 1; } ? '' : $@; }

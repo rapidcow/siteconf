@@ -31,8 +31,10 @@ my $sep = $Config{ path_sep };
 
 my %shellstyle = (
 	bourne => \&export_bourne,
+	cmd => \&export_cmd,
 	csh => \&export_csh,
 	fish => \&export_fish,
+	powershell => \&export_powershell,
 );
 
 Getopt::Long::Configure(qw( require_order ));
@@ -74,14 +76,24 @@ sub guess_shell
 
 	if (defined $ENV{SHELL} && length $ENV{SHELL}) {
 		($shell_bin) = ($ENV{SHELL} =~ /([\w.]+)$/);
+	} elsif ($^O eq 'MSWin32') {
+		if (defined $ENV{PROMPT} && length $ENV{PROMPT}
+			&& defined $ENV{COMSPEC} && length $ENV{COMSPEC}) {
+			($shell_bin) = ($ENV{COMSPEC} =~ /([\w.]+)$/);
+		} elsif (!defined $ENV{PROMPT} || !length $ENV{PROMPT}) {
+			$shell_bin = 'powershell.exe';
+		}
 	}
 
 	defined $shell_bin or return;
 
 	for ($shell_bin) {
 		return (
-			/csh$/ ? 'csh'
-			: /fish$/ ? 'fish'
+			/csh$/i ? 'csh'
+			: /fish$/i ? 'fish'
+			: /^(?:cmd|4nt)(?:\.exe)?$/i ? 'cmd'
+			: /^command(?:\.com)?$/i ? 'cmd'
+			: /^(?:powershell|pwsh)(?:\.exe)?$/i ? 'powershell'
 			: 'bourne'
 		);
 	}
@@ -125,6 +137,26 @@ sub export_fish
 	while (my ($name, $values) = splice (@_, 0, 2)) {
 		(my $value = join( $sep, @$values )) =~ s/(["\\\$!])/\\$1/g;
 		$buf .= qq[set -x $name "$value";\n];
+	}
+	$buf;
+}
+
+sub export_cmd
+{
+	my $buf = '';
+	while (my ($name, $values) = splice (@_, 0, 2)) {
+		my $value = join( $sep, @$values );
+		$buf .= qq[set "$name=$value"\n];
+	}
+	$buf;
+}
+
+sub export_powershell
+{
+	my $buf = '';
+	while (my ($name, $values) = splice (@_, 0, 2)) {
+		(my $value = join( $sep, @$values )) =~ s/'/''/g;
+		$buf .= qq[\$env:$name = '$value';\n];
 	}
 	$buf;
 }

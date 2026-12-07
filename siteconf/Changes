@@ -215,7 +215,7 @@ Revision history of WwW-SiteConf
       in front of one goes in front of its line, and a $ in it is
       the shell's.  A command is one line, and not blank.
       -Scmd resets all of them, and -Scmd= is an error.  With -g
-      and -e, a.b and a/b name the same option, -S '' resets all,
+      and -e, a.b and a/b name the same option, -S alone resets all,
       and a modifier is an error.
     *** -Dclean is gone, and so is the clean rule unless asked for.
         -g takes -S, the options of the generator.  -Sclean makes the

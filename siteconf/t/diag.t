@@ -20,7 +20,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
 
-plan tests => 37;
+plan tests => 39;
 
 my $dir = tempdir(CLEANUP => 1);
 make_path("$dir/MY", "$dir/html");
@@ -107,6 +107,10 @@ like(slurp('Reset.mk'), qr/^# options: -Scmd -Scmd\.rm_f=echo\n/m, 'a name set a
 like(slurp('Reset.mk'), qr/^# options: -Scmd\.mkdir=x -Scmd\.rm_f=echo\n/m, 'cmd/rm_f is cmd.rm_f');
 ($status, $out) = run('-g', '-q', '-Sclean=clean', '-S', '', '-Scmd.rm_f=echo', '-o', 'Reset.mk');
 like(slurp('Reset.mk'), qr/^# options: -Scmd\.rm_f=echo\n/m, "-S '' resets every option before it");
+($status, $out) = run('-g', '-q', '-Sclean=clean', '-S', '-o', 'Reset.mk');
+unlike(slurp('Reset.mk'), qr/^# options:/m, '-S alone, before another option, takes no argument');
+($status, $out) = run('-g', '-q', '-Sclean=clean', '-o', 'Reset.mk', '-S');
+unlike(slurp('Reset.mk'), qr/^# options:/m, '... nor at the end');
 ($status, $out) = run('-g', '-Scmd=', '-o', '/dev/null');
 isnt($status, 0, '-Scmd= fails, since make has options under cmd');
 like($out, qr/^E: -Scmd= conflicts with child options of generator make\.$/m,

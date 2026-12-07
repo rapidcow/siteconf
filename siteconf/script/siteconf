@@ -185,7 +185,7 @@ to be unused, unless it has no value or C<-q> was given.
 A name has parts joined by C<.> or C</>, as C<-Scmd.rm_f> has, and
 is read as C<-D> reads one, without a modifier or an alias.  A name
 without C<=> resets the names under it too: C<-Scmd> resets
-C<-Scmd.rm_f>, C<-Scmd.mkdir>, and the rest, and C<-S ''> resets every
+C<-Scmd.rm_f>, C<-Scmd.mkdir>, and the rest, and C<-S> alone resets every
 option.  A name with an option of the generator under it or above it
 may not have a value: C<-Scmd=> conflicts with child options, and
 C<-Smkpath.kid=1> with a parent option.  A value also conflicts with a
@@ -671,7 +671,7 @@ GetOptions(
 	'B=s'      => \$opt{B},
 	'G=s'      => \$opt{G},
 	# -i, -g and -e each give -S to parse_opts; see settings for the last two.
-	'S=s'      => def_recorder('S'),
+	'S:s'      => def_recorder('S'),
 	'D:s'      => def_recorder('D'),
 	'O:s'      => def_recorder('O'),
 	'F=s'      => \$opt{F},

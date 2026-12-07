@@ -155,7 +155,7 @@ our @HELP = (
 
 # Good-enough display width: only recognizes
 # well-known wide-width character like CJK.
-sub _width
+sub measure
 {
 	my ($s) = @_;
 	my $wide = eval { scalar(() = $s =~ /[\p{Ea=W}\p{Ea=F}]/g) } || 0;
@@ -188,7 +188,7 @@ sub section
 		}
 		my $first = shift @line;
 		$first = ' ' x 2 . $first if length($first);
-		my $pad = $w - _width($flag);
+		my $pad = $w - measure($flag);
 		$text .= ' ' x 2 . $flag .' ' x ($pad > 0 ? $pad : 0) . "$first\n";
 		$text .= ' ' x ($w + 3) . "$_\n" for @line;
 	}

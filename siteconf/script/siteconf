@@ -163,7 +163,9 @@ C<-Svar.perl> and C<-Svar.sh> (or C<-Svar/perl> and C<-Svar/sh>) name
 the definitions that F<configure> finds when it runs: the perl that
 runs it, and the shell of that perl (C<$Config{sh}>), as in
 C<-Svar.perl=bin.perl>.  Neither is there by default, and C<-Svar.perl>
-alone, or C<-Svar.perl=>, is the default again.  With one of them,
+alone, or C<-Svar.perl=>, is the default again; C<-Svar> alone is the
+default again for both, and so is C<-Sopt> for C<-Sopt.site_url> and
+C<-Sopt.base_url>.  With one of them,
 C<-D> may select a file of its own or an alias for the name it names,
 but may not give it a value; that is a contradiction, as
 C<-Sa=src -Da=html> is.  C<-Dbin.perl> alone reserves the name, and
@@ -1253,6 +1255,9 @@ sub do_init
 			# parse_opts would reset what -D set too.
 			my ($k) = split_S($arg);
 			(my $opt_k = $k) =~ tr|/|.|;
+			# A name of a map, or the parent of one: -Svar resets
+			# -Svar.perl and -Svar.sh.
+			my $in = sub { exists $_[0]{$k} || grep { index($_, "$k/") == 0 } keys %{ $_[0] } };
 			if (!length $k) {
 				foreach my $map ([ \%Dx, \%Dd ], [ \%Svx, \%Svd ], [ \%Sox, \%Sod ]) {
 					my ($H, $Hd) = @$map;
@@ -1260,15 +1265,15 @@ sub do_init
 				}
 				# Nothing that -S set before it is left to record.
 				%Ss = ( '' => [ undef, '', undef ] );
-			} elsif (!exists $Dd{$k} && !exists $Svd{$k} && !exists $Sod{$k}) {
+			} elsif (!exists $Dd{$k} && !$in->(\%Svd) && !$in->(\%Sod)) {
 				die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 				# HEY!  %s is the option (-Sx), and then what it may be
 				"%s: no such setting (valid: %s)"),
 				"-S$opt_k", 'ABabcRFe, var.perl, var.sh, opt.site_url, opt.base_url'));
-			} elsif (exists $Svd{$k}) {
+			} elsif ($in->(\%Svd)) {
 				parse_opts(\%Svx, {}, $arg, 'S', \%Svd, undef,
 					closed => 1, spec => \%Ss, prog => $prog);
-			} elsif (exists $Sod{$k}) {
+			} elsif ($in->(\%Sod)) {
 				parse_opts(\%Sox, {}, $arg, 'S', \%Sod, undef,
 					closed => 1, spec => \%Ss, prog => $prog);
 			} else {

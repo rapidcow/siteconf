@@ -22,7 +22,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 243 + 27 + 17 + 3 + 17;
+plan tests => 246 + 27 + 17 + 3 + 17;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -388,6 +388,13 @@ for my $case (
 	is(system($^X, 'var-off', '-q', '-DB=var-off-state'), 0, '... configure runs');
 	%D = read_make('var-off-state/MY/config.mk');
 	is_deeply([ grep { m!\Abin/! } sort keys %D ], [], '... and finds nothing');
+
+	($status, $out) = invoke('init', '-o', 'var-parent',
+		'-Svar.perl=bin.perl', '-Svar.sh=bin.sh', '-Svar', '-Dbin.sh=/x');
+	is($status, 0, '-Svar makes both the default again, so -Dbin.sh may have a value') or diag $out;
+	like(slurp('var-parent'), qr/^# options: -Svar -Dbin\.sh=\/x$/m, '... and the options comment drops what -Svar undid');
+	($status, $out) = invoke('init', '-o', 'var-parent', '-Svar=x');
+	isnt($status, 0, '-Svar=x is rejected');
 
 	($status, $out) = invoke('init', '-o', 'var-fixed', '-Dbin.perl=/opt/perl');
 	is($status, 0, '-Dbin.perl=VALUE without -Svar.perl') or diag $out;

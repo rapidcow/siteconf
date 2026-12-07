@@ -1,0 +1,41 @@
+$ ~/tree/utils/diff-range rpi/master 15 master
+ORIG = e37081c8a8f5c49b292e37c51dae9d3064cc648e (rpi/master)
+HEAD = 17984940ec61ede2eb92ea813347a0f9d8872391 (master)
+ 0: e37081c8 =  0: 17984940 restore the second copy
+ 1: c54c6d3f =  1: e5e5d950 omit the second copy
+ 2: 3d3ae8c9 =  2: 7a2a8842 Exclude committer identities
+ 3: a0f90e18 =  3: 1978c7af catalogue AI identities in mailmap
+ 4: bf2fd9ea !  4: f913e88d siteconf -i: document that a modifier alone reserves no name
+--- a/bf2fd9eaec9f4b7ec331b6fe3ba0fec2feea181e	2026-12-07 06:02:11
++++ b/f913e88d30e9d47c2bc17fbda2292f5692d93fcd	2026-12-07 06:02:11
+@@ -1,7 +1,7 @@
+ tree 23abd13cc87eed37f8d2de6955843c776f89c759
+ parent [5]
+-author Claude Opus 5.5 <claude@anthropic.com> 1796623171 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796623171 -0000
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1796623331 -0600
+ 
+ siteconf -i: document that a modifier alone reserves no name
+ 
+ 5: 3180c268 =  5: d831cfa6 doit: it's -Spurge with a name now
+ 6: aeb98437 =  6: 735bdd89 written ?
+ 7: c7753bf8 =  7: c81d082a cleanup inaccurate documentations
+ 8: 786a4633 =  8: f4e0f23d fix translation strings
+ 9: f41811de =  9: 78a00436 fix tests
+10: 442a2032 = 10: c8560d35 do the same indirect *_url assignment in render
+11: cb1ace60 = 11: 85c8b882 assigning this to variables would be nicer
+12: 6c893b87 = 12: cac31799 save_mdir: touch only the files that a sidecar map turns on
+13: 62db9036 = 13: 3ba9d527 rewrite configure comments & regen po
+14: e71bfa86 = 14: a385e12b Revert special treatment of %Ok
+15: 5a186e3a ! 15: 4d0ca92d sidecar map: implicit `"" => 0', no defaults in load/save
+--- a/5a186e3a1d6e2d7f77148ef319c4c536685c8dd8	2026-12-07 04:14:08
++++ b/4d0ca92d93a4e6027179fd37d3896510c340c097	2026-12-07 04:14:08
+@@ -1,7 +1,7 @@
+ tree cd84993af6cf920b288242d7c6e9f0a94b003831
+ parent a7d2cc8874b124d4e6f94a33c3c9d9eb6b747aab
+-author Claude Opus 5.5 <claude@anthropic.com> 1796616741 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796616741 -0000
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1796616848 -0600
+ 
+ sidecar map: implicit `"" => 0', no defaults in load/save
+ 

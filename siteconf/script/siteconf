@@ -1218,15 +1218,15 @@ sub do_init
 		[ 'var/perlpath', '$Config::Config{perlpath}', N__('Configured Perl interpreter') ],
 	) {
 		my ($k, $expr, $msg) = @$_;
-		$De{$k} = <<"EOF"; chomp $De{$k};
+		chomp ($De{$k} = <<"EOF");
 do {
 	require Config;
-	my \$x = $expr;
-	if (\$^O ne 'VMS') {
+	my \$perl = $expr;
+	unless (\$^O eq 'VMS') {
 		my \$exe = \$Config::Config{_exe};
-		\$x .= \$exe if defined \$exe && length \$exe && \$x !~ /\\Q\$exe\\E\\z/i;
+		\$perl .= \$exe if defined \$exe && length \$exe && \$x !~ /\\Q\$exe\\E\\z/i;
 	}
-	\$cs->un_fs(\$x);
+	\$cs->un_fs(\$perl);
 }
 EOF
 		$Dm{$k} = $msg;

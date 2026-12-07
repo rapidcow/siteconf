@@ -36,9 +36,8 @@ msgid "too late to -C now."
 msgstr "too late to -C now."
 
 #: ../siteconf/script/siteconf:703
-#, fuzzy
 msgid "modifiers don't make sense in -S with -g or -e."
-msgstr "modifiers don't make sense in -S; apply them to -D."
+msgstr "modifiers don't make sense in -S with -g or -e."
 
 #: ../siteconf/script/siteconf:795
 #, perl-format
@@ -613,14 +612,14 @@ msgid "bad output name %q: stay in the build directory please"
 msgstr "bad output name %q: stay in the build directory please"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1215
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s conflicts with child options of generator %s."
-msgstr "%q: %q conflicts with record separator %s"
+msgstr "%s conflicts with child options of generator %s."
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1223
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s conflicts with parent options of generator %s."
-msgstr "%q: %q conflicts with record separator %s"
+msgstr "%s conflicts with parent options of generator %s."
 
 #. HEY!  The first %s is an option (e.g., -Sclean=x), and the
 #. second %s is the generator (e.g., ninja).

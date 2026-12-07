@@ -36,9 +36,8 @@ msgid "too late to -C now."
 msgstr "现在给 -C 已经太晚了。"
 
 #: ../siteconf/script/siteconf:703
-#, fuzzy
 msgid "modifiers don't make sense in -S with -g or -e."
-msgstr "-S 中的修饰符没有意义；请将它们用于 -D。"
+msgstr "-S 与 -g 或 -e 一起使用时，修饰符没有意义。"
 
 #: ../siteconf/script/siteconf:795
 #, perl-format
@@ -615,14 +614,14 @@ msgid "bad output name %q: stay in the build directory please"
 msgstr "输出名 %q 有误：请留在构建目录里"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1215
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s conflicts with child options of generator %s."
-msgstr "%q：%q 中有记录分隔符（%s）"
+msgstr "%s 与生成器 %s 的子选项冲突。"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1223
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s conflicts with parent options of generator %s."
-msgstr "%q：%q 中有记录分隔符（%s）"
+msgstr "%s 与生成器 %s 的父选项冲突。"
 
 #. HEY!  The first %s is an option (e.g., -Sclean=x), and the
 #. second %s is the generator (e.g., ninja).

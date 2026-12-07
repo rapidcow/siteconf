@@ -145,7 +145,8 @@ like($bad, qr/goal `broken' NEEDs `ghost\.html'.*\n(?:.*\n)*?.*goal `broken' NEE
 my $top = tempdir(CLEANUP => 1);
 my $A = "$top/etc/nginx";
 my @conf = qw( ubuntu/www.conf ubuntu/ns1.conf rpi/default.conf );
-make_path("$A/sites-maker", "$A/sites-available", map { "$A/sites/" . s{/[^/]*\z}{}r } @conf);
+make_path("$A/sites-maker", "$A/sites-available",
+	map { (my $fn = $_) =~ s{/[^/]*\z}{}; "$A/sites/$fn"; } @conf);
 sub put
 {
 	my ($file, $text) = @_;

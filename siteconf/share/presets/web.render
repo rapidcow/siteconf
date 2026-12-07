@@ -137,7 +137,7 @@ my $implicit;
 my $file = defined $vpath{file} ? $vpath{file}
 	: defined $head{GIVE} ? $head{GIVE}
 	: $implicit;
-my $path = defined $vpath{path} ? $vpath{path}
+(my $path = defined $vpath{path} ? $vpath{path}
 	: defined $vpath{file} ? file2uri($vpath{file}, prog => $prog)
 	: defined $head{PAVE} ? $head{PAVE}
 	: defined $head{GIVE} ? file2uri($head{GIVE}, prog => $prog)
@@ -146,8 +146,8 @@ my $path = defined $vpath{path} ? $vpath{path}
 		# HEY!  Leave the ${...}s, -v, GIVE and PAVE alone.
 		'%#q should be under ${a}, ${B}/${b} or ${B}/${c}, '
 		. "or have a GIVE or PAVE, or be given -v path or -v file."),
-		$apath));
-$path =~ s/\A\/+//;
+		$apath))
+	) =~ s/\A\/+//;
 
 #
 # Define Template variables (see also Template::Stash

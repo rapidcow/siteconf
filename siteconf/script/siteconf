@@ -163,9 +163,12 @@ C<-Svar.perl> and C<-Svar.sh> (or C<-Svar/perl> and C<-Svar/sh>) name
 the definitions that F<configure> finds when it runs: the perl that
 runs it, and the shell of that perl (C<$Config{sh}>), as in
 C<-Svar.perl=bin.perl>.  Neither is there by default, and C<-Svar.perl>
-alone, or C<-Svar.perl=>, is the default again.  With one of them, C<-D> may select a file of its own or an alias for
-the name it names, but may not give it a value; that is a contradiction,
-as C<-Sa=src -Da=html> is.  Added in 0.03_00.
+alone, or C<-Svar.perl=>, is the default again.  With one of them,
+C<-D> may select a file of its own or an alias for the name it names,
+but may not give it a value; that is a contradiction, as
+C<-Sa=src -Da=html> is.  C<-Dbin.perl> alone reserves the name, and
+C<-Svar.perl=bin.perl> after it fills the name, but C<-Dbin.perl> may
+not come after C<-Svar.perl=bin.perl>.  Added in 0.03_00.
 
 With C<-P web>, C<-Sopt.site_url> and C<-Sopt.base_url> name the
 options that the preset reads as the URL of the site and its base URL
@@ -1158,7 +1161,8 @@ sub args_comment
 # `spec' for its name, after the flag, the alias, and the value that
 # parse_opts records.  parse_opts writes undef both for a reset and for
 # no change, so [4] is true after a bare `name' resets the value, and
-# [5] is true after `name~' resets the sidecar.
+# [5] is true after `name~' resets the sidecar.  [6] is the count of
+# the last bare `name'.
 sub spec_mark
 {
 	my ($spec, $arg, $at) = @_;
@@ -1169,6 +1173,7 @@ sub spec_mark
 		$e->[4] = 0;
 	} elsif (!defined $car && !defined $aka) {
 		$e->[4] = 1;
+		$e->[6] = $at;
 	}
 	$e->[5] = $car == -1 ? 1 : 0 if defined $car;
 	return;
@@ -1337,8 +1342,10 @@ sub do_init
 		$D{$name} = $k;
 		# Given -Svar.perl, configure finds the value of bin.perl, and
 		# -D may not give it one; -Dbin.perl@ is fine, as -Sa=src -Da@ is.
+		# -Dbin.perl reserves the name with no value, which a later
+		# -Svar.perl=bin.perl fills, but which may not follow it.
 		my $e = $Ds{$name};
-		exists $Ss{$k} && $e && (defined $e->[2] || $e->[4]) and die _status 0,
+		$e && (defined $e->[2] || $e->[4] && $e->[6] > $Ss{$k}[3]) and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			"conflicting options: %s and %s"),
 			$opt, '-D' . format_opts($name)));

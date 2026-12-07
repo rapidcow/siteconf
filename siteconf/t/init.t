@@ -22,7 +22,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 242 + 27 + 17 + 3 + 17;
+plan tests => 243 + 27 + 17 + 3 + 17;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -398,12 +398,14 @@ for my $case (
 		'-Dbin.perl@{perl}');
 	is($status, 0, '-Svar.perl=bin.perl -Dbin.perl@{perl}: -D may select the file')
 		or diag $out;
+	($status, $out) = invoke('init', '-o', 'var-reserved', '-Dbin.sh', '-Svar.sh=bin.sh');
+	is($status, 0, '-Dbin.sh -Svar.sh=bin.sh: -S fills the name that -D reserves') or diag $out;
 	($status, $out) = invoke('init', '-o', 'var-unnamed', '-Svar.perl', '-Dbin.perl=/x');
 	is($status, 0, '-Svar.perl names nothing, so -Dbin.perl=VALUE is fine') or diag $out;
 	foreach my $case (
 		[ [ '-Svar.perl=bin.perl', '-Dbin.perl=/x' ],
 			qr/conflicting options: -Svar\.perl=bin\.perl and -Dbin\.perl/ ],
-		[ [ '-Dbin.sh', '-Svar.sh=bin.sh' ],
+		[ [ '-Svar.sh=bin.sh', '-Dbin.sh' ],
 			qr/conflicting options: -Svar\.sh=bin\.sh and -Dbin\.sh/ ],
 		[ [ '-Svar.perl=a' ], qr/conflicting options: -Svar\.perl=a and -Sa/ ],
 		[ [ '-Svar.perl=x', '-Svar.sh=x' ],

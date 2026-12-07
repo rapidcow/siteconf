@@ -6,8 +6,10 @@ use 5.008;
 use strict;
 use warnings;
 use Test::More tests => 21 + 4 + 8 + 6 + 7 + 8;
+use Config ();
 use File::Spec ();
 use File::Temp qw( tempdir );
+use IPC::Open2 qw( open2 );
 use RdKw::WwW::GenGenLib qw( read_make save_mdir lock_mdir );
 
 my $tmp = tempdir(CLEANUP => 1);
@@ -177,16 +179,57 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 	is($ok ? '' : $@, '', 'save_mdir uses the lock that the caller holds');
 	is(content("$dir/a"), "x\n", '... and writes');
 	close $lock;
-	my $shared = lock_mdir($dir, shared => 1);
-	ok(lock_mdir($dir, shared => 1), 'shared locks overlap');
-	$ok = eval { save_mdir($dir, $mf, {}, {}, { a => 'y' }, { '' => 1 },
-		prog => 'test'); 1; };
-	like($ok ? '' : $@, qr/\Atest: cannot lock file .*another process holds a lock/,
-		'a writer does not wait for a reader');
-	is(content("$dir/a"), "x\n", '... and changes nothing');
-	close $shared;
-	my $writer = lock_mdir($dir);
-	$ok = eval { lock_mdir($dir, prog => 'test'); 1; };
-	like($ok ? '' : $@, qr/another process holds a lock/,
-		'a writer does not wait for a writer');
+	hold_lock($dir, 1, sub {
+		my $shared = lock_mdir($dir, shared => 1);
+		ok($shared, 'shared locks overlap');
+		close $shared;
+		$ok = eval { save_mdir($dir, $mf, {}, {}, { a => 'y' }, { '' => 1 },
+			prog => 'test'); 1; };
+		like($ok ? '' : $@, qr/\Atest: cannot lock file .*another process holds a lock/,
+			'a writer does not wait for a reader');
+		is(content("$dir/a"), "x\n", '... and changes nothing');
+	});
+	hold_lock($dir, 0, sub {
+		$ok = eval { lock_mdir($dir, prog => 'test'); 1; };
+		like($ok ? '' : $@, qr/another process holds a lock/,
+			'a writer does not wait for a writer');
+	});
+}
+
+sub _win32_quote
+{
+	my ($s) = @_;
+	return $s unless $s eq '' || $s =~ /[ \t\n\x0b"]/;
+	$s =~ s/(\\*)"/$1$1\\"/g;
+	$s =~ s/(\\+)\z/$1$1/;
+	qq("$s");
+}
+
+# Hold lock_mdir($path, shared => $shared) in a child process while $code
+# runs, since POSIX fcntl locks are per-process rather than per-handle.
+sub hold_lock
+{
+	my ($path, $shared, $code) = @_;
+	local $ENV{PERL5LIB} = join($Config::Config{path_sep},
+		grep { !ref } @INC);
+	my @cmd = ($^X, '-MRdKw::WwW::GenGenLib=lock_mdir', '-e',
+		'local $| = 1; my $l = lock_mdir(shift, shared => shift); '
+		. 'print "1\n"; my $x = <STDIN>;',
+		$path, $shared ? 1 : 0);
+	@cmd = ($cmd[0], map { _win32_quote($_) } @cmd[1..$#cmd])
+		if $^O eq 'MSWin32';
+	my $pid = open2(my $out, my $in, @cmd);
+	my $ready = <$out>;
+	defined $ready && $ready =~ /\A1\r?\n\z/ or do {
+		close $in;
+		close $out;
+		waitpid $pid, 0;
+		die "child failed to lock $path: status $?";
+	};
+	my $ok = eval { $code->(); 1; };
+	my $err = $@;
+	close $in;
+	close $out;
+	waitpid $pid, 0;
+	$ok or die $err;
 }

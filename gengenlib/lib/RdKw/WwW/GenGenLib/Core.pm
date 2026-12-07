@@ -851,12 +851,13 @@ sub _lock_mdir
 {
 	my ($md, $how, $prog) = @_;
 	my $file = "$md.lck";
-	open my $fh, '>>', to_fs($file, { prog => $prog })
+	# Open read-write so POSIX fcntl-emulated flock can take LOCK_SH too.
+	open my $fh, '+>>', to_fs($file, { prog => $prog })
 		or die tagmsg($prog => diag(__(
 		"cannot open file %q: %m"), $file));
 	$how |= LOCK_NB if $how & LOCK_EX;
 	flock $fh, $how and return $fh;
-	$!{EWOULDBLOCK} and die _status 0, tagmsg($prog => diag(__(
+	($!{EWOULDBLOCK} || $!{EAGAIN}) and die _status 0, tagmsg($prog => diag(__(
 		# HEY!  The lock may be a reader's or a writer's.
 		"cannot lock file %q: another process holds a lock on it"),
 		$file));

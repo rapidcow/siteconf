@@ -1224,7 +1224,9 @@ do {
 	my \$perl = $expr;
 	unless (\$^O eq 'VMS') {
 		my \$exe = \$Config::Config{_exe};
-		\$perl .= \$exe if defined \$exe && length \$exe && \$x !~ /\\Q\$exe\\E\\z/i;
+		\$perl .= \$exe
+			if defined \$exe && length \$exe
+			&& \$perl !~ /\\Q\$exe\\E\\z/i;
 	}
 	\$cs->un_fs(\$perl);
 }

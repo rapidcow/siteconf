@@ -39,10 +39,10 @@ use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
 	subs_deps uproot check_have escape_dep fancify_vars );
 use Template;
 @USE_PROVIDER@
-# The definitions and options this renderer reads, and so what
-# templates see as D and O.  Add the names that your templates use.
-my @VARS = qw( A a B b c );
-my @OPTS = ();
+# Definitions and options this renderer reads, exposed
+# under D and O.  Add names that your templates use here!
+my @vars = qw( A a B b c );
+my @opts = ();
 
 my $cs = RdKw::I18N::CodeSets->locale;
 # Command-line arguments are decoded via the
@@ -59,10 +59,11 @@ my $prog = $cs->un_argv($0, { check => Encode::FB_PERLQQ(), prog => $0 });
 
 sub status { $! = 0; $? = shift; @_; }
 
-# -v name=value sets a template variable.  Its parts are joined by `.'
-# on the command line, as in -v slug.cat=x, and by `/' here.
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
 my $B = '.';
+# -v name=value sets a template variable.  Name segments are
+# joined by `.' on the command line (as in -v slug.cat='waa'),
+# and transliterated into `/' here (as in 'slug/cat' => 'waa').
 my %varg;
 GetOptions(
 	'B=s' => \$B,
@@ -73,28 +74,29 @@ GetOptions(
 # The usage may be altered, so we only translate the "usage:" part.
 	or die status 0, $cs->diag(__("usage: %s"), $cs->diag("%#q %s\n",
 		$prog => '[-B dir] [-v name=value ...] apath [bpath]'));
-# HEY!  The usage is `./render apath [bpath]', which is one or two arguments.
 @ARGV == 1 || @ARGV == 2
+# HEY!  The usage is `./render apath [bpath]', which is one or two arguments.
 	or die status 0, $cs->tagmsg($prog => __("need one or two arguments"));
 my ($apath, $bpath) = @ARGV;
 
-# file may be set; the other built-in names may not be, nor may any
-# name under a built-in one.
+# Among built-in variables, `file'
+# may be set externally by the command-line;
+# all other names are forbidden.
 foreach my $k (sort keys %varg) {
 	next if $k eq 'file';
 	my ($top) = split m!/!, $k;
 	$top =~ /\A(?:file|setfile|escape|D|O)\z/
 		and die status 0, $cs->tagmsg($prog => $cs->diag(__(
 		# HEY!  %s is the option, as -v name, and %q a built-in variable.
-		"%s should not name the built-in variable %q"),
+		"%s: cannot set built-in variable %q"),
 		do { (my $n = $k) =~ tr|/|.|; "-v $n"; }, $top));
 }
 my %vpath = map { exists $varg{$_} ? ($_ => delete $varg{$_}) : () } qw( file );
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, pick => \@VARS, prog => $prog);
-my %O = load_opts($B, pick => \@OPTS, optional => 1, nullable => 1, prog => $prog);
+my %D = load_vars($B, pick => \@vars, prog => $prog);
+my %O = load_opts($B, pick => \@opts, optional => 1, nullable => 1, prog => $prog);
 
 #
 # The source must HAVE itself.  Its GIVE (a file name) may name the

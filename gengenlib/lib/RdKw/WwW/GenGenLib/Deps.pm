@@ -149,7 +149,7 @@ my $header_field = qr{
 				# part of a word, in the case of REMember.)
 	(?: (?:I|ME) [ \t+] )?	# Optional English first-person pronouns.
 	([A-Za-z._-]+)		# The field: any name, in any case (ours
-				# are HAVE, PATH, NEED, WANT, JUST and
+				# are HAVE, GIVE, PAVE, NEED, WANT, JUST and
 				# JUST-NEED/WANT, and only so)
 	[\t ]* :		# ... mandatory starting with ":"
 	(?=			# with exceptions for:

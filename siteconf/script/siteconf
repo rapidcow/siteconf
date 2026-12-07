@@ -104,15 +104,14 @@ See L<RdKw::WwW::SiteConf> for what those look like.
 With the C<web> preset (C<-P web>), F<siteconf -i> also writes a plain
 F<render> script next to the rules (in C<-SA>, which is the current
 directory by default), unless one is already there (use C<-f> to overwrite).
-F<configure> requires an C<-Osite_url>, and sees to it that C<base_url>
-agrees.  The files are rendered through Template Toolkit; by convention with
-the namespaces C<D> and C<O>, the variable C<location>, and the function
-C<locate>, though it is each F<render> that decides; see
-L<RdKw::WwW::GenLib/SYNOPSIS>.
+F<configure> requires C<-Owww.site_url> (by default), and sees to it that
+C<www.base_url> agrees.  The files are rendered through Template Toolkit;
+the renderer exposes C<D>, C<O>, C<path>, C<file>, and C<locate>; see
+L<RdKw::WwW::SiteConf::Render> and L<RdKw::WwW::GenLib/SYNOPSIS>.
 
 The C<tem> preset (C<-P tem>) is the same without the web: F<render>
-gives a template C<D> and C<O>, and nothing else, and F<configure>
-asks for no options (nor GenLib).
+gives a template C<D>, C<O>, and C<file> (with no C<path> or C<locate>),
+and F<configure> asks for no options (nor GenLib).
 
 For the generated script, see L<RdKw::WwW::SiteConf::Configure>.
 
@@ -214,8 +213,9 @@ Write F<configure> (or the path supplied with I<-o>).
 Have F<configure> check that I<module> can be loaded (and is at
 least I<version>, if given) before doing anything else.  May be
 given more than once; a later one for the same module replaces
-the earlier.  F<configure> always checks for L<RdKw::I18N::CodeSets>
-and L<RdKw::WwW::GenGenLib> (version 0.0100, which encodes file names
+the earlier.  F<configure> always checks for L<RdKw::I18N::CodeSets>,
+L<RdKw::L10N::TextDomain>, and L<RdKw::WwW::GenGenLib> (version 0.0100,
+which encodes file names
 according to CodeSets, and which F<render> needs; a later I<version> may
 be asked for, but not an earlier one: neither F<configure> nor
 F<render> is written for those),

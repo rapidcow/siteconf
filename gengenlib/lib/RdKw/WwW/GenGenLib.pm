@@ -109,7 +109,7 @@ A name is letters, digits, and C<_>, in parts joined by C<.>, as in
 C<www.title>.  Any other name is an error.  The name that is returned
 has its parts joined by C</> instead, as in C<www/title>, which is how
 the other functions here name it.  A name never begins with a dot, so
-names such as C<.UNDEF> stay ours.  The name C<.ROOT> is the empty
+names such as C<.UNDEF> stay ours.  The name C<.> is the empty
 name, which is the root of all names to L</parse_opts> and
 L</save_mdir>.
 
@@ -126,7 +126,7 @@ escaped values were added in 0.0100.
 The reverse of L</read_make>, through L</write_file>.  A name of
 I<\%vars> is letters, digits, and C<_>, in parts joined by C</>, and
 it is written with the parts joined by C<.>.  Any other name is an
-error, but for the empty name, which is written C<.ROOT>.  The names
+error, but for the empty name, which is written C<.>.  The names
 are sorted part by part: a shorter part first, then
 by characters, and a name before the names under it.  Values are
 escaped by L</escape_vars>, and an undef value is written C<${.UNDEF}>.
@@ -533,8 +533,9 @@ Added in 0.0100.
 
 =item *
 
-C<PATH> takes one name, as C<HAVE> does, and is returned the same
-way (a string, not a list).  More than one is an error.
+C<GIVE> and C<PAVE> each take one name, as C<HAVE> does, and are
+returned the same way (a string, not a list).  More than one is an
+error.
 
 =back
 

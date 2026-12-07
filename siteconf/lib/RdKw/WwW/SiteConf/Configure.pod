@@ -241,8 +241,8 @@ F<configure> prints a generation command with the appropriate C<-B>.
 C<siteconf -i -P web> adds the web preset's checks to F<configure> and
 writes a Template Toolkit renderer if one is not already present.
 The preset requires Template, URI, and RdKw::WwW::GenLib in addition to
-RdKw::WwW::GenGenLib and RdKw::I18N::CodeSets, which every generated
-F<configure> script needs.
+RdKw::WwW::GenGenLib, RdKw::I18N::CodeSets, and RdKw::L10N::TextDomain,
+which every generated F<configure> script needs.
 
 C<www.site_url> is required, and C<siteconf -i -P web> gives it no
 default.  The preset uses L<RdKw::WwW::GenLib/parse_base> to validate
@@ -384,7 +384,7 @@ build scripts do not read this file: they contain the expanded values.
 
 The saved choices of what has a file of its own: a name, then C<1> for
 selected, C<0> for not, or nothing, then optionally a comma and an alias,
-as in C<B=1,build_root>.  C<.ROOT> is the empty name.  A file is written
+as in C<B=1,build_root>.  C<.> is the empty name.  A file is written
 only if it has a choice.  Without the file, readers such as C<load_opts>
 of L<RdKw::WwW::GenGenLib> read no file in F<MY/var> or F<MY/opt>.
 

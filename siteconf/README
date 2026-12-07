@@ -1,4 +1,4 @@
-siteconf -i [-P web] [-SB=build] [-Osite_url=...]   # writes ./configure
+siteconf -i [-P web] [-SB=build] [-Owww.site_url=...]   # writes ./configure
 ./configure [-DB=outdir] [-Db=reldir] [-Ovar=val]    # MY/config.mk, MY/option.mk
 siteconf -g [-B outdir] [-G make|bmake|gmake|ninja|redo]  # Makefile, build.ninja or *.do
 cd ${B} && make [goal]
@@ -13,13 +13,13 @@ MANIFEST:
 Headers (HAVE/NEED/WANT in any comment style, REM and :: too): paths
 from the project root, written in full:
     # HAVE: ${A}/${a}/index.html     ${A} is always "."
-    # NEED: ${B}/${b}/style.css      a generated file: made first
+    # JUST: ${B}/${b}/style.css      a generated file: made first
     # NEED: skel/HTML                bare names are from the root
 ${b} is relative to ${B}; on its own it is an error.
 
-In templates (TT2): D.* (config.mk), O.* (option.mk), location
-(reversed from HAVE declaration), locate(...).  ./configure and
-./render are generated deterministically (provided the same flags
-are passed), so it's possible to keep local changes in a patch.
+In templates (TT2): D.* (config.mk), O.* (option.mk), path, file,
+locate(...).  ./configure and ./render are generated deterministically
+(provided the same flags are passed), so it's possible to keep local
+changes in a patch.
 
 Tests: ./env.pl prove -r gengenlib/t genlib/t template-provider/t siteconf/t

@@ -38,14 +38,15 @@ L<RdKw::WwW::GenGenLib/load_vars>).
 Templates see the definitions as C<D> and the options as C<O>, with
 the parts of a name as keys, as in C<[% D.a %]> and
 C<[% O.www.site_url %]>.  The renderer reads only the names that it
-lists near its top, in C<@VARS> and C<@OPTS>:
+lists near its top, in C<@vars> and C<@opts>:
 
-    my @VARS = qw( A a B b c );
-    my @OPTS = qw( www/site_url www/base_url );
+    my @vars = qw( A a B b c );
+    my @opts = my ($site_url, $base_url) = qw( www/site_url www/base_url );
 
 The web renderer lists the options that C<siteconf -i -Sopt.site_url>
 and C<-Sopt.base_url> name, which are these by default.  The tem
-renderer lists no options.  Add the names that your templates use.
+renderer lists no options (C<my @opts = ();>).  Add the names that your
+templates use.
 
 C<-v name=value> sets the template variable I<name>.  Its parts are
 joined by C<.>, as in C<-v slug.cat=x>, which is C<[% slug.cat %]>.  A
@@ -228,7 +229,8 @@ string that changes when the file changes:
     sub get_version
     {
         my ($name) = @_;    # For example, '${B}/${b}/style.css'.
-        my $path = File::Spec->canonpath(subs_deps(\%D, $name, { strict => 1 }));
+        my $path = File::Spec->canonpath(
+            subs_deps(\%D, $name, { strict => 1, on_missing => 'croak' }));
         my $error;
         ($path, $error) = $provider->access($path);
         defined $error and die Template::Exception->new(
@@ -236,14 +238,14 @@ string that changes when the file changes:
         defined $path or die Template::Exception->new(
             access => "get_version: $name: not found\n");
         open my $fh, '<:raw', $cs->to_fs($path) or die "$path: $!\n";
-        (my $hash = Digest::SHA->new(1)->addfile($fh)->b64digest);
+        (my $hash = Digest::SHA->new(1)->addfile($fh)->b64digest)
             =~ tr'+/='-_.';
         close $fh;
         $hash;
     }
 
-(Note that L<RdKw::WwW::GenGenLib/subs_deps> should normally
-be imported for the B<HAVE> check, so it is omitted here.)
+(L<RdKw::WwW::GenGenLib/subs_deps> is already imported by the stock
+renderer, so its import is omitted here.)
 
 Put it in C<%v> as C<get_version =E<gt> \&get_version>, and use it in a
 template:
@@ -268,7 +270,8 @@ The function goes in the renderer, which already has the names it
 uses: C<$provider>, C<%D> (the definitions), C<$cs> (the
 L<RdKw::I18N::CodeSets> object that encodes file names), and
 C<subs_deps> from L<RdKw::WwW::GenGenLib>, which expands the
-variables in a name (with C<strict>, an undefined one is an error).
+variables in a name (with C<strict> and C<on_missing =E<gt> 'croak'>, a
+malformed escape or an undefined variable is an error).
 C<%v> is the hash of template variables that the renderer gives to
 C<process>.
 
@@ -383,7 +386,7 @@ keeps the F<.html> names:
     sub rewrite
     {
         my ($uri) = @_;
-        if ($O{'www/site_url'} =~ m{^https?://}i) {
+        if ($O{$site_url} =~ m{^https?://}i) {
             # Go to "." only if we removed something and nothing is
             # left.  An empty string from locate means "this page".
             $uri = '.' if $uri =~ s{([^/]+)\.html$}
@@ -395,7 +398,7 @@ keeps the F<.html> names:
 
 To use it, change C<locate> in C<%v>:
 
-    locate => sub { rewrite(locate($O{'www/site_url'}, $O{'www/base_url'}, $path, @_)); },
+    locate => sub { rewrite(locate(@O{$site_url, $base_url}, $path, @_)); },
 
 Templates still name the files that they mean (C<usage.html>), the
 same names that their headers and the rulebook use.  C<locate('//' _ path)> then

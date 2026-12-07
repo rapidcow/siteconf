@@ -153,6 +153,15 @@ our @HELP = (
 	[ '-q', N__('Disable tips'), undef, '--quiet' ],
 );
 
+# Good-enough display width: only recognizes
+# well-known wide-width character like CJK.
+sub _width
+{
+	my ($s) = @_;
+	my $wide = eval { scalar(() = $s =~ /[\p{Ea=W}\p{Ea=F}]/g) } || 0;
+	length($s) + $wide;
+}
+
 sub section
 {
 	my ($w, @row) = @_;
@@ -179,7 +188,8 @@ sub section
 		}
 		my $first = shift @line;
 		$first = ' ' x 2 . $first if length($first);
-		$text .= sprintf("  %-*s%s\n", $w, $flag, $first); # XXX: $flag may be full-width!
+		my $pad = $w - _width($flag);
+		$text .= ' ' x 2 . $flag .' ' x ($pad > 0 ? $pad : 0) . "$first\n";
 		$text .= ' ' x ($w + 3) . "$_\n" for @line;
 	}
 	$text;

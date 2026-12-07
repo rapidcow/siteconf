@@ -1,0 +1,10 @@
+actually it's fine since %Ok can only be empty
+IFF %OK is empty... which means load_mdir would
+be right.  (this also means that opt-in into
+sidecars is highly contagious, in that any one
+of author or builder opting-in would cause a
+%Ok to become nonempty and the *.mk file to be
+written.  (and especially if the author opts
+into it, there is no way to not have *.mk made
+since even -O! would write an explicit ('' => 0)
+tombstone.)  so... :c sorry about that lol...)

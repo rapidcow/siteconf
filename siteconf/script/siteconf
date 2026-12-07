@@ -198,9 +198,10 @@ A name has parts joined by C<.> or C</>, as C<-Scmd.rm_f> has, and
 is read as C<-D> reads one.  A name
 without C<=> resets the names under it too: C<-Scmd> resets
 C<-Scmd.rm_f>, C<-Scmd.mkdir>, and the rest, and C<-S> alone resets every
-option.  A name with an option of the generator under it or above it
-may not have a value: C<-Scmd=> conflicts with child options, and
-C<-Smkpath.kid=1> with a parent option.  A value also conflicts with a
+option.  The options that the generator knows are reserved names, as
+with C<-D>: a name above or below one may not have a value.  So
+C<-Scmd=> conflicts with C<-Scmd.rm_f> and the rest, and
+C<-Smkpath.kid=1> with C<-Smkpath>.  A value also conflicts with a
 value under or above it, as in C<-Sa=1 -Sa.b=2>.
 
 With C<-e>, C<-Suse> is the only setting; see B<-e>.
@@ -715,18 +716,26 @@ sub split_S
 
 # The settings of -S for -g and -e, as parse_opts reads them in order:
 # a name without `=' resets the name and the names under it, and the
-# empty name resets every name.  The names are joined by `.' again.
+# empty name resets every name.  The names in `known' are reserved, with
+# their defaults, so that a value may not go above or below one, as in
+# -Scmd= or -Smkpath.kid=1.  Returns the values, with the defaults, and
+# the names as the arguments set them, without; both with the parts
+# joined by `.' again.
 sub settings
 {
-	my (%S, %spec);
+	my (%known) = @_;
+	my %Sd = map { (my $name = $_) =~ tr|.|/|; ($name => $known{$_}); } keys %known;
+	my %S = %Sd;
+	my %spec;
 	foreach my $def (grep { $_->[0] eq 'S' } @{ $opt{defs} }) {
 		my $arg = $def->[1];
 		split_S($arg);
-		parse_opts(\%S, {}, $arg, 'S', {}, undef, spec => \%spec, prog => $prog);
+		parse_opts(\%S, {}, $arg, 'S', \%Sd, undef, spec => \%spec, prog => $prog);
 	}
+	my $dots = sub { map { (my $name = $_) =~ tr|/|.|; ($name => $_[0]{$_}); } keys %{ $_[0] }; };
 	# A reset of the root has no record: nothing before it is left.
-	map { (my $name = $_) =~ tr|/|.|; ($name => $spec{$_}[2]); }
-		grep { length } keys %spec;
+	+{ $dots->(\%S) },
+	+{ $dots->({ map { ($_ => $spec{$_}[2]) } grep { length } keys %spec }) };
 }
 
 if ($vee) {
@@ -871,8 +880,10 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( D O )) {
 		%{ $opt{$_} } and _not_for_us("-$_", '-e');
 	}
-	$opt{S} = { settings() };
-	foreach (sort keys %{ $opt{S} }) {
+	# -Suse alone is -Suse=D=.
+	my $args;
+	($opt{S}, $args) = settings(use => 'D=');
+	foreach (sort keys %$args) {
 		$_ eq 'use' or _not_for_us("-S$_", '-e');
 	}
 	exit do_expand(\%opt);
@@ -889,7 +900,9 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( D O )) {
 		%{ $opt{$_} } and _not_for_us("-$_", '-g (make)');
 	}
-	my %S = settings();
+	# The generator's own options are reserved names for -S.
+	my (undef, $S) = settings(map { ($_ => undef) } RdKw::WwW::SiteConf::Builder->new(
+		defined $opt{G} && length $opt{G} ? $opt{G} : 'make')->options);
 	my %Doverrides;
 	foreach my $Dk (qw( F R )) {
 		if (defined $opt{$Dk}) {
@@ -903,7 +916,7 @@ if ($opt{mode} eq 'init') {
 		strict => $opt{A},
 		prog => $prog,
 		goals => $opt{t},
-		S => \%S,
+		S => $S,
 	);
 	$sc->generate($opt{G}, $opt{o});
 
@@ -1023,7 +1036,6 @@ sub do_expand
 {
 	my ($opt) = @_;
 	my $use = $opt->{S}{use};
-	defined $use or $use = 'D=';
 	my $B = defined $opt->{B} ? $opt->{B} : '.';
 	my $name = qr/\w+(?:[.\/]\w+)*/;
 	my %var;

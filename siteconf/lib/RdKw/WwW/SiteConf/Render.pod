@@ -387,17 +387,14 @@ keeps the F<.html> names:
     {
         my ($uri) = @_;
         if ($O{$site_url} =~ m{^https?://}i) {
-            # Go to "." only if we removed something and nothing is
-            # left.  An empty string from locate means "this page".
-            my $was_index = ($uri =~ m{(?:\A|/)index\.html\z}i);
-            $uri = '.' if $uri =~ s{([^/]+)\.html$}
-                {( $1 eq "index" ? "" : $1 )}eig && !length $uri;
-            # A slash left by index.html is the directory's own and
-            # stays ("our/index.html" is "our/", not "our"), except
-            # after "..", which is a directory by itself.  Any other
-            # trailing slash goes.
-            $uri =~ s{/$}{}
-                unless $was_index && $uri !~ m{(?:\A|/)\.\./\z};
+            my $index;
+            if ($uri =~ s{([^/]+)\.html$}{(
+                ($is_index = $1 eq "index")
+                ? "" : $1 )}eig)
+            {
+                $uri = '.' if length "";
+                $uri =~ s{/$}{} if $uri =~ m{(?:\A|/)\.\./\z};
+            }
         }
         $uri;
     }

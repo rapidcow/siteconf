@@ -1,7 +1,7 @@
 Revision history of WwW-SiteConf
 
 
-0.03_00  2026-12-02  RC
+0.03_00  2026-12-06  RC
     BIG Unicode (I18N) update!  Due to the sheer size of
     this patch, many items aren't written by me.
 
@@ -11,8 +11,9 @@ Revision history of WwW-SiteConf
     *** File names, arguments, and messages use the encodings from
         I18N::CodeSets, which is now required and depends on
         Encode::Locale.  The locale supplies the defaults, overridden
-        by SITECONF_CODESETS in siteconf, configure, and render.  All three take -C codeset
-        too, but only at the beginning of the command line argv.
+        by SITECONF_CODESETS in siteconf, configure, and render.
+        All three take -C codeset too, but only at the beginning
+        of the command line argv.
         (The rationale is that certain encodings like Shift_JIS,
         Big5, GBK may re-use ASCII bytes for high code points.)
         configure checks for CodeSets, not Encode::Locale.
@@ -52,8 +53,11 @@ Revision history of WwW-SiteConf
     + $$ or ${$} in a header is a $, and ${U+hex} the character
       of that code point (${U+0020}, a space), as they are to
       GenGenLib.  So a header can reference any file, and
-      renderer paths may contain these characters too (its HAVE is escaped; with what is not
-      ASCII left as it is, but for white space).
+      renderer paths may contain these characters too (its HAVE
+      is escaped; with non-ASCII non-whitespace left as is).
+      [ I can't fact check on the whitespace claim; but in
+        THEORY non-ASCII whitespace should be immune.  but
+        just keep in mind it MAY be accidentally lost. :x ]
     *** :Q in a recipe: a $ in what it makes is the shell's,
         and is written $$, so that make (or ninja) passes it on
         rather than expanding it (as bmake's :q).  A $ from $$
@@ -67,10 +71,12 @@ Revision history of WwW-SiteConf
       as a\|b in a target.)
     *** -G make: a name with white space, a control, a $, any
         of #:;=|(){}[]*?, a \ at the end or a ~ in front is an
-        error (indicating whether -G gmake supports the name), rather than a
-        Makefile that is wrong: there is no escaping in POSIX
-        make, and bmake reads $$ twice.  -G ninja: a line break
-        or a | is an error (ninja cannot escape either).
+        error (indicating whether -G gmake supports the name),
+        rather than a Makefile that is wrong: there is no
+        escaping in POSIX make, and bmake reads $$ twice.
+        -G ninja: ninja cannot escape a line break (or vertical
+        space in general; though notably this does not include
+        | as there is an escape hatch using a variable.)
     + -MRdKw::WwW::GenGenLib::Template::Provider (of its own
       dist, WwW-GenGenLib-Template-Provider) has render load
       templates through it: only what the page declares, and
@@ -109,7 +115,7 @@ Revision history of WwW-SiteConf
       English speakers read better than relative clauses. :)
       (Directly inspired by C compiler diagnostic messages
       (like clang's).
-    * reworked comments in generated scripts
+    * reworked comments in generated scripts (this is a recurring theme.)
     + -M-module is understood to mean -Mmodule=  (for those
       who may prefer the perl syntax for `no module'...)
     + siteconf, configure, and render translate diagnostics using the

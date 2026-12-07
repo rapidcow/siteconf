@@ -1,34 +1,39 @@
 .PHONY: all test
 
 PERL=	perl
+# The packages, each after the ones it needs.  Name fewer to build and
+# test without the rest, as on a host without the doit command:
+#   make MODULES='codesets textdomain gengenlib genlib siteconf'
+# SKIP names packages to leave out of MODULES:
+#   make SKIP='siteconf-doit siteconf-redo' test
+MODULES=	codesets textdomain gengenlib genlib template-provider \
+		siteconf-l10n siteconf \
+		siteconf-doit siteconf-ninja siteconf-redo siteconf-task
+SKIP=
+LINGUAS=	en zh
 
 make-all: make all
 
 make:
-	cd codesets && ${PERL} Makefile.PL
-	cd gengenlib && ${PERL} Makefile.PL
-	cd genlib && ${PERL} Makefile.PL
-	cd siteconf && ${PERL} Makefile.PL
-	cd siteconf-doit && ${PERL} Makefile.PL
-	cd siteconf-l10n && ${PERL} Makefile.PL LINGUAS="en zh"
-	cd siteconf-ninja && ${PERL} Makefile.PL
-	cd siteconf-redo && ${PERL} Makefile.PL
-	cd siteconf-task && ${PERL} Makefile.PL
-	cd template-provider && ${PERL} Makefile.PL
-	cd textdomain && ${PERL} Makefile.PL
+	for m in ${MODULES}; do \
+		case " ${SKIP} " in *" $$m "*) continue;; esac; \
+		case $$m in \
+		siteconf-l10n) set -- LINGUAS="${LINGUAS}";; \
+		*) set --;; \
+		esac; \
+		(cd $$m && ${PERL} Makefile.PL "$$@") || exit 1; \
+	done
 
 make-all:
-	cd codesets && ${MAKE}
-	cd gengenlib && ${MAKE}
-	cd genlib && ${MAKE}
-	cd siteconf && ${MAKE}
-	cd siteconf-doit && ${MAKE}
-	cd siteconf-l10n && ${MAKE}
-	cd siteconf-ninja && ${MAKE}
-	cd siteconf-redo && ${MAKE}
-	cd siteconf-task && ${MAKE}
-	cd template-provider && ${MAKE}
-	cd textdomain && ${MAKE}
+	for m in ${MODULES}; do \
+		case " ${SKIP} " in *" $$m "*) continue;; esac; \
+		(cd $$m && ${MAKE}) || exit 1; \
+	done
 
 test:
-	./env.pl prove */t
+	set --; \
+	for m in ${MODULES}; do \
+		case " ${SKIP} " in *" $$m "*) continue;; esac; \
+		set -- "$$@" $$m/t; \
+	done; \
+	${PERL} env.pl prove "$$@"

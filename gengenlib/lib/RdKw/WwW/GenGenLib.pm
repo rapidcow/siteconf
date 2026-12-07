@@ -245,9 +245,9 @@ C<< $r > 1 ? 'created' : $r ? 'updated' : 'unchanged' >>.
 
 The B<prog>, B<raw>, and B<encoding> options were added in 0.0100.
 
-=item B<load_vars> I<B>[, B<prog> => 'load_vars', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => \%OK ]
+=item B<load_vars> I<B>[, B<prog> => 'load_vars', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => I<\%OK> ]
 
-=item B<load_opts> I<B>[, B<prog> => 'load_opts', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => \%OK ]
+=item B<load_opts> I<B>[, B<prog> => 'load_opts', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => I<\%OK> ]
 
 B<load_vars> returns the variables of F<${B}/MY/config.mk>, and
 B<load_opts> the options of F<${B}/MY/option.mk>, as a list of names
@@ -264,7 +264,7 @@ Errors are prefixed with B<prog>, else C<'load_vars'> or C<'load_opts'>.
 
 Added in 0.0100.
 
-=item B<load_mdir> I<md>, I<mf>[, B<pick> => [...], B<prog> => 'load_mdir', B<thing> => __("variable"), B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => \%OK ]
+=item B<load_mdir> I<md>, I<mf>[, B<pick> => [...], B<prog> => 'load_mdir', B<thing> => __("variable"), B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<sidecar> => I<\%OK> ]
 
 The picked names, as a list of names and values.  B<pick> is a
 reference to a list of names.  I<mf> is the stem of the files that
@@ -379,7 +379,7 @@ result keeps the alias that is there.
     format_opts('B', 1, 'build_root')     # 'B@{build_root}'
     format_opts('www/title', undef, '', 'x')  # 'www.title=x'
 
-=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<name>, I<Od>, I<OK>, B<prog> => 'parse_opts', B<closed> => 0, B<spec> => \%S]
+=item B<parse_opts> I<O>, I<Ok>, I<arg>[, I<name>, I<Od>, I<OK>, B<prog> => 'parse_opts', B<closed> => 0, B<spec> => I<\%S>]
 
 Parse a single option argument and updates the
 option hash I<O> with the option sidecar I<Ok>.
@@ -498,7 +498,7 @@ created, C<1> updated, C<0> unchanged).  A directory is named with a
 trailing C</>, and I<md> itself, when it is empty and removed, is
 C</>.
 
-=item B<read_deps> I<file>[, B<forgive_missing> => 0, B<prog> => 'read_deps', B<lines> => \%lines, B<sniff> => 31]
+=item B<read_deps> I<file>[, B<forgive_missing> => 0, B<prog> => 'read_deps', B<lines> => I<\%lines>, B<sniff> => 31]
 
 This is an ambitious one.  Essentially, we're trying
 to propose a framework for a lean, but robust build

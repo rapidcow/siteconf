@@ -7,6 +7,7 @@ package Tools;
 use strict;
 use warnings;
 
+use Config;
 use Cwd qw( abs_path );
 use File::Spec;
 
@@ -21,10 +22,22 @@ sub which
 	my ($cmd) = @_;
 	my ($word) = split ' ', $cmd;
 	defined $word or return undef;
-	return -f $word && -x _ ? $word : undef if $word =~ m!/!;
+	return _executable($word) if $word =~ m!/!;
 	for my $dir (File::Spec->path) {
-		my $path = File::Spec->catfile(length $dir ? $dir : '.', $word);
-		return $path if -f $path && -x _;
+		my $path = _executable(File::Spec->catfile(length $dir ? $dir : '.', $word));
+		return $path if defined $path;
+	}
+	undef;
+}
+
+# The executable file at $path, which is tried as it is and then with
+# $Config{_exe} appended.  $Config{_exe} is `.exe' on MSWin32 and empty
+# on Unix.  undef if neither is one.
+sub _executable
+{
+	my ($path) = @_;
+	foreach ($path, length $Config{_exe} ? "$path$Config{_exe}" : ()) {
+		return $_ if -f && -x _;
 	}
 	undef;
 }

@@ -60,6 +60,7 @@ my %AUTHOR = (
 	'bf2fd9eaec9f4b7ec331b6fe3ba0fec2feea181e' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
 	'efa806bbbdd0e89818ac82fcd71ea5d42844235e' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
 	'5a186e3a1d6e2d7f77148ef319c4c536685c8dd8' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
+	'6c893b8748d31a2a790c01f2e781a3b19226e45e' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
 );
 
 my %refs = map { chomp; split } split /^/, <<MAP;

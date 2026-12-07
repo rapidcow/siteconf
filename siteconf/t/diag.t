@@ -113,8 +113,8 @@ unlike(slurp('Reset.mk'), qr/^# options:/m, '-S alone, before another option, ta
 unlike(slurp('Reset.mk'), qr/^# options:/m, '... nor at the end');
 ($status, $out) = run('-g', '-Scmd=', '-o', '/dev/null');
 isnt($status, 0, '-Scmd= fails, since make has options under cmd');
-like($out, qr/^siteconf: -S: `cmd' conflicts with reserved name `cmd\/\w+'$/m,
-	'... and names one of them') or diag $out;
+like($out, qr/^siteconf: -S: `cmd' conflicts with reserved name `cmd\/mkdir'$/m,
+	'... and names the first of them') or diag $out;
 ($status, $out) = run('-g', '-Smkpath.kid=1', '-o', '/dev/null');
 like($out, qr/^siteconf: -S: `mkpath\/kid' conflicts with reserved name `mkpath'$/m,
 	'-Smkpath.kid=1 fails, since mkpath is an option') or diag $out;

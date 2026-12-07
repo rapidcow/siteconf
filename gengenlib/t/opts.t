@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 24 + 10 + 584 + 4 + 7 + 2;
+use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 24 + 10 + 584 + 4 + 7 + 2 + 1;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -116,6 +116,14 @@ foreach my $case (
 	eval { parse_opts($O, \%Ok, $arg, 'O', $Od); 1; };
 	like($@, qr/conflicts with/, "reject $arg against existing or reserved name");
 	is_deeply($O, \%before, 'rejected assignment preserves values');
+}
+
+# A conflict with names under the name reports the first by code point.
+{
+	my (%O, %Ok);
+	my %Od = map { ("www/$_" => undef) } qw( title base_url site_url Z a_b ab );
+	eval { parse_opts(\%O, \%Ok, 'www=y', 'O', \%Od); 1; };
+	like($@, qr/`www' conflicts with reserved name `www\/Z'/, 'the first name under it, by code point');
 }
 
 {

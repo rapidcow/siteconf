@@ -741,16 +741,19 @@ sub _o_parents
 	@parents;
 }
 
+# The names under `name' in the maps, each once, sorted by code point
+# and never by locale, so that a conflict names the same one every time.
 sub _o_kids
 {
+	no locale;
 	my $name = shift;
 	my %once;
 	if (length $name) {
 		# Help keep %once small!
-		grep { /\A\Q$name\E\// && !$once{$_}++ } map { keys %$_ } @_;
+		sort grep { /\A\Q$name\E\// && !$once{$_}++ } map { keys %$_ } @_;
 	} else {
 		# Everything excluding the root node.
-		grep { length && !$once{$_}++ } map { keys %$_ } @_;
+		sort grep { length && !$once{$_}++ } map { keys %$_ } @_;
 	}
 }
 

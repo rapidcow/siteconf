@@ -20,7 +20,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
 
-plan tests => 39;
+plan tests => 41;
 
 my $dir = tempdir(CLEANUP => 1);
 make_path("$dir/MY", "$dir/html");
@@ -113,15 +113,20 @@ unlike(slurp('Reset.mk'), qr/^# options:/m, '-S alone, before another option, ta
 unlike(slurp('Reset.mk'), qr/^# options:/m, '... nor at the end');
 ($status, $out) = run('-g', '-Scmd=', '-o', '/dev/null');
 isnt($status, 0, '-Scmd= fails, since make has options under cmd');
-like($out, qr/^E: -Scmd= conflicts with child options of generator make\.$/m,
-	'... and says why') or diag $out;
+like($out, qr/^siteconf: -S: `cmd' conflicts with reserved name `cmd\/mkdir'$/m,
+	'... and names the first of them') or diag $out;
 ($status, $out) = run('-g', '-Smkpath.kid=1', '-o', '/dev/null');
-like($out, qr/^E: -Smkpath\.kid=1 conflicts with parent options of generator make\.$/m,
+like($out, qr/^siteconf: -S: `mkpath\/kid' conflicts with reserved name `mkpath'$/m,
 	'-Smkpath.kid=1 fails, since mkpath is an option') or diag $out;
+($status, $out) = run('-g', '-G', 'gmake', '-Sorder.kid=1', '-o', '/dev/null');
+like($out, qr/`order\/kid' conflicts with reserved name `order'/,
+	'... and the options are those of the generator that -G names') or diag $out;
+($status, $out) = run('-g', '-Sorder.kid=1', '-o', '/dev/null');
+like($out, qr/^W: -Sorder\.kid=1: unused by generator make$/m, '... so make has no order') or diag $out;
 ($status, $out) = run('-g', '-Sa=1', '-Sa.b=2', '-o', '/dev/null');
 like($out, qr/conflicts with defined name `a'/, '-Sa=1 -Sa.b=2 fails') or diag $out;
 ($status, $out) = run('-g', '-Sclean@', '-o', '/dev/null');
-like($out, qr/^siteconf: `-Sclean\@': modifiers don't make sense in -S with -g or -e\.$/m,
+like($out, qr/^siteconf: `-Sclean\@': modifiers are not allowed in -S\.$/m,
 	'-Sclean@ fails') or diag $out;
 
 # A goal with a NEED reference reports the dependency location and goal name

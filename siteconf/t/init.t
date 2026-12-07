@@ -22,7 +22,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 235 + 27 + 17 + 3 + 17 + 9;
+plan tests => 246 + 27 + 17 + 3 + 17 + 9;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -102,11 +102,18 @@ like($out, qr/conflicting options: -SA and -DA/, '... and reports the error');
 foreach my $arg (qw( -SA@=x -SA! -SA~ )) {
 	($status, $out) = invoke('init', $arg, '-o', 'tools/samod');
 	isnt($status, 0, "$arg is rejected");
-	like($out, qr/\Q$arg\E'?: modifiers don't make sense in -S; apply them to -D\./, '... and points to -D');
+	like($out, qr/\Q$arg\E'?: modifiers are not allowed in -S\./, '... and says so');
 }
-($status, $out) = invoke('init', '-S', '', '-o', 'tools/sempty');
-isnt($status, 0, '-S with the empty name is rejected');
-like($out, qr/-S: empty name/, '... and reports the error');
+($status, $out) = invoke('init', '-SB=x', '-Sb=y', '-S', '-SA=z', '-o', 'tools/sempty');
+is($status, 0, '-S alone is accepted') or diag $out;
+like(slurp('tools/sempty'), qr/^\tB => "\.",$/m, '... and makes -SB the default again');
+like(slurp('tools/sempty'), qr/^\tA => "z",$/m, '... but not a later -SA');
+like(slurp('tools/sempty'), qr/^# options: -S -SA=z$/m, '... and the options comment drops -SB and -Sb');
+foreach my $args ([ '-S', '-DA=y' ], [ '-SA', '-DA=y' ], [ '-SA=x', '-DA' ], [ '-DA=y', '-SA' ]) {
+	($status, $out) = invoke('init', '-f', @$args, '-o', 'tools/sempty');
+	is($status, 0, "@$args: a restore conflicts with nothing") or diag $out;
+}
+like(slurp('tools/sempty'), qr/^\tA => "\.",$/m, '... and the later one wins');
 ($status, $out) = invoke('init', '-SB=x', '-DB=y', '-o', 'tools/sbdb');
 isnt($status, 0, '-SB with -DB is rejected');
 ($status, $out) = invoke('init', '-SA=', '-o', 'tools/empty');
@@ -410,6 +417,13 @@ for my $case (
 	%D = read_make('var-off-state/MY/config.mk');
 	is_deeply([ grep { m!\Abin/! } sort keys %D ], [], '... and finds nothing');
 
+	($status, $out) = invoke('init', '-o', 'var-parent',
+		'-Svar.perl=bin.perl', '-Svar.sh=bin.sh', '-Svar', '-Dbin.sh=/x');
+	is($status, 0, '-Svar makes all three the default again, so -Dbin.sh may have a value') or diag $out;
+	like(slurp('var-parent'), qr/^# options: -Svar -Dbin\.sh=\/x$/m, '... and the options comment drops what -Svar undid');
+	($status, $out) = invoke('init', '-o', 'var-parent', '-Svar=x');
+	isnt($status, 0, '-Svar=x is rejected');
+
 	($status, $out) = invoke('init', '-o', 'var-fixed', '-Dbin.perl=/opt/perl');
 	is($status, 0, '-Dbin.perl=VALUE without -Svar.perl') or diag $out;
 	is(system($^X, 'var-fixed', '-q', '-DB=var-fixed-state'), 0, '... configure runs');
@@ -419,6 +433,8 @@ for my $case (
 		'-Dbin.perl@{perl}');
 	is($status, 0, '-Svar.perl=bin.perl -Dbin.perl@{perl}: -D may select the file')
 		or diag $out;
+	($status, $out) = invoke('init', '-o', 'var-reserved', '-Dbin.sh', '-Svar.sh=bin.sh');
+	is($status, 0, '-Dbin.sh -Svar.sh=bin.sh: -S fills the name that -D reserves') or diag $out;
 	($status, $out) = invoke('init', '-o', 'var-unnamed', '-Svar.perl', '-Dbin.perl=/x');
 	is($status, 0, '-Svar.perl names nothing, so -Dbin.perl=VALUE is fine') or diag $out;
 	foreach my $case (
@@ -426,7 +442,7 @@ for my $case (
 			qr/conflicting options: -Svar\.perl=bin\.perl and -Dbin\.perl/ ],
 		[ [ '-Svar.perlpath=bin.perlpath', '-Dbin.perlpath=/x' ],
 			qr/conflicting options: -Svar\.perlpath=bin\.perlpath and -Dbin\.perlpath/ ],
-		[ [ '-Dbin.sh', '-Svar.sh=bin.sh' ],
+		[ [ '-Svar.sh=bin.sh', '-Dbin.sh' ],
 			qr/conflicting options: -Svar\.sh=bin\.sh and -Dbin\.sh/ ],
 		[ [ '-Svar.perl=a' ], qr/conflicting options: -Svar\.perl=a and -Sa/ ],
 		[ [ '-Svar.perl=x', '-Svar.perlpath=x' ],

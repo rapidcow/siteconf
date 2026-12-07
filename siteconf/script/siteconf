@@ -153,9 +153,12 @@ The C<tem> preset was added in 0.0300.
 With C<-i>, set a default standard definition, such as C<-SB=build>.
 See L<RdKw::WwW::SiteConf::Configure/PATHS> for the names and defaults.
 May be repeated.  Each standard definition must have a value that is
-not empty; C<-Sa> alone is the built-in default again.  The name may
-not be empty, and may not have a modifier: C<-Da@=src> sets the value
-and selects a file of its own, and so does C<-Sa=src -Da@>.
+not empty; C<-Sa> alone is the built-in default again, and C<-S> alone
+makes every setting the built-in default again.  Neither conflicts with
+C<-D>, nor does C<-Da> with C<-Sa=src>: they restore a default, and the
+later argument wins.  The name may not have a modifier, in any mode:
+C<-Da@=src> sets the value and selects a file of its own, and so does
+C<-Sa=src -Da@>.
 
 C<-Svar.perl>, C<-Svar.perlpath> and C<-Svar.sh> (or C<-Svar/perl>,
 C<-Svar/perlpath> and C<-Svar/sh>) name the definitions that
@@ -164,9 +167,13 @@ perl path (C<$Config{perlpath}>), and the shell of that perl
 (C<$Config{sh}>), as in C<-Svar.perl=bin.perl>.  For the perl paths,
 C<$Config{_exe}> is appended on non-VMS systems if not already present.
 None of these is there by default, and C<-Svar.perl> alone, or
-C<-Svar.perl=>, is the default again.  With one of them, C<-D> may
-select a file of its own or an alias for the name it names, but may not
-give it a value; that is a contradiction, as C<-Sa=src -Da=html> is.
+C<-Svar.perl=>, is the default again; C<-Svar> alone is the default
+again for all three, and so is C<-Sopt> for C<-Sopt.site_url> and
+C<-Sopt.base_url>.  With one of them, C<-D> may select a file of its
+own or an alias for the name it names, but may not give it a value;
+that is a contradiction, as C<-Sa=src -Da=html> is.  C<-Dbin.perl>
+alone reserves the name, and C<-Svar.perl=bin.perl> after it fills the
+name, but C<-Dbin.perl> may not come after C<-Svar.perl=bin.perl>.
 Added in 0.03_00.
 
 With C<-P web>, C<-Sopt.site_url> and C<-Sopt.base_url> name the
@@ -188,12 +195,13 @@ C<clean>, which removes the files that the first goal names.  An option the gene
 to be unused, unless it has no value or C<-q> was given.
 
 A name has parts joined by C<.> or C</>, as C<-Scmd.rm_f> has, and
-is read as C<-D> reads one, without a modifier or an alias.  A name
+is read as C<-D> reads one.  A name
 without C<=> resets the names under it too: C<-Scmd> resets
 C<-Scmd.rm_f>, C<-Scmd.mkdir>, and the rest, and C<-S> alone resets every
-option.  A name with an option of the generator under it or above it
-may not have a value: C<-Scmd=> conflicts with child options, and
-C<-Smkpath.kid=1> with a parent option.  A value also conflicts with a
+option.  The options that the generator knows are reserved names, as
+with C<-D>: a name above or below one may not have a value.  So
+C<-Scmd=> conflicts with C<-Scmd.rm_f> and the rest, and
+C<-Smkpath.kid=1> with C<-Smkpath>.  A value also conflicts with a
 value under or above it, as in C<-Sa=1 -Sa.b=2>.
 
 With C<-e>, C<-Suse> is the only setting; see B<-e>.
@@ -694,24 +702,40 @@ GetOptions(
 	'C:s'      => sub { die _status 0, $cs->tagmsg($prog => __("too late to -C now.")); },
 ) or die _status 0, $usage;
 
+# The name and the value of `arg', an argument of -S, which may have
+# no modifier or alias in any mode.
+sub split_S
+{
+	my ($arg) = @_;
+	my ($key, $car, $aka, $val) = split_opts($arg, prog => $prog, flag => '-S');
+	defined $car || defined $aka and die _status 0,
+		$cs->tagmsg($prog => $cs->tagmsg("-S$arg" => __(
+		"modifiers are not allowed in -S.")));
+	($key, $val);
+}
+
 # The settings of -S for -g and -e, as parse_opts reads them in order:
 # a name without `=' resets the name and the names under it, and the
-# empty name resets every name.  The names are joined by `.' again.
+# empty name resets every name.  The names in `known' are reserved, with
+# their defaults, so that a value may not go above or below one, as in
+# -Scmd= or -Smkpath.kid=1.  Returns the values, with the defaults, and
+# the names as the arguments set them, without; both with the parts
+# joined by `.' again.
 sub settings
 {
-	my (%S, %spec);
+	my (%known) = @_;
+	my %Sd = map { (my $name = $_) =~ tr|.|/|; ($name => $known{$_}); } keys %known;
+	my %S = %Sd;
+	my %spec;
 	foreach my $def (grep { $_->[0] eq 'S' } @{ $opt{defs} }) {
 		my $arg = $def->[1];
-		my (undef, $car, $aka) = split_opts($arg, prog => $prog, flag => '-S');
-		# XXX: what about -i?  Modifiers don't make sense for -S in general. :/
-		defined $car || defined $aka and die _status 0,
-			$cs->tagmsg($prog => $cs->tagmsg("-S$arg" => __(
-			"modifiers don't make sense in -S under -g or -e.")));
-		parse_opts(\%S, {}, $arg, 'S', {}, undef, spec => \%spec, prog => $prog);
+		split_S($arg);
+		parse_opts(\%S, {}, $arg, 'S', \%Sd, undef, spec => \%spec, prog => $prog);
 	}
+	my $dots = sub { map { (my $name = $_) =~ tr|/|.|; ($name => $_[0]{$_}); } keys %{ $_[0] }; };
 	# A reset of the root has no record: nothing before it is left.
-	map { (my $name = $_) =~ tr|/|.|; ($name => $spec{$_}[2]); }
-		grep { length } keys %spec;
+	+{ $dots->(\%S) },
+	+{ $dots->({ map { ($_ => $spec{$_}[2]) } grep { length } keys %spec }) };
 }
 
 if ($vee) {
@@ -856,8 +880,10 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( D O )) {
 		%{ $opt{$_} } and _not_for_us("-$_", '-e');
 	}
-	$opt{S} = { settings() };
-	foreach (sort keys %{ $opt{S} }) {
+	# -Suse alone is -Suse=D=.
+	my $args;
+	($opt{S}, $args) = settings(use => 'D=');
+	foreach (sort keys %$args) {
 		$_ eq 'use' or _not_for_us("-S$_", '-e');
 	}
 	exit do_expand(\%opt);
@@ -874,7 +900,9 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( D O )) {
 		%{ $opt{$_} } and _not_for_us("-$_", '-g (make)');
 	}
-	my %S = settings();
+	# The generator's own options are reserved names for -S.
+	my (undef, $S) = settings(map { ($_ => undef) } RdKw::WwW::SiteConf::Builder->new(
+		defined $opt{G} && length $opt{G} ? $opt{G} : 'make')->options);
 	my %Doverrides;
 	foreach my $Dk (qw( F R )) {
 		if (defined $opt{$Dk}) {
@@ -888,7 +916,7 @@ if ($opt{mode} eq 'init') {
 		strict => $opt{A},
 		prog => $prog,
 		goals => $opt{t},
-		S => \%S,
+		S => $S,
 	);
 	$sc->generate($opt{G}, $opt{o});
 
@@ -1008,7 +1036,6 @@ sub do_expand
 {
 	my ($opt) = @_;
 	my $use = $opt->{S}{use};
-	defined $use or $use = 'D=';
 	my $B = defined $opt->{B} ? $opt->{B} : '.';
 	my $name = qr/\w+(?:[.\/]\w+)*/;
 	my %var;
@@ -1153,7 +1180,8 @@ sub args_comment
 # `spec' for its name, after the flag, the alias, and the value that
 # parse_opts records.  parse_opts writes undef both for a reset and for
 # no change, so [4] is true after a bare `name' resets the value, and
-# [5] is true after `name~' resets the sidecar.
+# [5] is true after `name~' resets the sidecar.  [6] is the count of
+# the last bare `name'.
 sub spec_mark
 {
 	my ($spec, $arg, $at) = @_;
@@ -1164,6 +1192,7 @@ sub spec_mark
 		$e->[4] = 0;
 	} elsif (!defined $car && !defined $aka) {
 		$e->[4] = 1;
+		$e->[6] = $at;
 	}
 	$e->[5] = $car == -1 ? 1 : 0 if defined $car;
 	return;
@@ -1256,24 +1285,29 @@ EOF
 		my ($kind, $arg, $at) = @$def;
 		if ($kind eq 'S') {
 			# A setting is a value or its default, and -D selects its
-			# file.  A reset of the root would also reset what -D set,
-			# so -S may not name the root.
-			my ($k, $car, $aka) = split_opts($arg, prog => $prog);
+			# file.  The empty name resets every setting by hand:
+			# parse_opts would reset what -D set too.
+			my ($k) = split_S($arg);
 			(my $opt_k = $k) =~ tr|/|.|;
-			length $k or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-				"%s: empty name."), "-S"));
-			defined $car || defined $aka and die _status 0,
-				$cs->tagmsg($prog => $cs->tagmsg("-S$arg" => __(
-				"modifiers don't make sense in -S; apply them to -D.")));
-			exists $Dd{$k} || exists $Svd{$k} || exists $Sod{$k} or die _status 0,
-				$cs->tagmsg($prog => $cs->diag(__(
+			# A name of a map, or the parent of one: -Svar resets
+			# -Svar.perl, -Svar.perlpath and -Svar.sh.
+			my $in = sub { exists $_[0]{$k} || grep { index($_, "$k/") == 0 } keys %{ $_[0] } };
+			if (!length $k) {
+				foreach my $map ([ \%Dx, \%Dd ], [ \%Svx, \%Svd ], [ \%Sox, \%Sod ]) {
+					my ($H, $Hd) = @$map;
+					$H->{$_} = $Hd->{$_} foreach keys %$Hd;
+				}
+				# Nothing that -S set before it is left to record.
+				%Ss = ( '' => [ undef, '', undef ] );
+			} elsif (!exists $Dd{$k} && !$in->(\%Svd) && !$in->(\%Sod)) {
+				die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 				# HEY!  %s is the option (-Sx), and then what it may be
 				"%s: no such setting (valid: %s)"),
 				"-S$opt_k", 'ABabcRFe, var.perl, var.perlpath, var.sh, opt.site_url, opt.base_url'));
-			if (exists $Svd{$k}) {
+			} elsif ($in->(\%Svd)) {
 				parse_opts(\%Svx, {}, $arg, 'S', \%Svd, undef,
 					closed => 1, spec => \%Ss, prog => $prog);
-			} elsif (exists $Sod{$k}) {
+			} elsif ($in->(\%Sod)) {
 				parse_opts(\%Sox, {}, $arg, 'S', \%Sod, undef,
 					closed => 1, spec => \%Ss, prog => $prog);
 			} else {
@@ -1306,8 +1340,10 @@ EOF
 		spec_mark($spec{$kind}, $arg, $at);
 	}
 	# -Sa=src -Da@ is fine: -D only selects the file of a setting.
+	# -Sa, -Da, -S and -D only restore defaults, so -Sa=src -Da and
+	# -Sa -Da=html are fine too: the later one wins.
 	foreach my $k (sort keys %Ds) {
-		exists $Ss{$k} && (defined $Ds{$k}[2] || $Ds{$k}[4]) and die _status 0,
+		$Ss{$k} && defined $Ss{$k}[2] && defined $Ds{$k}[2] and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			"conflicting options: %s and %s"),
 			"-S$k", "-D$k"));
@@ -1345,8 +1381,10 @@ EOF
 		$D{$name} = $k;
 		# Given -Svar.perl, configure finds the value of bin.perl, and
 		# -D may not give it one; -Dbin.perl@ is fine, as -Sa=src -Da@ is.
+		# -Dbin.perl reserves the name with no value, which a later
+		# -Svar.perl=bin.perl fills, but which may not follow it.
 		my $e = $Ds{$name};
-		exists $Ss{$k} && $e && (defined $e->[2] || $e->[4]) and die _status 0,
+		$e && (defined $e->[2] || $e->[4] && $e->[6] > $Ss{$k}[3]) and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			"conflicting options: %s and %s"),
 			$opt, '-D' . format_opts($name)));

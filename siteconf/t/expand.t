@@ -19,7 +19,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
-plan tests => 34 + 7 + 6 + 1;
+plan tests => 35 + 7 + 6 + 1;
 
 my $dir = tempdir(CLEANUP => 1);
 make_path("$dir/MY", "$dir/none");
@@ -143,6 +143,7 @@ foreach my $c (
 	[ [ '-Dx=1' ], qr/option -D is not permitted in mode -e/ ],
 	[ [ '-F', 'MANIFEST' ], qr/option -F is not permitted in mode -e/ ],
 	[ [ '-S=x' ], qr/-S: empty name/ ],
+	[ [ '-Suse.x=1' ], qr/-S: `use\/x' conflicts with defined name `use'/ ],
 ) {
 	my ($arg, $re) = @$c;
 	($out, $err, $ok) = expand(@$arg, '-e', 'x');

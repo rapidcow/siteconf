@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 17:12+0000\n"
+"POT-Creation-Date: 2026-12-07 11:16-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -24,7 +24,7 @@ msgid "usage: %s"
 msgstr "usage: %s"
 
 #: ../siteconf/script/siteconf:664
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:885
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:888
 #, perl-format
 msgid "%s: empty name."
 msgstr "%s: empty name."
@@ -124,7 +124,7 @@ msgstr "cannot find %q (is WwW-SiteConf installed?)"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:546
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:605
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:853
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:856
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:178
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:182
 msgid "cannot open file %q: %m"
@@ -242,10 +242,10 @@ msgid "Not changing %#q"
 msgstr "Not changing %#q"
 
 #: ../siteconf/script/siteconf:1568
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:936
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:952
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:964
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:981
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:939
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:955
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:967
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:984
 msgid "cannot remove %q: %m"
 msgstr "cannot remove %q: %m"
 
@@ -630,7 +630,7 @@ msgstr "To build, run: %s"
 
 #. HEY!  %s is the system error message.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1282
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:975
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:978
 msgid "cannot create directory %q: %s"
 msgstr "cannot create directory %q: %s"
 
@@ -1329,8 +1329,8 @@ msgstr "%#q line %d: bad name: %q"
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:262
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:525
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:629
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:887
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:918
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:890
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:921
 msgid "bad name: %q"
 msgstr "bad name: %q"
 
@@ -1418,7 +1418,7 @@ msgid "the empty name should have no value."
 msgstr "the empty name should have no value."
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:640
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:873
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:876
 msgid "the empty name should have no alias."
 msgstr "the empty name should have no alias."
 
@@ -1427,7 +1427,7 @@ msgid "illegal name: %q"
 msgstr "illegal name: %q"
 
 #. HEY!  %q is a sidecar record such as `1,build_root'.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:794
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:797
 msgid ""
 "sidecar %q should be 0, 1, or empty, optionally followed by a comma and a "
 "name"
@@ -1436,22 +1436,22 @@ msgstr ""
 "name"
 
 #. HEY!  The lock may be a reader's or a writer's.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:858
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:861
 msgid "cannot lock file %q: another process holds a lock on it"
 msgstr "cannot lock file %q: another process holds a lock on it"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:860
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:863
 msgid "cannot lock file %q: %m"
 msgstr "cannot lock file %q: %m"
 
 #. HEY!  The first %q is a path, and the others are names.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:899
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:902
 msgid "sidecar %q of %q should not also be that of %q"
 msgstr "sidecar %q of %q should not also be that of %q"
 
 #. HEY!  The %q are a path, its name, another path
 #. that contains the first, and its name.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:911
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:914
 msgid "sidecar %q of %q should not be under sidecar %q of %q"
 msgstr "sidecar %q of %q should not be under sidecar %q of %q"
 

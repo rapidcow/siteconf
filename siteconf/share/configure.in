@@ -122,12 +122,12 @@ sub shell_quote
 }
 
 # Defaults set by `@PROG@ -i' for:
-#   %D  definitions, mostly of filesystem routing
+#   %D  definitions, mostly of filesystem routing,
+#       but they may also be path to executables.
 #   %O  options, which alter the state of the build
-# and their sidecars, which select the names written to a file of
-# their own in ${B}/MY/var and ${B}/MY/opt (see save_mdir).  A sidecar
-# default seeds MY/config.km or MY/option.km when there is none, and
-# `~' restores it.
+# and their sidecar maps, %Dk and %Ok, which define
+# a subset of files that should be spewed to a file
+# in ${B}/MY/var and ${B}/MY/opt (see save_mdir).
 our %Dd = (@DDEF@);
 our %Od = (@ODEF@);
 our %DK = (@DKAR@);
@@ -216,9 +216,9 @@ GetOptions(
 	or die status 0, +( split(/(?<=\n)\n/m, $usage) )[0];
 @ARGV and die status 0, $cs->diag("%#q: %s\n", $prog, __("too many arguments"));
 
-# Apply the -D (or -O) arguments, in order, to the map $H and
-# its sidecar $Hk, with the defaults $Hd and $HK.  $spec records the
-# command-line options.
+# Apply the -D (or -O) arguments, in order, to the map
+# $H and its sidecar map $Hk, with the defaults $Hd and
+# $HK.  $spec records the command-line options.
 sub replay
 {
 	my ($class, $H, $Hk, $Hd, $HK, $spec) = @_;
@@ -291,8 +291,8 @@ my $Bdir = un_fs(getcwd());
 my %lock = map { $_ => lock_mdir("MY/$_", prog => $prog) } qw( var opt );
 
 # The second pass, on what ${B}/MY has saved: or, the first time,
-# on the defaults.  A saved sidecar map is whole, and the defaults of
-# this script apply only where there is none.
+# on the defaults.  A saved sidecar map is authoritative, and the
+# defaults of this script apply only where it is entirely absent.
 my (%d, %o, %D, %O, %dk, %ok, %Dk, %Ok);
 unless (!-f "MY/config.mk" || $D_reset) {
 	%D = %d = read_make("MY/config.mk", prog => $prog);

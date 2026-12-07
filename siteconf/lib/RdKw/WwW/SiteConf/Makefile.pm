@@ -194,6 +194,18 @@ sub read_rules
 	$rules;
 }
 
+# Append $Config{_exe} when the platform requires one and it is absent,
+# matching perlvar's recipe for $^X.
+sub _perl_path
+{
+	my ($bin) = @_;
+	if ($^O ne 'VMS') {
+		my $exe = $Config{_exe};
+		$bin .= $exe if defined $exe && length $exe && $bin !~ /\Q$exe\E\z/i;
+	}
+	_un_fs($bin);
+}
+
 # Makefile.in with the `${...}'s (and `$x's) in `line' replaced.  The
 # modifiers (see L<RdKw::WwW::SiteConf::Modifiers>) come after the name.
 # `node' is the name of the target (relative to its tree), and `src'
@@ -313,8 +325,10 @@ sub _subst
 				. ' (explicitly suppressed by ${a})'),
 				$where, "\${$x}");
 			$val = $src;
-		} elsif ($x eq '^X' or $x eq "\030") {
-			$val = _un_fs($^X);
+		} elsif ($x eq '^X' or $x eq "\030" or $x eq '.PERL') {
+			$val = _perl_path($^X);
+		} elsif ($x eq '.PERLPATH') {
+			$val = _perl_path($Config{perlpath});
 		} elsif ($x eq '.SHELL') {
 			$val = _un_fs($Config{sh});
 		} else {

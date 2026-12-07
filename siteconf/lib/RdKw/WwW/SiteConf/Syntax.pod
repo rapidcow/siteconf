@@ -18,7 +18,9 @@ Transformation rules from C<${a}/FILE> to C<${b}/FILE>.  Rules look
 like those of L<make(1)>, with C<${A}>, C<${B}>, C<${a}>, C<${b}>
 (and whatever else is in F<config.mk>) substituted, plus C<${@}> or
 C<${.TARGET}> for the file being made (in prerequisites too, each
-target of a rule having its own), C<${^X}> for our perl, C<${.SHELL}>
+target of a rule having its own), C<${^X}> (or C<${.PERL}>) for our
+perl, C<${.PERLPATH}> for C<$Config{perlpath}> (with C<$Config{_exe}>
+appended on non-VMS systems if absent, as for C<${^X}>), C<${.SHELL}>
 for the shell of perl's L<Config> (C<$Config{sh}>), C<${U+>I<hex>C<}>
 for the character of that code point (as in a header), and the
 modifiers C<:Q> to shell-quote (C<${A:Q}>; only last, and only in a
@@ -402,8 +404,8 @@ which may be the perl that ran F<configure> (see
 L<RdKw::WwW::SiteConf::Configure/PATHS>).
 
 If the variable is still not found here then it is an error.  So is
-any other C<${...}>, such as C<${^X}>, C<${.SHELL}> or C<${@}>: the
-renderer reads the header too, and has none of them.
+any other C<${...}>, such as C<${^X}>, C<${.PERL}>, C<${.PERLPATH}>,
+C<${.SHELL}> or C<${@}>: the renderer reads the header too, and has none of them.
 
 =back
 

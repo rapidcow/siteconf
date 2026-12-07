@@ -466,8 +466,11 @@ results of the two files: what L</write_file> returns for each, except
 C<-1> for a sidecar map that is removed, and C<0> for one that is
 absent before and after.
 
-Only the paths that I<o>, I<ok>, and I<O> name, and the journal, are
-removed.  A file at a path that the old maps do not name stays.
+Only the files that I<ok> turns on for I<o>, those that I<Ok> turns on
+for I<O>, and those that the journal names are removed or written.
+A file at any other path stays, even the path of a name that has no
+file.  On a file system that ignores case, the file F<b> of the name
+C<b> therefore stays when the name C<B> has no file.
 
 The journal F<I<md>.jnl> records the union of the old and new paths
 before any file is changed.  A subsequent call can recover from an

@@ -391,10 +391,11 @@ of L<RdKw::WwW::GenGenLib> read no file in F<MY/var> or F<MY/opt>.
 =item F<${B}/MY/var>, F<${B}/MY/opt>
 
 The definitions and options that have files of their own.  F<configure>
-removes only the files that the saved values and F<MY/config.km> or
-F<MY/option.km> name.  A file that they do not name stays: for example,
-one left after C<-D ''> or C<-D~>, which do not read the saved files.
-Remove such a file by hand.
+removes only the files that the saved F<MY/config.km> or
+F<MY/option.km> turns on for a saved value.  Any other file stays: for
+example, one left after C<-D ''> or C<-D~>, which do not read the saved
+files, or after F<MY/config.km> is removed by hand.  Remove such a file
+by hand.
 
 =item F<${B}/MY/var.lck>, F<${B}/MY/opt.lck>
 

@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 21 + 4 + 8 + 6 + 5 + 8;
+use Test::More tests => 21 + 4 + 8 + 6 + 7 + 8;
 use File::Spec ();
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( read_make save_mdir lock_mdir );
@@ -144,6 +144,17 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 		{ n => 'new' }, {});
 	is("@res", '0 0', '... and stays away');
 	is(-e "$dir/stray" ? 1 : 0, 1, 'a file that no map names stays');
+	# B has no file.  Its path stands in for b on a file system that
+	# ignores case, where removing it would remove the file of b.
+	my %O = ( b => 'y', B => 'z' );
+	save_mdir($dir, $mf, {}, {}, \%O, { b => 1 });
+	open $fh, '>', "$dir/B" or die "$dir/B: $!";
+	close $fh or die "$dir/B: $!";
+	my @report;
+	save_mdir($dir, $mf, \%O, { b => 1 }, \%O, { b => 1 },
+		report => sub { push @report, [ @_ ]; });
+	is_deeply(\@report, [ [ 'b', 0 ] ], 'the path of a name without a file is left alone');
+	is(-e "$dir/B" ? 1 : 0, 1, '... and the file there stays');
 }
 
 # A malformed record and a lock that the caller holds.

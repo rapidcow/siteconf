@@ -170,8 +170,10 @@ sub cof {
 	unlink 'MY/option.km' or die $!;
 	run('configure', '-q');
 	is(slurp('MY/opt/www/title'), "T\n", 'without MY/option.km, the defaults');
-	ok(!-e 'MY/opt/dirty', '... for every name');
 	is(slurp('MY/option.km'), "www=\t1\ndirty=\t0\n", '... and MY/option.km has them');
+	is(slurp('MY/opt/dirty/x'), "1\n", '... but no saved map names the old file, so it stays');
+	unlink 'MY/opt/dirty/x' or die $!;
+	rmdir 'MY/opt/dirty' or die $!;
 
 	# An alias moves the file of a name, relative to MY/opt.
 	($status, $out) = run('configure', '-Owww.title{heading}');

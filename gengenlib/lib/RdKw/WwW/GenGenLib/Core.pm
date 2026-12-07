@@ -885,10 +885,15 @@ sub save_mdir
 			"%s: empty name."), $md));
 		$key =~ $NAME or die tagmsg($prog => diag(__(
 			"bad name: %q"), $key));
-		$all{ _o_aka($key, $prog, $ok) } = 1;
+		# Only a file that a map turns on is touched.  A name without
+		# a file may share its path with another name's file on a
+		# file system that ignores case.
+		if (exists $o->{$key} && _o_car($key, $prog, $ok)) {
+			$all{ _o_aka($key, $prog, $ok) } = 1;
+		}
+		exists $O->{$key} && _o_car($key, $prog, $Ok) or next;
 		my $path = _o_aka($key, $prog, $Ok);
 		$all{$path} = 1;
-		exists $O->{$key} && _o_car($key, $prog, $Ok) or next;
 		exists $owner{$path} and die _status 0, tagmsg($prog => diag(__(
 			# HEY!  The first %q is a path, and the others are names.
 			"sidecar %q of %q should not also be that of %q"),

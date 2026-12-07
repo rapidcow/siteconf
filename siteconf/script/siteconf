@@ -182,10 +182,14 @@ the same as C<-Sorder=0>.  C<-Sclean=clean> makes a rule called
 C<clean>, which removes the files that the first goal names.  An option the generator does not recognize is reported
 to be unused, unless it has no value or C<-q> was given.
 
-A name has parts joined by C<.>, as C<-Scmd.rm_f> has.  A name without
-C<=> resets the names under it too: C<-Scmd> resets C<-Scmd.rm_f>,
-C<-Scmd.mkdir>, and the rest.  A name with options of the
-generator under it may not have a value: C<-Scmd=> is an error.
+A name has parts joined by C<.> or C</>, as C<-Scmd.rm_f> has, and
+is read as C<-D> reads one, without a modifier or an alias.  A name
+without C<=> resets the names under it too: C<-Scmd> resets
+C<-Scmd.rm_f>, C<-Scmd.mkdir>, and the rest, and C<-S ''> resets every
+option.  A name with an option of the generator under it or above it
+may not have a value: C<-Scmd=> conflicts with child options, and
+C<-Smkpath.kid=1> with a parent option.  A value also conflicts with a
+value under or above it, as in C<-Sa=1 -Sa.b=2>.
 
 With C<-e>, C<-Suse> is the only setting; see B<-e>.
 
@@ -630,7 +634,7 @@ sub _width
 @ARGV = $cs->un_argv(@ARGV, { start => 1 + $offset, prog => $prog });
 
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
-my %opt = (S => {}, D => {}, O => {}, M => [], outputs => [], t => [], defs => [], said => {});
+my %opt = (D => {}, O => {}, M => [], outputs => [], t => [], defs => [], said => {});
 # Count -P, -M, -S, -D and -O as they come, for the header of configure.
 # (The other options do not alter its text.)  $opt{said} keeps the
 # last -P, and the last -M of each module, as [count, words...].
@@ -666,20 +670,8 @@ GetOptions(
 	},
 	'B=s'      => \$opt{B},
 	'G=s'      => \$opt{G},
-	# -g takes -Sname[=value] as a setting; -i gives it to parse_opts.
-	'S=s'      => sub {
-		def_recorder('S')->(@_);
-		my ($name, $value) = split(/=/, $_[1], 2);
-		if (defined $name && length $name) {
-			# -Sname resets name and the names under it: -Scmd
-			# resets -Scmd.rm_f too.
-			defined $value or delete @{ $opt{S} }{
-				grep { index($_, "$name.") == 0 } keys %{ $opt{S} } };
-			$opt{S}{$name} = $value;
-		} else {
-			$opt{S_empty} = 1;
-		}
-	},
+	# -i, -g and -e each give -S to parse_opts; see settings for the last two.
+	'S=s'      => def_recorder('S'),
 	'D:s'      => def_recorder('D'),
 	'O:s'      => def_recorder('O'),
 	'F=s'      => \$opt{F},
@@ -696,6 +688,25 @@ GetOptions(
 	# Reject misplaced -C arguments
 	'C:s'      => sub { die _status 0, $cs->tagmsg($prog => __("too late to -C now.")); },
 ) or die _status 0, $usage;
+
+# The settings of -S for -g and -e, as parse_opts reads them in order:
+# a name without `=' resets the name and the names under it, and the
+# empty name resets every name.  The names are joined by `.' again.
+sub settings
+{
+	my (%S, %spec);
+	foreach my $def (grep { $_->[0] eq 'S' } @{ $opt{defs} }) {
+		my $arg = $def->[1];
+		my (undef, $car, $aka) = split_opts($arg, prog => $prog, flag => '-S');
+		defined $car || defined $aka and die _status 0,
+			$cs->tagmsg($prog => $cs->tagmsg("-S$arg" => __(
+			"modifiers don't make sense in -S with -g or -e.")));
+		parse_opts(\%S, {}, $arg, 'S', {}, undef, spec => \%spec, prog => $prog);
+	}
+	# A reset of the root has no record: nothing before it is left.
+	map { (my $name = $_) =~ tr|/|.|; ($name => $spec{$_}[2]); }
+		grep { length } keys %spec;
+}
 
 if ($vee) {
 	# -V: ours alone; -VV: what we run on, what we found, and how we
@@ -824,9 +835,10 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( M )) {
 		@{ $opt{$_} } and _not_for_us("-$_", '-l (list)');
 	}
-	foreach (qw( S D O )) {
+	foreach (qw( D O )) {
 		%{ $opt{$_} } and _not_for_us("-$_", '-l (list)');
 	}
+	grep { $_->[0] eq 'S' } @{ $opt{defs} } and _not_for_us('-S', '-l (list)');
 	exit do_list(\%opt);
 } elsif ($opt{mode} eq 'expand') {
 	foreach (qw( 0 A P f G R F o s )) {
@@ -838,8 +850,7 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( D O )) {
 		%{ $opt{$_} } and _not_for_us("-$_", '-e');
 	}
-	$opt{S_empty} and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-		"%s: empty name."), "-S"));
+	$opt{S} = { settings() };
 	foreach (sort keys %{ $opt{S} }) {
 		$_ eq 'use' or _not_for_us("-S$_", '-e');
 	}
@@ -857,8 +868,7 @@ if ($opt{mode} eq 'init') {
 	foreach (qw( D O )) {
 		%{ $opt{$_} } and _not_for_us("-$_", '-g (make)');
 	}
-	$opt{S_empty} and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-		"%s: empty name."), "-S"));
+	my %S = settings();
 	my %Doverrides;
 	foreach my $Dk (qw( F R )) {
 		if (defined $opt{$Dk}) {
@@ -872,7 +882,7 @@ if ($opt{mode} eq 'init') {
 		strict => $opt{A},
 		prog => $prog,
 		goals => $opt{t},
-		S => $opt{S},
+		S => \%S,
 	);
 	$sc->generate($opt{G}, $opt{o});
 

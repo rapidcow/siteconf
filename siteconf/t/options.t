@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 53;
+use Test::More tests => 54;
 
 use Config;
 use File::Path qw( make_path );
@@ -125,8 +125,11 @@ like(generate_stderr('make', S => { frob => 1 }), qr/-Sfrob=1: unused by generat
 unlike(generate_stderr('make', S => { clean => 'purge' }), qr/unused/, 'make knows clean');
 unlike(generate_stderr('make', S => { cmd => undef }), qr/unused|cmd/, 'cmd without a value: no warning');
 like(eval { generate_stderr('make', S => { cmd => '' }); ''; } || $@,
-	qr/-Scmd=: generator make has options under this name, so it should have no value/,
+	qr/-Scmd= conflicts with child options of generator make\./,
 	'cmd with a value is an error: it is the parent of cmd.rm_f');
+like(eval { generate_stderr('make', S => { 'mkpath.kid' => 1 }); ''; } || $@,
+	qr/-Smkpath\.kid=1 conflicts with parent options of generator make\./,
+	'... and so is mkpath.kid: mkpath is an option');
 
 # --- the generators: by name (Builder::Name), and what they may not be
 sub gen_error { my ($G, $o) = @_; eval { RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->generate($G, $o); 1; } ? '' : $@; }

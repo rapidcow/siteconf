@@ -15,7 +15,7 @@ my $doc = do { local $/; <$fh> };
 close $fh or die "$pod: $!\n";
 
 my ($code) = ($doc =~ m{^    (sub rewrite\n.*?^    \})$}ms)
-    or die "rewrite example not found in $pod\n";
+	or die "rewrite example not found in $pod\n";
 $code =~ s/^    //gm;
 
 # The lexicals the example closes over, as the stock renderer
@@ -26,24 +26,24 @@ my $rewrite = eval "$code; \\&rewrite";
 defined $rewrite or die "rewrite example does not compile: $@\n";
 
 my @web = (
-    # [uri, rewritten]
-    ['usage.html',        'usage'],
-    ['../usage.html',     '../usage'],
-    ['../index.html',     '..'],
-    ['our/index.html',    'our/'],
-    ['/index.html',       '/'],
-    ['foo/../index.html', 'foo/..'],
-    ['../../index.html',  '../..'],
-    # A root-level page linking the root index collapses to ".".
-    ['index.html',        '.'],
-    # No .html stripped: left alone.
-    ['/base/',            '/base/'],
-    ['',                  ''],
+	# [uri, rewritten]
+	['usage.html',        'usage'],
+	['../usage.html',     '../usage'],
+	['../index.html',     '..'],
+	['our/index.html',    'our/'],
+	['/index.html',       '/'],
+	['foo/../index.html', 'foo/..'],
+	['../../index.html',  '../..'],
+	# A root-level page linking the root index collapses to ".".
+	['index.html',        '.'],
+	# No .html stripped: left alone.
+	['/base/',            '/base/'],
+	['',                  ''],
 );
 
 my @file = (
-    ['usage.html',    'usage.html'],
-    ['../index.html', '../index.html'],
+	['usage.html',    'usage.html'],
+	['../index.html', '../index.html'],
 );
 
 plan tests => 1 + @web + @file;
@@ -52,12 +52,12 @@ unlike($code, qr/\(\?<[=!]/, 'the example uses no lookbehind');
 
 $O{$site_url = 'www/site_url'} = 'https://example.org';
 for my $case (@web) {
-    my ($uri, $want) = @$case;
-    is($rewrite->($uri), $want, "rewrite('$uri')");
+	my ($uri, $want) = @$case;
+	is($rewrite->($uri), $want, "rewrite('$uri')");
 }
 
 $O{$site_url} = 'file:///home/me/public_html';
 for my $case (@file) {
-    my ($uri, $want) = @$case;
-    is($rewrite->($uri), $want, "file: rewrite('$uri')");
+	my ($uri, $want) = @$case;
+	is($rewrite->($uri), $want, "file: rewrite('$uri')");
 }

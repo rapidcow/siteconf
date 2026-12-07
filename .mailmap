@@ -1,13 +1,12 @@
-# Non-human identities reachable from master.
+# Non-human commit authors reachable from master.
 # Each line maps a name and email to itself, so git shows it unchanged.
-# Human identities are not listed here.
+# Human identities and committer-only identities are not listed here.
 
 # Anthropic Claude models
+Claude Haiku 5.5 <claude@anthropic.com> Claude Haiku 5.5 <claude@anthropic.com>
 Claude Opus 5 <claude@anthropic.com> Claude Opus 5 <claude@anthropic.com>
 Claude Opus 5.5 <claude@anthropic.com> Claude Opus 5.5 <claude@anthropic.com>
 Claude Opus 5.5 (Cloud) <claude@anthropic.com> Claude Opus 5.5 (Cloud) <claude@anthropic.com>
-Claude Opus 5.5 <meng69@INFO-COL-A2080.ad.wisc.edu> Claude Opus 5.5 <meng69@INFO-COL-A2080.ad.wisc.edu>
-Claude Opus 5.5 <rapidcow@RCs-Mac-mini.local> Claude Opus 5.5 <rapidcow@RCs-Mac-mini.local>
 Claude Sonnet 5 <claude@anthropic.com> Claude Sonnet 5 <claude@anthropic.com>
 Claude Sonnet 5.5 <claude@anthropic.com> Claude Sonnet 5.5 <claude@anthropic.com>
 Claude Sonnet 5.5 (Cloud) <claude@anthropic.com> Claude Sonnet 5.5 (Cloud) <claude@anthropic.com>

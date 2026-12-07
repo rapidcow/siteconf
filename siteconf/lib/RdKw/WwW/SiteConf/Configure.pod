@@ -218,13 +218,15 @@ The directory marker filename.  Must not contain a slash.
 
 =back
 
-C<siteconf -i -Svar.perl=>I<name> and C<-Svar.sh=>I<name> have
-F<configure> find a definition I<name> when it runs: the perl that runs
-F<configure>, and the shell of that perl (C<$Config{sh}>).  Nothing is
-found by default.  With either C<-S>, C<siteconf -i -D>I<name> may
-select a file of its own or an alias, but may not give it a value.  With
-C<-Svar.perl=bin.perl>, a header can name it, as in
-C<# NEED: ${bin.perl}>.  Added in 0.03_00.
+C<siteconf -i -Svar.perl=>I<name>, C<-Svar.perlpath=>I<name> and
+C<-Svar.sh=>I<name> have F<configure> find a definition I<name> when it
+runs: the perl that runs F<configure>, the configured perl path
+(C<$Config{perlpath}>), and the shell of that perl (C<$Config{sh}>).  For
+the perl paths, C<$Config{_exe}> is appended on non-VMS systems if not
+already present.  Nothing is found by default.  With any of them,
+C<siteconf -i -D>I<name> may select a file of its own or an alias, but
+may not give it a value.  With C<-Svar.perl=bin.perl>, a header can
+name it, as in C<# NEED: ${bin.perl}>.  Added in 0.03_00.
 
 The project author sets these defaults with C<siteconf -i -Sname=value>.
 Additional definition defaults use C<-Dname=value>, and option defaults use

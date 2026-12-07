@@ -22,7 +22,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 235 + 27 + 17 + 3 + 17;
+plan tests => 235 + 27 + 17 + 3 + 17 + 9;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -353,11 +353,15 @@ for my $case (
 		is($?, 0, "... configure compiles") or diag $check;
 	}
 }
-# -Svar.perl and -Svar.sh: what configure finds when it runs, only
-# when they name a definition
+# -Svar.perl, -Svar.perlpath and -Svar.sh: what configure finds when it runs,
+# only when they name a definition
 {
 	mkdir $_ or die "mkdir $_: $!"
-		for qw( var-none-state var-named-state var-off-state var-fixed-state );
+		for qw( var-none-state var-named-state var-off-state var-fixed-state var-exe-state );
+	my $exe = $^O ne 'VMS' ? $Config{_exe} : '';
+	my $perl = $^X . (length $exe && $^X !~ /\Q$exe\E\z/i ? $exe : '');
+	my $perlpath = $Config{perlpath} . (length $exe && $Config{perlpath} !~ /\Q$exe\E\z/i ? $exe : '');
+
 	my ($status, $out) = invoke('init', '-o', 'var-none');
 	is($status, 0, 'init without -Svar') or diag $out;
 	is(system($^X, 'var-none', '-q', '-DB=var-none-state'), 0, '... configure runs');
@@ -366,18 +370,42 @@ for my $case (
 		'... and finds nothing by default');
 
 	($status, $out) = invoke('init', '-o', 'var-named',
-		'-Svar.perl=bin.perl', '-Svar/sh=tools/sh');
-	is($status, 0, '-Svar.perl=bin.perl -Svar/sh=tools/sh') or diag $out;
-	like(slurp('var-named'), qr/^# options: -Svar\.perl=bin\.perl -Svar\.sh=tools\/sh$/m,
+		'-Svar.perl=bin.perl', '-Svar/perlpath=bin/perlpath', '-Svar/sh=tools/sh');
+	is($status, 0, '-Svar.perl=bin.perl -Svar/perlpath=bin/perlpath -Svar/sh=tools/sh') or diag $out;
+	my $var_named = slurp('var-named');
+	like($var_named, qr/^# options: -Svar\.perl=bin\.perl -Svar\.perlpath=bin\/perlpath -Svar\.sh=tools\/sh$/m,
 		'... in the options comment');
+	like($var_named, qr/^\t"bin\/perl" => do \{\n\t\trequire Config;/m,
+		'... and indents multiline auto definitions');
+	my $check = capture({ stderr => 1 }, $^X, '-c', 'var-named');
+	is($?, 0, '... configure compiles') or diag $check;
 	is(system($^X, 'var-named', '-q', '-DB=var-named-state'), 0, '... configure runs');
 	%D = read_make('var-named-state/MY/config.mk');
-	is_deeply([ @D{qw( bin/perl tools/sh )} ], [ $^X, $Config{sh} ],
-		'... and finds the perl and its shell');
+	is_deeply([ @D{qw( bin/perl bin/perlpath tools/sh )} ], [ $perl, $perlpath, $Config{sh} ],
+		'... and finds the perl, perlpath and shell');
+	($status, $out) = invoke_configure('var-named', '--help');
+	like($out, qr/-Dbin\.perlpath\s+Configured Perl interpreter/,
+		'... and its help describes perlpath');
+
+	# Exercise the _exe suffix branch in configure under a synthetic Config.
+	if ($^O ne 'VMS') {
+		my $fake_exe = capture({ stderr => 1 }, $^X, '-MConfig',
+			'-e', 'BEGIN { my %c = (%Config::Config, _exe => ".exe", perlpath => "/opt/perl/bin/perl"); *Config::Config = \%c; } do "./var-named" or die $@',
+			'--', '-q', '-DB=var-exe-state');
+		is($?, 0, '... configure runs with synthetic _exe') or diag $fake_exe;
+		%D = read_make('var-exe-state/MY/config.mk');
+		my $want_x = $^X . ($^X =~ /\.exe\z/i ? '' : '.exe');
+		is_deeply([ @D{qw( bin/perl bin/perlpath )} ], [ $want_x, '/opt/perl/bin/perl.exe' ],
+			'... and appends _exe to $^X and perlpath');
+	} else {
+		pass('VMS skips _exe appending') for 1 .. 2;
+	}
 
 	($status, $out) = invoke('init', '-o', 'var-off',
-		'-Svar.perl=bin.perl', '-Svar.perl', '-Svar.sh=bin.sh', '-Svar.sh=');
-	is($status, 0, '-Svar.perl and -Svar.sh= are the default again') or diag $out;
+		'-Svar.perl=bin.perl', '-Svar.perl',
+		'-Svar.perlpath=bin.perlpath', '-Svar.perlpath=',
+		'-Svar.sh=bin.sh', '-Svar.sh=');
+	is($status, 0, '-Svar.perl, -Svar.perlpath= and -Svar.sh= are the default again') or diag $out;
 	is(system($^X, 'var-off', '-q', '-DB=var-off-state'), 0, '... configure runs');
 	%D = read_make('var-off-state/MY/config.mk');
 	is_deeply([ grep { m!\Abin/! } sort keys %D ], [], '... and finds nothing');
@@ -396,9 +424,13 @@ for my $case (
 	foreach my $case (
 		[ [ '-Svar.perl=bin.perl', '-Dbin.perl=/x' ],
 			qr/conflicting options: -Svar\.perl=bin\.perl and -Dbin\.perl/ ],
+		[ [ '-Svar.perlpath=bin.perlpath', '-Dbin.perlpath=/x' ],
+			qr/conflicting options: -Svar\.perlpath=bin\.perlpath and -Dbin\.perlpath/ ],
 		[ [ '-Dbin.sh', '-Svar.sh=bin.sh' ],
 			qr/conflicting options: -Svar\.sh=bin\.sh and -Dbin\.sh/ ],
 		[ [ '-Svar.perl=a' ], qr/conflicting options: -Svar\.perl=a and -Sa/ ],
+		[ [ '-Svar.perl=x', '-Svar.perlpath=x' ],
+			qr/conflicting options: -Svar\.perlpath=x and -Svar\.perl=x/ ],
 		[ [ '-Svar.perl=x', '-Svar.sh=x' ],
 			qr/conflicting options: -Svar\.sh=x and -Svar\.perl=x/ ],
 		[ [ '-Svar.perl=x=1' ], qr/-Svar\.perl=x=1: .x=1. should be a name/ ],

@@ -40,8 +40,9 @@ siteconf - configurable build script generator
     #   -Se=.ok     (default)
     #   -Se=.exists (mimics EU::MM)
     # what configure finds itself, as a definition: the perl that runs
-    # it, and its shell (the default is neither)
+    # it, its configured perl path, and its shell (the default is none)
     #   -Svar.perl=bin.perl
+    #   -Svar.perlpath=bin.perlpath
     #   -Svar.sh=bin.sh
     # options that the web preset reads as its URLs
     #   -Sopt.site_url=www.site_url  (default)
@@ -156,13 +157,17 @@ not empty; C<-Sa> alone is the built-in default again.  The name may
 not be empty, and may not have a modifier: C<-Da@=src> sets the value
 and selects a file of its own, and so does C<-Sa=src -Da@>.
 
-C<-Svar.perl> and C<-Svar.sh> (or C<-Svar/perl> and C<-Svar/sh>) name
-the definitions that F<configure> finds when it runs: the perl that
-runs it, and the shell of that perl (C<$Config{sh}>), as in
-C<-Svar.perl=bin.perl>.  Neither is there by default, and C<-Svar.perl>
-alone, or C<-Svar.perl=>, is the default again.  With one of them, C<-D> may select a file of its own or an alias for
-the name it names, but may not give it a value; that is a contradiction,
-as C<-Sa=src -Da=html> is.  Added in 0.03_00.
+C<-Svar.perl>, C<-Svar.perlpath> and C<-Svar.sh> (or C<-Svar/perl>,
+C<-Svar/perlpath> and C<-Svar/sh>) name the definitions that
+F<configure> finds when it runs: the perl that runs it, the configured
+perl path (C<$Config{perlpath}>), and the shell of that perl
+(C<$Config{sh}>), as in C<-Svar.perl=bin.perl>.  For the perl paths,
+C<$Config{_exe}> is appended on non-VMS systems if not already present.
+None of these is there by default, and C<-Svar.perl> alone, or
+C<-Svar.perl=>, is the default again.  With one of them, C<-D> may
+select a file of its own or an alias for the name it names, but may not
+give it a value; that is a contradiction, as C<-Sa=src -Da=html> is.
+Added in 0.03_00.
 
 With C<-P web>, C<-Sopt.site_url> and C<-Sopt.base_url> name the
 options that the preset reads as the URL of the site and its base URL
@@ -529,9 +534,9 @@ wins.
     -Suse=D{a}          ${D.a} alone
     -Suse=              nothing
 
-Whatever is selected, C<${^X}>, C<${.SHELL}>, C<${U+>I<hex>C<}>,
-C<${">I<...>C<"}> and C<$$> are there.  C<:Q> is an error, as it is in
-an assignment.
+Whatever is selected, C<${^X}> (or C<${.PERL}>), C<${.PERLPATH}>,
+C<${.SHELL}>, C<${U+>I<hex>C<}>, C<${">I<...>C<"}> and C<$$> are there.
+C<:Q> is an error, as it is in an assignment.
 
 Added in 0.03_00.
 
@@ -1123,7 +1128,8 @@ sub hash_lines
 	# there is a second o and... well.  it's just
 	# how i feel now.
 	my $Hoboy = join "\n", map {
-		"\t" . pK($_->[0]) . ' => ' . $_->[1] . ',';
+		(my $entry = pK($_->[0]) . ' => ' . $_->[1] . ',') =~ s/^(?=.)/\t/mg;
+		$entry;
 	} sort {
 		$a->[0] cmp $b->[0];
 	} (
@@ -1200,20 +1206,35 @@ sub do_init
 		e => '.ok',
 	);
 	# Definitions that configure finds itself, when it runs: the perl
-	# that runs it, and the shell of that perl.  Neither is there unless
-	# -Svar.perl=NAME or -Svar.sh=NAME names it; -Svar.perl alone, and
-	# -Svar.perl= too, is the default again, which is none.
-	my %Svd = ( 'var/perl' => '', 'var/sh' => '' );
+	# that runs it, the configured perl path, and the shell of that perl.
+	# None is there unless -Svar.perl=NAME, -Svar.perlpath=NAME, or
+	# -Svar.sh=NAME names it; -Svar.perl alone, and -Svar.perl= too, is
+	# the default again, which is none.
+	my %Svd = ( 'var/perl' => '', 'var/perlpath' => '', 'var/sh' => '' );
 	my %Svx = %Svd;
 	my (%De, %Dm);
-	for ('var/perl') {
-		$De{$_} = '$cs->un_fs($^X)';
-		$Dm{$_} = N__('Perl interpreter');
+	for (
+		[ 'var/perl',     '$^X',                     N__('Perl interpreter') ],
+		[ 'var/perlpath', '$Config::Config{perlpath}', N__('Configured Perl interpreter') ],
+	) {
+		my ($k, $expr, $msg) = @$_;
+		$De{$k} = <<"EOF"; chomp $De{$k};
+do {
+	require Config;
+	my \$x = $expr;
+	if (\$^O ne 'VMS') {
+		my \$exe = \$Config::Config{_exe};
+		\$x .= \$exe if defined \$exe && length \$exe && \$x !~ /\\Q\$exe\\E\\z/i;
+	}
+	\$cs->un_fs(\$x);
+}
+EOF
+		$Dm{$k} = $msg;
 	}
 	for ('var/sh') {
 		$De{$_} = 'do { require Config; $cs->un_fs($Config::Config{sh}); }';
 		$Dm{$_} = N__('Bourne shell');
-	};
+	}
 	# The options that the web preset reads as its site URL and base
 	# URL.  -Sopt.site_url=NAME and -Sopt.base_url=NAME name others;
 	# -Sopt.site_url alone is the default again.
@@ -1246,7 +1267,7 @@ sub do_init
 				$cs->tagmsg($prog => $cs->diag(__(
 				# HEY!  %s is the option (-Sx), and then what it may be
 				"%s: no such setting (valid: %s)"),
-				"-S$opt_k", 'ABabcRFe, var.perl, var.sh, opt.site_url, opt.base_url'));
+				"-S$opt_k", 'ABabcRFe, var.perl, var.perlpath, var.sh, opt.site_url, opt.base_url'));
 			if (exists $Svd{$k}) {
 				parse_opts(\%Svx, {}, $arg, 'S', \%Svd, undef,
 					closed => 1, spec => \%Ss, prog => $prog);

@@ -200,8 +200,10 @@ push @ok, (
 	['${Nope:Ua b:Q}',   "'a b'"],
 	['${Nope:U${"x:y"}}', 'x:y'],
 	['${.SHELL}',        $Config{sh}],
+	['${.PERL}',         RdKw::WwW::SiteConf::Makefile::_perl_path($^X)],
+	['${.PERLPATH}',     RdKw::WwW::SiteConf::Makefile::_perl_path($Config{perlpath})],
 );
-plan tests => @ok + 15 + 7 + 1 + 3 + keys(%Q) + 1 + 1 + 1 + 7 + 2 + 9 + 5;
+plan tests => @ok + 15 + 7 + 1 + 3 + keys(%Q) + 1 + 1 + 1 + 7 + 2 + 9 + 5 + 7;
 
 for my $c (@ok) {
 	my ($in, $want, $node, $src) = @$c;
@@ -422,4 +424,28 @@ sub rb
 	close $fh or die;
 	eval { RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan; };
 	like($@, qr/undefined variable: \$\{u\}/, '... and so it is an error alone');
+}
+
+# --- ${^X}, ${.PERL}, ${.PERLPATH}: _exe and VMS
+{
+	my %c = (%Config, _exe => '.exe', perlpath => '/opt/bin/perl');
+	local *RdKw::WwW::SiteConf::Makefile::Config = \%c;
+	local $^O = 'MSWin32';
+	local $^X = '/opt/bin/myperl';
+	is(s_('${^X}'), '/opt/bin/myperl.exe', '${^X} appends _exe when absent');
+	is(s_('${.PERL}'), '/opt/bin/myperl.exe', '${.PERL} aliases ${^X}');
+	is(s_('${.PERLPATH}'), '/opt/bin/perl.exe', '${.PERLPATH} appends _exe to perlpath');
+	{
+		local $^X = '/opt/bin/myperl.EXE';
+		local $c{perlpath} = '/opt/bin/perl.exe';
+		is(s_('${^X}'), '/opt/bin/myperl.EXE', '${^X} keeps existing _exe case-insensitively');
+		is(s_('${.PERLPATH}'), '/opt/bin/perl.exe', '${.PERLPATH} keeps existing _exe');
+	}
+	{
+		local $^O = 'VMS';
+		local $^X = 'PERL_ROOT:[000000]PERL.EXE';
+		local $c{perlpath} = '/opt/bin/perl';
+		is(s_('${^X}'), 'PERL_ROOT:[000000]PERL.EXE', '${^X} leaves VMS untouched');
+		is(s_('${.PERLPATH}'), '/opt/bin/perl', '${.PERLPATH} leaves VMS untouched');
+	}
 }

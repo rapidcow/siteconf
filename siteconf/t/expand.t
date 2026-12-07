@@ -19,7 +19,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
-plan tests => 34 + 7 + 6;
+plan tests => 34 + 7 + 6 + 1;
 
 my $dir = tempdir(CLEANUP => 1);
 make_path("$dir/MY", "$dir/none");
@@ -49,6 +49,14 @@ is($ok ? $out : $err, "html\n\n-\nfb\npy3\n",
 ($out, $err, $ok) = expand('-e', '${.SHELL}', '-e', '${^X:T}', '-e', '$$${U+41}${"b"}');
 is($ok ? $out : $err, "$Config{sh}\n" . (File::Spec->splitpath($^X))[2] . "\n\$Ab\n",
 	'${.SHELL}, ${^X}, $$, ${U+...} and ${"..."}');
+{
+	my $exe = $^O ne 'VMS' ? $Config{_exe} : '';
+	my $perl = $^X . (length $exe && $^X !~ /\Q$exe\E\z/i ? $exe : '');
+	my $perlpath = $Config{perlpath} . (length $exe && $Config{perlpath} !~ /\Q$exe\E\z/i ? $exe : '');
+	($out, $err, $ok) = expand('-Suse=', '-e', '${^X}', '-e', '${.PERL}', '-e', '${.PERLPATH}');
+	is($ok ? $out : $err, "$perl\n$perl\n$perlpath\n",
+		'${^X}, ${.PERL} and ${.PERLPATH} with -Suse=');
+}
 
 ($out, $err, $ok) = expand('-e', '${uni}');
 is($ok ? $out : $err, Encode::encode('UTF-8', "é\n"), 'the stdout encoding');

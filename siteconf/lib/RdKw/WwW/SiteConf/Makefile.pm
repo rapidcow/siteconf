@@ -55,8 +55,9 @@ stays a C<JUST:> prerequisite.
 Returns I<text> with its expressions replaced, as the value of a
 variable assignment is, with the variables of B<D>.  It is undef if
 I<text> is one expression whose value is undefined (see
-L<RdKw::WwW::SiteConf::Modifiers/:U>).  An error starts with I<where>,
-or else with I<text>.  B<new> needs only B<D> for this.
+L<RdKw::WwW::SiteConf::Modifiers/":Uvalue, :Dvalue, :-value, :+value">).
+An error starts with I<where>, or else with I<text>.
+B<new> needs only B<D> for this.
 
 =back
 

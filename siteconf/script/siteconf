@@ -468,8 +468,8 @@ nothing is printed if one of them is an error.  An I<expr> that is one
 expression whose value is undefined, as C<${x:Dy}> of an undefined
 C<x> is, prints nothing at all, not even the newline; with any text
 joined to it, it is defined (see
-L<RdKw::WwW::SiteConf::Modifiers/:U>).  So an empty value prints a
-newline alone.
+L<RdKw::WwW::SiteConf::Modifiers/":Uvalue, :Dvalue, :-value, :+value">).
+So an empty value prints a newline alone.
 
 The exit status is 0 if every I<expr> has a value, 1 if one of them
 names a variable that is undefined (as C<${x}> or C<${x:T}> of an

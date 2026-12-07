@@ -245,9 +245,18 @@ L<RdKw::WwW::SiteConf::Configure/DEFINITIONS AND OPTIONS>): a name has
 parts joined by C<.>, a name without C<=> is reset, and a modifier
 after the name (C<-Owww@>, C<-Odirty!>) selects what has a file of its
 own by default.  An alias in braces after it (C<-DB@{build_root}>)
-names the file.  The arguments apply in order, with C<-S>, so the last
-value for a repeated name wins.  The empty name may have neither a value
-nor an alias.
+names the file.
+
+A name without C<=> and without a modifier or an alias is reserved if
+it has no default: F<configure> has it, undefined, as with
+C<-Dbin.ruby>.  A modifier or an alias alone reserves nothing, since
+the name may be the parent of other names, as C<www> is in C<-Owww@>.
+To reserve a name and select its file, give both:
+C<-Dbin.ruby -Dbin.ruby@>.
+
+The arguments apply in order, with C<-S>, so the last value for a
+repeated name wins.  The empty name may have neither a value nor an
+alias.
 
 The options comment of F<configure> lists C<-P>, C<-M>, C<-S>, C<-D>,
 and C<-O> in the order given, without the arguments that a later

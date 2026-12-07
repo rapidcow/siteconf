@@ -89,8 +89,8 @@ is($status, 0, 'configure, with no site_url') or diag $out;
 # The renderer reads only the options that it lists.
 {
 	my $text = slurp('render');
-	$text =~ s/^my \@OPTS = \(\);$/my \@OPTS = qw( greeting );/m
-		or die "render: no \@OPTS to edit";
+	$text =~ s/^my \@opts = \(\);$/my \@opts = qw( greeting );/m
+		or die "render: no \@opts to edit";
 	spew('render', $text);
 }
 spew('html/a.txt', "[%# HAVE: \${a}/a.txt: -%]\n[% O.greeting %], [% D.b %]!\n");

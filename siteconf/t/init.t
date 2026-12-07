@@ -431,7 +431,7 @@ for my $case (
 	($status, $out) = invoke('init', '-P', 'web', '-o', 'configure:opt-default',
 		'-o', 'render:/dev/null', '-Sopt.site_url=x', '-Sopt.site_url');
 	is($status, 0, '-Sopt.site_url alone') or diag $out;
-	like(slurp('opt-default'), qr/parse_base\(\@\$O\{qw\( www\/site_url www\/base_url \)\}\)/,
+	like(slurp('opt-default'), qr/\(\$site_url, \$base_url\) = qw\( www\/site_url www\/base_url \)/,
 		'... is the default again');
 	foreach my $case (
 		[ [ '-P', 'web', '-Sopt.site_url=' ],

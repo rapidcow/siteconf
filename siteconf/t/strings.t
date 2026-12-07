@@ -20,7 +20,7 @@ use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder::Gmake;
 
 my $script = script_path();
-plan tests => 27;
+plan tests => 28;
 $ENV{PERL5LIB} = perl5lib();
 
 # A project with the files of `html', the MANIFEST and Makefile.in as given
@@ -62,6 +62,20 @@ sub words { [ map { $_->[1] } grep { $_->[0] eq 'word' } map { @$_ } @{ $_[0]{no
 my $mk = "# comment\n";
 
 # --- assignments
+{
+	my $dir = project('Makefile.in' => <<'M');
+joined=a\
+	b
+spaced=a \
+	b
+expanded=a${" "}\
+	b
+x: ${a}/x
+	echo ${joined:Q} ${spaced:Q} ${expanded:Q}
+M
+	is_deeply(words(plan_of($dir), 'x'), [ 'ab', 'a b', 'a b' ],
+		'assignment folds remove the newline and indentation, preserving preceding spaces');
+}
 {
 	my $dir = project(MANIFEST => "MAKE all\n\tNEED feed/x.html\n", 'Makefile.in' => <<'M');
 dir =  feed   # a comment

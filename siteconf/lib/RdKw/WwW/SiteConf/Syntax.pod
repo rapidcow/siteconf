@@ -259,7 +259,11 @@ character; C<U+...> and the names that begin with a dot are for us.
             echo ${text:Q} ${表:Q}
 
 Only the first C<=> counts.  The value is what follows it, up to a
-C<#> that follows a blank, without the blanks around it.  The lines
+C<#> that follows a blank, without the blanks around it.  This line
+may be continued with a backslash: the backslash, newline, and indentation
+on the next line are removed.  Blanks before the backslash remain, so
+C<a> followed by a continuation and C<b> becomes C<ab>, while C<a >
+followed by a continuation and C<b> becomes C<a b>.  The lines
 that follow, each beginning with a tab, are more of it: they are joined
 by a line break (one tab is removed from each, and the blanks at its end,
 so a space that is to stay is C<${"\s"}>), and a C<#> in one is just a

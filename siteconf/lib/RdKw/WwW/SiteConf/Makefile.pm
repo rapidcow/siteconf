@@ -569,11 +569,16 @@ sub _read_rule_file
 		next if /\A[$SP]*#(?:[$SP]|\z)/o or /\A[$SP]*\z/o;
 		my $line = $lineno;
 		my $where = _blame($file, $line);
-		# Fold rule headers before deciding whether an indented line
-		# is a recipe.  Recipe backslashes belong to make/the shell.
+		# Assignments retain the blanks before a continuation; rule
+		# headers need a separator between their words.
 		unless (/^\t/) {
+			my $assignment = /\A\w+[ \t]*=/;
 			while (/(?<!\\)(?:\\\\)*\\\r?\n\z/) {
-				s/[ \t]*\\\r?\n\z/ /;
+				if ($assignment) {
+					s/\\\r?\n\z//;
+				} else {
+					s/[ \t]*\\\r?\n\z/ /;
+				}
 				my $next = $get->();
 				# a comment line does not end the header (nor is it in it)
 				$next = $get->() while defined $next and

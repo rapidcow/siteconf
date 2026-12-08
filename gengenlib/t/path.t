@@ -5,7 +5,7 @@
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 59;
+use Test::More tests => 61;
 use Cwd qw( getcwd );
 use File::Spec ();
 use FindBin;
@@ -83,6 +83,10 @@ is(uproot('site', File::Spec->catfile('site2', 'x'), { native => 1 }), undef,
 	'native uproot rejects a sibling directory');
 is(uproot('site', File::Spec->catfile('site', '..', 'secret'), { native => 1 }), undef,
 	'native uproot rejects traversal');
+is(uproot('.', File::Spec->catfile('..', 'x'), { native => 1 }), undef,
+	'native uproot rejects a climb out of the identity root');
+is(uproot('site', File::Spec->catfile('..', 'x'), { native => 1 }), undef,
+	'... and out of any root');
 is(uproot('.', 'x', { native => 1 }), 'x', 'native uproot accepts the identity root');
 is(uproot('', 'x', { native => 1 }), 'x', 'native uproot accepts the empty identity root');
 is(uproot($root, File::Spec->catfile($root, 'x', 'y'), { native => 1 }), 'x/y',

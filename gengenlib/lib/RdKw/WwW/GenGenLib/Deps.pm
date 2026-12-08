@@ -325,6 +325,12 @@ sub _uproot_native
 		return if length $volume;
 	}
 	$base = File::Spec->curdir unless length $base;
+	# Refuse a relative path with an updir before abs2rel
+	# sees it: File::Spec 3.33 of perl 5.14 computes
+	# abs2rel('../x', '.') as `x', so a climb would pass
+	# for a match there.
+	return unless File::Spec->file_name_is_absolute($path)
+		|| _relative_host_path($path);
 	my $rel = File::Spec->abs2rel($path, $base);
 	return unless _relative_host_path($rel);
 	return '' if $rel eq File::Spec->curdir;

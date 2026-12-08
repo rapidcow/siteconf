@@ -6,7 +6,7 @@ use utf8;
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 116;
+use Test::More tests => 118;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -212,6 +212,22 @@ EOP
 	like($out, qr/\A\xe9\\x\{263a\}/, 'initstd: once, however often, and with fallback');
 	like($out, qr/encoding\(\Q@{[ Encode::find_encoding('console_out')->name ]}\E\)\z/,
 		'... stderr uses the locale encoding');
+}
+
+# --- initstd, with a fallback that has LEAVE_SRC
+# PerlIO::encoding before 0.30 writes the buffer again on every flush
+# if the fallback has LEAVE_SRC.  A short line repeats; a line longer
+# than the buffer repeats without end, so this test keeps it short.
+{
+	my $out = run_perl('initstd-leave-src', <<'EOP');
+use RdKw::I18N::CodeSets;
+my $cs = RdKw::I18N::CodeSets->new(stdout => 'ascii');
+$cs->initstd(stdout => Encode::FB_PERLQQ());
+print "once\x{e9}\n";
+print STDOUT join(',', grep /encoding/, PerlIO::get_layers(STDOUT)), "\n";
+EOP
+	is($?, 0, 'initstd: FB_PERLQQ ran');
+	is($out, "once\\x{00e9}\nencoding(ascii)\n", '... and prints each line once');
 }
 
 # --- reinitstd, likewise: only the files it is given

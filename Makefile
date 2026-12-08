@@ -24,7 +24,7 @@ make:
 		(cd $$m && ${PERL} Makefile.PL "$$@") || exit 1; \
 	done
 
-make-all:
+all:
 	for m in ${MODS}; do \
 		case " ${SKIP} " in *" $$m "*) continue;; esac; \
 		(cd $$m && ${MAKE}) || exit 1; \

@@ -55,7 +55,7 @@ foreach my $this (`git rev-list --all`) {
 	}
 }
 
-# Commits whose author must be replaced; the timestamp stays.
+# Commits whose author and committer must be replaced; the timestamps stay.
 my %AUTHOR = my %COMMITTER = (
 	'50f161e5e11e40d57e2d066354f7e4816a8145b6' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
 	'271eecbce54ef882966dda14dd4e3f5890db18d3' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
@@ -216,31 +216,28 @@ my $i = 1; foreach (@walk) {
 		}
 	}
 
+	# replace_header rewrites $tempfh from the start, so collect the
+	# edits while reading the header and apply them after.
 	seek $tempfh, 0, SEEK_SET;
 	$. = 0;
+	my @edits;
 	while (<$tempfh>) {
 		chomp;
 		last unless 1 .. /^$/;
-		if (exists $AUTHOR{$this} && (my $new = $_) =~
-			s{^author .+ <[^>]*> (\d+ [-+]\d{4})$}{author $AUTHOR{$this} $1})
-		{
-			replace_header($tempfh, \$mem, $_, $new);
-			last;
+		my $new = $_;
+		if (exists $AUTHOR{$this}) {
+			$new =~ s{^author .+ <[^>]*> (\d+ [-+]\d{4})$}
+			         {author $AUTHOR{$this} $1};
 		}
-		if (exists $COMMITTER{$this} && (my $new = $_) =~
-			s{^committer .+ <[^>]*> (\d+ [-+]\d{4})$}{commiter $COMMITTER{$this} $1})
-		{
-			replace_header($tempfh, \$mem, $_, $new);
-			last;
+		if (exists $COMMITTER{$this}) {
+			$new =~ s{^committer .+ <[^>]*> (\d+ [-+]\d{4})$}
+			         {committer $COMMITTER{$this} $1};
 		}
-		if ((my $new = $_) =~
-			s{^author Claude Opus 5\.5 \(Cloud\) <noreply\@anthropic\.com> }
-			 {author Claude Opus 5.5 (Cloud) <claude\@anthropic.com> })
-		{
-			replace_header($tempfh, \$mem, $_, $new);
-			last;
-		}
+		$new =~ s{^author Claude Opus 5\.5 \(Cloud\) <noreply\@anthropic\.com> }
+		         {author Claude Opus 5.5 (Cloud) <claude\@anthropic.com> };
+		push @edits, [ $_, $new ] if $new ne $_;
 	}
+	replace_header($tempfh, \$mem, @$_) foreach @edits;
 
 	my $content = get_all_content($tempfh);
 	# Most contents remain untouched, so probably

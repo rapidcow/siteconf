@@ -339,8 +339,7 @@ sub _subst
 				"%s: misplaced %s (not in a recipe)"),
 				$where, "\${$x}");
 			length $src or _die(__(
-				"%s: undefined %s"
-				. ' (explicitly suppressed by ${a})'),
+				'%s: undefined %s (suppressed by ${a})'),
 				$where, "\${$x}");
 			$val = $src;
 		} elsif ($x eq '^X' or $x eq "\030" or $x eq '.PERL') {

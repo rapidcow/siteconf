@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:02-0600\n"
+"POT-Creation-Date: 2026-12-08 15:05-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -123,7 +123,7 @@ msgid "cannot find %q (is WwW-SiteConf installed?)"
 msgstr ""
 
 #: ../siteconf/script/siteconf:1129
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:596
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:595
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:605
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:857
@@ -133,7 +133,7 @@ msgid "cannot open file %q: %m"
 msgstr ""
 
 #: ../siteconf/script/siteconf:1132
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:678
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:677
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:608
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:260
@@ -685,137 +685,137 @@ msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:342
 #, perl-format, perl-brace-format
-msgid "%s: undefined %s (explicitly suppressed by ${a})"
+msgid "%s: undefined %s (suppressed by ${a})"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:358
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:357
 #, perl-format
 msgid "%s: undefined variable: %s"
 msgstr ""
 
 #. HEY!  the second %s is where, as `a prerequisite'
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:370
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:369
 #, perl-format
 msgid ":Q (shell quote) is not valid in %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:371
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:370
 msgid "a name"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:372
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:371
 msgid ":Q (shell quote) must be the last modifier"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:377
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:376
 msgid "a nested expansion"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:415
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:414
 msgid "a prerequisite"
 msgstr ""
 
 #. HEY!  The first %s is where, the second what is in Makefile.in
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:419
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:418
 msgid "%s: %q expands to nothing"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:458
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:457
 #, perl-brace-format
 msgid "%s: %q: target is not preceded by a legal prefix (${b} or ${c})"
 msgstr ""
 
 #. HEY!  the second %s is a variable, as ${name}
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:515
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:514
 #, perl-format
 msgid "%s: %s is already defined"
 msgstr ""
 
 #. HEY!  both %s are variables, as ${bin} and ${bin.perl}:
 #. one is a part of the name of the other
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:520
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:519
 #, perl-format
 msgid "%s: %s cannot be defined while %s is defined"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:538
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:537
 msgid "a variable assignment"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:571
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:570
 msgid "an include path"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:575
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:574
 msgid "%s: bad include path %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:583
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:582
 #, perl-format
 msgid "%s: AUGMENT may only amend dependencies"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:595
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:594
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:181
 msgid "%s: cannot open file %q: %m"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:601
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:600
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:188
 msgid "%s: include cycle through %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:637
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:636
 #, perl-format
 msgid "%s: unfinished line continuation"
 msgstr ""
 
 #. HEY!  %s is where a recipe line is.  A recipe line begins
 #. with a tab, and this one has no rule above it.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:647
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:646
 #, perl-format
 msgid "%s: unexpected tabulation"
 msgstr ""
 
 #. HEY!  the second %s is the keyword: INCLUDE or AUGMENT
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:664
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:663
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:246
 #, perl-format
 msgid "%s: %s takes at least one file"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:676
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:675
 msgid "%s: invalid line: %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:690
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:689
 msgid "%s: more than one recipe for %q"
 msgstr ""
 
 #. HEY!  %q is a BIND: as it is written; leave BIND:, name and
 #. value alone, and `my.var' is an example of a name
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:725
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:724
 msgid "%s: %q should be BIND:name or BIND:name=value, with a name such as %s"
 msgstr ""
 
 #. HEY!  %s is a variable, as ${b}
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:730
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:729
 #, perl-format
 msgid "%s: %s is built in, and BIND: cannot change it"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:732
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:731
 #, perl-format
 msgid "%s: %s is configured, and BIND: cannot change it"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:735
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:734
 msgid "a BIND:"
 msgstr ""
 
 #. HEY!  the second %s is a variable, as ${x}, and the
 #. third how to undefine it, as BIND:x
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:744
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:743
 #, perl-format
 msgid "%s: %s is already defined; undefine it with %s first"
 msgstr ""
@@ -823,29 +823,29 @@ msgstr ""
 #. HEY!  the second and third %s are variables, as
 #. ${bin} and ${bin.perl}, and the fourth how to undefine
 #. the third, as BIND:bin.perl
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:751
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:750
 #, perl-format
 msgid "%s: %s cannot be defined while %s is defined; undefine it with %s first"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:758
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:757
 #, perl-format
 msgid ""
 "%s: %s cannot be undefined while %s is defined; undefine it with %s first"
 msgstr ""
 
 #. HEY!  %q is `NEED:' or `WANT:', literally.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:798
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:906
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:797
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:905
 msgid "%s: %q something?"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:802
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:801
 #, perl-format
 msgid "%s: null target list"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:901
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:900
 msgid ""
 "%s: %q: a prerequisite must start with NEED:, WANT:, JUST: (or JUST-NEED:) "
 "or JUST-WANT:, not %q"

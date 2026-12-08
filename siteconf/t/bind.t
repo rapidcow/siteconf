@@ -109,7 +109,7 @@ is(recipe("x.html: \${A}/z BIND:my.s=\${<}\n\techo \${my.s}\n", 'x.html'), "\tec
 is(recipe("x.html: \${a}/y.md\nx.html: BIND:my.s=\${<}\n\techo \${my.s}\n", 'x.html'),
 	"\techo y.md\n", '... or on a later line');
 (undef, $err) = rules("x.html: \${a} BIND:my.s=\${<}\n\ttrue\n");
-like($err, qr/: undefined \$\{<\} \(explicitly suppressed by \$\{a\}\)$/m,
+like($err, qr/: undefined \$\{<\} \(suppressed by \$\{a\}\)$/m,
 	'${<} is undefined with ${a} alone');
 (undef, $err) = rules("x.html: BIND:my.q=\${\@:Q} \${A}/x\n\ttrue\n");
 like($err, qr/:Q \(shell quote\) is not valid in a BIND:/, ':Q is not valid in a BIND:');

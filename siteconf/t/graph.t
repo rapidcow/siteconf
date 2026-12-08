@@ -578,7 +578,7 @@ SKIP:	{
 		'Makefile.in' => "stamp: \${a}/\n\ttouch \${<}\n",
 	});
 	eval { plan_of($dir); };
-	like($@, qr/line 2: undefined \$\{<\} \(explicitly suppressed by \$\{a\}\)/, '${<} without a source');
+	like($@, qr/line 2: undefined \$\{<\} \(suppressed by \$\{a\}\)/, '${<} without a source');
 
 	# what follows ${a}/ is read as it was written, any slashes between
 	$dir = project({

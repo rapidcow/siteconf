@@ -1,0 +1,63 @@
+$ ~/tree/utils/diff-range rpi/master 22 master
+ORIG = 7417073cead62c6ff5fd9f03338927ba3da4c54b (rpi/master)
+HEAD = fa24d612b96b451422f54eae7df16dfcb56473b3 (master)
+ 0: 7417073c =  0: fa24d612 all typo
+ 1: d95229f1 =  1: 124a7368 E2E: always chdir
+ 2: 64027f50 =  2: 015ef879 Use $Config{path_sep}
+ 3: 13dbdbde =  3: b3c8afb5 compat fix: don't use non-destructive substitution
+ 4: 6a9abae7 =  4: f75fd180 refresh po line numbers
+ 5: 637fe749 =  5: d9638322 Don't use underscore'd names in configure
+ 6: 55ce318f =  6: e232e0ac do XXX CJK $flag width measurement
+ 7: ca7f40ef =  7: 63f10a48 update po line numbers
+ 8: 2811dcff =  8: c7d90fb6 \ <LF> should vanish, not fold into <SP>
+ 9: 5a83ad32 =  9: 1681e657 update po line offsets
+10: 11a4bbac = 10: ba7b6518 tabulate kimi's POD test
+11: 7dd80f15 = 11: e536c2c0 gengenlib: open lock files read-write for POSIX fcntl flock
+12: 92e4bbec ! 12: 8ee207ea t/pod-render.t: run Render.pod's rewrite() example
+--- a/92e4bbecd039945ca94dec12abba27c5b38623f4	2026-12-07 20:20:46
++++ b/8ee207ea27573bfd06728d4062dc530670785b13	2026-12-07 20:20:46
+@@ -13,7 +13,7 @@
+ closed over the renderer's own %O and option names -- the way
+ a reader pastes it -- and run the rewrite table through it,
+ including "index.html" going to "." for a root page linking
+ the root index.  Also lint the example free of lookbehind,
+-the point of the rewrite in a080dc2bb0fee49dda67a3ecbadaae196af60154.
++the point of the rewrite in 2ae9f3595a6916764c65c00fcb77643b76da4bf7.
+ 
+-Run against 33cd7f05cc3abce8a1264815fa1c961546c88f9c, this fails exactly test 9.
++Run against d09a9e8844ac5c1c8ecdceeb2614ce1153a910d2, this fails exactly test 9.
+13: ce5f8cc7 = 13: 43a896e4 Tidy up comment
+14: cdeac947 = 14: 69c39d1b kimi critique
+15: 33cd7f05 = 15: d09a9e88 oops, we actually don't need the state anymore
+16: 02c6fcb1 = 16: 78d910af simplify rewrite (and let the code speak for itself)
+17: a080dc2b = 17: 2ae9f359 Render.pod: write the rewrite example without variable-length lookbehind
+18: d37a1319 = 18: 22f424ce should probably just be MODS
+19: d60fe06b = 19: 1e7b2cc5 t/redo.t: Do not assume $Config{sh} is /bin/sh
+20: 50f161e5 ! 20: bc4855c5 Makefile: MODULES in dependency order, and SKIP
+--- a/50f161e5e11e40d57e2d066354f7e4816a8145b6	2026-12-07 17:57:37
++++ b/bc4855c5cdaba927269f01773d9e096aa2678123	2026-12-07 17:57:37
+@@ -1,8 +1,8 @@
+ tree b894b65b3265bbd55dbccb4deb384e1b36ffbe92
+ parent [21]
+-author Claude Opus 5.5 <claude@anthropic.com> 1796666257 -0000
+-committer Claude Opus 5.5 <claude@anthropic.com> 1796666257 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796666257 -0000
++committer Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796666257 -0000
+ 
+ Makefile: MODULES in dependency order, and SKIP
+ 
+ Each target loops over MODULES, each package after the ones it needs.
+21: 271eecbc ! 21: 77007766 mdir.t: append to B, so that b keeps its value where case is ignored
+--- a/271eecbce54ef882966dda14dd4e3f5890db18d3	2026-12-07 17:54:05
++++ b/77007766a3c8186a88da434d853aef05df287079	2026-12-07 17:54:05
+@@ -1,8 +1,8 @@
+ tree 72eb044afaca8fa53b609b4fc3b25cc792d80d2a
+ parent f3abffd799a39360151b2c33a8f818b254ce2443
+-author Claude Opus 5.5 <claude@anthropic.com> 1796666045 -0000
+-committer Claude Opus 5.5 <claude@anthropic.com> 1796666045 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796666045 -0000
++committer Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1796666045 -0000
+ 
+ mdir.t: append to B, so that b keeps its value where case is ignored
+ 
+ On macOS, opening B with > emptied the file of b, so save_mdir

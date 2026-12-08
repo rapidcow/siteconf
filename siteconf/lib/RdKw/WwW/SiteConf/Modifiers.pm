@@ -109,6 +109,9 @@ value of C<x>, or empty if C<x> is undefined.  Any other modifier of an undefine
 C<:U> and C<:D> are those of bmake; C<:-> and C<:+> are an extension,
 after the C<${x:-value}> and C<${x:+value}> of the shell.
 
+C<${.UNDEF}> is always undefined, so C<${.UNDEF}> alone is an undefined
+value, and C<${.UNDEF:S/x/y/}> is an error.
+
 I<value> goes up to the next C<:> or the closing brace.  A backslash
 makes C<:>, C<}>, C<$> or C<\> after it literal, and is itself literal
 before any other character.  A C<${...}> or C<$x> in it is expanded only
@@ -116,6 +119,20 @@ if the value is taken, so C<${x:U${y}}> does not need C<y> when C<x> is
 defined.  A C<$> before the C<:> that ends I<value>, or at its end, is
 a C<$>.  A I<value> that is one C<${...}> and nothing else may be
 undefined too; with any text joined to it, it is defined.
+
+=item C<:A>I<message>, C<:?>I<message>
+
+Fail if the value is undefined (C<:A>), or undefined or empty (C<:?>),
+with I<message> after the name of the variable:
+
+    E: Makefile.in line 3: ${gunicorn}: Please install gunicorn.
+
+Otherwise the value is unchanged.  An empty I<message> is the usual
+C<undefined variable> (or C<empty variable>) error.  I<message> is read
+as the I<value> of C<:U> is, and is expanded only if it is needed.
+They are after the C<${x?message}> and C<${x:?message}> of the shell.
+As with the four above, a variable that is not defined is no error
+before them.
 
 =item C<:Q>
 
@@ -390,6 +407,21 @@ sub _apply
 				: $c eq '-' ? !defined $val || !length $val
 				: defined $val && length $val;
 			$val = _join(\@piece, $o{expand}) if $take;
+		} elsif ($c eq 'A' || $c eq '?') {
+			# :A fails on an undefined value, and :? on an empty one
+			# too, with the message if there is one.
+			my @piece;
+			($pos, @piece) = _value($mods, $pos);
+			if (!defined $val || ($c eq '?' && !length $val)) {
+				my $msg = _join(\@piece, $o{expand});
+				my $name = defined $o{name} ? $o{name} : '${}';
+				defined $msg && length $msg
+					and die _status 0, "$name: $msg\n";
+				defined $val and die _status 0,
+					diag(__("empty variable: %s"), $name) . "\n";
+				die _status 0, RdKw::WwW::SiteConf::Undefined->new(
+					diag(__("undefined variable: %s"), $name) . "\n");
+			}
 		} elsif (!defined $val) {
 			die _status 0, RdKw::WwW::SiteConf::Undefined->new(
 				diag(__("undefined variable: %s"),

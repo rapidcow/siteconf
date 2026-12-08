@@ -20,7 +20,7 @@ my %WriteMakefileArgs = (
 	},
 	# Core (version.pm since 5.010)
 	PREREQ_PM => {
-		'version' => '0',
+		'version' => '0.9913',
 		'Carp' => '0',
 		'Encode' => '0',
 	},

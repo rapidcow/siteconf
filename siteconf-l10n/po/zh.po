@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:05-0600\n"
+"POT-Creation-Date: 2026-12-08 15:08-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -1320,7 +1320,7 @@ msgstr "%s：无法设置内置变量 %q"
 
 #: ../siteconf/share/presets/web.render:146
 #, fuzzy
-msgid "cannot infer path for %#q"
+msgid "cannot infer path for %q"
 msgstr "找不到源代码树 %q：%m"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:338 ../genlib/lib/RdKw/WwW/GenLib.pm:378

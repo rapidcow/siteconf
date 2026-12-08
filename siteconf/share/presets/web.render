@@ -143,7 +143,7 @@ my $file = defined $vpath{file} ? $vpath{file}
 	: defined $head{GIVE} ? file2uri($head{GIVE}, prog => $prog)
 	: defined $implicit ? file2uri($implicit, prog => $prog)
 	: die status 0, $cs->tagmsg(E => $cs->diag(__(
-		'cannot infer path for %#q'), $apath))
+		'cannot infer path for %q'), $apath))
 	) =~ s/\A\/+//;
 
 #

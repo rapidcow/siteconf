@@ -175,7 +175,7 @@ for my $case (
 	spew('project/elsewhere/x.html', "[%# HAVE: elsewhere/x.html: -%]\n$body");
 	$got = capture({ dir => 'project', stderr => 1 },
 		$^X, 'bin/render-page', '-B', "$tmp/B", 'elsewhere/x.html');
-	like($got, qr/elsewhere\/x\.html should be under \$\{a\}/, 'no path: fails, and says why');
+	like($got, qr/cannot infer path for `elsewhere\/x\.html'/, 'no path: fails, and says why');
 }
 
 # the page can set its own path and file; it has escape, and -v sets

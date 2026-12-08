@@ -20,7 +20,7 @@ my %WriteMakefileArgs = (
 		'Test::More' => '0.88',
 	},
 	PREREQ_PM => {
-		'version' => '0',
+		'version' => '0.9913',
 		'Cwd' => '0',
 		'File::Spec' => '0',
 		'RdKw::I18N::CodeSets' => '0',

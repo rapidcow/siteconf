@@ -180,7 +180,7 @@ MSG
 {
 	my $dir = project(
 		MANIFEST => "MAKE all\n\tNEED page\n",
-		'Makefile.in' => "y z: \n$cp" . "page: JUST:\${B}/\${b}/y JUST-WANT:\${B}/\${b}/z\n$cp",
+		'Makefile.in' => "y z: \n$cp" . "page: \${a}/\${\@} JUST:\${B}/\${b}/y JUST-WANT:\${B}/\${b}/z\n$cp",
 		'html/y' => "# NEED: \${a}/dep\n", 'html/dep' => "d\n", 'html/z' => "z\n",
 		'html/page' => "# JUST: \${B}/\${b}/z\n# JUST-WANT: \${B}/\${b}/y\n",
 	);

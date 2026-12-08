@@ -17,7 +17,7 @@ my %WriteMakefileArgs = (
 		'Test::More' => '0.88',
 	},
 	PREREQ_PM => {
-		'version' => '0',
+		'version' => '0.9913',
 		'Carp' => '0',
 		'Encode' => '0',
 		'Encode::Locale' => '0',

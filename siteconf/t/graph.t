@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 260;
+use Test::More tests => 273;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( lines );
@@ -673,9 +673,13 @@ SKIP:	{
 		. "x.html: \${B}/\${c}/page/\${\@} \${A}/y\n\tstamp \${B}/\${c}/\${<} \${B}/\${b}/\${\@}\n"
 		. "z.html: \${B}/\${b}/\${\@:S/z/x/}\n\tcp \${B}/\${b}/\${.IMPSRC} \${B}/\${b}/\${\@}\n"
 		. "m.html: \${B}/MY/config.mk\n\ttrue\n"
-		. "j.html: JUST:\${B}/\${c}/page/x.html\n\ttrue\n";
+		. "\${c}/page/404.html: \${a}/x.md\n\tconv\n"
+		. "404.html: JUST:\${B}/\${c}/page/\${\@}\n\tstamp \${B}/\${c}/\${<}\n"
+		. "jn.html: JUST-NEED:\${B}/\${b}/x.html\n\ttrue\n"
+		. "jw.html: JUST-WANT:\${B}/\${c}/page/x.html\n\ttrue\n"
+		. "ja.html: JUST:\${A}/\${B}/\${b}/x.html\n\ttrue\n";
 	my $dir = project({
-		MANIFEST => "MAKE all\n\tNEED x.html z.html\n",
+		MANIFEST => "MAKE all\n\tNEED x.html z.html 404.html\n",
 		'Makefile.in' => $rules,
 		'html/x.md' => '', y => '',
 	}, c => 'cache');
@@ -694,8 +698,44 @@ SKIP:	{
 	my $rule = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
 	ok(!defined $rule->{'m.html'}{src} && !defined $rule->{'m.html'}{impsrc},
 		'${B}/MY/... first is no source: ${a}/${@} is still implied');
-	ok(!defined $rule->{'j.html'}{src} && !defined $rule->{'j.html'}{impsrc},
-		'JUST:${B}/${c}/... first is no source: it has a prefix');
+	my $j = $plan->{node}{'404.html'};
+	is_deeply($j->{kids}, ['${c}/page/404.html'],
+		'JUST:${B}/${c}/... first is the source too: there is no html/404.html');
+	is(rb($j->{recipe}), "\tstamp cache/page/404.html\n",
+		'... and ${<} is its name after ${B}/${c}/');
+	is($rule->{'jn.html'}{impsrc}, 'x.html', 'JUST-NEED:${B}/${b}/... first is the source');
+	ok(!defined $rule->{'jw.html'}{src} && !defined $rule->{'jw.html'}{impsrc},
+		'JUST-WANT:${B}/${c}/... first is no source: a source cannot be optional');
+	ok(!defined $rule->{'ja.html'}{src} && !defined $rule->{'ja.html'}{impsrc},
+		'JUST:${A}/${B}/${b}/... first is no source');
+}
+
+# --- a source in ${a} with a prefix: NEED:, JUST: and JUST-NEED: keep it
+# the source, and JUST: and JUST-NEED: keep its header from being read
+{
+	my $rules = "n.html: NEED:\${a}/n.md\n\ttrue\n"
+		. "b.html: JUST:\${a}/b.bin\n\tcp \${a}/\${<} \${B}/\${b}/\${\@}\n"
+		. "jn.html: JUST-NEED:\${a}/b.bin\n\ttrue\n"
+		. "w.html: WANT:\${a}/n.md\n\ttrue\n"
+		. "jw.html: JUST-WANT:\${a}/n.md\n\ttrue\n";
+	my $dir = project({
+		MANIFEST => "MAKE all\n\tNEED n.html b.html jn.html\n",
+		'Makefile.in' => $rules,
+		'html/n.md' => lines( NEED => [qw[ ${A}/dep ]] ), dep => '',
+		'html/b.bin' => lines( NEED => [qw[ ${A}/gone ]] ),
+	});
+	my $plan = eval { plan_of($dir) };
+	is($@, '', 'JUST:${a}/... first: the NEED in its header is not followed');
+	my $n = $plan && $plan->{node}{'n.html'};
+	is($n && $n->{apath}, 'html/n.md', 'NEED:${a}/... first is the source');
+	ok($n && grep({ $_ eq 'dep' } @{ $n->{deps} }), '... and its header is read');
+	my $b = $plan && $plan->{node}{'b.html'};
+	is($b && $b->{apath}, 'html/b.bin', 'JUST:${a}/... first is the source');
+	is($b && rb($b->{recipe}), "\tcp html/b.bin site/b.html\n", '... and ${<} is its name after ${a}/');
+	is($plan && $plan->{node}{'jn.html'}{apath}, 'html/b.bin', 'JUST-NEED:${a}/... first is the source');
+	my $rule = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
+	ok(!defined $rule->{'w.html'}{src}, 'WANT:${a}/... first is no source');
+	ok(!defined $rule->{'jw.html'}{src}, 'JUST-WANT:${a}/... first is no source');
 }
 
 # --- c is always configured
@@ -819,8 +859,11 @@ MSG
 		'NEED:NEED: is the file NEED:') or diag $err;
 
 	($p, $err) = $rule->('NEED:${a}/y.txt', 'html/y.txt' => '');
+	is_deeply($p && $p->{node}{'a.html'}{deps}, [qw( html/y.txt site/.ok )],
+		'a first prerequisite with NEED: is still the source') or diag $err;
+	($p, $err) = $rule->('WANT:${a}/y.txt', 'html/y.txt' => '');
 	is_deeply($p && $p->{node}{'a.html'}{deps}, [qw( html/a.html html/y.txt site/.ok )],
-		'a first prerequisite with a prefix is not the source');
+		'one with WANT: is not the source') or diag $err;
 
 	($p, $err) = $rule->('WANT:${A}/tool', tool => lines( NEED => [qw[ gen/Mod.pm ]] ));
 	is_deeply($p && $p->{node}{'a.html'}{deps}, [qw( html/a.html tool site/.ok )],

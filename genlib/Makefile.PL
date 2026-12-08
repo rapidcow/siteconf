@@ -17,7 +17,7 @@ my %WriteMakefileArgs = (
 		'Test::More' => '0.88',
 	},
 	PREREQ_PM => {
-		'version' => '0',
+		'version' => '0.9913',
 		'Exporter' => '0',
 		'RdKw::I18N::CodeSets' => '0',
 		'RdKw::L10N::TextDomain' => '0',

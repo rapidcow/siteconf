@@ -23,7 +23,7 @@ my %WriteMakefileArgs = (
 		# the web preset tests skip themselves without them.
 	},
 	PREREQ_PM => {
-		'version' => '0',
+		'version' => '0.9913',
 		'Encode' => '0',
 		'File::ShareDir' => '0',
 		'RdKw::I18N::CodeSets' => '0',

@@ -40,7 +40,7 @@ my %WriteMakefileArgs = (
 		'Test::More' => '0.88',
 	},
 	PREREQ_PM => {
-		'version' => '0',
+		'version' => '0.9913',
 	},
 	# Install only the module; mkintl.pl and pm_filter.pl are build scripts.
 	PM => {

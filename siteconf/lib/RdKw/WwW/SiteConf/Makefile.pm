@@ -43,12 +43,15 @@ Returns the rules as C<< { KEY => { name, recipe, deps, want, src, line, at, ...
 a rule for each target.  KEY is the name of the target, or
 C<${c}/>I<name> if it is made in the cache.
 
-The first prerequisite of a rule, if it is in C<${a}>, is its source.
+The first prerequisite of a rule, if it is in C<${a}>, is its source,
+with or without C<NEED:>, C<JUST:> or C<JUST-NEED:> in front.
 Then C<src> (relative to C<${a}>) takes the place of the source that
 would otherwise be implied, C<${a}/${@}>.  If the first prerequisite
 is in C<${B}/${b}> or C<${B}/${c}> instead, C<src> is empty (nothing in
 C<${a}>), C<impsrc> is its name in that tree (which is C<${E<lt>}>), and it
 stays a C<JUST:> prerequisite.
+C<src_just> is true if a source in C<${a}> has C<JUST:> or C<JUST-NEED:>
+in front; its header is then not read.
 
 =item B<expand> I<text>[, B<where> =E<gt> I<where> ]
 
@@ -94,8 +97,16 @@ my $WORD = qr/(?:[^$SP\$]|\$(?!\{)|$BRACED)+/;
 # as in `a: b ; cp b a' -- but not one in a ${...} (:S/;/,/), nor $;
 my $PREREQ = qr/(?:[^;\$]|$BRACED|\$[^{]|\$\z)*/;
 # The targets of a rule: up to its first `:', but not one in a ${...}
-# (${"File::Spec"}, ${x:Q})
-my $TARGETS = qr/(?:[^:\$]|$BRACED|\$[^{]|\$\z)*/;
+# (${"File::Spec"}, ${x:Q}), nor that of MAKE: or BIND: at the start
+# of a word
+my $TARGETS = qr/(?:(?:\A|(?<=[$SP]))(?:MAKE|BIND):|[^:\$]|$BRACED|\$[^{]|\$\z)*/;
+
+# A variable that Makefile.in can define: letters, digits and `_', in
+# parts joined by `.' or `/', which are the same (`my.var' is `my/var')
+my $VAR = qr/\w+(?:[.\/]\w+)*/;
+
+# What BIND: can never change, though it is configured
+my %BUILTIN = map { $_ => 1 } qw( A a B b c F R e );
 
 # The words of `s' as written (see $WORD).  Whatever is not one (an
 # unfinished ${, for example) is the last, so _subst can report the error.
@@ -139,6 +150,8 @@ sub read_rules
 	# Assignments affect subsequent lines in this rulebook only.
 	local $self->{D} = $self->{D};
 	local $self->{assigned} = {};
+	# What config.mk defines, which BIND: cannot change
+	local $self->{configured} = { map { $_ => 1 } keys %{ $self->{D} } };
 	# Accumulate declarations from each input file: the rules, the files that are
 	# open (for an INCLUDE that comes back to one), the targets of the
 	# rule above (`node', which a recipe line is for), the stanza that
@@ -154,8 +167,7 @@ sub read_rules
 	}
 	my $rules = $st->{rule};
 	foreach my $rule (values %$rules) {
-		my $src = defined $rule->{impsrc} ? $rule->{impsrc}
-			: defined $rule->{src} ? $rule->{src} : $rule->{name};
+		my $src = _impsrc($rule);
 		# The recipe is a list of logical lines, each a list of runs (see
 		# _subst).  Text is in make's syntax: $$ is the shell's `$', and a
 		# `$' from a variable is make's.  What a :Q made is the shell's, and
@@ -297,8 +309,13 @@ sub _subst
 				or _die("%s: %s",
 					$where, diag(__('bad rune: %s'), "\${$x}"));
 			$val = chr hex $1;
+		} elsif ($x eq '.UNDEF') {
+			$val = undef;
 		} elsif ($x eq '@' or $x eq '.TARGET') {
-			defined $node or _die(__(
+			defined $node or _die($self->{early} ? __(
+				# HEY!  the second %s is a variable, as ${@} or ${<}: a BIND:
+				# uses it before its value is known
+				"%s: too early for %s") : __(
 				# HEY!  the second %s is a variable, as ${@} (or ${.TARGET}),
 				# in this message and in those that follow it
 				"%s: %s outside of a recipe"),
@@ -317,7 +334,8 @@ sub _subst
 				next;
 			}
 		} elsif ($x eq '<' or $x eq '.IMPSRC') {
-			defined $src or _die(__(
+			defined $src or _die($self->{early} ? __(
+				"%s: too early for %s") : __(
 				"%s: misplaced %s (not in a recipe)"),
 				$where, "\${$x}");
 			length $src or _die(__(
@@ -336,7 +354,7 @@ sub _subst
 			# L<RdKw::WwW::GenGenLib/subs_deps>).  It may be undefined
 			# only if a modifier such as :U says what it is then.
 			(my $key = $x) =~ tr|.|/|;
-			defined $D->{$key} or defined $mods && $mods =~ /\A[UD+-]/
+			defined $D->{$key} or defined $mods && $mods =~ /\A[UD+\-A?]/
 				or _die_undef(__("%s: undefined variable: %s"),
 				$where, "\${$x}");
 			$val = $D->{$key};
@@ -423,14 +441,17 @@ sub _read_target
 	defined $rest or $rest = $spec;
 	# Characters, as ${U+...}, ${"..."}, ${$} and $$ (in one pass, so
 	# that their expanded values are not parsed again), and what Makefile.in
-	# assigned (not what is configured: ${a} is not for a name in ${b}).
+	# assigned or a BIND: bound (not what is configured: ${a} is not for a
+	# name in ${b}).
 	# Any other ${...} or $ is a tree we do not know.
 	my $assigned = $self->{assigned} || {};
+	my $bound = $self->{bound} || {};
+	my $ours = sub { (my $k = $_[0]) =~ tr|.|/|; $assigned->{$k} || $bound->{$k} };
 	my $unknown;
-	$rest =~ s/(\$\{(?:[Uu]\+[^}]*|$STR)\})|(\$\{\$\}|\$\$)|\$\{(\w+)\}|\$/
+	$rest =~ s/(\$\{(?:[Uu]\+[^}]*|$STR)\})|(\$\{\$\}|\$\$)|\$\{($VAR)\}|\$/
 		defined $1 ? $self->_subst($1, undef, $where)
 		: defined $2 ? '$'
-		: defined $3 && $assigned->{$3} ? $self->_subst("\${$3}", undef, $where)
+		: defined $3 && $ours->($3) ? $self->_subst("\${$3}", undef, $where)
 		: do { $unknown = 1; $& }
 	/ge;
 	$unknown and _die(__(
@@ -488,9 +509,17 @@ sub _made_source_of
 sub _assign
 {
 	my ($self, $name, $first, $get, $pending, $pending_no, $lineno, $where) = @_;
-	exists $self->{D}{$name} and _die(__(
+	(my $key = $name) =~ tr|.|/|;
+	exists $self->{D}{$key} and _die(__(
 		# HEY!  the second %s is a variable, as ${name}
 		"%s: %s is already defined"), $where, "\${$name}");
+	foreach my $other ($self->_relatives($key)) {
+		_die(__(
+			# HEY!  both %s are variables, as ${bin} and ${bin.perl}:
+			# one is a part of the name of the other
+			"%s: %s cannot be defined while %s is defined"),
+			$where, "\${$name}", _var($other));
+	}
 	$first =~ s/\r?\n\z//;
 	$first =~ s/(?:\A|[$SP])#.*//s;
 	$first =~ s/\A[$SP]+|[$SP]+\z//g;
@@ -508,8 +537,29 @@ sub _assign
 	}
 	local $self->{noquote} = __("a variable assignment");
 	my $val = $self->_subst(join("\n", @part), undef, $where);
-	$self->{D} = { %{ $self->{D} }, $name => $val };
-	$self->{assigned}{$name} = 1;
+	$self->{D} = { %{ $self->{D} }, $key => $val };
+	$self->{assigned}{$key} = 1;
+}
+
+# The defined variables whose names `key' is a part of, or that are a
+# part of `key', in the order of their names: `bin' and `bin/perl'
+# are each other's.
+sub _relatives
+{
+	my ($self, $key) = @_;
+	my $D = $self->{D};
+	my @r = grep {
+		$_ ne $key && defined $D->{$_}
+			&& (index("$_/", "$key/") == 0 || index("$key/", "$_/") == 0)
+	} keys %$D;
+	sort @r;
+}
+
+# A variable as Makefile.in writes it: `${bin.perl}' for `bin/perl'
+sub _var
+{
+	(my $name = $_[0]) =~ tr|/|.|;
+	"\${$name}";
 }
 
 # The paths of an INCLUDE or AUGMENT line: from the project root, as
@@ -572,7 +622,7 @@ sub _read_rule_file
 		# Assignments retain the blanks before a continuation; rule
 		# headers need a separator between their words.
 		unless (/^\t/) {
-			my $assignment = /\A\w+[ \t]*=/;
+			my $assignment = /\A$VAR[ \t]*=/o;
 			while (/(?<!\\)(?:\\\\)*\\\r?\n\z/) {
 				if ($assignment) {
 					s/\\\r?\n\z//;
@@ -598,7 +648,7 @@ sub _read_rule_file
 			$self->_recipe_line($_, $where);
 			next;
 		}
-		if (/\A(\w+)[ \t]*=(.*)\z/s) {
+		if (/\A($VAR)[ \t]*=(.*)\z/so) {
 			$augment and _augment_error($where);
 			$st->{node} = [];
 			$self->_assign($1, $2, $get, \$pending, \$pending_no, \$lineno, $where);
@@ -641,31 +691,123 @@ sub _recipe_line
 				$where, $node->[0]);
 		}
 		$rule->{stanza} = $st->{stanza};
-		# Do not substitute yet: ${<} may appear further down.
-		push @{ $rule->{raw} }, [ $text, $where, $self->{D} ];
+		# Do not substitute yet: ${<} may appear further down.  The
+		# variables are those of the rule line, with its BIND:s for
+		# this target.
+		push @{ $rule->{raw} }, [ $text, $where, $rule->{line_D} || $self->{D} ];
 	}
+}
+
+# What ${<} is in the recipe of `rule': the file we make that is its
+# source, its source in ${a} (empty for none), or else ${a}/${@}.
+sub _impsrc
+{
+	my ($rule) = @_;
+	defined $rule->{impsrc} ? $rule->{impsrc}
+		: defined $rule->{src} ? $rule->{src} : $rule->{name};
+}
+
+# BIND:name or BIND:name=value, with `spec' what follows BIND:.  The
+# value is expanded now, with `node' as ${@} and `src' as ${<} (undef
+# where they are not known yet), and the variable has it for the rest of
+# the rule.  Without `=', or with a value that is one undefined
+# expression, the variable is undefined.  What is configured cannot be
+# bound.  A variable that is defined, other than by an earlier BIND: of
+# this rule, and the variables a part of whose name it is (or that are
+# a part of its name), must be undefined first, each by itself.
+sub _bind
+{
+	my ($self, $spec, $node, $where, $src) = @_;
+	my ($name, $eq, $text) = ($spec =~ /\A([^=]*)(?:(=)(.*))?\z/s);
+	$name =~ /\A$VAR\z/o or _die(__(
+		# HEY!  %q is a BIND: as it is written; leave BIND:, name and
+		# value alone, and `my.var' is an example of a name
+		"%s: %q should be BIND:name or BIND:name=value, with a name such as %s"),
+		$where, "BIND:$spec", 'my.var');
+	(my $key = $name) =~ tr|.|/|;
+	$BUILTIN{$key} and _die(__(
+		# HEY!  %s is a variable, as ${b}
+		"%s: %s is built in, and BIND: cannot change it"), $where, "\${$name}");
+	$self->{configured}{$key} and _die(__(
+		"%s: %s is configured, and BIND: cannot change it"), $where, "\${$name}");
+	my $val;
+	if (defined $eq) {
+		local $self->{noquote} = __("a BIND:");
+		$val = $self->_subst($text, $node, $where, $src);
+	}
+	my $D = $self->{D};
+	my $undo = sub { (my $n = $_[0]) =~ tr|/|.|; "BIND:$n" };
+	if (defined $val) {
+		defined $D->{$key} && !$self->{bound}{$key} and _die(__(
+			# HEY!  the second %s is a variable, as ${x}, and the
+			# third how to undefine it, as BIND:x
+			"%s: %s is already defined; undefine it with %s first"),
+			$where, "\${$name}", $undo->($key));
+		foreach my $other ($self->_relatives($key)) {
+			_die(__(
+				# HEY!  the second and third %s are variables, as
+				# ${bin} and ${bin.perl}, and the fourth how to undefine
+				# the third, as BIND:bin.perl
+				"%s: %s cannot be defined while %s is defined;"
+				. " undefine it with %s first"),
+				$where, "\${$name}", _var($other), $undo->($other));
+		}
+	} else {
+		foreach my $other (grep { index($_, "$key/") == 0 } $self->_relatives($key)) {
+			_die(__(
+				"%s: %s cannot be undefined while %s is defined;"
+				. " undefine it with %s first"),
+				$where, "\${$name}", _var($other), $undo->($other));
+		}
+	}
+	$self->{D} = { %$D, $key => $val };
+	$self->{bound}{$key} = 1;
 }
 
 # `targets: prerequisites', maybe with `; recipe' after it.  In a file
 # that AUGMENT reads, only the prerequisites are added (no recipe, nor
-# source), and the line begins no stanza.
+# source), and the line begins no stanza.  A target may have MAKE: in
+# front, which changes nothing.  A BIND: among the targets is for the
+# targets after it and for the rest of the rule; one among the
+# prerequisites is evaluated for each target, and is for the
+# prerequisites after it and the recipe.
 sub _rule_line
 {
 	my ($self, $text, $where, $line, $augment) = @_;
 	my $st = $self->{reading};
-	my ($src, $dep) = ($text =~ /\A($TARGETS):(.*)\z/so);
+	my ($tlist, $dep) = ($text =~ /\A($TARGETS):(.*)\z/so);
 	# After a `;' is the first line of the recipe, and a tab
 	# line after this one is the next
 	my $cmd;
 	$dep =~ /\A($PREREQ);[ \t]*(.*)\z/so
 		and ($dep, $cmd) = ($1, "\t$2");
 	$augment && defined $cmd and _augment_error($where);
-	my @targets = map { [ $self->_read_target($_, $where) ] } _words($src)
-		or _die(__("%s: null target list"), $where);
+	# What BIND: binds is for this rule alone.
+	local $self->{D} = $self->{D};
+	local $self->{bound} = {};
+	my @targets;
+	{
+		# ${@} and ${<} are not known among the targets.
+		local $self->{early} = 1;
+		foreach my $word (_raw_words($tlist)) {
+			if ($word =~ s/\ABIND://) {
+				$self->_bind($word, undef, $where);
+				next;
+			}
+			$word =~ s/\AMAKE://;
+			length $word or _die(__("%s: %q something?"), $where, 'MAKE:');
+			push @targets, [ $self->_read_target($word, $where) ];
+		}
+	}
+	@targets or _die(__("%s: null target list"), $where);
 	unless ($augment) {
 		$st->{node} = \@targets;
 		$st->{stanza} = ++$st->{stanzas};
 	}
+	my @words = _raw_words($dep);
+	# The first word that is no BIND: may be the source.
+	my ($first_at) = grep { $words[$_] !~ /\ABIND:/ } 0 .. $#words;
+	my ($D, $bound) = ($self->{D}, $self->{bound});
 	foreach my $node (@targets) {
 		my ($key, $name) = @$node;
 		my $rule = ($st->{rule}{$key} ||= { recipe => [], raw => [], deps => [],
@@ -676,74 +818,114 @@ sub _rule_line
 			$rule->{at} ||= $where;
 			$rule->{line} ||= $line;
 		}
-		my $dep = $dep;
-		if (!$augment && !$rule->{decided} && $dep =~ /[^$SP]/o) {
-			$rule->{decided} = 1;
-			# the first word (a ${...} may hold spaces, in :S/ /_/)
-			my ($first) = ($dep =~ /\A[$SP]*($WORD)/o);
-			# ${A}/ in front makes it an ordinary prerequisite.  So
-			# ${A}/${a}/x.md adds x.md, and ${a}/${@} is still implied.
-			undef $first if defined $first && $first =~ m{\A\$(?:\{A\}|A)/};
-			if (defined $first and defined(my $from = _source_of($first))) {
-				# ${a} alone indicates that there is no source (and ${<} is not known)
-				my $name_of = length $from
-					? $self->_subst_name($from, $name, $where) : '';
-				length $from and _check_file($name_of, $where);
-				$rule->{src} = $name_of;
-				$rule->{source_at} = $where;
-				$dep =~ s/\A[$SP]*\Q$first\E//;
-			} elsif (defined $first and defined($from = _made_source_of($first))) {
-				# A file we make: ${<} is its name in its tree.  There
-				# is no source in ${a}, and its header is not read, as
-				# for any JUST: of a file we make.
-				my $name_of = $self->_subst_name($from, $name, $where);
-				_check_file($name_of, $where);
-				$rule->{src} = '';
-				$rule->{impsrc} = $name_of;
-				$rule->{source_at} = $where;
-				$dep =~ s/\A([$SP]*)\Q$first\E/${1}JUST:$first/;
+		# Each target binds for itself, from what the targets bound.
+		local $self->{D} = $D;
+		local $self->{bound} = { %$bound };
+		my $decide = !$augment && !$rule->{decided} && defined $first_at;
+		$rule->{decided} = 1 if $decide;
+		# ${<} is known once the source is: on an earlier line, or
+		# after the word that may be it.
+		my $src = $rule->{decided} && !$decide ? _impsrc($rule) : undef;
+		foreach my $i (0 .. $#words) {
+			my $word = $words[$i];
+			if ($word =~ s/\ABIND://) {
+				local $self->{early} = 1;
+				$self->_bind($word, $name, $where, $src);
+				next;
 			}
-		}
-		# NEED:x (or just x) is a prerequisite, and WANT:x
-		# marks an optional prerequisite.  Parse the prefix before expansion
-		# and apply it to each expanded word.  Other prefixes are invalid.
-		foreach my $word (_raw_words($dep)) {
-			my ($kind, $just) = ('deps', 0);
-			if ($word =~ s/\A([^$SP\$\/:]*)://o) {
-				my $pre = $1;
-				my $how = $PREFIX{$pre}
-					or _die(__(
-						"%s: %q: a prerequisite must start with NEED:, WANT:,"
-						. " JUST: (or JUST-NEED:) or JUST-WANT:, not %q"),
-						$where, "$pre:$word", "$pre:");
-				($kind, $just) = @$how;
-				# HEY!  %q is `NEED:' or `WANT:', literally.
-				length $word or _die(__("%s: %q something?"),
-					$where, "$pre:");
+			if ($decide && $i == $first_at) {
+				$word = $self->_source_word($rule, $word, $name, $where);
+				$src = _impsrc($rule);
+				defined $word or next;
 			}
-			# A prerequisite is a path from the project root, as in a
-			# header, where ${A} is `.'.  The graph keeps it as the
-			# build dir sees it.
-			my $dep = do {
-				local $self->{D} = { %{ $self->{D} }, A => '.' };
-				$self->_subst_name($word, $name, $where);
-			};
-			my $built = $self->_to_build($dep);
-			push @{ $rule->{$kind} }, $built;
-			$rule->{dependency_at}{$kind}{$built} ||= $where;
-			# It is JUST only if every word that lists it is JUST.
-			$rule->{ $just ? 'j' : 'nj' }{$built} = 1;
-			# Note also where it first appears without JUST, if it
-			# does: a file we make cannot, see B<_made> in F<SiteConf.pm>.
-			$rule->{plain_at}{$kind}{$built} ||= $where unless $just;
-			# A file of ${B}/MY that we write cannot either,
-			# see B<_mine_dep> in F<SiteConf.pm>.  It is matched by its
-			# normalized spelling, as in a header.
-			$rule->{mine_at}{$kind}{$built} ||= [ $word, $where ]
-				if !$just && _mine(norm_dep($word, pass_thru => 1));
+			$self->_prerequisite($rule, $word, $name, $where);
 		}
+		$rule->{line_D} = $self->{D} unless $augment;
 	}
 	$self->_recipe_line($cmd, $where) if defined $cmd;
+}
+
+# The first prerequisite of `rule' (that is no BIND:), `word', as it is
+# written: if it is the source, record it.  Returns what is left of it
+# as a prerequisite: itself, a JUST: of a file we make, or undef for a
+# source in ${a}.
+sub _source_word
+{
+	my ($self, $rule, $word, $name, $where) = @_;
+	# NEED:, JUST: and JUST-NEED: are hard dependencies, as a source
+	# is, so the first word is still the source with one of them in
+	# front.  WANT: and JUST-WANT: make it no source: a source cannot be
+	# optional.
+	my ($bare, $pre) = ($word, '');
+	$bare =~ s/\A(NEED|JUST(?:-NEED)?):// and $pre = $1;
+	# ${A}/ in front makes it an ordinary prerequisite.  So
+	# ${A}/${a}/x.md adds x.md, and ${a}/${@} is still implied.
+	return $word if $bare =~ m{\A\$(?:\{A\}|A)/};
+	if (defined(my $from = _source_of($bare))) {
+		# ${a} alone indicates that there is no source (and ${<} is not known)
+		my $name_of = length $from
+			? $self->_subst_name($from, $name, $where) : '';
+		length $from and _check_file($name_of, $where);
+		$rule->{src} = $name_of;
+		$rule->{source_at} = $where;
+		# Its header is read, unless it is a JUST:.
+		$rule->{src_just} = 1 if $pre =~ /\AJUST/;
+		return undef;
+	}
+	if (defined(my $from = _made_source_of($bare))) {
+		# A file we make: ${<} is its name in its tree.  There is no
+		# source in ${a}, and its header is not read, as for any JUST:
+		# of a file we make.
+		my $name_of = $self->_subst_name($from, $name, $where);
+		_check_file($name_of, $where);
+		$rule->{src} = '';
+		$rule->{impsrc} = $name_of;
+		$rule->{source_at} = $where;
+		return "JUST:$bare";
+	}
+	$word;
+}
+
+# A prerequisite of `rule', `word', as it is written.  NEED:x (or just
+# x) is a prerequisite, and WANT:x marks an optional prerequisite.
+# Parse the prefix before expansion and apply it to each expanded word.
+# Other prefixes are invalid.
+sub _prerequisite
+{
+	my ($self, $rule, $word, $name, $where) = @_;
+	my ($kind, $just) = ('deps', 0);
+	if ($word =~ s/\A([^$SP\$\/:]*)://o) {
+		my $pre = $1;
+		my $how = $PREFIX{$pre}
+			or _die(__(
+				"%s: %q: a prerequisite must start with NEED:, WANT:,"
+				. " JUST: (or JUST-NEED:) or JUST-WANT:, not %q"),
+				$where, "$pre:$word", "$pre:");
+		($kind, $just) = @$how;
+		# HEY!  %q is `NEED:' or `WANT:', literally.
+		length $word or _die(__("%s: %q something?"),
+			$where, "$pre:");
+	}
+	# A prerequisite is a path from the project root, as in a
+	# header, where ${A} is `.'.  The graph keeps it as the
+	# build dir sees it.
+	my $dep = do {
+		local $self->{D} = { %{ $self->{D} }, A => '.' };
+		$self->_subst_name($word, $name, $where);
+	};
+	my $built = $self->_to_build($dep);
+	push @{ $rule->{$kind} }, $built;
+	$rule->{dependency_at}{$kind}{$built} ||= $where;
+	# It is JUST only if every word that lists it is JUST.
+	$rule->{ $just ? 'j' : 'nj' }{$built} = 1;
+	# Note also where it first appears without JUST, if it
+	# does: a file we make cannot, see B<_made> in F<SiteConf.pm>.
+	$rule->{plain_at}{$kind}{$built} ||= $where unless $just;
+	# A file of ${B}/MY that we write cannot either,
+	# see B<_mine_dep> in F<SiteConf.pm>.  It is matched by its
+	# normalized spelling, as in a header.
+	$rule->{mine_at}{$kind}{$built} ||= [ $word, $where ]
+		if !$just && _mine(norm_dep($word, pass_thru => 1));
 }
 
 1;

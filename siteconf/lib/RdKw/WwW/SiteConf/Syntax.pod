@@ -89,7 +89,9 @@ is for each word the rest expands to.  It is in capitals and has
 nothing between it and the name (C<NEED: x> is an error), and nothing
 else may come before a colon in a prerequisite: C<need:x> and C<USE:x>
 are errors, so a file with the name F<NEED:> is C<NEED:NEED:>.  A first
-prerequisite with a prefix is never the source.
+prerequisite with C<NEED:> in front is the source where it would be
+without it.  One with C<WANT:> in front is never the source, because a
+source cannot be optional.
 
     a.html: NEED:${A}/render JUST:${B}/MY/option.mk WANT:${A}/extra.css
             cd -- ${A:Q} && ${^X} render -B ${B:Q} -- ${a}/${<} ${B:Q}/${b}/${@}
@@ -99,6 +101,10 @@ C<JUST-WANT:x>: it is needed, or wanted, according to the C<NEED:> or
 C<WANT:> prefix, but its header is not read, and what it declares is not
 followed.  That is for what is not text, or is not to be looked at.  A tool
 with C<JUST:> need not have a header, and does not have one that counts.
+A first prerequisite with C<JUST:> or C<JUST-NEED:> in front is the
+source where it would be without it.  A source in C<${a}> then has no
+header read; a file we make that is the source is a C<JUST:> anyway.
+One with C<JUST-WANT:> in front is never the source.
 
     pack.bin: JUST:${A}/tool.pickle
             ${A:Q}/pack ${B:Q}/${b:Q}/${@:Q}
@@ -241,8 +247,10 @@ ends a command.  They accept C<${"Icon\r":Q}>.
 =item F<Makefile.in> variables
 
 A line that begins with a name, C<=>, and a value is a variable.  The
-name is C<\w+> (letters of any script, digits and C<_>), and no other
-character; C<U+...> and the names that begin with a dot are for us.
+name is parts of C<\w+> (letters of any script, digits and C<_>)
+joined by C<.> or C</>, which are the same: C<tool.dir> is C<tool/dir>.
+C<U+...> and the names that begin with a dot are for us; C<${.UNDEF}> is
+always undefined.
 
     dir = feed            # a comment, after a blank
     from = ${a}/${dir}    # a variable that is there already
@@ -277,11 +285,53 @@ and it is no more than text after that.  C<:Q> is an error in it (it
 is for a recipe).  A value that is one expression whose value is
 undefined, such as C<${x:Dy}> of an undefined C<x>, leaves the
 variable undefined.  It is an error to define what is defined
-already, in F<config.mk> or above.  A variable is known to what follows
+already, in F<config.mk> or above.  It is an error too while a variable whose
+name is a part of its name (C<tool>), or that has its name as a part,
+is defined.  A variable is known to what follows
 it (a recipe, as much as a prerequisite or a target; for a target, only
 a variable that is defined here) and to nothing else: a header does not
 see it.  The value of a variable that is not quoted is text in a
 recipe, as it is.
+
+=item F<Makefile.in> C<MAKE:> and C<BIND:>
+
+A target may have C<MAKE:> in front, which changes nothing:
+
+    MAKE:about.html MAKE:index.html: NEED:${A}/render
+
+C<BIND:>I<name>C<=>I<value>, among the targets or the prerequisites
+of a rule, defines a variable for the rest of that rule: the targets
+after it, the prerequisites, and the recipe.  It is no target and no
+prerequisite.  C<BIND:>I<name> (no C<=>) undefines it, and so does a
+I<value> that is one undefined expression, as C<${.UNDEF}> is;
+C<BIND:>I<name>C<=> makes it empty.  The value is expanded where the
+C<BIND:> is, from what is defined at that point, so
+
+    x.html: ${A}/tool BIND:my.a=1 BIND:my.b=${my.a} BIND:my.a=2
+
+leaves C<my.a> at 2 and C<my.b> at 1.  The value is the rest of the
+word: a blank ends it, unless it is in a C<${...}>.  Among the targets,
+a C<:> ends the targets, so a value with a colon is written C<${":"}>.
+C<:Q> is an error in a value.
+
+Among the prerequisites, a C<BIND:> is evaluated for each target, so
+C<${@}> is that target.  C<${E<lt>}> is known after the first word that is
+no C<BIND:> (which is the source if a source is there; see above), or
+on a later line of the rule; before then it is C<too early>.  Among the
+targets, neither C<${@}> nor C<${E<lt>}> is known.
+
+    a.html b.html: BIND:my.src=${@:R}.md ${a}/${my.src} NEED:${A}/render
+            ${A:Q}/render ${a:Q}/${<:Q} > ${B:Q}/${b:Q}/${@:Q}
+
+The name is as for a variable above; C<my.> is a good prefix for names
+of one rule.  What F<config.mk> defines cannot be bound, nor undefined,
+and neither can C<A>, C<a>, C<B>, C<b>, C<c>, C<F>, C<R> and C<e>.  A
+variable that is defined above the rule must be undefined first, by a
+C<BIND:> of its own: C<BIND:x BIND:x=2>.  One that a C<BIND:> of the
+same rule defined can be bound again.  No variable can be defined while
+a variable whose name is a part of its name, or has its name as a part,
+is defined: with C<bin.perl> defined, C<BIND:bin=x> and C<BIND:bin>
+are errors, and C<BIND:bin.perl BIND:bin=x> is not.
 
 =item F<Makefile.in> C<INCLUDE> and C<AUGMENT>
 

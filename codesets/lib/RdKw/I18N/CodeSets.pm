@@ -559,6 +559,10 @@ I<fallback> is what L<PerlIO::encoding> does with what cannot be encoded
 (C<$PerlIO::encoding::fallback>, which is left as it is for the rest).
 Dies if one cannot be.
 
+C<Encode::LEAVE_SRC> is taken out of a I<fallback>, and
+C<Encode::STOP_AT_PARTIAL> is put in, as L<PerlIO::encoding> 0.30 does;
+so C<Encode::FB_PERLQQ> is the same as C<Encode::PERLQQ>.
+
 =item I<cs>->B<reinitstd>([ I<file> => I<fallback>, ... ][, { B<prog> => I<prog> }])
 
 The same as L</initstd> except that streams without an explicit
@@ -592,7 +596,14 @@ sub _initstd
 	foreach my $name (qw( stdin stdout stderr )) {
 		next unless exists $fallback{$name};
 		my $enc = $self->encoding($name);
-		local $PerlIO::encoding::fallback = $fallback{$name}
+		# PerlIO::encoding before 0.30 (perl 5.34) passes the fallback
+		# to Encode as it is.  With LEAVE_SRC, Encode does not consume
+		# the buffer, so the layer writes or reads the same data again
+		# on every flush, without end once it exceeds the buffer.
+		# Decoding needs STOP_AT_PARTIAL for characters that span two
+		# reads.  0.30 makes both changes itself.
+		local $PerlIO::encoding::fallback = ($fallback{$name}
+				& ~Encode::LEAVE_SRC()) | Encode::STOP_AT_PARTIAL()
 			if defined $fallback{$name};
 		binmode $STD{$name}, ":raw:encoding($enc)"
 			or die $prog . $self->diag(

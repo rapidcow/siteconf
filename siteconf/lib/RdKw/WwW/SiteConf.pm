@@ -423,7 +423,8 @@ sub _node
 	$node->{recipe_target} = $rule->{recipe_target} if defined $rule->{recipe_target};
 
 	my %L;
-	my %I = $nosrc || $just ? () : read_deps($self->_fs($apath), lines => \%L);
+	my %I = $nosrc || $just || $rule->{src_just}
+		? () : read_deps($self->_fs($apath), lines => \%L);
 	if (defined $I{HAVE}) {
 		# The source's own name, as declared in a header, is the one
 		# the rule specifies: ${A}/${a}/FILE.

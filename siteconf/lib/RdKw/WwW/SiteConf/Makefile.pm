@@ -43,12 +43,15 @@ Returns the rules as C<< { KEY => { name, recipe, deps, want, src, line, at, ...
 a rule for each target.  KEY is the name of the target, or
 C<${c}/>I<name> if it is made in the cache.
 
-The first prerequisite of a rule, if it is in C<${a}>, is its source.
+The first prerequisite of a rule, if it is in C<${a}>, is its source,
+with or without C<NEED:>, C<JUST:> or C<JUST-NEED:> in front.
 Then C<src> (relative to C<${a}>) takes the place of the source that
 would otherwise be implied, C<${a}/${@}>.  If the first prerequisite
 is in C<${B}/${b}> or C<${B}/${c}> instead, C<src> is empty (nothing in
 C<${a}>), C<impsrc> is its name in that tree (which is C<${E<lt>}>), and it
 stays a C<JUST:> prerequisite.
+C<src_just> is true if a source in C<${a}> has C<JUST:> or C<JUST-NEED:>
+in front; its header is then not read.
 
 =item B<expand> I<text>[, B<where> =E<gt> I<where> ]
 
@@ -681,18 +684,27 @@ sub _rule_line
 			$rule->{decided} = 1;
 			# the first word (a ${...} may hold spaces, in :S/ /_/)
 			my ($first) = ($dep =~ /\A[$SP]*($WORD)/o);
+			# NEED:, JUST: and JUST-NEED: are hard dependencies, as
+			# a source is, so the first word is still the source with
+			# one of them in front.  WANT: and JUST-WANT: make it no
+			# source: a source cannot be optional.
+			my ($bare, $pre) = ($first, '');
+			defined $bare and $bare =~ s/\A(NEED|JUST(?:-NEED)?)://
+				and $pre = $1;
 			# ${A}/ in front makes it an ordinary prerequisite.  So
 			# ${A}/${a}/x.md adds x.md, and ${a}/${@} is still implied.
-			undef $first if defined $first && $first =~ m{\A\$(?:\{A\}|A)/};
-			if (defined $first and defined(my $from = _source_of($first))) {
+			undef $bare if defined $bare && $bare =~ m{\A\$(?:\{A\}|A)/};
+			if (defined $bare and defined(my $from = _source_of($bare))) {
 				# ${a} alone indicates that there is no source (and ${<} is not known)
 				my $name_of = length $from
 					? $self->_subst_name($from, $name, $where) : '';
 				length $from and _check_file($name_of, $where);
 				$rule->{src} = $name_of;
 				$rule->{source_at} = $where;
+				# Its header is read, unless it is a JUST:.
+				$rule->{src_just} = 1 if $pre =~ /\AJUST/;
 				$dep =~ s/\A[$SP]*\Q$first\E//;
-			} elsif (defined $first and defined($from = _made_source_of($first))) {
+			} elsif (defined $bare and defined($from = _made_source_of($bare))) {
 				# A file we make: ${<} is its name in its tree.  There
 				# is no source in ${a}, and its header is not read, as
 				# for any JUST: of a file we make.
@@ -701,7 +713,7 @@ sub _rule_line
 				$rule->{src} = '';
 				$rule->{impsrc} = $name_of;
 				$rule->{source_at} = $where;
-				$dep =~ s/\A([$SP]*)\Q$first\E/${1}JUST:$first/;
+				$dep =~ s/\A([$SP]*)\Q$first\E/${1}JUST:$bare/;
 			}
 		}
 		# NEED:x (or just x) is a prerequisite, and WANT:x

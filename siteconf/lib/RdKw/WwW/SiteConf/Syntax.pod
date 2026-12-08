@@ -89,7 +89,9 @@ is for each word the rest expands to.  It is in capitals and has
 nothing between it and the name (C<NEED: x> is an error), and nothing
 else may come before a colon in a prerequisite: C<need:x> and C<USE:x>
 are errors, so a file with the name F<NEED:> is C<NEED:NEED:>.  A first
-prerequisite with a prefix is never the source.
+prerequisite with C<NEED:> in front is the source where it would be
+without it.  One with C<WANT:> in front is never the source, because a
+source cannot be optional.
 
     a.html: NEED:${A}/render JUST:${B}/MY/option.mk WANT:${A}/extra.css
             cd -- ${A:Q} && ${^X} render -B ${B:Q} -- ${a}/${<} ${B:Q}/${b}/${@}
@@ -99,6 +101,10 @@ C<JUST-WANT:x>: it is needed, or wanted, according to the C<NEED:> or
 C<WANT:> prefix, but its header is not read, and what it declares is not
 followed.  That is for what is not text, or is not to be looked at.  A tool
 with C<JUST:> need not have a header, and does not have one that counts.
+A first prerequisite with C<JUST:> or C<JUST-NEED:> in front is the
+source where it would be without it.  A source in C<${a}> then has no
+header read; a file we make that is the source is a C<JUST:> anyway.
+One with C<JUST-WANT:> in front is never the source.
 
     pack.bin: JUST:${A}/tool.pickle
             ${A:Q}/pack ${B:Q}/${b:Q}/${@:Q}

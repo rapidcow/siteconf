@@ -1,7 +1,7 @@
 # pack-refs with: peeled fully-peeled sorted 
 7417073cead62c6ff5fd9f03338927ba3da4c54b refs/heads/master
-cd8db0744c685ee2fe3f3b0b8626c5d023e0da5e refs/notes/amends
-998019af569cf867a5d7bf25807943c222246ffd refs/notes/commits
+3746893913411adc0dd4bad8c3319f34c22f80bf refs/notes/amends
+fd5e082db112b8f79bcc203d17108f28c2e751ad refs/notes/commits
 4fb6a09fe4eb6f7f89aeeecb3da38513363b601d refs/tags/codesets/v0.00_00
 ^acaa10a6e1c172f49ee4f5e87ff52c32268d1527
 0c1bbe7f1d7bd1b3a1ffffcae805eb4a04a3ac91 refs/tags/engine/v0.00_00
@@ -32,8 +32,8 @@ c2b7d4bd944c4fadb7afb09cab7cf9c747c4051a refs/tags/gengenlib/v0.00_00
 ^6bf5a51320fed60bcf4e04834425a5dbde94db6f
 875e3d59da3bbceade14d45ce0495b062c78104e refs/tags/gengenlib/v0.00_03
 ^5ba64333b616c8f7fc2371c4c8e7f79845ad3aee
-b1ba452ff52f5a0d4f7e9577237ad6e86d4a12fc refs/tags/gengenlib/v0.01_00
-^7dd80f15dbe9173ee70cb7de3037bccdb4d0d311
+c0242a097bcb8fb1cc9ab86581734722e0aeaf34 refs/tags/gengenlib/v0.01_00
+^e536c2c02f6f5a3148a45c25c1c056ab0427fff6
 be745b920cb61f2c7c2ffff9a278eb71cdf288c2 refs/tags/genlib/v0.00_00
 ^9ea0c4cf61a7dec11041deb3aca8c531ebcc7c93
 433ca50d87eb1bbe1d9b04be754024f3d724c08e refs/tags/genlib/v0.01_00
@@ -50,16 +50,16 @@ dd4392397a4da4cfe04871cb30e04f04321b5671 refs/tags/genlib/v0.02_03
 ^a7aa67c81e6ecdc953c19abd1b4d33868401cd7a
 3da506f0aa824d3f6179f37e6501fd163f811a3a refs/tags/siteconf-doit/v0.03_00
 ^78e49cff2ea092a13f0d3650bcb900696fa03d44
-d79db00210352678abf99445595a5e2baed6c205 refs/tags/siteconf-l10n/v0.03_00
-^5a83ad32b58e66a779e8113461ed658896655c4c
+fd372e3bb54c4c5c5f6931ea46b238cb930e2f54 refs/tags/siteconf-l10n/v0.03_00
+^1681e6576ccabea6305cc2817558a6cd5c3d70f4
 dea1802825f4575c23258f4230e9a112914047fc refs/tags/siteconf-ninja/v0.03_00
 ^78ce7bb77ee31d1ac871030f9304c7b95e7eb150
-566d98bd08ac36a783873a9970a288682f96a172 refs/tags/siteconf-redo/v0.03_00
-^d60fe06ba116df4e032ac3b58de3ea46c25dea48
+85deafb52b1c97474007d7c1e2d5daf55a0638af refs/tags/siteconf-redo/v0.03_00
+^1e7b2cc53658d495aa01d7301ced02397dc3c3ab
 33dd119e7aa49a9c2a59a11ebda211aa6fe1cbe5 refs/tags/siteconf-task/v0.03_00
 ^78ce7bb77ee31d1ac871030f9304c7b95e7eb150
-fd7e6135cdb3ecfaffc0388d19cfa5f49b7cc2c2 refs/tags/siteconf/v0.03_00
-^11a4bbacfdafba01595ba365650769660aed430d
+458aadd91d61eefb8508b99282e0e528e3849008 refs/tags/siteconf/v0.03_00
+^ba7b6518f367fc7dd9cf50734be3cef9b1d1048f
 115c725b0d8db9f3a405cc1d0e39450cf7fb0f8d refs/tags/template-provider/v0.00_00
 ^54f43c5ba5320642e9048713f30dde3cfb14a201
 026242b1f39e608604936dccf4cd104aa9215eea refs/tags/textdomain/v0.00_00

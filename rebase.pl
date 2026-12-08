@@ -56,7 +56,7 @@ foreach my $this (`git rev-list --all`) {
 }
 
 # Commits whose author must be replaced; the timestamp stays.
-my %AUTHOR = (
+my %AUTHOR = my %COMMITTER = (
 	'50f161e5e11e40d57e2d066354f7e4816a8145b6' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
 	'271eecbce54ef882966dda14dd4e3f5890db18d3' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
 );
@@ -223,6 +223,12 @@ my $i = 1; foreach (@walk) {
 		last unless 1 .. /^$/;
 		if (exists $AUTHOR{$this} && (my $new = $_) =~
 			s{^author .+ <[^>]*> (\d+ [-+]\d{4})$}{author $AUTHOR{$this} $1})
+		{
+			replace_header($tempfh, \$mem, $_, $new);
+			last;
+		}
+		if (exists $COMMITTER{$this} && (my $new = $_) =~
+			s{^committer .+ <[^>]*> (\d+ [-+]\d{4})$}{commiter $COMMITTER{$this} $1})
 		{
 			replace_header($tempfh, \$mem, $_, $new);
 			last;

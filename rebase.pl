@@ -57,13 +57,16 @@ foreach my $this (`git rev-list --all`) {
 
 # Commits whose author must be replaced; the timestamp stays.
 my %AUTHOR = (
-	'bf2fd9eaec9f4b7ec331b6fe3ba0fec2feea181e' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
-	'5a186e3a1d6e2d7f77148ef319c4c536685c8dd8' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
-	'6c893b8748d31a2a790c01f2e781a3b19226e45e' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
+	'50f161e5e11e40d57e2d066354f7e4816a8145b6' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
+	'271eecbce54ef882966dda14dd4e3f5890db18d3' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
 );
 
 my %refs = map { chomp; split } split /^/, <<MAP;
-e37081c8a8f5c49b292e37c51dae9d3064cc648e refs/heads/master
+7417073cead62c6ff5fd9f03338927ba3da4c54b refs/heads/master
+b1ba452ff52f5a0d4f7e9577237ad6e86d4a12fc refs/tags/gengenlib/v0.01_00
+d79db00210352678abf99445595a5e2baed6c205 refs/tags/siteconf-l10n/v0.03_00
+566d98bd08ac36a783873a9970a288682f96a172 refs/tags/siteconf-redo/v0.03_00
+fd7e6135cdb3ecfaffc0388d19cfa5f49b7cc2c2 refs/tags/siteconf/v0.03_00
 MAP
 # Annotated tags are their own object (tagger/message/etc.) pointing
 # at a commit via an "object" header, unlike branches and lightweight

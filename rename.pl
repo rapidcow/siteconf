@@ -1,10 +1,11 @@
 #!/usr/bin/env perl
 # usage: perl rename.pl [-n] < rebase.txt
 #
-# Run this inside the notes checkout (the one with files named by
-# 40-digit commit hashes).  For every such file, rewrite each commit
-# hash mentioned in its contents, then rename the file itself if its
-# own commit was rewritten.  -n only reports what would happen.
+# Run this inside the notes checkout, where each note is a file named
+# by the last 38 digits of its commit hash, in a directory named by the
+# first two.  For every such file, rewrite each commit hash mentioned
+# in its contents, then move the file itself if its own commit was
+# rewritten.  -n only reports what would happen.
 
 use 5.010;
 use strict;
@@ -19,11 +20,21 @@ while (<STDIN>) {
 die "no REPLACE lines on stdin; did you forget < rebase.txt?\n" unless %REPLACE;
 
 opendir my $dh, '.' or die "opendir: $!\n";
-my @files = sort grep { /\A[0-9a-f]{40}\z/ && -f } readdir $dh;
+my @dirs = sort grep { /\A[0-9a-f]{2}\z/ && -d } readdir $dh;
 closedir $dh;
 
-foreach my $name (@files) {
-	open my $in, '<:raw', $name or die "$name: $!\n";
+my @files;
+foreach my $dir (@dirs) {
+	opendir my $dh, $dir or die "opendir $dir: $!\n";
+	push @files, map "$dir/$_",
+		sort grep { /\A[0-9a-f]{38}\z/ && -f "$dir/$_" } readdir $dh;
+	closedir $dh;
+}
+
+foreach my $path (@files) {
+	(my $name = $path) =~ s{/}{};
+
+	open my $in, '<:raw', $path or die "$path: $!\n";
 	my $content = do { local $/; <$in> };
 	close $in;
 	$content //= '';
@@ -33,19 +44,24 @@ foreach my $name (@files) {
 		exists $REPLACE{$1} ? do { $count++; $REPLACE{$1} } : $1
 	}ge;
 
-	my $target = $REPLACE{$name} // $name;
-	die "$name: $target already exists\n" if $target ne $name && -e $target;
+	my $hash = $REPLACE{$name} // $name;
+	my $target = substr($hash, 0, 2) . '/' . substr($hash, 2);
+	die "$path: $target already exists\n" if $target ne $path && -e $target;
 
-	say "$name: $count hash(es) updated",
-		($target ne $name ? ", renamed to $target" : ".");
+	say "$path: $count hash(es) updated",
+		($target ne $path ? ", moved to $target" : ".");
 	next if $dry;
 
 	if ($new ne $content) {
-		open my $out, '>:raw', $name or die "$name: $!\n";
-		print { $out } $new or die "$name: write: $!\n";
-		close $out or die "$name: close: $!\n";
+		open my $out, '>:raw', $path or die "$path: $!\n";
+		print { $out } $new or die "$path: write: $!\n";
+		close $out or die "$path: close: $!\n";
 	}
-	if ($target ne $name) {
-		rename $name, $target or die "rename $name: $!\n";
+	if ($target ne $path) {
+		my $dir = substr $hash, 0, 2;
+		-d $dir or mkdir $dir or die "mkdir $dir: $!\n";
+		rename $path, $target or die "rename $path: $!\n";
+		# Leave the old directory alone while other notes remain.
+		rmdir substr $name, 0, 2;
 	}
 }

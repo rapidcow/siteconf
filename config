@@ -30,3 +30,8 @@
 	permission = rwx
 [shell "rapidcow@WIN11.RCs-T480.local"]
 	permission = rwx
+[uploadpack]
+	hideRefs = refs/info/anchor
+	hideRefs = refs/info/keep
+[receive]
+	autoGc = false

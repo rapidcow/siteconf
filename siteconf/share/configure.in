@@ -374,9 +374,9 @@ foreach (
 		my ($path, $res) = @_;
 		$res or return;
 		print STDERR $cs->diag(
-			$res < 0 ? __("Removing %#q")
-			: $res > 1 ? __("Writing %#q")
-			: __("Updating %#q"),
+			$res < 0 ? __("Removed %#q")
+			: $res > 1 ? __("Wrote %#q")
+			: __("Updated %#q"),
 			$path), "\n" unless $shutup;
 	};
 	# save_mdir writes the sidecar map only if it has something, and

@@ -1289,15 +1289,15 @@ sub _report
 	my ($self, $name, $what) = @_;
 	return unless $what;
 	$self->_warn(diag($what > 1
-		# HEY!  ``Writing'' creates the file, and
-		# ``Updating'' overwrites it.   (The phrasing
+		# HEY!  ``Wrote'' created the file, and
+		# ``Updated'' overwrote it.   (The phrasing
 		# is different from what we call it over at
 		# `siteconf -i', primarily because MY/MANIFEST
 		# is considered to be our files, so it is
 		# assumed that the state prior to updating is
 		# consistent with the state now.)
-		? __("Writing %#q")
-		: __("Updating %#q"), $name) . "\n");
+		? __("Wrote %#q")
+		: __("Updated %#q"), $name) . "\n");
 }
 
 =back

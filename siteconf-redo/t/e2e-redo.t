@@ -94,14 +94,14 @@ ok(-f 'build/site/robots.txt', 'redo all');
 # which was the goal all's
 $out = run(q(siteconf -g -G redo -t , -t basic), $^X, $script, qw( -g -G redo -B build -t ), q(,), qw( -t basic ), @Ssh);
 unlike($out, qr{site/}, q(... and only the goals are written)) or diag $out;
-like($out, qr{^Updating all\.do$}m, q(... all.do, now the default goal's));
+like($out, qr{^Updated all\.do$}m, q(... all.do, now the default goal's));
 like(slurp(q(build/all.do)), qr/^# options: -t ,(?: \S*-Ssh=.*)?$/m, q(... as recorded in its header));
 like($out, qr{To build, run: \( cd build && redo all \)$}m, q(... which is what to run));
 run(q(redo, for all.do), $redo, q(build/all));
 
 # -o: the default goal's .do; /dev/null, none
 $out = run(q(siteconf -g -G redo -t ,basic -o top.do), $^X, $script, qw( -g -G redo -B build -t ), q(,basic), qw( -o top.do ), @Ssh);
-like($out, qr{^Writing top\.do$}m, q(-t ,basic -o top.do: the default goal is top.do));
+like($out, qr{^Wrote top\.do$}m, q(-t ,basic -o top.do: the default goal is top.do));
 like($out, qr{To build, run: \( cd build && redo top \)$}m, q(... which is what to run));
 run(q(redo top), $redo, q(build/top));
 $out = run(q(siteconf -g -G redo -o /dev/null), $^X, $script, qw( -g -G redo -B build -t ), q(,), qw( -o /dev/null ), @Ssh);

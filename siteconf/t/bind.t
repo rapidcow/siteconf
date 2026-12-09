@@ -112,7 +112,7 @@ is(recipe("x.html: \${a}/y.md\nx.html: BIND:my.s=\${<}\n\techo \${my.s}\n", 'x.h
 like($err, qr/: undefined \$\{<\} \(suppressed by \$\{a\}\)$/m,
 	'${<} is undefined with ${a} alone');
 (undef, $err) = rules("x.html: BIND:my.q=\${\@:Q} \${A}/x\n\ttrue\n");
-like($err, qr/:Q \(shell quote\) is not valid in a BIND:/, ':Q is not valid in a BIND:');
+like($err, qr/:Q \(shell quote\) is not valid in BIND$/m, ':Q is not valid in BIND');
 
 # A BIND: is for its rule alone.
 ($r, $err) = rules("a.html: \${A}/x BIND:my.v=1\n\ttrue\nb.html: \${A}/\${my.v:Unone}\n\ttrue\n");
@@ -140,23 +140,23 @@ is(recipe("x.html: \${A}/x BIND:my/v=1\n\techo \${my.v}\${my/v}\n", 'x.html'), "
 for my $bad ('BIND:=x', 'BIND:.TARGET=x', 'BIND:@=x', 'BIND:my..v=x', 'BIND:my.v.=x', 'BIND:a b=x') {
 	(my $w = $bad) =~ s/ /\${" "}/;
 	(undef, $err) = rules("x.html: \${A}/x $w\n\ttrue\n");
-	like($err, qr/should be BIND:name or BIND:name=value/, "$bad: not a name");
+	like($err, qr/: bad BIND syntax$/m, "$bad: not a name");
 }
 for my $builtin (qw( A a B b c F R e )) {
 	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin=y\n\ttrue\n");
-	like($err, qr/: \$\{$builtin\} is built in, and BIND: cannot change it$/m, "BIND:$builtin=");
+	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin=");
 }
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/\$\{www\.title\} is configured, and BIND: cannot change it/, 'what is configured cannot be bound');
+like($err, qr/: cannot BIND \$\{www\.title\} as it would clobber configure-defined name/, 'what is configured cannot be bound');
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/is configured/, '... nor undefined');
+like($err, qr/configure-defined name/, '... nor undefined');
 (undef, $err) = rules("x.html: \${A}/x BIND:www=y\n\ttrue\n", 'www/title' => 'Hi');
 like($err, qr/: \$\{www\} cannot be defined while \$\{www\.title\} is defined; undefine it with BIND:www\.title first/,
 	'... nor a name above it');
 
 # A variable that Makefile.in defines must be undefined first.
 (undef, $err) = rules("g = 1\nx.html: \${A}/x BIND:g=2\n\ttrue\n");
-like($err, qr/: \$\{g\} is already defined; undefine it with BIND:g first/, 'a defined variable');
+like($err, qr/: cannot BIND \$\{g\} as it would clobber defined name$/m, 'a defined variable');
 ($r, $err) = rules("g = 1\nx.html: \${A}/x BIND:g BIND:g=2\n\techo \${g}\ny.html: \${A}/x\n\techo \${g}\n");
 is($r && rb($r->{'x.html'}{recipe}), "\techo 2\n", '... can be bound once it is undefined') or diag $err;
 is($r && rb($r->{'y.html'}{recipe}), "\techo 1\n", '... for its rule alone');

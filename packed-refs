@@ -1,5 +1,6 @@
 # pack-refs with: peeled fully-peeled sorted 
 41fa3e4fa6af843b9cb7a503cc897830efcf138b refs/heads/master
+^fe2ef7b6294ecdc904b28e786d412b163a23558c
 3746893913411adc0dd4bad8c3319f34c22f80bf refs/notes/amends
 bba3b7ae74a45f6f85a9c6ffc8155f31c149f54c refs/notes/commits
 4fb6a09fe4eb6f7f89aeeecb3da38513363b601d refs/tags/codesets/v0.00_00
@@ -50,6 +51,8 @@ dd4392397a4da4cfe04871cb30e04f04321b5671 refs/tags/genlib/v0.02_03
 ^a7aa67c81e6ecdc953c19abd1b4d33868401cd7a
 3da506f0aa824d3f6179f37e6501fd163f811a3a refs/tags/siteconf-doit/v0.03_00
 ^78e49cff2ea092a13f0d3650bcb900696fa03d44
+d691dc4a68447726174b15c1a415ca62a677dac8 refs/tags/siteconf-l10n/v0.00_00
+^fe2ef7b6294ecdc904b28e786d412b163a23558c
 fd372e3bb54c4c5c5f6931ea46b238cb930e2f54 refs/tags/siteconf-l10n/v0.03_00
 ^1681e6576ccabea6305cc2817558a6cd5c3d70f4
 dea1802825f4575c23258f4230e9a112914047fc refs/tags/siteconf-ninja/v0.03_00

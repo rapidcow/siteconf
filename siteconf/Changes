@@ -378,6 +378,14 @@ Revision history of WwW-SiteConf
       other error a status above 1.  -q leaves out the message of an
       undefined variable, so the status alone tells it from an empty
       value.
+    + Makefile.in: Each rule may use BIND:var=value to temporarily
+      define a variable for use in that scope.  (Useful for exotic
+      foreign source trees where it is impossible to use ${<}.)
+      BINDing variables works as if -o noclobber is set.  That is,
+      to shadow a configured (i.e. loaded from MY/config.mk|var/*)
+      or defined variable (top-level global assignments) you must
+      undefine/un-BIND it first with `BIND:var' (note that it has
+      no `=').
 
 
 0.02_03  2026-11-09  RC

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:08+0000\n"
+"POT-Creation-Date: 2026-12-09 22:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -731,7 +731,7 @@ msgstr ""
 #. HEY!  the second and third %s are names, as bin and
 #. bin.perl: one is a part of the name of the other
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:519
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:741
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:743
 #, perl-format
 msgid "%s: cannot define ${%s} while ${%s} is defined"
 msgstr ""
@@ -810,28 +810,23 @@ msgstr ""
 msgid "BIND"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:738
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:740
 #, perl-format
 msgid "%s: cannot BIND name ${%s} while it is defined"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:747
-#, perl-format
-msgid "%s: cannot undefine ${%s} while ${%s} is defined"
-msgstr ""
-
 #. HEY!  %q is `NEED:' or `WANT:', literally.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:786
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:894
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:782
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:890
 msgid "%s: %q something?"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:790
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:786
 #, perl-format
 msgid "%s: null target list"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:889
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:885
 msgid ""
 "%s: %q: a prerequisite must start with NEED:, WANT:, JUST: (or JUST-NEED:) "
 "or JUST-WANT:, not %q"

@@ -170,9 +170,9 @@ my $bin = "bin.perl = /usr/bin/perl\n";
 (undef, $err) = rules($bin . "x.html: \${A}/x BIND:bin=y\n\ttrue\n");
 like($err, qr/: cannot define \$\{bin\} while \$\{bin\.perl\} is defined$/m,
 	'a name above a defined one');
-(undef, $err) = rules($bin . "x.html: \${A}/x BIND:bin\n\ttrue\n");
-like($err, qr/: cannot undefine \$\{bin\} while \$\{bin\.perl\} is defined$/m,
-	'... cannot be undefined either: it would not undefine what is under it');
+($r, $err) = rules($bin . "x.html: \${A}/x BIND:bin\n\techo \${bin.perl}\n");
+is($r && rb($r->{'x.html'}{recipe}), "\techo /usr/bin/perl\n",
+	'... and undefining it changes nothing') or diag $err;
 (undef, $err) = rules("x.html: \${A}/x BIND:my=1 BIND:my.v=2\n\ttrue\n");
 like($err, qr/: cannot define \$\{my\.v\} while \$\{my\} is defined$/m, 'a name under a defined one');
 is(recipe($bin . "x.html: \${A}/x BIND:bin.perl BIND:bin=y\n\techo \${bin}\n", 'x.html'), "\techo y\n",

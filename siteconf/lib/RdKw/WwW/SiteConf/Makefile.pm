@@ -733,18 +733,14 @@ sub _bind
 		$val = $self->_subst($text, $node, $where, $src);
 	}
 	my $D = $self->{D};
+	# Undefining needs no check: with a relative defined, the variable
+	# cannot be, so it is already undefined.
 	if (defined $val) {
 		defined $D->{$key} && !$self->{bound}{$key} and _die(__(
 			'%s: cannot BIND name ${%s} while it is defined'), $where, $name);
 		foreach my $other ($self->_relatives($key)) {
 			_die(__(
 				'%s: cannot define ${%s} while ${%s} is defined'),
-				$where, $name, _dotted($other));
-		}
-	} else {
-		foreach my $other (grep { index($_, "$key/") == 0 } $self->_relatives($key)) {
-			_die(__(
-				'%s: cannot undefine ${%s} while ${%s} is defined'),
 				$where, $name, _dotted($other));
 		}
 	}

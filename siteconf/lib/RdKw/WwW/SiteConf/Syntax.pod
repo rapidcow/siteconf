@@ -330,8 +330,9 @@ variable that is defined above the rule must be undefined first, by a
 C<BIND:> of its own: C<BIND:x BIND:x=2>.  One that a C<BIND:> of the
 same rule defined can be bound again.  No variable can be defined while
 a variable whose name is a part of its name, or has its name as a part,
-is defined: with C<bin.perl> defined, C<BIND:bin=x> and C<BIND:bin>
-are errors, and C<BIND:bin.perl BIND:bin=x> is not.
+is defined: with C<bin.perl> defined, C<BIND:bin=x> is an error,
+C<BIND:bin> changes nothing, and C<BIND:bin.perl BIND:bin=x> is not an
+error.
 
 =item F<Makefile.in> C<INCLUDE> and C<AUGMENT>
 

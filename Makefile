@@ -1,4 +1,4 @@
-.PHONY: all test
+.PHONY: all test install
 
 PERL=	perl
 PROVE=	prove
@@ -22,13 +22,13 @@ make:
 		siteconf-l10n) set -- LINGUAS="${LINGUAS}";; \
 		*) set --;; \
 		esac; \
-		(cd $$m && ${PERL} Makefile.PL "$$@") || exit 1; \
+		(cd $$m && ${PERL} Makefile.PL "$$@") || exit; \
 	done
 
 all:
 	for m in ${MODS}; do \
 		case " ${SKIP} " in *" $$m "*) continue;; esac; \
-		(cd $$m && ${MAKE}) || exit 1; \
+		(cd $$m && ${MAKE}) || exit; \
 	done
 
 test:
@@ -38,3 +38,9 @@ test:
 		set -- "$$@" $$m/t; \
 	done; \
 	${PERL} env.pl ${PROVE} "$$@"
+
+install:
+	for m in ${MODS}; do \
+		case " ${SKIP} " in *" $$m "*) continue;; esac; \
+		(cd $$m && ${MAKE} install) || exit; \
+	done

@@ -1,6 +1,7 @@
 .PHONY: all test
 
 PERL=	perl
+PROVE=	prove
 # The packages, each after the ones it needs.  Name fewer to build and
 # test without the rest, as on a host without the doit command:
 #   make MODS='codesets textdomain gengenlib genlib siteconf'
@@ -36,4 +37,4 @@ test:
 		case " ${SKIP} " in *" $$m "*) continue;; esac; \
 		set -- "$$@" $$m/t; \
 	done; \
-	${PERL} env.pl prove "$$@"
+	${PERL} env.pl ${PROVE} "$$@"

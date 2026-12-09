@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 77;
+use Test::More tests => 80;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
@@ -150,8 +150,16 @@ for my $builtin (qw( A a B b c F R e )) {
 }
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
 like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, 'what is configured cannot be bound');
-(undef, $err) = rules("x.html: \${A}/x BIND:www.title\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, '... nor undefined');
+($r, $err) = rules("x.html: \${A}/x BIND:www.title\n\techo \${www.title:Uundef}\n"
+	. "y.html: \${A}/x\n\techo \${www.title}\n", 'www/title' => 'Hi');
+is($r && rb($r->{'x.html'}{recipe}), "\techo undef\n", '... but can be undefined') or diag $err;
+is($r && rb($r->{'y.html'}{recipe}), "\techo Hi\n", '... for its rule alone');
+(undef, $err) = rules("x.html: \${A}/x BIND:www.title BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
+like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, '... and then still not bound');
+($r, $err) = rules("x.html: \${A}/x BIND:bin\n\techo \${bin:Uundef} \${bin.perl}\n",
+	bin => 'B', 'bin/perl' => 'P');
+is($r && rb($r->{'x.html'}{recipe}), "\techo undef P\n",
+	'undefining one of two configured relatives leaves the other') or diag $err;
 (undef, $err) = rules("x.html: \${A}/x BIND:www=y\n\ttrue\n", 'www/title' => 'Hi');
 like($err, qr/: cannot define \$\{www\} while \$\{www\.title\} is defined$/m,
 	'... nor a name above it');

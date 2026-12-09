@@ -324,8 +324,10 @@ targets, neither C<${@}> nor C<${E<lt>}> is known.
             ${A:Q}/render ${a:Q}/${<:Q} > ${B:Q}/${b:Q}/${@:Q}
 
 The name is as for a variable above; C<my.> is a good prefix for names
-of one rule.  What F<config.mk> defines cannot be bound, nor undefined,
-and neither can C<A>, C<a>, C<B>, C<b>, C<c>, C<F>, C<R> and C<e>.  A
+of one rule.  C<A>, C<a>, C<B>, C<b>, C<c>, C<F>, C<R> and C<e> cannot
+be bound or undefined.  What else F<config.mk> defines can be undefined,
+and cannot be bound.  C<BIND:>I<name> undefines that one variable and no
+other: C<BIND:bin> leaves C<bin.perl> as it is.  A
 variable that is defined above the rule must be undefined first, by a
 C<BIND:> of its own: C<BIND:x BIND:x=2>.  One that a C<BIND:> of the
 same rule defined can be bound again.  No variable can be defined while

@@ -710,10 +710,12 @@ sub _impsrc
 # value is expanded now, with `node' as ${@} and `src' as ${<} (undef
 # where they are not known yet), and the variable has it for the rest of
 # the rule.  Without `=', or with a value that is one undefined
-# expression, the variable is undefined.  What is configured cannot be
-# bound.  A variable that is defined, other than by an earlier BIND: of
-# this rule, and the variables a part of whose name it is (or that are
-# a part of its name), must be undefined first, each by itself.
+# expression, the variable is undefined, and only it: not the variables
+# whose names it is a part of.  A built-in name cannot be bound or
+# undefined.  What is configured can be undefined, and cannot be defined.
+# A variable that is defined, other than by an earlier BIND: of this
+# rule, and the variables a part of whose name it is (or that are a part
+# of its name), must be undefined first, each by itself.
 sub _bind
 {
 	my ($self, $spec, $node, $where, $src) = @_;
@@ -721,21 +723,18 @@ sub _bind
 	$name =~ /\A$VAR\z/o or _die(__(
 		"%s: bad BIND syntax"), $where);
 	(my $key = $name) =~ tr|.|/|;
-	# Built-in and configured names cannot be undefined either.
 	$BUILTIN{$key} and _die(__(
 		# HEY!  the second %s is a name, as my.var
 		'%s: cannot BIND built-in name ${%s}'), $where, $name);
-	$self->{configured}{$key} and _die(__(
-		'%s: cannot BIND configured name ${%s}'), $where, $name);
 	my $val;
 	if (defined $eq) {
 		local $self->{noquote} = __("BIND");
 		$val = $self->_subst($text, $node, $where, $src);
 	}
 	my $D = $self->{D};
-	# Undefining needs no check: with a relative defined, the variable
-	# cannot be, so it is already undefined.
 	if (defined $val) {
+		$self->{configured}{$key} and _die(__(
+			'%s: cannot BIND configured name ${%s}'), $where, $name);
 		defined $D->{$key} && !$self->{bound}{$key} and _die(__(
 			'%s: cannot BIND name ${%s} while it is defined'), $where, $name);
 		foreach my $other ($self->_relatives($key)) {

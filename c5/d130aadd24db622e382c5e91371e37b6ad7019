@@ -1,0 +1,6 @@
+this commit's parent was rebased from 62c48ebfc7fa01064eaf4fbfed5f874a0bfe4065
+which became 6d6af7ed0bcbaa4c925dd52ad555f7967601ed57 on 2026-11-17 [1]
+which became 3eba75f7678093fbfacfa81a6280f6fbc1418cab on 2026-12-03 [2]
+
+[1]: da6e6e5d33a6a596ef037abbec8e8391139c44bd:rebase.txt
+[2]: 5cafd7774b18aa746cf7ae80457aa5085fdf429e:rebase.txt

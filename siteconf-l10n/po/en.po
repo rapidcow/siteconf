@@ -1326,9 +1326,8 @@ msgid "%s: cannot set built-in variable %q"
 msgstr "%s: cannot set built-in variable %q"
 
 #: ../siteconf/share/presets/web.render:146
-#, fuzzy
 msgid "cannot infer path for %q"
-msgstr "cannot find the source tree %q: %m"
+msgstr "cannot infer path for %q"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:338 ../genlib/lib/RdKw/WwW/GenLib.pm:378
 msgid "absolute path"

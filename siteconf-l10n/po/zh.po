@@ -1319,9 +1319,8 @@ msgid "%s: cannot set built-in variable %q"
 msgstr "%s：无法设置内置变量 %q"
 
 #: ../siteconf/share/presets/web.render:146
-#, fuzzy
 msgid "cannot infer path for %q"
-msgstr "找不到源代码树 %q：%m"
+msgstr "无法推断 %q 的路径"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:338 ../genlib/lib/RdKw/WwW/GenLib.pm:378
 msgid "absolute path"

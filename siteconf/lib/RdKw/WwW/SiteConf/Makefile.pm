@@ -711,8 +711,8 @@ sub _impsrc
 # where they are not known yet), and the variable has it for the rest of
 # the rule.  Without `=', or with a value that is one undefined
 # expression, the variable is undefined, and only it: not the variables
-# whose names it is a part of.  A built-in name cannot be bound or
-# undefined.  What is configured can be undefined, and cannot be defined.
+# whose names it is a part of.  Any name can be undefined; a built-in
+# or configured one cannot be defined, not even after that.
 # A variable that is defined, other than by an earlier BIND: of this
 # rule, and the variables a part of whose name it is (or that are a part
 # of its name), must be undefined first, each by itself.
@@ -723,9 +723,6 @@ sub _bind
 	$name =~ /\A$VAR\z/o or _die(__(
 		"%s: bad BIND syntax"), $where);
 	(my $key = $name) =~ tr|.|/|;
-	$BUILTIN{$key} and _die(__(
-		# HEY!  the second %s is a name, as my.var
-		'%s: cannot BIND built-in name ${%s}'), $where, $name);
 	my $val;
 	if (defined $eq) {
 		local $self->{noquote} = __("BIND");
@@ -733,13 +730,18 @@ sub _bind
 	}
 	my $D = $self->{D};
 	if (defined $val) {
+		$BUILTIN{$key} and _die(__(
+			# HEY!  the second %s is a name, as my.var
+			'%s: cannot BIND built-in name ${%s}'), $where, $name);
 		$self->{configured}{$key} and _die(__(
 			'%s: cannot BIND configured name ${%s}'), $where, $name);
 		defined $D->{$key} && !$self->{bound}{$key} and _die(__(
 			'%s: cannot BIND name ${%s} while it is defined'), $where, $name);
 		foreach my $other ($self->_relatives($key)) {
 			_die(__(
-				'%s: cannot define ${%s} while ${%s} is defined'),
+				# HEY!  the second and third %s are names, as bin and
+				# bin.perl: one is a part of the name of the other
+				'%s: cannot BIND ${%s} while ${%s} is defined'),
 				$where, $name, _dotted($other));
 		}
 	}

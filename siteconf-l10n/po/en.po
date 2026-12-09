@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:18+0000\n"
+"POT-Creation-Date: 2026-12-09 22:23+0000\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -765,7 +765,6 @@ msgstr "%s: %s is already defined"
 #. HEY!  the second and third %s are names, as bin and
 #. bin.perl: one is a part of the name of the other
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:519
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:742
 #, perl-format
 msgid "%s: cannot define ${%s} while ${%s} is defined"
 msgstr "%s: cannot define ${%s} while ${%s} is defined"
@@ -829,15 +828,15 @@ msgstr "%s: more than one recipe for %q"
 msgid "%s: bad BIND syntax"
 msgstr "%s: bad BIND syntax"
 
-#. HEY!  the second %s is a name, as my.var
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:728
+msgid "BIND"
+msgstr "BIND"
+
+#. HEY!  the second %s is a name, as my.var
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:735
 #, perl-format
 msgid "%s: cannot BIND built-in name ${%s}"
 msgstr "%s: cannot BIND built-in name ${%s}"
-
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:731
-msgid "BIND"
-msgstr "BIND"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:737
 #, perl-format
@@ -849,18 +848,25 @@ msgstr "%s: cannot BIND configured name ${%s}"
 msgid "%s: cannot BIND name ${%s} while it is defined"
 msgstr "%s: cannot BIND name ${%s} while it is defined"
 
+#. HEY!  the second and third %s are names, as bin and
+#. bin.perl: one is a part of the name of the other
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:744
+#, perl-format
+msgid "%s: cannot BIND ${%s} while ${%s} is defined"
+msgstr "%s: cannot BIND ${%s} while ${%s} is defined"
+
 #. HEY!  %q is `NEED:' or `WANT:', literally.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:781
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:889
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:783
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:891
 msgid "%s: %q something?"
 msgstr "%s: %q something?"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:785
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:787
 #, perl-format
 msgid "%s: null target list"
 msgstr "%s: null target list"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:884
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:886
 msgid ""
 "%s: %q: a prerequisite must start with NEED:, WANT:, JUST: (or JUST-NEED:) "
 "or JUST-WANT:, not %q"

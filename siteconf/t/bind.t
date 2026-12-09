@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 80;
+use Test::More tests => 88;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
@@ -145,8 +145,10 @@ for my $bad ('BIND:=x', 'BIND:.TARGET=x', 'BIND:@=x', 'BIND:my..v=x', 'BIND:my.v
 for my $builtin (qw( A a B b c F R e )) {
 	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin=y\n\ttrue\n");
 	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin=");
-	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin\n\ttrue\n");
-	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin");
+	($r, $err) = rules("x.html: \${A}/x BIND:$builtin\n\techo \${$builtin:Uundef}\n");
+	is($r && rb($r->{'x.html'}{recipe}), "\techo undef\n", "BIND:$builtin undefines it") or diag $err;
+	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin BIND:$builtin=y\n\ttrue\n");
+	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "... and BIND:$builtin= after it is still an error");
 }
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
 like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, 'what is configured cannot be bound');
@@ -161,7 +163,7 @@ like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, '... and then s
 is($r && rb($r->{'x.html'}{recipe}), "\techo undef P\n",
 	'undefining one of two configured relatives leaves the other') or diag $err;
 (undef, $err) = rules("x.html: \${A}/x BIND:www=y\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/: cannot define \$\{www\} while \$\{www\.title\} is defined$/m,
+like($err, qr/: cannot BIND \$\{www\} while \$\{www\.title\} is defined$/m,
 	'... nor a name above it');
 
 # A variable that Makefile.in defines must be undefined first.
@@ -176,13 +178,13 @@ is(recipe("x.html: \${A}/x BIND:my.v=1 BIND:my.v=2\n\techo \${my.v}\n", 'x.html'
 	'what a BIND: bound can be bound again');
 my $bin = "bin.perl = /usr/bin/perl\n";
 (undef, $err) = rules($bin . "x.html: \${A}/x BIND:bin=y\n\ttrue\n");
-like($err, qr/: cannot define \$\{bin\} while \$\{bin\.perl\} is defined$/m,
+like($err, qr/: cannot BIND \$\{bin\} while \$\{bin\.perl\} is defined$/m,
 	'a name above a defined one');
 ($r, $err) = rules($bin . "x.html: \${A}/x BIND:bin\n\techo \${bin.perl}\n");
 is($r && rb($r->{'x.html'}{recipe}), "\techo /usr/bin/perl\n",
 	'... and undefining it changes nothing') or diag $err;
 (undef, $err) = rules("x.html: \${A}/x BIND:my=1 BIND:my.v=2\n\ttrue\n");
-like($err, qr/: cannot define \$\{my\.v\} while \$\{my\} is defined$/m, 'a name under a defined one');
+like($err, qr/: cannot BIND \$\{my\.v\} while \$\{my\} is defined$/m, 'a name under a defined one');
 is(recipe($bin . "x.html: \${A}/x BIND:bin.perl BIND:bin=y\n\techo \${bin}\n", 'x.html'), "\techo y\n",
 	'... once that is undefined');
 

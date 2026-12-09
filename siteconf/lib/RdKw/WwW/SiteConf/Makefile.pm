@@ -721,12 +721,14 @@ sub _bind
 	$name =~ /\A$VAR\z/o or _die(__(
 		"%s: bad BIND syntax"), $where);
 	(my $key = $name) =~ tr|.|/|;
+	# Built-in and configured names cannot be undefined either.
 	$BUILTIN{$key} and _die(__(
-		# HEY!  %s is a variable, as ${b}
-		"%s: cannot BIND built-in name %s"), $where, "\${$name}");
+		# HEY!  %2$s is the name as written after BIND:, as my.var
+		'%1$s: BIND:%2$s: cannot BIND built-in name ${%2$s}'),
+		$where, $name);
 	$self->{configured}{$key} and _die(__(
-		"%s: cannot BIND %s as it would clobber configure-defined name"),
-		$where, "\${$name}");
+		'%1$s: BIND:%2$s: cannot BIND configured name ${%2$s}'),
+		$where, $name);
 	my $val;
 	if (defined $eq) {
 		local $self->{noquote} = __("BIND");
@@ -736,9 +738,8 @@ sub _bind
 	my $undo = sub { (my $n = $_[0]) =~ tr|/|.|; "BIND:$n" };
 	if (defined $val) {
 		defined $D->{$key} && !$self->{bound}{$key} and _die(__(
-			# HEY!  the second %s is a variable, as ${x}
-			"%s: cannot BIND %s as it would clobber defined name"),
-			$where, "\${$name}");
+			'%1$s: BIND:%2$s: cannot BIND name ${%2$s} while it is defined'),
+			$where, $name);
 		foreach my $other ($self->_relatives($key)) {
 			_die(__(
 				# HEY!  the second and third %s are variables, as

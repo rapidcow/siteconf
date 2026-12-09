@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 69;
+use Test::More tests => 77;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
@@ -144,19 +144,21 @@ for my $bad ('BIND:=x', 'BIND:.TARGET=x', 'BIND:@=x', 'BIND:my..v=x', 'BIND:my.v
 }
 for my $builtin (qw( A a B b c F R e )) {
 	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin=y\n\ttrue\n");
-	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin=");
+	like($err, qr/: BIND:$builtin: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin=");
+	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin\n\ttrue\n");
+	like($err, qr/: BIND:$builtin: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin");
 }
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/: cannot BIND \$\{www\.title\} as it would clobber configure-defined name/, 'what is configured cannot be bound');
+like($err, qr/: BIND:www\.title: cannot BIND configured name \$\{www\.title\}$/m, 'what is configured cannot be bound');
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/configure-defined name/, '... nor undefined');
+like($err, qr/: BIND:www\.title: cannot BIND configured name \$\{www\.title\}$/m, '... nor undefined');
 (undef, $err) = rules("x.html: \${A}/x BIND:www=y\n\ttrue\n", 'www/title' => 'Hi');
 like($err, qr/: \$\{www\} cannot be defined while \$\{www\.title\} is defined; undefine it with BIND:www\.title first/,
 	'... nor a name above it');
 
 # A variable that Makefile.in defines must be undefined first.
 (undef, $err) = rules("g = 1\nx.html: \${A}/x BIND:g=2\n\ttrue\n");
-like($err, qr/: cannot BIND \$\{g\} as it would clobber defined name$/m, 'a defined variable');
+like($err, qr/: BIND:g: cannot BIND name \$\{g\} while it is defined$/m, 'a defined variable');
 ($r, $err) = rules("g = 1\nx.html: \${A}/x BIND:g BIND:g=2\n\techo \${g}\ny.html: \${A}/x\n\techo \${g}\n");
 is($r && rb($r->{'x.html'}{recipe}), "\techo 2\n", '... can be bound once it is undefined') or diag $err;
 is($r && rb($r->{'y.html'}{recipe}), "\techo 1\n", '... for its rule alone');

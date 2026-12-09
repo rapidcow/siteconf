@@ -701,9 +701,9 @@ msgstr "%s: junk after the string in %s"
 #. uses it before its value is known
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:318
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:338
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s: too early for %s"
-msgstr "%s is only for %s"
+msgstr "%s: too early for %s"
 
 #. HEY!  the second %s is a variable, as ${@} (or ${.TARGET}),
 #. in this message and in those that follow it
@@ -718,9 +718,9 @@ msgid "%s: misplaced %s (not in a recipe)"
 msgstr "%s: misplaced %s (not in a recipe)"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:342
-#, fuzzy, perl-format, perl-brace-format
+#, perl-format, perl-brace-format
 msgid "%s: undefined %s (suppressed by ${a})"
-msgstr "%s: undefined %s (explicitly suppressed by ${a})"
+msgstr "%s: undefined %s (suppressed by ${a})"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:357
 #, perl-format
@@ -770,7 +770,7 @@ msgstr "%s: %s is already defined"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:519
 #, perl-format
 msgid "%s: %s cannot be defined while %s is defined"
-msgstr ""
+msgstr "%s: %s cannot be defined while %s is defined"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:537
 msgid "a variable assignment"
@@ -829,31 +829,30 @@ msgstr "%s: more than one recipe for %q"
 #. HEY!  %q is a BIND: as it is written; leave BIND:, name and
 #. value alone, and `my.var' is an example of a name
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:724
-#, fuzzy
 msgid "%s: %q should be BIND:name or BIND:name=value, with a name such as %s"
-msgstr "%s: %q should be a name, as %s"
+msgstr "%s: %q should be BIND:name or BIND:name=value, with a name such as %s"
 
 #. HEY!  %s is a variable, as ${b}
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:729
 #, perl-format
 msgid "%s: %s is built in, and BIND: cannot change it"
-msgstr ""
+msgstr "%s: %s is built in, and BIND: cannot change it"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:731
 #, perl-format
 msgid "%s: %s is configured, and BIND: cannot change it"
-msgstr ""
+msgstr "%s: %s is configured, and BIND: cannot change it"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:734
 msgid "a BIND:"
-msgstr ""
+msgstr "a BIND:"
 
 #. HEY!  the second %s is a variable, as ${x}, and the
 #. third how to undefine it, as BIND:x
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:743
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s: %s is already defined; undefine it with %s first"
-msgstr "%s: %s is already defined"
+msgstr "%s: %s is already defined; undefine it with %s first"
 
 #. HEY!  the second and third %s are variables, as
 #. ${bin} and ${bin.perl}, and the fourth how to undefine
@@ -861,13 +860,13 @@ msgstr "%s: %s is already defined"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:750
 #, perl-format
 msgid "%s: %s cannot be defined while %s is defined; undefine it with %s first"
-msgstr ""
+msgstr "%s: %s cannot be defined while %s is defined; undefine it with %s first"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:757
 #, perl-format
 msgid ""
 "%s: %s cannot be undefined while %s is defined; undefine it with %s first"
-msgstr ""
+msgstr "%s: %s cannot be undefined while %s is defined; undefine it with %s first"
 
 #. HEY!  %q is `NEED:' or `WANT:', literally.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:797
@@ -953,9 +952,9 @@ msgid "empty modifier"
 msgstr "empty modifier"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Modifiers.pm:421
-#, fuzzy, perl-format
+#, perl-format
 msgid "empty variable: %s"
-msgstr "undefined variable: %s"
+msgstr "empty variable: %s"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Modifiers.pm:423
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Modifiers.pm:427

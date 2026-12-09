@@ -701,9 +701,9 @@ msgstr "%s：%s 中的字符串之后有多余的内容"
 #. uses it before its value is known
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:318
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:338
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s: too early for %s"
-msgstr "%s 只适用于 %s"
+msgstr "%s：此时还不能使用 %s"
 
 #. HEY!  the second %s is a variable, as ${@} (or ${.TARGET}),
 #. in this message and in those that follow it
@@ -718,9 +718,9 @@ msgid "%s: misplaced %s (not in a recipe)"
 msgstr "%s：%s 放错了地方（不在配方中）"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:342
-#, fuzzy, perl-format, perl-brace-format
+#, perl-format, perl-brace-format
 msgid "%s: undefined %s (suppressed by ${a})"
-msgstr "%s：%s 未定义（被 ${a} 显式取消了）"
+msgstr "%s：%s 未定义（被 ${a} 取消了）"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:357
 #, perl-format
@@ -770,7 +770,7 @@ msgstr "%s：%s 已经定义过了"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:519
 #, perl-format
 msgid "%s: %s cannot be defined while %s is defined"
-msgstr ""
+msgstr "%1$s：%3$s 已定义时，不能定义 %2$s"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:537
 msgid "a variable assignment"
@@ -829,31 +829,30 @@ msgstr "%s：%q 有不止一个配方"
 #. HEY!  %q is a BIND: as it is written; leave BIND:, name and
 #. value alone, and `my.var' is an example of a name
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:724
-#, fuzzy
 msgid "%s: %q should be BIND:name or BIND:name=value, with a name such as %s"
-msgstr "%s：%q 应为名字，如 %s"
+msgstr "%s：%q 应为 BIND:name 或 BIND:name=value，其中 name 为名字，如 %s"
 
 #. HEY!  %s is a variable, as ${b}
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:729
 #, perl-format
 msgid "%s: %s is built in, and BIND: cannot change it"
-msgstr ""
+msgstr "%s：%s 是内置变量，BIND: 不能更改它"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:731
 #, perl-format
 msgid "%s: %s is configured, and BIND: cannot change it"
-msgstr ""
+msgstr "%s：%s 已由配置设定，BIND: 不能更改它"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:734
 msgid "a BIND:"
-msgstr ""
+msgstr "BIND:"
 
 #. HEY!  the second %s is a variable, as ${x}, and the
 #. third how to undefine it, as BIND:x
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:743
-#, fuzzy, perl-format
+#, perl-format
 msgid "%s: %s is already defined; undefine it with %s first"
-msgstr "%s：%s 已经定义过了"
+msgstr "%s：%s 已经定义过了；请先用 %s 取消它的定义"
 
 #. HEY!  the second and third %s are variables, as
 #. ${bin} and ${bin.perl}, and the fourth how to undefine
@@ -861,13 +860,13 @@ msgstr "%s：%s 已经定义过了"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:750
 #, perl-format
 msgid "%s: %s cannot be defined while %s is defined; undefine it with %s first"
-msgstr ""
+msgstr "%1$s：%3$s 已定义时，不能定义 %2$s；请先用 %4$s 取消 %3$s 的定义"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:757
 #, perl-format
 msgid ""
 "%s: %s cannot be undefined while %s is defined; undefine it with %s first"
-msgstr ""
+msgstr "%1$s：%3$s 已定义时，不能取消 %2$s 的定义；请先用 %4$s 取消 %3$s 的定义"
 
 #. HEY!  %q is `NEED:' or `WANT:', literally.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:797
@@ -953,9 +952,9 @@ msgid "empty modifier"
 msgstr "修饰符为空"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Modifiers.pm:421
-#, fuzzy, perl-format
+#, perl-format
 msgid "empty variable: %s"
-msgstr "未定义的变量：%s"
+msgstr "变量为空：%s"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Modifiers.pm:423
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Modifiers.pm:427

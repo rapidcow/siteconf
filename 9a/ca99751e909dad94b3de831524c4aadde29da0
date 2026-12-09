@@ -1,0 +1,14 @@
+this is where MacBook's claude branch is at...
+
+13:15:45 rapidcow RCs-MacBook-Pro
+~/my/project/siteconf
+$ git branch -v
+  claude db6b4a7 [ahead 131, behind 131] POD coverage test
+* master eb4a5ce [ahead 1] chmod -x siteconf/share/presets/web.render
+
+(the chmod -x commit i have just rebased as
+710fb41a3a1636af3e2e9e3f51dfa9b02a5dc674)
+
+but this one is just there... the rebase chain is less
+clear, but at least this commit itself has an exact tree
+and author/committer metadata so it should be ok lol :v)

@@ -28,6 +28,9 @@ use constant CAN_PIPE_LIST => $^O ne 'MSWin32' || $] >= 5.022;
 my $dir;	# (removed when we exit)
 my $cwd = Cwd::getcwd();
 
+# File::Temp before 0.23 cannot remove the directory we
+# are standing in; our END runs before its cleanup, so
+# step out of $dir for it.
 END {
 	chdir $cwd;
 }

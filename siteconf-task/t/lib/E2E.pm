@@ -9,7 +9,7 @@ use strict;
 use warnings;
 use Test::More;
 
-use Cwd qw( abs_path );
+use Cwd qw( abs_path getcwd );
 use File::Basename qw( dirname );
 use File::Copy qw( copy );
 use File::Find qw( find );
@@ -26,7 +26,15 @@ $ENV{LANGUAGE} = 'C';
 delete $ENV{SITECONF_CODESETS};
 
 my $dist = $ENV{SITECONF_DIR} || dirname(__FILE__) . '/../../../siteconf';
-my $dir;	# (it is removed when we are)
+my $dir;	# (removed when we exit)
+my $cwd = getcwd();
+
+# File::Temp before 0.23 cannot remove the directory we
+# are standing in; our END runs before its cleanup, so
+# step out of $dir for it.
+END {
+	chdir $cwd;
+}
 
 # Skips the test file unless all is well; otherwise returns the
 # path to siteconf, having cd'd to the copy of the fixture.

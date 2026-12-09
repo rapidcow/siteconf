@@ -987,7 +987,10 @@ sub do_list
 			# (A is from B, and F from here; we do not come back)
 			my $here = $cs->un_fs(Cwd::getcwd());
 			my $root = File::Spec->rel2abs($D{A}, File::Spec->rel2abs($B, $here));
-			$file = File::Spec->abs2rel(File::Spec->rel2abs($file, $here), $root);
+			# F stays absolute: File::Spec 3.33 of perl 5.14
+			# computes a wrong abs2rel against a root that
+			# is written with updirs, as `..' makes it.
+			$file = File::Spec->rel2abs($file, $here);
 			chdir $cs->to_fs($root, { prog => $prog }) or die $cs->diag(__(
 				"cannot find the source tree %q: %m"), $D{A}) . "\n";
 			$D{A} = '.';

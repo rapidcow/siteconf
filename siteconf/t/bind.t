@@ -144,21 +144,21 @@ for my $bad ('BIND:=x', 'BIND:.TARGET=x', 'BIND:@=x', 'BIND:my..v=x', 'BIND:my.v
 }
 for my $builtin (qw( A a B b c F R e )) {
 	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin=y\n\ttrue\n");
-	like($err, qr/: BIND:$builtin: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin=");
+	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin=");
 	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin\n\ttrue\n");
-	like($err, qr/: BIND:$builtin: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin");
+	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin");
 }
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/: BIND:www\.title: cannot BIND configured name \$\{www\.title\}$/m, 'what is configured cannot be bound');
+like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, 'what is configured cannot be bound');
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/: BIND:www\.title: cannot BIND configured name \$\{www\.title\}$/m, '... nor undefined');
+like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, '... nor undefined');
 (undef, $err) = rules("x.html: \${A}/x BIND:www=y\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/: \$\{www\} cannot be defined while \$\{www\.title\} is defined; undefine it with BIND:www\.title first/,
+like($err, qr/: cannot define \$\{www\} while \$\{www\.title\} is defined$/m,
 	'... nor a name above it');
 
 # A variable that Makefile.in defines must be undefined first.
 (undef, $err) = rules("g = 1\nx.html: \${A}/x BIND:g=2\n\ttrue\n");
-like($err, qr/: BIND:g: cannot BIND name \$\{g\} while it is defined$/m, 'a defined variable');
+like($err, qr/: cannot BIND name \$\{g\} while it is defined$/m, 'a defined variable');
 ($r, $err) = rules("g = 1\nx.html: \${A}/x BIND:g BIND:g=2\n\techo \${g}\ny.html: \${A}/x\n\techo \${g}\n");
 is($r && rb($r->{'x.html'}{recipe}), "\techo 2\n", '... can be bound once it is undefined') or diag $err;
 is($r && rb($r->{'y.html'}{recipe}), "\techo 1\n", '... for its rule alone');
@@ -168,13 +168,13 @@ is(recipe("x.html: \${A}/x BIND:my.v=1 BIND:my.v=2\n\techo \${my.v}\n", 'x.html'
 	'what a BIND: bound can be bound again');
 my $bin = "bin.perl = /usr/bin/perl\n";
 (undef, $err) = rules($bin . "x.html: \${A}/x BIND:bin=y\n\ttrue\n");
-like($err, qr/: \$\{bin\} cannot be defined while \$\{bin\.perl\} is defined; undefine it with BIND:bin\.perl first/,
+like($err, qr/: cannot define \$\{bin\} while \$\{bin\.perl\} is defined$/m,
 	'a name above a defined one');
 (undef, $err) = rules($bin . "x.html: \${A}/x BIND:bin\n\ttrue\n");
-like($err, qr/: \$\{bin\} cannot be undefined while \$\{bin\.perl\} is defined; undefine it with BIND:bin\.perl first/,
+like($err, qr/: cannot undefine \$\{bin\} while \$\{bin\.perl\} is defined$/m,
 	'... cannot be undefined either: it would not undefine what is under it');
 (undef, $err) = rules("x.html: \${A}/x BIND:my=1 BIND:my.v=2\n\ttrue\n");
-like($err, qr/: \$\{my\.v\} cannot be defined while \$\{my\} is defined/, 'a name under a defined one');
+like($err, qr/: cannot define \$\{my\.v\} while \$\{my\} is defined$/m, 'a name under a defined one');
 is(recipe($bin . "x.html: \${A}/x BIND:bin.perl BIND:bin=y\n\techo \${bin}\n", 'x.html'), "\techo y\n",
 	'... once that is undefined');
 
@@ -182,7 +182,7 @@ is(recipe($bin . "x.html: \${A}/x BIND:bin.perl BIND:bin=y\n\techo \${bin}\n", '
 ($r, $err) = rules("tool.dir = gen\ntool/name = t\nx.html: \${A}/\${tool.dir}/\${tool.name}\n\ttrue\n");
 is_deeply($r && $r->{'x.html'}{deps}, ['gen/t'], 'a.b = and a/b = at the top level') or diag $err;
 (undef, $err) = rules("tool.dir = gen\ntool = x\n");
-like($err, qr/: \$\{tool\} cannot be defined while \$\{tool\.dir\} is defined$/m, '... under the same rules');
+like($err, qr/: cannot define \$\{tool\} while \$\{tool\.dir\} is defined$/m, '... under the same rules');
 (undef, $err) = rules("tool.dir = gen\ntool/dir = x\n");
 like($err, qr/: \$\{tool\/dir\} is already defined$/m, '... and once');
 

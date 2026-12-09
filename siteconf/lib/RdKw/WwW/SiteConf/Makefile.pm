@@ -514,10 +514,10 @@ sub _assign
 		"%s: %s is already defined"), $where, "\${$name}");
 	foreach my $other ($self->_relatives($key)) {
 		_die(__(
-			# HEY!  both %s are variables, as ${bin} and ${bin.perl}:
-			# one is a part of the name of the other
-			"%s: %s cannot be defined while %s is defined"),
-			$where, "\${$name}", _var($other));
+			# HEY!  the second and third %s are names, as bin and
+			# bin.perl: one is a part of the name of the other
+			'%s: cannot define ${%s} while ${%s} is defined'),
+			$where, $name, _dotted($other));
 	}
 	$first =~ s/\r?\n\z//;
 	$first =~ s/(?:\A|[$SP])#.*//s;
@@ -554,11 +554,11 @@ sub _relatives
 	sort @r;
 }
 
-# A variable as Makefile.in writes it: `${bin.perl}' for `bin/perl'
-sub _var
+# A name as Makefile.in writes it: `bin.perl' for `bin/perl'
+sub _dotted
 {
 	(my $name = $_[0]) =~ tr|/|.|;
-	"\${$name}";
+	$name;
 }
 
 # The paths of an INCLUDE or AUGMENT line: from the project root, as
@@ -723,38 +723,29 @@ sub _bind
 	(my $key = $name) =~ tr|.|/|;
 	# Built-in and configured names cannot be undefined either.
 	$BUILTIN{$key} and _die(__(
-		# HEY!  %2$s is the name as written after BIND:, as my.var
-		'%1$s: BIND:%2$s: cannot BIND built-in name ${%2$s}'),
-		$where, $name);
+		# HEY!  the second %s is a name, as my.var
+		'%s: cannot BIND built-in name ${%s}'), $where, $name);
 	$self->{configured}{$key} and _die(__(
-		'%1$s: BIND:%2$s: cannot BIND configured name ${%2$s}'),
-		$where, $name);
+		'%s: cannot BIND configured name ${%s}'), $where, $name);
 	my $val;
 	if (defined $eq) {
 		local $self->{noquote} = __("BIND");
 		$val = $self->_subst($text, $node, $where, $src);
 	}
 	my $D = $self->{D};
-	my $undo = sub { (my $n = $_[0]) =~ tr|/|.|; "BIND:$n" };
 	if (defined $val) {
 		defined $D->{$key} && !$self->{bound}{$key} and _die(__(
-			'%1$s: BIND:%2$s: cannot BIND name ${%2$s} while it is defined'),
-			$where, $name);
+			'%s: cannot BIND name ${%s} while it is defined'), $where, $name);
 		foreach my $other ($self->_relatives($key)) {
 			_die(__(
-				# HEY!  the second and third %s are variables, as
-				# ${bin} and ${bin.perl}, and the fourth how to undefine
-				# the third, as BIND:bin.perl
-				"%s: %s cannot be defined while %s is defined;"
-				. " undefine it with %s first"),
-				$where, "\${$name}", _var($other), $undo->($other));
+				'%s: cannot define ${%s} while ${%s} is defined'),
+				$where, $name, _dotted($other));
 		}
 	} else {
 		foreach my $other (grep { index($_, "$key/") == 0 } $self->_relatives($key)) {
 			_die(__(
-				"%s: %s cannot be undefined while %s is defined;"
-				. " undefine it with %s first"),
-				$where, "\${$name}", _var($other), $undo->($other));
+				'%s: cannot undefine ${%s} while ${%s} is defined'),
+				$where, $name, _dotted($other));
 		}
 	}
 	$self->{D} = { %$D, $key => $val };

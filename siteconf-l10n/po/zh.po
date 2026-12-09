@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:01+0000\n"
+"POT-Creation-Date: 2026-12-09 22:08+0000\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -762,12 +762,13 @@ msgstr "%s：%#q：目标前面没有合法的前缀（${b} 或 ${c}）"
 msgid "%s: %s is already defined"
 msgstr "%s：%s 已经定义过了"
 
-#. HEY!  both %s are variables, as ${bin} and ${bin.perl}:
-#. one is a part of the name of the other
+#. HEY!  the second and third %s are names, as bin and
+#. bin.perl: one is a part of the name of the other
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:519
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:741
 #, perl-format
-msgid "%s: %s cannot be defined while %s is defined"
-msgstr "%1$s：%3$s 已定义时，不能定义 %2$s"
+msgid "%s: cannot define ${%s} while ${%s} is defined"
+msgstr "%s：无法定义 ${%s}，因为 ${%s} 已定义"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:537
 msgid "a variable assignment"
@@ -828,53 +829,43 @@ msgstr "%s：%q 有不止一个配方"
 msgid "%s: bad BIND syntax"
 msgstr "%s：BIND 语法有误"
 
-#. HEY!  %2$s is the name as written after BIND:, as my.var
+#. HEY!  the second %s is a name, as my.var
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:727
 #, perl-format
-msgid "%1$s: BIND:%2$s: cannot BIND built-in name ${%2$s}"
-msgstr "%1$s：BIND:%2$s：无法 BIND 内置名称 ${%2$s}"
+msgid "%s: cannot BIND built-in name ${%s}"
+msgstr "%s：无法 BIND 内置名称 ${%s}"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:730
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:729
 #, perl-format
-msgid "%1$s: BIND:%2$s: cannot BIND configured name ${%2$s}"
-msgstr "%1$s：BIND:%2$s：无法 BIND 已配置的名称 ${%2$s}"
+msgid "%s: cannot BIND configured name ${%s}"
+msgstr "%s：无法 BIND 已配置名称 ${%s}"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:734
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:732
 msgid "BIND"
 msgstr "BIND"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:741
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:738
 #, perl-format
-msgid "%1$s: BIND:%2$s: cannot BIND name ${%2$s} while it is defined"
-msgstr "%1$s：BIND:%2$s：名称 ${%2$s} 已定义，此时无法 BIND"
+msgid "%s: cannot BIND name ${%s} while it is defined"
+msgstr "%s：无法直接 BIND 已定义名称 ${%s}"
 
-#. HEY!  the second and third %s are variables, as
-#. ${bin} and ${bin.perl}, and the fourth how to undefine
-#. the third, as BIND:bin.perl
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:748
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:747
 #, perl-format
-msgid "%s: %s cannot be defined while %s is defined; undefine it with %s first"
-msgstr "%1$s：%3$s 已定义时，不能定义 %2$s；请先用 %4$s 取消 %3$s 的定义"
-
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:755
-#, perl-format
-msgid ""
-"%s: %s cannot be undefined while %s is defined; undefine it with %s first"
-msgstr ""
-"%1$s：%3$s 已定义时，不能取消 %2$s 的定义；请先用 %4$s 取消 %3$s 的定义"
+msgid "%s: cannot undefine ${%s} while ${%s} is defined"
+msgstr "%s：无法取消 ${%s} 的定义，因为 ${%s} 已定义"
 
 #. HEY!  %q is `NEED:' or `WANT:', literally.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:795
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:903
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:786
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:894
 msgid "%s: %q something?"
 msgstr "%s：%q 什么呢？"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:799
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:790
 #, perl-format
 msgid "%s: null target list"
 msgstr "%s：目标列表为空"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:898
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:889
 msgid ""
 "%s: %q: a prerequisite must start with NEED:, WANT:, JUST: (or JUST-NEED:) "
 "or JUST-WANT:, not %q"
@@ -1670,6 +1661,17 @@ msgstr "不允许相对路径（没有设置 RELATIVE）"
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:474
 msgid "%#q: not a file"
 msgstr "%#q：不是文件"
+
+#, perl-format
+#~ msgid ""
+#~ "%s: %s cannot be defined while %s is defined; undefine it with %s first"
+#~ msgstr "%1$s：%3$s 已定义时，不能定义 %2$s；请先用 %4$s 取消 %3$s 的定义"
+
+#, perl-format
+#~ msgid ""
+#~ "%s: %s cannot be undefined while %s is defined; undefine it with %s first"
+#~ msgstr ""
+#~ "%1$s：%3$s 已定义时，不能取消 %2$s 的定义；请先用 %4$s 取消 %3$s 的定义"
 
 #, perl-format
 #~ msgid "%s: cannot BIND %s as it would clobber configure-defined name"

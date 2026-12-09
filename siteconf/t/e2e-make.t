@@ -57,9 +57,9 @@ is($again, $text, 'configure is generated deterministically');
 }
 
 mkdir 'build' or die "mkdir: $!";
-like(run('./configure', $^X, './configure'), qr/Writing (?:`MY\/config\.mk'|MY\/config\.mk)/, 'configure');
+like(run('./configure', $^X, './configure'), qr/Wrote (?:`MY\/config\.mk'|MY\/config\.mk)/, 'configure');
 my $quiet = run('./configure again', $^X, './configure');
-unlike($quiet, qr/Writing|Updating/, 'reconfiguring changes nothing');
+unlike($quiet, qr/Wrote|Updated|Removed/, 'reconfiguring changes nothing');
 like(slurp('build/MY/config.mk'), qr/^A=\t\.\.$/m, 'A seen from build');
 like(slurp('build/MY/option.mk'), qr/^www.site_url=\thttps:\/\/example\.test$/m, 'O');
 unlike(slurp('build/MY/option.mk'), qr/^[abAB]=/m, 'O has no D');
@@ -101,7 +101,7 @@ is($listed, join('', map { "$_\n" } (slurp('build/MY/MANIFEST') =~ /^MAKE all\n(
 	'... is what it NEEDs');
 unlike($listed, qr/extra\/index\.html|ghost\.html/, '... and not what was dropped');
 unlike($err = run('siteconf make (alias)', $^X, $script, qw( make -B build -Sclean=clean -t all -t basic )),
-	qr/Writing|Updating/, 'regenerating changes nothing');
+	qr/Wrote|Updated|Removed/, 'regenerating changes nothing');
 
 run('make basic', $make, '-C', 'build', 'basic');
 ok(-f 'build/site/sub/index.html', 'basic: sub built');

@@ -719,29 +719,26 @@ sub _bind
 	my ($self, $spec, $node, $where, $src) = @_;
 	my ($name, $eq, $text) = ($spec =~ /\A([^=]*)(?:(=)(.*))?\z/s);
 	$name =~ /\A$VAR\z/o or _die(__(
-		# HEY!  %q is a BIND: as it is written; leave BIND:, name and
-		# value alone, and `my.var' is an example of a name
-		"%s: %q should be BIND:name or BIND:name=value, with a name such as %s"),
-		$where, "BIND:$spec", 'my.var');
+		"%s: bad BIND syntax"), $where);
 	(my $key = $name) =~ tr|.|/|;
 	$BUILTIN{$key} and _die(__(
 		# HEY!  %s is a variable, as ${b}
-		"%s: %s is built in, and BIND: cannot change it"), $where, "\${$name}");
+		"%s: cannot BIND built-in name %s"), $where, "\${$name}");
 	$self->{configured}{$key} and _die(__(
-		"%s: %s is configured, and BIND: cannot change it"), $where, "\${$name}");
+		"%s: cannot BIND %s as it would clobber configure-defined name"),
+		$where, "\${$name}");
 	my $val;
 	if (defined $eq) {
-		local $self->{noquote} = __("a BIND:");
+		local $self->{noquote} = __("BIND");
 		$val = $self->_subst($text, $node, $where, $src);
 	}
 	my $D = $self->{D};
 	my $undo = sub { (my $n = $_[0]) =~ tr|/|.|; "BIND:$n" };
 	if (defined $val) {
 		defined $D->{$key} && !$self->{bound}{$key} and _die(__(
-			# HEY!  the second %s is a variable, as ${x}, and the
-			# third how to undefine it, as BIND:x
-			"%s: %s is already defined; undefine it with %s first"),
-			$where, "\${$name}", $undo->($key));
+			# HEY!  the second %s is a variable, as ${x}
+			"%s: cannot BIND %s as it would clobber defined name"),
+			$where, "\${$name}");
 		foreach my $other ($self->_relatives($key)) {
 			_die(__(
 				# HEY!  the second and third %s are variables, as

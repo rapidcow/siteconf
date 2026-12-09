@@ -160,7 +160,7 @@ is_deeply([ map { $_->[0] } @gen ], [ sort map { $_->[0] } @gen ], '... in order
 is((map { $_->[1] } grep { $_->[0] eq 'many' } @gen)[0], "$lib/RdKw/WwW/SiteConf/Builder/Many.pm", '... with the file of each');
 like(gen_error('broken'), qr/broken here/, 'a broken generator is not misreported as missing');
 like(gen_error('needs-dep'), qr/\ACan't locate RdKw\/Nope\/Dep\.pm in \@INC/, '... nor is one that lacks a module of its own');
-like(generate_stderr('many'), qr/Writing d\/e\/one\.do\n.*Writing two\.do\n.*To build, run: many$/s, 'many files, and what to run');
+like(generate_stderr('many'), qr/Wrote d\/e\/one\.do\n.*Wrote two\.do\n.*To build, run: many$/s, 'many files, and what to run');
 ok(-f "$dir/d/e/one.do" && -f "$dir/two.do", '... are written, directories and all');
 like(gen_error('many', 'x'), qr/generator many writes a file for each target, and cannot name them `x'/,
 	'... and has no output path');

@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 69;
+use Test::More tests => 88;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 
@@ -145,18 +145,30 @@ for my $bad ('BIND:=x', 'BIND:.TARGET=x', 'BIND:@=x', 'BIND:my..v=x', 'BIND:my.v
 for my $builtin (qw( A a B b c F R e )) {
 	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin=y\n\ttrue\n");
 	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin=");
+	($r, $err) = rules("x.html: \${A}/x BIND:$builtin\n\techo \${$builtin:Uundef}\n");
+	is($r && rb($r->{'x.html'}{recipe}), "\techo undef\n", "BIND:$builtin undefines it") or diag $err;
+	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin BIND:$builtin=y\n\ttrue\n");
+	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "... and BIND:$builtin= after it is still an error");
 }
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/: cannot BIND \$\{www\.title\} as it would clobber configure-defined name/, 'what is configured cannot be bound');
-(undef, $err) = rules("x.html: \${A}/x BIND:www.title\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/configure-defined name/, '... nor undefined');
+like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, 'what is configured cannot be bound');
+($r, $err) = rules("x.html: \${A}/x BIND:www.title\n\techo \${www.title:Uundef}\n"
+	. "y.html: \${A}/x\n\techo \${www.title}\n", 'www/title' => 'Hi');
+is($r && rb($r->{'x.html'}{recipe}), "\techo undef\n", '... but can be undefined') or diag $err;
+is($r && rb($r->{'y.html'}{recipe}), "\techo Hi\n", '... for its rule alone');
+(undef, $err) = rules("x.html: \${A}/x BIND:www.title BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
+like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, '... and then still not bound');
+($r, $err) = rules("x.html: \${A}/x BIND:bin\n\techo \${bin:Uundef} \${bin.perl}\n",
+	bin => 'B', 'bin/perl' => 'P');
+is($r && rb($r->{'x.html'}{recipe}), "\techo undef P\n",
+	'undefining one of two configured relatives leaves the other') or diag $err;
 (undef, $err) = rules("x.html: \${A}/x BIND:www=y\n\ttrue\n", 'www/title' => 'Hi');
-like($err, qr/: \$\{www\} cannot be defined while \$\{www\.title\} is defined; undefine it with BIND:www\.title first/,
+like($err, qr/: cannot BIND \$\{www\} while \$\{www\.title\} is defined$/m,
 	'... nor a name above it');
 
 # A variable that Makefile.in defines must be undefined first.
 (undef, $err) = rules("g = 1\nx.html: \${A}/x BIND:g=2\n\ttrue\n");
-like($err, qr/: cannot BIND \$\{g\} as it would clobber defined name$/m, 'a defined variable');
+like($err, qr/: cannot BIND name \$\{g\} while it is defined$/m, 'a defined variable');
 ($r, $err) = rules("g = 1\nx.html: \${A}/x BIND:g BIND:g=2\n\techo \${g}\ny.html: \${A}/x\n\techo \${g}\n");
 is($r && rb($r->{'x.html'}{recipe}), "\techo 2\n", '... can be bound once it is undefined') or diag $err;
 is($r && rb($r->{'y.html'}{recipe}), "\techo 1\n", '... for its rule alone');
@@ -166,13 +178,13 @@ is(recipe("x.html: \${A}/x BIND:my.v=1 BIND:my.v=2\n\techo \${my.v}\n", 'x.html'
 	'what a BIND: bound can be bound again');
 my $bin = "bin.perl = /usr/bin/perl\n";
 (undef, $err) = rules($bin . "x.html: \${A}/x BIND:bin=y\n\ttrue\n");
-like($err, qr/: \$\{bin\} cannot be defined while \$\{bin\.perl\} is defined; undefine it with BIND:bin\.perl first/,
+like($err, qr/: cannot BIND \$\{bin\} while \$\{bin\.perl\} is defined$/m,
 	'a name above a defined one');
-(undef, $err) = rules($bin . "x.html: \${A}/x BIND:bin\n\ttrue\n");
-like($err, qr/: \$\{bin\} cannot be undefined while \$\{bin\.perl\} is defined; undefine it with BIND:bin\.perl first/,
-	'... cannot be undefined either: it would not undefine what is under it');
+($r, $err) = rules($bin . "x.html: \${A}/x BIND:bin\n\techo \${bin.perl}\n");
+is($r && rb($r->{'x.html'}{recipe}), "\techo /usr/bin/perl\n",
+	'... and undefining it changes nothing') or diag $err;
 (undef, $err) = rules("x.html: \${A}/x BIND:my=1 BIND:my.v=2\n\ttrue\n");
-like($err, qr/: \$\{my\.v\} cannot be defined while \$\{my\} is defined/, 'a name under a defined one');
+like($err, qr/: cannot BIND \$\{my\.v\} while \$\{my\} is defined$/m, 'a name under a defined one');
 is(recipe($bin . "x.html: \${A}/x BIND:bin.perl BIND:bin=y\n\techo \${bin}\n", 'x.html'), "\techo y\n",
 	'... once that is undefined');
 
@@ -180,7 +192,7 @@ is(recipe($bin . "x.html: \${A}/x BIND:bin.perl BIND:bin=y\n\techo \${bin}\n", '
 ($r, $err) = rules("tool.dir = gen\ntool/name = t\nx.html: \${A}/\${tool.dir}/\${tool.name}\n\ttrue\n");
 is_deeply($r && $r->{'x.html'}{deps}, ['gen/t'], 'a.b = and a/b = at the top level') or diag $err;
 (undef, $err) = rules("tool.dir = gen\ntool = x\n");
-like($err, qr/: \$\{tool\} cannot be defined while \$\{tool\.dir\} is defined$/m, '... under the same rules');
+like($err, qr/: cannot define \$\{tool\} while \$\{tool\.dir\} is defined$/m, '... under the same rules');
 (undef, $err) = rules("tool.dir = gen\ntool/dir = x\n");
 like($err, qr/: \$\{tool\/dir\} is already defined$/m, '... and once');
 

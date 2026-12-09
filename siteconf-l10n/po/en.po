@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 21:31+0000\n"
+"POT-Creation-Date: 2026-12-09 22:23+0000\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -762,12 +762,12 @@ msgstr "%s: %q: target is not preceded by a legal prefix (${b} or ${c})"
 msgid "%s: %s is already defined"
 msgstr "%s: %s is already defined"
 
-#. HEY!  both %s are variables, as ${bin} and ${bin.perl}:
-#. one is a part of the name of the other
+#. HEY!  the second and third %s are names, as bin and
+#. bin.perl: one is a part of the name of the other
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:519
 #, perl-format
-msgid "%s: %s cannot be defined while %s is defined"
-msgstr "%s: %s cannot be defined while %s is defined"
+msgid "%s: cannot define ${%s} while ${%s} is defined"
+msgstr "%s: cannot define ${%s} while ${%s} is defined"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:537
 msgid "a variable assignment"
@@ -823,60 +823,50 @@ msgstr "%s: invalid line: %q"
 msgid "%s: more than one recipe for %q"
 msgstr "%s: more than one recipe for %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:722
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:724
 #, perl-format
 msgid "%s: bad BIND syntax"
 msgstr "%s: bad BIND syntax"
 
-#. HEY!  %s is a variable, as ${b}
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:726
-#, perl-format
-msgid "%s: cannot BIND built-in name %s"
-msgstr "%s: cannot BIND built-in name %s"
-
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:728
-#, perl-format
-msgid "%s: cannot BIND %s as it would clobber configure-defined name"
-msgstr "%s: cannot BIND %s as it would clobber configure-defined name"
-
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:732
 msgid "BIND"
 msgstr "BIND"
 
-#. HEY!  the second %s is a variable, as ${x}
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:740
+#. HEY!  the second %s is a name, as my.var
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:735
 #, perl-format
-msgid "%s: cannot BIND %s as it would clobber defined name"
-msgstr "%s: cannot BIND %s as it would clobber defined name"
+msgid "%s: cannot BIND built-in name ${%s}"
+msgstr "%s: cannot BIND built-in name ${%s}"
 
-#. HEY!  the second and third %s are variables, as
-#. ${bin} and ${bin.perl}, and the fourth how to undefine
-#. the third, as BIND:bin.perl
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:747
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:737
 #, perl-format
-msgid "%s: %s cannot be defined while %s is defined; undefine it with %s first"
-msgstr ""
-"%s: %s cannot be defined while %s is defined; undefine it with %s first"
+msgid "%s: cannot BIND configured name ${%s}"
+msgstr "%s: cannot BIND configured name ${%s}"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:754
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:739
 #, perl-format
-msgid ""
-"%s: %s cannot be undefined while %s is defined; undefine it with %s first"
-msgstr ""
-"%s: %s cannot be undefined while %s is defined; undefine it with %s first"
+msgid "%s: cannot BIND name ${%s} while it is defined"
+msgstr "%s: cannot BIND name ${%s} while it is defined"
+
+#. HEY!  the second and third %s are names, as bin and
+#. bin.perl: one is a part of the name of the other
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:744
+#, perl-format
+msgid "%s: cannot BIND ${%s} while ${%s} is defined"
+msgstr "%s: cannot BIND ${%s} while ${%s} is defined"
 
 #. HEY!  %q is `NEED:' or `WANT:', literally.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:794
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:902
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:783
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:891
 msgid "%s: %q something?"
 msgstr "%s: %q something?"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:798
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:787
 #, perl-format
 msgid "%s: null target list"
 msgstr "%s: null target list"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:897
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:886
 msgid ""
 "%s: %q: a prerequisite must start with NEED:, WANT:, JUST: (or JUST-NEED:) "
 "or JUST-WANT:, not %q"
@@ -1682,6 +1672,30 @@ msgstr "relative paths are not allowed (RELATIVE is unset)"
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:474
 msgid "%#q: not a file"
 msgstr "%#q: not a file"
+
+#, perl-format
+#~ msgid "%s: cannot undefine ${%s} while ${%s} is defined"
+#~ msgstr "%s: cannot undefine ${%s} while ${%s} is defined"
+
+#, perl-format
+#~ msgid ""
+#~ "%s: %s cannot be defined while %s is defined; undefine it with %s first"
+#~ msgstr ""
+#~ "%s: %s cannot be defined while %s is defined; undefine it with %s first"
+
+#, perl-format
+#~ msgid ""
+#~ "%s: %s cannot be undefined while %s is defined; undefine it with %s first"
+#~ msgstr ""
+#~ "%s: %s cannot be undefined while %s is defined; undefine it with %s first"
+
+#, perl-format
+#~ msgid "%s: cannot BIND %s as it would clobber configure-defined name"
+#~ msgstr "%s: cannot BIND %s as it would clobber configure-defined name"
+
+#, perl-format
+#~ msgid "%s: cannot BIND %s as it would clobber defined name"
+#~ msgstr "%s: cannot BIND %s as it would clobber defined name"
 
 #~ msgid "Writing %#q"
 #~ msgstr "Writing %#q"

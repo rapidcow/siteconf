@@ -197,7 +197,7 @@ m4
 FORTRAN
 	is_deeply({ read_deps($f) }, { HAVE => 'page.f' }, 'header in Fortran (free-form)');
 
-	$f = spew('PAGE.BAS', join '', map { "$_\012\015" }
+	$f = spew('PAGE.BAS', join '', map { "$_\015\012" }
 		'10 REM HAVE: PAGE.BAS',
 		'20 PRINT "<!DOCTYPE html>"',
 		'30 PRINT "<html lang=";CHR$(34);"en";CHR$(34);"><body>"',

@@ -203,7 +203,7 @@ for my $case (
 	is($got, "x\n", 'expand: an undefined variable is empty, as for subs_deps') or diag "(exit $status)";
 	local $body = "[% expand('\${nope}/x', on_missing => 'croak') %]\n";
 	($status, $got) = render('src', '${a}/x.html', 'src/x.html');
-	like($got, qr/expand error - bad substitution: \$\{nope\}/, '... and with croak, an error');
+	like($got, qr/expand error - subs_deps: bad substitution: \$\{nope\}/, '... and with croak, an error');
 }
 
 # path, file, setpath, setfile, escape and expand check how many arguments they get

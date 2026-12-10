@@ -6,8 +6,12 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use Cwd qw(getcwd);
 use RdKw::WwW::SiteConf::Builder::Doit;
+use FindBin;
+use lib "$FindBin::Bin/lib";
+use Tools qw( doit_cmd );
 
 my $backend = 'RdKw::WwW::SiteConf::Builder::Doit';
+my $doit = doit_cmd();
 my $name = "out/\x{8336} \x{1f40d} %'\$\$\n";
 my $plan = {
 	prog => 'test', dirs => [], order => ['x'],
@@ -34,7 +38,7 @@ for my $case (
 	like($configured->[1], qr/^options = '\Q$case->[1]\E'\n\z/m, 'normalized options at EOF');
 }
 SKIP: {
-	system('doit --version >' . File::Spec->devnull . ' 2>&1') == 0 or skip 'no doit', 4;
+	system("$doit --version >" . File::Spec->devnull . " 2>&1") == 0 or skip 'no doit', 4;
 	my $cwd = getcwd();
 	chdir tempdir(CLEANUP => 1) or die $!;
 	open my $py, '>', 'dodo.py' or die $!;
@@ -43,13 +47,13 @@ SKIP: {
 	open my $in, '>', 'input' or die $!;
 	print $in "first\n";
 	close $in or die $!;
-	is(system('doit'), 0, 'run Unicode recipe');
+	is(system($doit), 0, 'run Unicode recipe');
 	utf8::encode($name);
 	ok(-f $name, 'shell wrote the declared target');
 	open $in, '>>', 'input' or die $!;
 	print $in "second\n";
 	close $in or die $!;
-	is(system('doit'), 0, 'rebuild changed input');
+	is(system($doit), 0, 'rebuild changed input');
 	is(-s $name, -s 'input', 'updated output');
 	chdir $cwd or die $!;
 }

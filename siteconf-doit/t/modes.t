@@ -6,7 +6,11 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use Test::More;
 use RdKw::WwW::SiteConf::Builder::Doit;
+use FindBin;
+use lib "$FindBin::Bin/lib";
+use Tools qw( doit_cmd );
 my $backend = 'RdKw::WwW::SiteConf::Builder::Doit';
+my $doit = doit_cmd();
 my @recipe = ([text => "cd -- "], [word => '.'], [text => ' && cd sub && cp '],
 	[word => 'source $'], [text => ' '], [word => '../target']);
 my $plan = { prog => 'test', dirs => [], order => ['target'],
@@ -19,7 +23,7 @@ mkdir 'sub' or die $!;
 open my $src, '>', 'sub/source $' or die $!;
 print $src "data";
 close $src or die $!;
-my $installed = system('doit --version >' . File::Spec->devnull . ' 2>&1') == 0;
+my $installed = system("$doit --version >" . File::Spec->devnull . " 2>&1") == 0;
 for my $mode (qw(exec cmdline prefix)) {
 	$plan->{opt} = $mode eq 'prefix' ? { mode => 'cmdline', arg_prefix => 'saved' } : { mode => $mode };
 	$recipe[2]->[1] = ' && cd sub && set -- changed; cp ' if $mode eq 'prefix';
@@ -38,14 +42,14 @@ for my $mode (qw(exec cmdline prefix)) {
 		open my $fh, '>', $file->[0] or die $!;
 		print $fh $text;
 		close $fh or die $!;
-		is(system('doit', '-f', $file->[0]), 0, "build in $mode");
+		is(system($doit, '-f', $file->[0]), 0, "build in $mode");
 		is(-s 'target', 4, 'copied');
 		unlink 'target' or die $! unless $mode eq 'prefix';
 	}
 }
 SKIP: {
 	skip 'no doit', 3 unless $installed;
-	my $out = `doit run -f prefix.py sweep 2>&1`;
+	my $out = `$doit run -f prefix.py sweep 2>&1`;
 	isnt($?, 0, 'sweep fails for a directory');
 	like($out, qr/W: 'sub':/, 'warning names failed path');
 	ok(!-e 'target', 'sweep continued after error');
@@ -89,7 +93,7 @@ SKIP: {
 		open my $fh, '>', $file->[0] or die $!;
 		print $fh $file->[1];
 		close $fh or die $!;
-		is(system('doit', '-f', $file->[0], '-a'), 0, "run cd -$flag through symlink");
+		is(system($doit, '-f', $file->[0], '-a'), 0, "run cd -$flag through symlink");
 		ok(-f $marker, "cd -$flag reached expected parent");
 	}
 }

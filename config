@@ -35,3 +35,5 @@
 	hideRefs = refs/info/keep
 [receive]
 	autoGc = false
+[shell "com.termux@RCs-Tab-S7.local"]
+	permission = rwsx

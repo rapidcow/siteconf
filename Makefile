@@ -1,4 +1,4 @@
-.PHONY: all test install
+.PHONY: make-all make all test install
 
 PERL=	perl
 PROVE=	prove

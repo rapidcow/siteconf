@@ -7,6 +7,6 @@ for the record, here is claude's correction:
       implementation chdirs (e.g., for apenwarr/redo
       a web/page.html.do needs ../ to get to ${B}/${b} and
 
-i feel like it reworded my words a bit too much
-(i may have phrased it a little awkwardly, but i do
-mean chdir vs. no chdir!) so keeping it elsewhere ^^;
+i feel like it reworded my words a bit too much (i may have
+phrased it a little awkwardly, but i do specifically mean no
+chdir in the first case) so keeping it elsewhere ^^;

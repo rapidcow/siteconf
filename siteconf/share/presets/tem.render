@@ -149,7 +149,7 @@ my %v = (
 		@_ == 1 or die Template::Exception->new(
 			usage => '[% setfile(FILE) %]');
 		$file = $_[0];
-		'';
+		!!0;
 	},
 	escape => sub {# (FILE[, unicode => 1, unicode_space => 1])
 		my $me = 'escape';

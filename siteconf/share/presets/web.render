@@ -194,14 +194,14 @@ my %v = (
 		@_ == 1 or die Template::Exception->new(
 			usage => '[% setpath(PATH) %]');
 		$path = $_[0];
-		'';
+		!!0;
 	},
 	setfile => sub {# (FILE)
 		my $me = 'setfile';
 		@_ == 1 or die Template::Exception->new(
 			usage => '[% setfile(FILE) %]');
 		$file = $_[0];
-		'';
+		!!0;
 	},
 	locate => sub { locate(@O{qw( @URL_OPTS@ )}, $path, @_); },
 	escape => sub {# (FILE[, unicode => 1, unicode_space => 1])

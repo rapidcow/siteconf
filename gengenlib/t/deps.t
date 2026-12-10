@@ -266,7 +266,7 @@ LOL
 	$f = spew('page.vim', <<\vim);
 "     ME HAVE: page.vim
 "     ME NEED: vim
-" RUN ME WITH: vim -N -n -es -u NONE -i NONE -S page.vim > page.html
+" RUN ME WITH: vim -N -n -es -u NONE -i NONE -S page.vim
 
 function! Tag(name, body)
     return '<' . a:name . '>' . a:body . '</' . a:name . '>'
@@ -278,7 +278,7 @@ call writefile([
     \ Tag('h1', 'Hello from Vimscript'),
     \ Tag('p', 'A little test page.'),
     \ '</body></html>'
-    \ ], '/dev/stdout')
+    \ ], empty($TARGET) ? 'page.html' : $TARGET)
 
 qa!
 vim

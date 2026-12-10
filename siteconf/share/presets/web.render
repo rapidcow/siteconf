@@ -39,7 +39,7 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 use Getopt::Long qw( GetOptions );
 use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
-	subs_deps uproot check_have escape_dep fancify_vars );
+	subs_deps uproot check_have escape_deps fancify_vars );
 use RdKw::WwW::GenLib 0.03_00 qw( parse_base locate file2uri uri2file );
 use Template;
 @USE_PROVIDER@
@@ -163,7 +163,7 @@ my %v = (
 	escape => sub {
 		my ($s, @opt) = @_;
 		@opt = %{ $opt[0] } if @opt == 1 && ref $opt[0] eq 'HASH';
-		escape_dep($s, @opt);
+		escape_deps($s, { @opt });
 	},
 	# expand(spec) expands the variables in spec with the definitions,
 	# as a header's names are, and returns the path after canonpath.

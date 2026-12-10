@@ -151,7 +151,7 @@ use Template::Constants qw(
 use RdKw::WwW::GenGenLib 0.0100 qw(
 	read_deps walk_deps follow_ok
 	norm_deps subs_deps split_dep
-	escape_dep decomp );
+	escape_deps decomp );
 
 use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_fs un_fs );
 # Use the same gettext domain as our (distant) parent GenGenLib.pm.
@@ -322,7 +322,7 @@ sub _alias
 	my ($self, $path) = @_;
 	my ($root, $rest) = decomp($self->{DEFINITION}, $path, @{ $self->{PREFIXES} });
 	length $root or return;
-	length $rest ? "$root/" . escape_dep($rest, unicode => 1) : $root;
+	length $rest ? "$root/" . escape_deps($rest, { unicode => 1 }) : $root;
 }
 
 # The first file matching this path in INCLUDE_PATH, which is the one we would load

@@ -312,7 +312,7 @@ L<RdKw::WwW::GenLib/locate>.
 
 =item C<escape(name, ...)>
 
-I<name> as a header writes it (L<RdKw::WwW::GenGenLib/escape_dep>).
+I<name> as a header writes it (L<RdKw::WwW::GenGenLib/escape_deps>).
 The options follow, as in C<escape(name, unicode =E<gt> 1)>.
 
 =item C<expand(spec)>

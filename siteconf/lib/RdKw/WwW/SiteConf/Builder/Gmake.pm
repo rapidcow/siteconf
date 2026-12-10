@@ -82,7 +82,7 @@ sub options { ( $_[0]->SUPER::options, 'order' ); }
 
 # GNU make: with -Sorder=1, the directory markers are after a `|'
 # -Sorder=0, -Sorder= and -Sorder alone leave ordering disabled.
-sub _order_only { $_[1] && $_[1]{order} ? 1 : 0; }
+sub _order_only { $_[1] && $_[1]->{order} ? 1 : 0; }
 
 # GNU Make is not POSIX here: no .POSIX:, and it takes -C.
 sub _posix { 0; }

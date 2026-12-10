@@ -46,7 +46,7 @@ sub recipe
 	my ($r, $err) = rules($rules, %D);
 	$r or return $err;
 	$r->{$target} or return "no rule for $target";
-	rb($r->{$target}{recipe});
+	rb($r->{$target}->{recipe});
 }
 
 my ($r, $err);
@@ -55,7 +55,7 @@ my ($r, $err);
 ($r, $err) = rules("MAKE:about.html MAKE:index.html: NEED:\${A}/render\n\ttrue\n");
 is_deeply($r && [ sort keys %$r ], [qw( about.html index.html )], 'MAKE: before each target')
 	or diag $err;
-is_deeply($r && $r->{'index.html'}{deps}, ['render'], '... and the last one before the colon');
+is_deeply($r && $r->{'index.html'}->{deps}, ['render'], '... and the last one before the colon');
 ($r, $err) = rules("MAKE:\${c}/x.html: \${a}/x.md\n\ttrue\n");
 ok($r && $r->{'${c}/x.html'}, 'MAKE:${c}/...') or diag $err;
 (undef, $err) = rules("MAKE: x.html: y\n\ttrue\n");
@@ -64,8 +64,8 @@ like($err, qr/: `MAKE:' something\?/, 'MAKE: alone names nothing');
 # --- BIND: among the targets
 ($r, $err) = rules("BIND:my.d=blog MAKE:\${my.d}/a.html: \${A}/\${my.d}.css\n\techo \${my.d}\n");
 ok($r && $r->{'blog/a.html'}, 'BIND: before a target is for its name') or diag $err;
-is_deeply($r && $r->{'blog/a.html'}{deps}, ['blog.css'], '... the prerequisites');
-is($r && rb($r->{'blog/a.html'}{recipe}), "\techo blog\n", '... and the recipe');
+is_deeply($r && $r->{'blog/a.html'}->{deps}, ['blog.css'], '... the prerequisites');
+is($r && rb($r->{'blog/a.html'}->{recipe}), "\techo blog\n", '... and the recipe');
 ($r, $err) = rules("a.html BIND:my.d=sub \${my.d}/b.html: \${A}/x\n\ttrue\n");
 is_deeply($r && [ sort keys %$r ], [qw( a.html sub/b.html )], '... and for the targets after it alone')
 	or diag $err;
@@ -81,21 +81,21 @@ is(recipe("BIND:my.t=\${\":\"} a.html: \${A}/x\n\techo \${my.t}\n", 'a.html'), "
 # --- BIND: among the prerequisites: for each target
 my $per = "a.html b.html: BIND:my.s=\${\@:R}.md \${A}/\${a}/\${my.s}\n\techo \${my.s}\n";
 ($r, $err) = rules($per);
-is($r && rb($r->{'a.html'}{recipe}), "\techo a.md\n", 'BIND: among the prerequisites knows ${@}')
+is($r && rb($r->{'a.html'}->{recipe}), "\techo a.md\n", 'BIND: among the prerequisites knows ${@}')
 	or diag $err;
-is($r && rb($r->{'b.html'}{recipe}), "\techo b.md\n", '... for each target');
-is_deeply($r && $r->{'b.html'}{deps}, ['html/b.md'], '... and is for the prerequisites after it');
+is($r && rb($r->{'b.html'}->{recipe}), "\techo b.md\n", '... for each target');
+is_deeply($r && $r->{'b.html'}->{deps}, ['html/b.md'], '... and is for the prerequisites after it');
 is(recipe("a.html: \${A}/x BIND:my.x=1\n\techo \${my.x}\na.html: \${A}/y\n", 'a.html'),
 	"\techo 1\n", '... and for the recipe, whatever comes after');
 
 # The source is the first word that is no BIND:.
 my $made = "\${c}/page/x.html: \${a}/x.md\n\ttrue\n";
 ($r, $err) = rules($made . "x.html: BIND:my.p=page/\${\@} \${B}/\${c}/\${my.p}\n\tstamp \${<}\n");
-is($r && $r->{'x.html'}{impsrc}, 'page/x.html', 'the first word that is no BIND: is the source')
+is($r && $r->{'x.html'}->{impsrc}, 'page/x.html', 'the first word that is no BIND: is the source')
 	or diag $err;
-is($r && rb($r->{'x.html'}{recipe}), "\tstamp page/x.html\n", '... and ${<} is its name');
+is($r && rb($r->{'x.html'}->{recipe}), "\tstamp page/x.html\n", '... and ${<} is its name');
 ($r, $err) = rules("x.html: BIND:my.s=x.md \${a}/\${my.s}\n\tcat \${<}\n");
-is($r && $r->{'x.html'}{src}, 'x.md', '... in ${a} too') or diag $err;
+is($r && $r->{'x.html'}->{src}, 'x.md', '... in ${a} too') or diag $err;
 
 # ${<} is known after the word that may be the source.
 (undef, $err) = rules("x.html: BIND:my.s=\${<} \${a}/y.md\n\ttrue\n");
@@ -116,7 +116,7 @@ like($err, qr/:Q \(shell quote\) is not valid in BIND$/m, ':Q is not valid in BI
 
 # A BIND: is for its rule alone.
 ($r, $err) = rules("a.html: \${A}/x BIND:my.v=1\n\ttrue\nb.html: \${A}/\${my.v:Unone}\n\ttrue\n");
-is_deeply($r && $r->{'b.html'}{deps}, ['none'], 'a BIND: is for its rule alone') or diag $err;
+is_deeply($r && $r->{'b.html'}->{deps}, ['none'], 'a BIND: is for its rule alone') or diag $err;
 
 # --- undefined, empty, and eager
 is(recipe("x.html: \${A}/x BIND:my.u=\${.UNDEF}\n\techo \${my.u:Uundef}\n", 'x.html'),
@@ -146,7 +146,7 @@ for my $builtin (qw( A a B b c F R e )) {
 	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin=y\n\ttrue\n");
 	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "BIND:$builtin=");
 	($r, $err) = rules("x.html: \${A}/x BIND:$builtin\n\techo \${$builtin:Uundef}\n");
-	is($r && rb($r->{'x.html'}{recipe}), "\techo undef\n", "BIND:$builtin undefines it") or diag $err;
+	is($r && rb($r->{'x.html'}->{recipe}), "\techo undef\n", "BIND:$builtin undefines it") or diag $err;
 	(undef, $err) = rules("x.html: \${A}/x BIND:$builtin BIND:$builtin=y\n\ttrue\n");
 	like($err, qr/: cannot BIND built-in name \$\{$builtin\}$/m, "... and BIND:$builtin= after it is still an error");
 }
@@ -154,13 +154,13 @@ for my $builtin (qw( A a B b c F R e )) {
 like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, 'what is configured cannot be bound');
 ($r, $err) = rules("x.html: \${A}/x BIND:www.title\n\techo \${www.title:Uundef}\n"
 	. "y.html: \${A}/x\n\techo \${www.title}\n", 'www/title' => 'Hi');
-is($r && rb($r->{'x.html'}{recipe}), "\techo undef\n", '... but can be undefined') or diag $err;
-is($r && rb($r->{'y.html'}{recipe}), "\techo Hi\n", '... for its rule alone');
+is($r && rb($r->{'x.html'}->{recipe}), "\techo undef\n", '... but can be undefined') or diag $err;
+is($r && rb($r->{'y.html'}->{recipe}), "\techo Hi\n", '... for its rule alone');
 (undef, $err) = rules("x.html: \${A}/x BIND:www.title BIND:www.title=y\n\ttrue\n", 'www/title' => 'Hi');
 like($err, qr/: cannot BIND configured name \$\{www\.title\}$/m, '... and then still not bound');
 ($r, $err) = rules("x.html: \${A}/x BIND:bin\n\techo \${bin:Uundef} \${bin.perl}\n",
 	bin => 'B', 'bin/perl' => 'P');
-is($r && rb($r->{'x.html'}{recipe}), "\techo undef P\n",
+is($r && rb($r->{'x.html'}->{recipe}), "\techo undef P\n",
 	'undefining one of two configured relatives leaves the other') or diag $err;
 (undef, $err) = rules("x.html: \${A}/x BIND:www=y\n\ttrue\n", 'www/title' => 'Hi');
 like($err, qr/: cannot BIND \$\{www\} while \$\{www\.title\} is defined$/m,
@@ -170,8 +170,8 @@ like($err, qr/: cannot BIND \$\{www\} while \$\{www\.title\} is defined$/m,
 (undef, $err) = rules("g = 1\nx.html: \${A}/x BIND:g=2\n\ttrue\n");
 like($err, qr/: cannot BIND name \$\{g\} while it is defined$/m, 'a defined variable');
 ($r, $err) = rules("g = 1\nx.html: \${A}/x BIND:g BIND:g=2\n\techo \${g}\ny.html: \${A}/x\n\techo \${g}\n");
-is($r && rb($r->{'x.html'}{recipe}), "\techo 2\n", '... can be bound once it is undefined') or diag $err;
-is($r && rb($r->{'y.html'}{recipe}), "\techo 1\n", '... for its rule alone');
+is($r && rb($r->{'x.html'}->{recipe}), "\techo 2\n", '... can be bound once it is undefined') or diag $err;
+is($r && rb($r->{'y.html'}->{recipe}), "\techo 1\n", '... for its rule alone');
 is(recipe("g = \${.UNDEF}\nx.html: \${A}/x BIND:g=2\n\techo \${g}\n", 'x.html'), "\techo 2\n",
 	'one that is undefined can be bound');
 is(recipe("x.html: \${A}/x BIND:my.v=1 BIND:my.v=2\n\techo \${my.v}\n", 'x.html'), "\techo 2\n",
@@ -181,7 +181,7 @@ my $bin = "bin.perl = /usr/bin/perl\n";
 like($err, qr/: cannot BIND \$\{bin\} while \$\{bin\.perl\} is defined$/m,
 	'a name above a defined one');
 ($r, $err) = rules($bin . "x.html: \${A}/x BIND:bin\n\techo \${bin.perl}\n");
-is($r && rb($r->{'x.html'}{recipe}), "\techo /usr/bin/perl\n",
+is($r && rb($r->{'x.html'}->{recipe}), "\techo /usr/bin/perl\n",
 	'... and undefining it changes nothing') or diag $err;
 (undef, $err) = rules("x.html: \${A}/x BIND:my=1 BIND:my.v=2\n\ttrue\n");
 like($err, qr/: cannot BIND \$\{my\.v\} while \$\{my\} is defined$/m, 'a name under a defined one');
@@ -190,7 +190,7 @@ is(recipe($bin . "x.html: \${A}/x BIND:bin.perl BIND:bin=y\n\techo \${bin}\n", '
 
 # Names with parts at the top level, which are for every rule after them
 ($r, $err) = rules("tool.dir = gen\ntool/name = t\nx.html: \${A}/\${tool.dir}/\${tool.name}\n\ttrue\n");
-is_deeply($r && $r->{'x.html'}{deps}, ['gen/t'], 'a.b = and a/b = at the top level') or diag $err;
+is_deeply($r && $r->{'x.html'}->{deps}, ['gen/t'], 'a.b = and a/b = at the top level') or diag $err;
 (undef, $err) = rules("tool.dir = gen\ntool = x\n");
 like($err, qr/: cannot define \$\{tool\} while \$\{tool\.dir\} is defined$/m, '... under the same rules');
 (undef, $err) = rules("tool.dir = gen\ntool/dir = x\n");

@@ -234,7 +234,7 @@ sub emit
 	}
 	$prefix = 'arg' unless defined $prefix;
 	my @goal = @{ $plan->{goals} };
-	my @default = @goal ? _goal($goal[0]{name}) : ();
+	my @default = @goal ? _goal($goal[0]->{name}) : ();
 	$out .= "\nimport errno\nimport os\nimport sys\nfrom doit.action import CmdAction\nfrom doit.tools import config_changed\n\n";
 	$out .= "DOIT_CONFIG = {'default_tasks': " . _list(@default) . "}\n";
 	$out .= <<'PY';
@@ -264,7 +264,7 @@ def task_siteconf():
 PY
 	my %marker = map { $_->{marker} => 1 } @{ $plan->{dirs} };
 	for my $f (@{ $plan->{order} }) {
-		my $node = $plan->{node}{$f};
+		my $node = $plan->{node}->{$f};
 		my $target = $node->{bpath};
 		my @cmd = _commands($node->{recipe}, $mode, $prefix, $no_chdir);
 		die _status 0, tagmsg(E => diag(__("%#q: no recipe to make it"), $target)) unless @cmd;
@@ -275,7 +275,7 @@ PY
 		$out .= "    ])\n";
 	}
 	for my $g (@goal) {
-		my @deps = map { _task_name('file', $plan->{node}{$_}{bpath}) } @{ $g->{files} };
+		my @deps = map { _task_name('file', $plan->{node}->{$_}->{bpath}) } @{ $g->{files} };
 		$out .= '    yield dict(basename=' . _literal(_goal($g->{name}))
 			. ', actions=None, task_dep=' . _list(@deps) . ")\n";
 	}

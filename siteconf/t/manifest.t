@@ -28,11 +28,11 @@ WANT file1
     NEED a/b.c
 M
 is(scalar @g, 2, 'two goals');
-is($g[0]{name}, 'all', 'name');
-is_deeply(files($g[0]{need}), [qw( file1 file2 )], 'indentation is only for the eyes');
-is_deeply(files($g[1]{want}), ['file1'], 'WANT');
-is_deeply(files($g[1]{need}), ['a/b.c'], 'NEED after WANT');
-is($g[0]{need}[1]{line}, 5, 'line numbers kept');
+is($g[0]->{name}, 'all', 'name');
+is_deeply(files($g[0]->{need}), [qw( file1 file2 )], 'indentation is only for the eyes');
+is_deeply(files($g[1]->{want}), ['file1'], 'WANT');
+is_deeply(files($g[1]->{need}), ['a/b.c'], 'NEED after WANT');
+is($g[0]->{need}->[1]->{line}, 5, 'line numbers kept');
 
 sub bad {
 	my ($text, $re, $what) = @_;
@@ -48,8 +48,8 @@ is_deeply(files((parse("MAKE a\nNEED a\${\$}b\n"))[0]->{need}), ['a$b'], 'an esc
 is_deeply(files((parse("MAKE a\nNEED a\${U+0025}b a%b#c\n"))[0]->{need}), ['a%b', 'a%b#c'],
 	'a % and a # in a word (for the backend to escape)');
 @g = parse("MAKE a\nNEED a\${U+0020}b\nWANT c\${U+20}d\n");
-is_deeply(files($g[0]{need}), ['a b'], 'an escaped blank in NEED');
-is_deeply(files($g[0]{want}), ['c d'], 'a short escaped blank in WANT');
+is_deeply(files($g[0]->{need}), ['a b'], 'an escaped blank in NEED');
+is_deeply(files($g[0]->{want}), ['c d'], 'a short escaped blank in WANT');
 bad("MAKE a\nNEED \${U+002E}\${U+002E}/x\n", qr/out of tree/, 'an escaped ..');
 bad("MAKE a\nWANT ok\nNEED x\nWANT /y\nNEED ../z\n", qr/line 4: .*must be relative/,
 	'in declaration order');
@@ -68,6 +68,6 @@ bad("# nothing\n", qr/no goal/, 'empty');
 	local $RdKw::I18N::CodeSets::LOCALE =
 		RdKw::I18N::CodeSets->locale->new(filesys => 'UTF-8');
 	@g = parse("MAKE all\n\tNEED \${A}/x\${U+002E}html\n\tWANT r\${U+00E9}sum\${U+00E9}.html\n");
-	is_deeply(files($g[0]{need}), ['x.html'], 'escapes: ${U+...} and ${A}/');
-	is_deeply(files($g[0]{want}), ["r\x{e9}sum\x{e9}.html"], '... to what is not ASCII');
+	is_deeply(files($g[0]->{need}), ['x.html'], 'escapes: ${U+...} and ${A}/');
+	is_deeply(files($g[0]->{want}), ["r\x{e9}sum\x{e9}.html"], '... to what is not ASCII');
 }

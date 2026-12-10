@@ -22,7 +22,7 @@ close $src or die $!;
 my $installed = system('doit --version >' . File::Spec->devnull . ' 2>&1') == 0;
 for my $mode (qw(exec cmdline prefix)) {
 	$plan->{opt} = $mode eq 'prefix' ? { mode => 'cmdline', arg_prefix => 'saved' } : { mode => $mode };
-	$recipe[2][1] = ' && cd sub && set -- changed; cp ' if $mode eq 'prefix';
+	$recipe[2]->[1] = ' && cd sub && set -- changed; cp ' if $mode eq 'prefix';
 	my ($file) = $backend->emit($plan, "$mode.py");
 	my $text = $file->[1];
 	if ($mode eq 'exec') {
@@ -59,7 +59,7 @@ for my $mode (qw(shell exec cmdline)) {
 	$plan->{opt} = {mode => $mode};
 	my ($out) = $backend->emit($plan, 'dodo.py');
 	like($out->[1], qr/'cat input > target', 'sh'\], 'space dir\/sub'/, "cwd for redirection in $mode");
-	$plan->{opt}{no_chdir} = undef;
+	$plan->{opt}->{no_chdir} = undef;
 	($out) = $backend->emit($plan, 'dodo.py');
 	like($out->[1], qr/'-c', '.*cd -- .*cat input > target'.*\], None/, "explicit cd in $mode");
 }

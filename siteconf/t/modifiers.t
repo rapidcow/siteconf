@@ -284,10 +284,10 @@ for my $c (
 	write_make("$dir/MY/config.mk", { A => '.', B => '.', a => 'html', b => 'site', c => 'site',
 		R => "$dir/Makefile.in", F => "$dir/MANIFEST", e => '.ok' }, prog => 'test');
 	my $plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
-	is_deeply($plan->{node}{'blog/b.md.html'}{deps}, ['html/blog/b.md', 'site/blog/.ok'], 'a first prerequisite written with ${@:R} is the source')
-		or diag explain $plan->{node}{'blog/b.md.html'}{deps};
-	like(rb($plan->{node}{'blog/a.md.html'}{recipe}), qr!conv html/blog/a\.md -o site/blog/a\.md\.html!, 'recipe for the first');
-	like(rb($plan->{node}{'blog/b.md.html'}{recipe}), qr!conv html/blog/b\.md -o site/blog/b\.md\.html!, 'recipe for the second');
+	is_deeply($plan->{node}->{'blog/b.md.html'}->{deps}, ['html/blog/b.md', 'site/blog/.ok'], 'a first prerequisite written with ${@:R} is the source')
+		or diag explain $plan->{node}->{'blog/b.md.html'}->{deps};
+	like(rb($plan->{node}->{'blog/a.md.html'}->{recipe}), qr!conv html/blog/a\.md -o site/blog/a\.md\.html!, 'recipe for the first');
+	like(rb($plan->{node}->{'blog/b.md.html'}->{recipe}), qr!conv html/blog/b\.md -o site/blog/b\.md\.html!, 'recipe for the second');
 }
 
 # A recipe (runs) as bytes
@@ -313,11 +313,11 @@ sub rb
 		X => 'd$l $(x)', W => 'a',
 		R => "$dir/Makefile.in", F => "$dir/MANIFEST", e => '.ok' }, prog => 'test');
 	my $plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
-	is(rb($plan->{node}{a}{recipe}), "\tx 'd\$\$l \$\$(x)' d\$l \$(x) 'd\$\$l \$\$(x)' a\n",
+	is(rb($plan->{node}->{a}->{recipe}), "\tx 'd\$\$l \$\$(x)' d\$l \$(x) 'd\$\$l \$\$(x)' a\n",
 		'what :Q made has $$, and only that (once, however deep)');
 	# A :Q is not done yet: it is a word, which the backend quotes
 	# after encoding it as bytes.
-	is_deeply([ map { [ map { [ @$_[0, 1] ] } @$_ ] } @{ $plan->{node}{a}{recipe} } ], [ [
+	is_deeply([ map { [ map { [ @$_[0, 1] ] } @$_ ] } @{ $plan->{node}->{a}->{recipe} } ], [ [
 		[ text => 'x ' ], [ word => 'd$l $(x)' ], [ text => ' d$l $(x) ' ],
 		[ word => 'd$l $(x)' ], [ text => ' ' ], [ word => 'a' ],
 	] ], 'a recipe is lines of runs of text and words, without the tab or the line feed');
@@ -335,7 +335,7 @@ sub rb
 		[ text => 'x ' ], [ target => 'x/y.md', 0 ], [ text => '/' ],
 		[ target => 'x/y.md', 1 ], [ text => ' x/y' ],
 	], 'recipe_target: ${@} and ${@:Q} are runs of their own');
-	is($sc->{rule_now}{recipe_target}, 'x/y.md', '... and the rule records the target substitution and original path');
+	is($sc->{rule_now}->{recipe_target}, 'x/y.md', '... and the rule records the target substitution and original path');
 	is(rb([ \@runs ], target => sub { "<$_[0]," . ($_[1] ? 'q' : 'u') . '>' }),
 		"\tx <x/y.md,u>/<x/y.md,q> x/y\n", '... which the backend substitutes');
 	@runs = ([ target => 'a b', 'test', 1 ], [ text => ' ' ], [ target => 'c', 'test', 0 ]);
@@ -344,7 +344,7 @@ sub rb
 	is(s_('${@:R} ${@:T:Q} ${@:S/y/z/} ${a}/${@:H}', 'x/y.md'),
 		"x/y y.md x/z.md html/x",
 		'... any other modifier: the target\'s own name');
-	ok(!exists $sc->{rule_now}{recipe_target}, '... which is not a run of its own');
+	ok(!exists $sc->{rule_now}->{recipe_target}, '... which is not a run of its own');
 	is($sc->_subst('${@}', 'x/y.md', 'test'), 'x/y.md', '... and out of a recipe (a prerequisite), too');
 }
 
@@ -364,9 +364,9 @@ sub rb
 	my $p = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1);
 	$p->{recipe_target} = 1;
 	my $plan = $p->plan;
-	is_deeply([ map { $plan->{node}{$_}{recipe_target} } qw( a d/b ) ], [ 'a', undef ],
+	is_deeply([ map { $plan->{node}->{$_}->{recipe_target} } qw( a d/b ) ], [ 'a', undef ],
 		'recipe_target: the node records the original target path');
-	is(rb($plan->{node}{a}{recipe}), "\tcp html/a site/a\n", '... which is the name, if the backend supplies no replacement');
+	is(rb($plan->{node}->{a}->{recipe}), "\tcp html/a site/a\n", '... which is the name, if the backend supplies no replacement');
 }
 
 # --- expand: as an assignment is; one expression alone may be undefined
@@ -402,10 +402,10 @@ sub rb
 		R => "$dir/Makefile.in", F => "$dir/MANIFEST", e => '.ok',
 		'bin/perl' => $Config{sh} }, prog => 'test');
 	my $plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
-	is(rb($plan->{node}{a}{recipe}), "\tx unset- dflt\n",
+	is(rb($plan->{node}->{a}->{recipe}), "\tx unset- dflt\n",
 		'an assignment of one undefined expression is undefined');
-	is(scalar(grep { $_ eq $Config{sh} } @{ $plan->{node}{a}{deps} }), 1,
-		'a header takes a dotted name') or diag explain $plan->{node}{a}{deps};
+	is(scalar(grep { $_ eq $Config{sh} } @{ $plan->{node}->{a}->{deps} }), 1,
+		'a header takes a dotted name') or diag explain $plan->{node}->{a}->{deps};
 	open $fh, '>', "$dir/html/a" or die;
 	print $fh "# NEED: \${.SHELL}\n";
 	close $fh or die;
@@ -415,8 +415,8 @@ sub rb
 	print $fh "# NEED: \${bin/perl}\n";
 	close $fh or die;
 	$plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
-	is(scalar(grep { $_ eq $Config{sh} } @{ $plan->{node}{a}{deps} }), 1,
-		'... and the same name with a slash') or diag explain $plan->{node}{a}{deps};
+	is(scalar(grep { $_ eq $Config{sh} } @{ $plan->{node}->{a}->{deps} }), 1,
+		'... and the same name with a slash') or diag explain $plan->{node}->{a}->{deps};
 	open $fh, '>', "$dir/html/a" or die;
 	close $fh or die;
 	open $fh, '>>', "$dir/Makefile.in" or die;

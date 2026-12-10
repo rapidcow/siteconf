@@ -67,10 +67,10 @@ EOF
 	ok(!$class->recipe_target({ literal_target => 1 }), '... but not with -Sliteral_target=1');
 	ok(!grep({ !$class->recipe_target({ literal_target => $_ }); } 0, '', undef),
 		'... and =0, or no value, as without it');
-	local $plan->{node}{y} = { bpath => 'site/d/y.png', deps => [], recipe_target => 'd/y.png', recipe => [
+	local $plan->{node}->{y} = { bpath => 'site/d/y.png', deps => [], recipe_target => 'd/y.png', recipe => [
 		[ [ text => 'convert in/y png:', 'y' ], [ target => 'd/y.png', 'y', 0 ] ],
 		[ [ text => 'cp in/y site/', 'y' ], [ target => 'd/y.png', 'y', 1 ] ] ] };
-	local $plan->{node}{z} = { bpath => 'site/a b/$z', deps => [], recipe_target => 'a b/$z', recipe => [
+	local $plan->{node}->{z} = { bpath => 'site/a b/$z', deps => [], recipe_target => 'a b/$z', recipe => [
 		[ [ text => 'touch site/', 'z' ], [ target => 'a b/$z', 'z', 1 ] ] ] };
 	local $plan->{order} = [ 'x', 'y', 'z' ];
 	my $f = files($plan);
@@ -148,18 +148,18 @@ EOF
 		'... and no other goal may be it');
 }
 {
-	local $plan->{node}{x}{bpath} = '../out/x';
+	local $plan->{node}->{x}->{bpath} = '../out/x';
 	eval { files($plan); 1; };
 	like($@, qr/redo cannot name `\.\.\/out\/x': it is not in the build directory/,
 		'a target out of the build directory');
 }
 {
-	local $plan->{node}{x}{recipe} = [];
+	local $plan->{node}->{x}->{recipe} = [];
 	eval { files($plan); 1; };
 	like($@, qr/no recipe/, 'no recipe, no .do');
 }
 {
-	local $plan->{node}{x}{recipe} = [ [ [ text => 'echo ', 'x' ], [ word => "a\nb", 'x' ] ] ];
+	local $plan->{node}->{x}->{recipe} = [ [ [ text => 'echo ', 'x' ], [ word => "a\nb", 'x' ] ] ];
 	like(files($plan)->{'site/x.do'}, qr/^\( echo 'a\nb' \)$/m,
 		'a line feed from an expansion stays in its command');
 }
@@ -167,7 +167,7 @@ EOF
 {
 	# A name is typed and is a file name: the same bytes, or an error
 	require RdKw::I18N::CodeSets;
-	local $plan->{node}{x}{bpath} = "site/r\x{e9}sum\x{e9}.html";
+	local $plan->{node}->{x}->{bpath} = "site/r\x{e9}sum\x{e9}.html";
 	local $RdKw::I18N::CodeSets::LOCALE =
 		RdKw::I18N::CodeSets->locale->new(filesys => 'UTF-8', argv => 'UTF-8');
 	ok(eval { files($plan); 1; }, 'UTF-8 for both: as it is') or diag $@;
@@ -181,7 +181,7 @@ EOF
 	eval { files($plan); 1; };
 	like($@, qr/redo cannot encode .*: argument encoding cannot represent it/,
 		'UTF-8 file names, ASCII arguments: an error, for a name that is not ASCII');
-	local $plan->{node}{x}{bpath} = 'site/resume.html';
+	local $plan->{node}->{x}->{bpath} = 'site/resume.html';
 	ok(eval { files($plan); 1; }, '... but not for one that is') or diag $@;
 }
 
@@ -279,7 +279,7 @@ EOF
 }
 {
 	# A .do is not written over a file: goal x, and target x.do
-	local $plan->{node}{x}{bpath} = 'main.do';
+	local $plan->{node}->{x}->{bpath} = 'main.do';
 	local $plan->{goals} = [ own('main', ['x']) ];
 	eval { files($plan); 1; };
 	like($@, qr/redo cannot write `main\.do': another file has that name/,

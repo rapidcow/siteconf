@@ -293,7 +293,7 @@ sub emit
 	};
 	my $target_head = $head->(0);
 	my $v = _vars($plan->{opt});
-	my $marker = qr{(?:\A|/)\Q$plan->{D}{e}\E\z};
+	my $marker = qr{(?:\A|/)\Q$plan->{D}->{e}\E\z};
 	# The commands of -S go in as they are: a .do is a shell script.
 	my $mv = _cmd($plan->{opt}, 'cmd.mv_f' => q(mv -f --));
 	my $rm = _cmd($plan->{opt}, 'cmd.rm_f' => q(rm -f --));
@@ -304,12 +304,12 @@ sub emit
 	# does not make).  A directory is all right.
 	my %taken;
 	foreach my $file (@{ $plan->{order} }) {
-		my $node = $plan->{node}{$file};
+		my $node = $plan->{node}->{$file};
 		$taken{$_} = 1 for $node->{bpath}, grep { !/$marker/ } @{ $node->{deps} };
 	}
 
 	foreach my $file (@{ $plan->{order} }) {
-		my $node = $plan->{node}{$file};
+		my $node = $plan->{node}->{$file};
 		my $target = $node->{bpath};
 		# A .do file is a shell script, so a line terminator that an
 		# expansion brings into a command stays in its subshell.
@@ -365,7 +365,7 @@ sub emit
 	# it is a goal of its own too (-t ,goal,goal)
 	foreach my $goal (@{ $plan->{goals} }) {
 		my $name = $goal->{name};
-		my @files = map { $plan->{node}{$_}{bpath} } @{ $goal->{files} };
+		my @files = map { $plan->{node}->{$_}->{bpath} } @{ $goal->{files} };
 		my @do;
 		if (defined $goal->{select}) {
 			defined $alias && $name eq $alias
@@ -625,7 +625,7 @@ sub _ifchange
 }
 
 # Change to the build directory (see _preamble.)
-sub _cd { "cd -- \"\${$_[0]{d}:-.}\"\n"; }
+sub _cd { "cd -- \"\${$_[0]->{d}:-.}\"\n"; }
 
 # The names of the shell variables `d', `o' and `O' (see _preamble),
 # each after the prefix of -Sarg_prefix.  There is no prefix by default,

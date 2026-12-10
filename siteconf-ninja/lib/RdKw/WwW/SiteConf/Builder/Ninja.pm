@@ -120,7 +120,7 @@ sub _text
 	my @goal = @{ $plan->{goals} };
 	# (with -Smkpath=1, each command makes its directory, and there are no
 	# markers to make)
-	my $mkpath = $plan->{opt} && $plan->{opt}{mkpath} ? 1 : 0;
+	my $mkpath = $plan->{opt} && $plan->{opt}->{mkpath} ? 1 : 0;
 	my @dirs = $mkpath ? () : @{ $plan->{dirs} };
 	my $mkdir = _cmd($plan->{opt}, 'cmd.mkdir' => q(mkdir --));
 	my $mkdir_p = _cmd($plan->{opt}, 'cmd.mkdir_p' => q(mkdir -p --));
@@ -150,7 +150,7 @@ NINJA
 
 	my $n = 0;
 	foreach my $file (@{ $plan->{order} }) {
-		my $node = $plan->{node}{$file};
+		my $node = $plan->{node}->{$file};
 		my @cmd = RdKw::WwW::SiteConf::Builder::recipe_to_shell($node->{recipe});
 		@cmd or die _status 0, tagmsg(E => diag(__(
 			"%#q: empty recipe"), $file));
@@ -174,7 +174,7 @@ NINJA
 		my $input = $node->{nosrc} ? undef : shift @dep;
 		my (@need, @order);
 		for (@dep) {
-			if (m{(?:\A|/)\Q$plan->{D}{e}\E\z}) { push @order, $_ unless $mkpath; }
+			if (m{(?:\A|/)\Q$plan->{D}->{e}\E\z}) { push @order, $_ unless $mkpath; }
 			else { push @need, $_; }
 		}
 		my $build = "build " . _path($node->{bpath}) . ": $rule";
@@ -186,9 +186,9 @@ NINJA
 
 	# A goal is typed after `ninja', so it is encoded as an argument is.
 	$out .= "build " . RdKw::WwW::SiteConf::Builder::argv_text($_->{name}) . ": phony "
-		. join(' ', map { _path($plan->{node}{$_}{bpath}) } @{ $_->{files} })
+		. join(' ', map { _path($plan->{node}->{$_}->{bpath}) } @{ $_->{files} })
 		. "\n" for @goal;
-	$out .= "\ndefault " . RdKw::WwW::SiteConf::Builder::argv_text($goal[0]{name}) . "\n" if @goal;
+	$out .= "\ndefault " . RdKw::WwW::SiteConf::Builder::argv_text($goal[0]->{name}) . "\n" if @goal;
 	$out;
 }
 

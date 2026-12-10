@@ -54,9 +54,9 @@ my $cp = "\tcp \${a}/\${\@:Q} \${b}/\${\@:Q}\n";
 		'html/c' => "c\n",
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
-	is_deeply($p->{node}{page}{deps}, [ qw( html/page html/a html/b html/c site/.ok ) ],
-		'a header: NEED is followed, JUST-NEED is a dep and nothing more') or diag explain $p->{node}{page}{deps};
-	ok(!grep({ $_ eq 'html/nope'; } @{ $p->{node}{page}{deps} }), 'what a JUST-NEED declares is not followed');
+	is_deeply($p->{node}->{page}->{deps}, [ qw( html/page html/a html/b html/c site/.ok ) ],
+		'a header: NEED is followed, JUST-NEED is a dep and nothing more') or diag explain $p->{node}->{page}->{deps};
+	ok(!grep({ $_ eq 'html/nope'; } @{ $p->{node}->{page}->{deps} }), 'what a JUST-NEED declares is not followed');
 }
 {
 	my $dir = project(
@@ -87,10 +87,10 @@ my $cp = "\tcp \${a}/\${\@:Q} \${b}/\${\@:Q}\n";
 		'needed-by-tool2' => "n\n",
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
-	is_deeply($p->{node}{x}{deps}, [ 'html/x', 'tool', 'site/.ok' ], 'JUST: is a dep, and the tool header is not read') or diag explain $p->{node}{x};
-	is_deeply($p->{node}{y}{deps}, [ 'html/y', 'tool', 'site/.ok' ], 'JUST-NEED: is the same');
-	is_deeply($p->{node}{z}{deps}, [ 'html/z', 'tool2', 'needed-by-tool2', 'tool', 'site/.ok' ],
-		'JUST-WANT: is a dep that is kept (a tool2 beside it is read)') or diag explain $p->{node}{z}{deps};
+	is_deeply($p->{node}->{x}->{deps}, [ 'html/x', 'tool', 'site/.ok' ], 'JUST: is a dep, and the tool header is not read') or diag explain $p->{node}->{x};
+	is_deeply($p->{node}->{y}->{deps}, [ 'html/y', 'tool', 'site/.ok' ], 'JUST-NEED: is the same');
+	is_deeply($p->{node}->{z}->{deps}, [ 'html/z', 'tool2', 'needed-by-tool2', 'tool', 'site/.ok' ],
+		'JUST-WANT: is a dep that is kept (a tool2 beside it is read)') or diag explain $p->{node}->{z}->{deps};
 	$dir = project('Makefile.in' => "x: JUST-FOO:y\n$cp");
 	like(failure($dir), qr/must start with NEED:, WANT:, JUST:/, 'an unknown prefix is reported');
 }
@@ -105,12 +105,12 @@ my $cp = "\tcp \${a}/\${\@:Q} \${b}/\${\@:Q}\n";
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
 	my $mf = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1);
-	is($p->{goals}[0]{just}{one}, 1, 'the plan records which references are JUST');
-	is_deeply([ map { $_->[0] } @{ $p->{goals}[0]{dropped} } ], [ 'four', ], 'JUST-WANT: one that cannot be had is dropped');
-	is($mf->manifest_text($p->{goals}[0]),
+	is($p->{goals}->[0]->{just}->{one}, 1, 'the plan records which references are JUST');
+	is_deeply([ map { $_->[0] } @{ $p->{goals}->[0]->{dropped} } ], [ 'four', ], 'JUST-WANT: one that cannot be had is dropped');
+	is($mf->manifest_text($p->{goals}->[0]),
 		"MAKE all\n\tJUST-NEED one\n\tJUST-NEED two\n\tNEED x\n\tJUST-NEED three\n\tNEED five\n"
 		. "#\tJUST-WANT four\t# no rule to make it (`$dir/Makefile.in').\n",
-		'the resolved manifest: a JUST-WANT that was had is a JUST-NEED') or diag $mf->manifest_text($p->{goals}[0]);
+		'the resolved manifest: a JUST-WANT that was had is a JUST-NEED') or diag $mf->manifest_text($p->{goals}->[0]);
 }
 
 # --- an included goal inherits JUST from its reference
@@ -119,7 +119,7 @@ my $cp = "\tcp \${a}/\${\@:Q} \${b}/\${\@:Q}\n";
 		MANIFEST => "MAKE all\n\tJUST-NEED food\nMAKE food\n\tNEED x\n\tWANT x\n",
 	);
 	my $p = eval { plan_of($dir, 'all') } or diag $@;
-	is_deeply($p->{goals}[0]{just}, { x => 1 }, 'a JUST-NEED of a goal makes its files JUST');
+	is_deeply($p->{goals}->[0]->{just}, { x => 1 }, 'a JUST-NEED of a goal makes its files JUST');
 }
 
 # --- both ways at once: the header is read, whichever comes first
@@ -131,8 +131,8 @@ for my $order ("NEED x\n\tNEED y\n", "NEED y\n\tNEED x\n") {
 		'html/z' => "z\n",
 	);
 	my $p = eval { plan_of($dir, 'all') } or diag $@;
-	is_deeply($p->{node}{y}{deps}, [ 'html/y', 'html/z', 'site/.ok' ], 'a file that is JUST here and not there is read in full')
-		or diag explain $p->{node}{y};
+	is_deeply($p->{node}->{y}->{deps}, [ 'html/y', 'html/z', 'site/.ok' ], 'a file that is JUST here and not there is read in full')
+		or diag explain $p->{node}->{y};
 }
 
 # --- what we make cannot be NEEDed or WANTed plainly, from anywhere
@@ -185,10 +185,10 @@ MSG
 		'html/page' => "# JUST: \${B}/\${b}/z\n# JUST-WANT: \${B}/\${b}/y\n",
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
-	is_deeply($p && $p->{node}{page}{deps}, [qw( html/page site/y site/z site/.ok )],
-		'JUST:, JUST-NEED and JUST-WANT of what we make are fine') or diag explain $p && $p->{node}{page};
-	is_deeply($p && $p->{node}{page}{kids}, [qw( y z )], '... and are edges');
-	is_deeply($p && $p->{node}{y}{deps}, [qw( html/y html/dep site/.ok )],
+	is_deeply($p && $p->{node}->{page}->{deps}, [qw( html/page site/y site/z site/.ok )],
+		'JUST:, JUST-NEED and JUST-WANT of what we make are fine') or diag explain $p && $p->{node}->{page};
+	is_deeply($p && $p->{node}->{page}->{kids}, [qw( y z )], '... and are edges');
+	is_deeply($p && $p->{node}->{y}->{deps}, [qw( html/y html/dep site/.ok )],
 		'... to a file whose own header is read all the same');
 }
 {
@@ -235,10 +235,10 @@ MSG
 		'html/odep' => '', 'html/vdep' => '',
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
-	is_deeply($p && $p->{node}{page}{deps},
+	is_deeply($p && $p->{node}->{page}->{deps},
 		[qw( html/page MY/config.mk MY/option.mk MY/valentine MY/var/x html/vdep html/odep MY/opt/x site/.ok )],
 		'JUST- of ${B}/MY/... is fine; MY/... and ${B}/MY/valentine are followed')
-		or diag explain $p && $p->{node}{page};
+		or diag explain $p && $p->{node}->{page};
 }
 
 done_testing;

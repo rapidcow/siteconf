@@ -190,7 +190,7 @@ otherwise.
 =cut
 
 
-sub failed { $_[0]{failed} ? 1 : 0; }
+sub failed { $_[0]->{failed} ? 1 : 0; }
 
 # A path seen from the build directory, as a path we can open.
 sub _fs
@@ -285,7 +285,7 @@ sub _expand
 sub _apath
 {
 	my ($self, $path) = @_;
-	$self->_to_build(File::Spec->canonpath("$self->{D}{a}/$path"));
+	$self->_to_build(File::Spec->canonpath("$self->{D}->{a}/$path"));
 }
 
 # What a header calls a dependency, as seen from the build dir
@@ -303,13 +303,13 @@ sub _target
 {
 	my ($self, $path) = @_;
 	for my $tree (qw( b c )) {
-		defined $self->{D}{$tree} or next;
-		my $dir = File::Spec->canonpath($self->{D}{$tree});
+		defined $self->{D}->{$tree} or next;
+		my $dir = File::Spec->canonpath($self->{D}->{$tree});
 		my $name = $dir eq '.' ? $path
 			: index($path, "$dir/") == 0
 			? substr($path, length($dir) + 1) : next;
 		my $key = $self->_key($tree, $name);
-		return $key if $self->{rules} && $self->{rules}{$key};
+		return $key if $self->{rules} && $self->{rules}->{$key};
 	}
 	undef;
 }
@@ -319,7 +319,7 @@ sub _bpath
 {
 	my ($self, $key) = @_;
 	my ($tree, $name) = _unkey($key);
-	File::Spec->canonpath("$self->{D}{$tree}/$name");
+	File::Spec->canonpath("$self->{D}->{$tree}/$name");
 }
 
 =item B<read_manifest> I<file>
@@ -355,9 +355,9 @@ sub _read_rules
 sub _node
 {
 	my ($self, $file, $just) = @_;
-	$just = $just && !$self->{full}{$file} ? 1 : 0;
+	$just = $just && !$self->{full}->{$file} ? 1 : 0;
 	my $D = $self->{D};
-	if (my $node = $self->{node}{$file}) {
+	if (my $node = $self->{node}->{$file}) {
 		if ($node->{visiting}) {
 			my @stack = @{ $self->{stack} };
 			shift @stack while @stack && $stack[0] ne $file;
@@ -372,13 +372,13 @@ sub _node
 		# file read in full from the start.  The other way round is
 		# nothing: a node that was read in full is JUST enough.
 		if ($node->{just} && !$just) {
-			$self->{full}{$file} = 1;
+			$self->{full}->{$file} = 1;
 			die bless { file => $file }, 'RdKw::WwW::SiteConf::ABORT';
 		}
 		return $node;
 	}
 
-	my $rule = $self->{rules}{$file};
+	my $rule = $self->{rules}->{$file};
 	# Its source: the explicit prerequisite, or ${a}/${@} by default
 	my (undef, $name) = _unkey($file);
 	my $src = $rule && defined $rule->{src} ? $rule->{src} : $name;
@@ -392,7 +392,7 @@ sub _node
 			. "(Set -De to change it.)"),
 			$file, $D->{e});
 
-	my $node = $self->{node}{$file} = {
+	my $node = $self->{node}->{$file} = {
 		file => $file,
 		apath => $apath,
 		nosrc => $nosrc,
@@ -447,20 +447,20 @@ sub _node
 	# Without a source, no header is read and %I is empty.
 	my @hneed = $self->_entries(\%I, \%L, 'NEED', $apath);
 	my @hwant = $self->_entries(\%I, \%L, 'WANT', $apath);
-	my $just_dep = sub { $rule->{j}{$_[0]} && !$rule->{nj}{$_[0]} ? 1 : 0 };
+	my $just_dep = sub { $rule->{j}->{$_[0]} && !$rule->{nj}->{$_[0]} ? 1 : 0 };
 	my $at = $rule->{dependency_at};
-	my @rdep = map { [ $_, $_, diag(__("prerequisite in %s"), $at->{deps}{$_}), $just_dep->($_) ] }
+	my @rdep = map { [ $_, $_, diag(__("prerequisite in %s"), $at->{deps}->{$_}), $just_dep->($_) ] }
 		@{ $rule->{deps} };
-	my @rwant = map { [ $_, $_, diag(__("WANT: in %s"), $at->{want}{$_}), $just_dep->($_) ] }
+	my @rwant = map { [ $_, $_, diag(__("WANT: in %s"), $at->{want}->{$_}), $just_dep->($_) ] }
 		@{ $rule->{want} };
 	# Each plain prerequisite that we make goes to _made.
 	foreach my $kind (qw( deps want )) {
-		my $plain = $rule->{plain_at}{$kind} or next;
+		my $plain = $rule->{plain_at}->{$kind} or next;
 		foreach my $dep (@{ $rule->{$kind} }) {
 			my $where = $plain->{$dep} or next;
 			$self->_made($dep, $kind eq 'want' ? 'WANT' : 'NEED', $where);
 		}
-		my $mine = $rule->{mine_at}{$kind} or next;
+		my $mine = $rule->{mine_at}->{$kind} or next;
 		foreach my $dep (@{ $rule->{$kind} }) {
 			my $at = $mine->{$dep} or next;
 			$self->_mine_dep($at->[0], $kind eq 'want' ? 'WANT' : 'NEED', $at->[1]);
@@ -513,8 +513,8 @@ sub _node
 	# Dependencies declared by the rule's tools, if any
 	foreach my $dep (@{ $rule->{deps} }) {
 		$just_dep->($dep) and next;
-		$rule->{mine_at}{deps}{$dep} and next;
-		my ($need, $want) = $self->_tool($dep, $file, $at->{deps}{$dep});
+		$rule->{mine_at}->{deps}->{$dep} and next;
+		my ($need, $want) = $self->_tool($dep, $file, $at->{deps}->{$dep});
 		$self->_made_entry($_) foreach (@$need, @$want);
 		push @hneed, @$need;
 		push @hwant, @$want;
@@ -522,8 +522,8 @@ sub _node
 	# What a tool we can do without needs, we can do without too.
 	foreach my $dep (@{ $rule->{want} || [] }) {
 		$just_dep->($dep) and next;
-		$rule->{mine_at}{want}{$dep} and next;
-		my ($need, $want) = $self->_tool($dep, $file, $at->{want}{$dep});
+		$rule->{mine_at}->{want}->{$dep} and next;
+		my ($need, $want) = $self->_tool($dep, $file, $at->{want}->{$dep});
 		$self->_made_entry($_) foreach (@$need, @$want);
 		push @hwant, @$need, @$want;
 	}
@@ -596,14 +596,14 @@ sub _made
 {
 	my ($self, $dep, $kind, $where) = @_;
 	defined(my $made = $self->_target($dep)) or return;
-	$self->{made_seen}{"$kind\0$dep\0$where"}++ and return;
+	$self->{made_seen}->{"$kind\0$dep\0$where"}++ and return;
 	push @{ $self->{made} }, ($kind eq 'WANT'
 		# HEY!  The first %q is the file we make, and the %s
 		# where it is wanted (`Makefile.in' line 3).
 		? diag(__("%q (WANTed in %s)"), $dep, $where)
 		: diag(__("%q (NEEDed in %s)"), $dep, $where))
 		# HEY!  %s is where the rule for it is (`Makefile.in' line 5)
-		. "\n " . diag(__("(made by %s)"), $self->{rules}{$made}{at});
+		. "\n " . diag(__("(made by %s)"), $self->{rules}->{$made}->{at});
 }
 
 # A file of ${B}/MY that we write cannot be NEEDed or WANTed
@@ -615,7 +615,7 @@ sub _made
 sub _mine_dep
 {
 	my ($self, $spec, $kind, $where) = @_;
-	$self->{mine_seen}{"$kind\0$spec\0$where"}++ and return;
+	$self->{mine_seen}->{"$kind\0$spec\0$where"}++ and return;
 	push @{ $self->{mine} }, ($kind eq 'WANT'
 		# HEY!  The %q is the file of ${B}/MY, as it is written,
 		# and the %s where it is wanted (`Makefile.in' line 3).
@@ -672,7 +672,7 @@ sub _entries
 sub _inherit
 {
 	my ($self, $dep) = @_;
-	my $got = $self->{inherit}{$dep} ||= do {
+	my $got = $self->{inherit}->{$dep} ||= do {
 		my $fs = $self->_fs($dep);
 		my %L;
 		my %I = !defined $self->_target($dep) && -f _to_fs($fs) && -T _
@@ -696,7 +696,7 @@ sub _same
 	my $root = File::Spec->abs2rel($self->{Rabs}, $self->{Babs});
 	my %iHaz;
 	my @abs = grep { File::Spec->file_name_is_absolute($_) && !$iHaz{$_}++ }
-		map { File::Spec->canonpath($_) } $self->{D}{A}, $self->{Rabs};
+		map { File::Spec->canonpath($_) } $self->{D}->{A}, $self->{Rabs};
 	foreach my $p (@path) {
 		$p = File::Spec->canonpath($p);
 		foreach my $r (@abs) {
@@ -722,7 +722,7 @@ sub _same
 sub _tool
 {
 	my ($self, $dep, $file, $at) = @_;
-	my $tool = $self->{tool}{$dep} ||= do {
+	my $tool = $self->{tool}->{$dep} ||= do {
 		my $fs = $self->_fs($dep);
 		my %L;
 		my %I = !defined $self->_target($dep) && -f _to_fs($fs) && -T _
@@ -811,7 +811,7 @@ sub plan
 	# in the order of the files they are of, as the errors are.
 	my $held = delete $self->{hold};
 	$self->_soft(@{ $_->[3] }) foreach sort {
-		$a->[0]{seq} <=> $b->[0]{seq} || $a->[1] <=> $b->[1] || $a->[2] <=> $b->[2]
+		$a->[0]->{seq} <=> $b->[0]->{seq} || $a->[1] <=> $b->[1] || $a->[2] <=> $b->[2]
 	} @$held;
 	return $self->_finish($goal, $err, $order);
 }
@@ -826,7 +826,7 @@ sub _goals
 	my $add; $add = sub {
 		my ($file) = @_;
 		return if $known{$file}++;
-		$add->($_) foreach @{ $self->{node}{$file}{kids} };
+		$add->($_) foreach @{ $self->{node}->{$file}->{kids} };
 		push @order, $file;
 	};
 	foreach my $spec (@spec) {
@@ -925,7 +925,7 @@ sub _finish
 	# does not try to put anything where there is nowhere yet.
 	my (@dir, %dir);
 	foreach my $file (@order) {
-		my $node = $self->{node}{$file};
+		my $node = $self->{node}->{$file};
 		my @parent = _parents($node->{bpath});
 		@parent or next;
 		push @{ $node->{deps} }, "$parent[0]/$D->{e}";
@@ -968,7 +968,7 @@ sub _finish
 
 	+{
 		goals => \@goal,
-		node => { map { $_ => $self->{node}{$_} } @order },
+		node => { map { $_ => $self->{node}->{$_} } @order },
 		order => \@order,
 		dirs => \@dir,
 		clean => \@clean,
@@ -1016,16 +1016,16 @@ sub _select_goals
 	$default = { arg => '' } if $implied;
 	my %goal = map { $_->{name} => $_ } @spec;
 	my $first = sub {
-		@spec ? $spec[0]{name} : _die(__(
+		@spec ? $spec[0]->{name} : _die(__(
 			"%q: expected a goal name"), "-t $_[0]");
 	};
 	my (%mode, %how, @order);
 	my $add = sub {
 		my ($sel, $mode, $name, $how, $as) = @_;
-		exists $goal{$name} or _die(__("%#q: missing goal %q"), $self->{D}{F}, $name);
+		exists $goal{$name} or _die(__("%#q: missing goal %q"), $self->{D}->{F}, $name);
 		push @order, $name unless exists $mode{$name};
 		$mode{$name} = $mode;
-		$how{$name}{$how} = $as;
+		$how{$name}->{$how} = $as;
 	};
 	# (Each records how it was selected, using -t syntax: the default as
 	# `,goal' if explicitly selected by name, `,' or `WANT:' if the first of the manifest; and
@@ -1044,10 +1044,10 @@ sub _select_goals
 	# Generate the header options: nothing, without -t; else the default first
 	$self->{select_args} = $implied ? []
 		: [ map { ('-t', $_) } grep { defined }
-			(map { $how{$_}{default} } @order), (map { $how{$_}{own} } @order) ];
+			(map { $how{$_}->{default} } @order), (map { $how{$_}->{own} } @order) ];
 	map {
 		my $goal = $goal{$_};
-		my %how = (default => $how{$_}{default}, select => $how{$_}{own});
+		my %how = (default => $how{$_}->{default}, select => $how{$_}->{own});
 		$mode{$_} eq 'WANT'
 			? { %$goal, %how, need => [], want => [ sort { $a->{order} <=> $b->{order} }
 				@{ $goal->{need} }, @{ $goal->{want} } ] }
@@ -1084,10 +1084,10 @@ sub _clean_rules
 			my %have;
 			my $walk; $walk = sub {
 				$have{$_[0]}++ and return;
-				$deep and $walk->($_) foreach @{ $node->{$_[0]}{kids} };
+				$deep and $walk->($_) foreach @{ $node->{$_[0]}->{kids} };
 			};
 			$walk->($_) foreach map { @{ $_->{files} } } @_;
-			[ map { $node->{$_}{bpath} } sort { $pos{$a} <=> $pos{$b} } keys %have ];
+			[ map { $node->{$_}->{bpath} } sort { $pos{$a} <=> $pos{$b} } keys %have ];
 		};
 		foreach my $pat ($self->_clean_pattern($key)) {
 			if ($pat =~ /&/) {
@@ -1107,7 +1107,7 @@ sub _clean_rules
 		# HEY!  %s is the option, as in -Sclean=clean-& (or -Sclean)
 		$taken{$name}++ and _die(__("%s: %q is"
 			. " also the name of a goal or another rule"),
-			defined $self->{S}{$key} ? "-S$key=$self->{S}{$key}" : "-S$key", $name);
+			defined $self->{S}->{$key} ? "-S$key=$self->{S}->{$key}" : "-S$key", $name);
 	}
 	@rule;
 }
@@ -1138,7 +1138,7 @@ sub manifest_text
 	# (a JUST-WANT that was had is a JUST-NEED, and one that was not is
 	# in a comment; the keywords begin at the same column)
 	foreach my $file (@{ $goal->{files} }) {
-		$text .= ($goal->{just}{$file} ? "\tJUST-NEED " : "\tNEED ")
+		$text .= ($goal->{just}->{$file} ? "\tJUST-NEED " : "\tNEED ")
 			. escape_dep($file, unicode => 1) . "\n";
 	}
 	foreach my $drop (@{ $goal->{dropped} }) {
@@ -1206,11 +1206,11 @@ sub generate
 	foreach my $k (sort keys %S) {
 		$known{$k} and next;
 		delete $S{$k};
-		defined $self->{S}{$k} or next;
+		defined $self->{S}->{$k} or next;
 		# HEY!  The first %s is an option (e.g., -Sclean=x), and the
 		# second %s is the generator (e.g., ninja).
 		$self->_warn(tagmsg(W => diag(__("%s: unused by generator %s"),
-			"-S$k=$self->{S}{$k}", $G)));
+			"-S$k=$self->{S}->{$k}", $G)));
 	}
 	local $self->{S} = \%S;
 	# Ask the backend whether ${@} and ${@:Q} in a recipe become
@@ -1261,7 +1261,7 @@ sub generate
 	# Hint to build the default goal or the first goal.
 	my @cmd = $builder->build_command($G, $self->{B},
 		$has_output_path ? $outfile : undef,
-		@{ $plan->{goals} } ? $plan->{goals}[0]{name} : undef, $plan);
+		@{ $plan->{goals} } ? $plan->{goals}->[0]->{name} : undef, $plan);
 	unless ($self->failed()) {
 		$self->_warn(__("Done!") . "\n");
 		# HEY!  %s is a command line in Bourne shell syntax.

@@ -55,9 +55,9 @@ sub failure
 	eval { plan_of($dir, @goal); 1; } ? '' : $@;
 }
 # the runs of the recipe that makes `file'
-sub recipe { [ map { [ @$_[0, 1] ] } map { @$_ } @{ $_[0]{node}{$_[1]}{recipe} } ]; }
+sub recipe { [ map { [ @$_[0, 1] ] } map { @$_ } @{ $_[0]->{node}->{$_[1]}->{recipe} } ]; }
 # its :Q words
-sub words { [ map { $_->[1] } grep { $_->[0] eq 'word' } map { @$_ } @{ $_[0]{node}{$_[1]}{recipe} } ]; }
+sub words { [ map { $_->[1] } grep { $_->[0] eq 'word' } map { @$_ } @{ $_[0]->{node}->{$_[1]}->{recipe} } ]; }
 
 my $mk = "# comment\n";
 
@@ -154,13 +154,13 @@ for my $tool (qw( Gmake )) {
 		'html/some bread' => "bread\n", 'html/jam' => "jam\n",
 	);
 	my $p = plan_of($dir);
-	is_deeply($p->{goals}[0]{files}, [ 'some bread', 'jam' ], 'NEED: a goal is what it stands for') or diag explain $p->{goals};
+	is_deeply($p->{goals}->[0]->{files}, [ 'some bread', 'jam' ], 'NEED: a goal is what it stands for') or diag explain $p->{goals};
 	is_deeply([ map { $_->{name} } @{ $p->{goals} } ], [ 'default' ], '... and only the first goal is made without -t');
 	is_deeply([ map { $_->{name} } @{ plan_of($dir, 'default,food')->{goals} } ], [ 'default', 'food' ], '... -t takes a list');
-	is_deeply([ map { $_->[0] } @{ $p->{goals}[0]{dropped} } ], [ 'nothing' ], 'its WANT is the WANT of the goal');
+	is_deeply([ map { $_->[0] } @{ $p->{goals}->[0]->{dropped} } ], [ 'nothing' ], 'its WANT is the WANT of the goal');
 
 	$p = plan_of($dir, 'WANT:default');
-	is_deeply($p->{goals}[0]{files}, [ 'some bread', 'jam' ], 'selected as WANT');
+	is_deeply($p->{goals}->[0]->{files}, [ 'some bread', 'jam' ], 'selected as WANT');
 }
 {
 	my $dir = project(MANIFEST => "MAKE a\nNEED b\nMAKE b\nNEED c\nMAKE c\nNEED a\n");

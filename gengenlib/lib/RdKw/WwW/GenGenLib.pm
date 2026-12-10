@@ -138,7 +138,7 @@ The B<prog> option and escaped values were added in 0.0100.
 
 The names and values that L</load_vars> or L</load_opts> returns, as a
 reference to a hash of hashes: the name C<www/title> is
-C<< $tree->{www}{title} >>.  This is how L<Template> looks up
+C<< $tree->{www}->{title} >>.  This is how L<Template> looks up
 C<www.title>:
 
     my %v = (

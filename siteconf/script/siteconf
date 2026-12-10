@@ -663,7 +663,7 @@ sub def_recorder
 			$cs->tagmsg($prog => $cs->diag(__(
 			"%s: empty name."), "-$kind"));
 		push @{ $opt{defs} }, [ $kind, $_[1], $seq++ ];
-		$opt{$kind}{$_[1]} = 1 unless $kind eq 'S';
+		$opt{$kind}->{$_[1]} = 1 unless $kind eq 'S';
 	};
 }
 GetOptions(
@@ -673,13 +673,13 @@ GetOptions(
 	'e=s'      => sub { $opt{mode} = 'expand'; push @{ $opt{e} }, $_[1]; },
 	'P=s'      => sub {
 		$opt{P} = $_[1];
-		$opt{said}{P} = [ $seq++, '-P', $_[1] ];
+		$opt{said}->{P} = [ $seq++, '-P', $_[1] ];
 	},
 	'o=s'      => sub { push @{ $opt{outputs} }, $_[1] },
 	'M=s'      => sub {
 		push @{ $opt{M} }, $_[1];
 		my ($module) = ($_[1] =~ /\A-?([^=]*)/);
-		$opt{said}{"M$module"} = [ $seq++, "-M$_[1]" ];
+		$opt{said}->{"M$module"} = [ $seq++, "-M$_[1]" ];
 	},
 	'B=s'      => \$opt{B},
 	'G=s'      => \$opt{G},
@@ -732,10 +732,10 @@ sub settings
 		split_S($arg);
 		parse_opts(\%S, {}, $arg, 'S', \%Sd, undef, spec => \%spec, prog => $prog);
 	}
-	my $dots = sub { map { (my $name = $_) =~ tr|/|.|; ($name => $_[0]{$_}); } keys %{ $_[0] }; };
+	my $dots = sub { map { (my $name = $_) =~ tr|/|.|; ($name => $_[0]->{$_}); } keys %{ $_[0] }; };
 	# A reset of the root has no record: nothing before it is left.
 	+{ $dots->(\%S) },
-	+{ $dots->({ map { ($_ => $spec{$_}[2]) } grep { length } keys %spec }) };
+	+{ $dots->({ map { ($_ => $spec{$_}->[2]) } grep { length } keys %spec }) };
 }
 
 if ($vee) {
@@ -839,7 +839,7 @@ for my $output (@{ $opt{outputs} }) {
 			or die _status 0, $cs->tagmsg($prog => $cs->diag(__("unknown output name: %q"), $name));
 	}
 	length $path or die _status 0, $cs->tagmsg($prog => __("empty output path"));
-	$opt{mode} eq 'init' ? ($opt{output}{$name} = $path) : ($opt{o} = $path);
+	$opt{mode} eq 'init' ? ($opt{output}->{$name} = $path) : ($opt{o} = $path);
 }
 
 # This is the same string bsdtar uses (modulo casing)
@@ -1038,7 +1038,7 @@ sub do_list
 sub do_expand
 {
 	my ($opt) = @_;
-	my $use = $opt->{S}{use};
+	my $use = $opt->{S}->{use};
 	my $B = defined $opt->{B} ? $opt->{B} : '.';
 	my $name = qr/\w+(?:[.\/]\w+)*/;
 	my %var;
@@ -1294,7 +1294,7 @@ EOF
 			(my $opt_k = $k) =~ tr|/|.|;
 			# A name of a map, or the parent of one: -Svar resets
 			# -Svar.perl, -Svar.perlpath and -Svar.sh.
-			my $in = sub { exists $_[0]{$k} || grep { index($_, "$k/") == 0 } keys %{ $_[0] } };
+			my $in = sub { exists $_[0]->{$k} || grep { index($_, "$k/") == 0 } keys %{ $_[0] } };
 			if (!length $k) {
 				foreach my $map ([ \%Dx, \%Dd ], [ \%Svx, \%Svd ], [ \%Sox, \%Sod ]) {
 					my ($H, $Hd) = @$map;
@@ -1346,7 +1346,7 @@ EOF
 	# -Sa, -Da, -S and -D only restore defaults, so -Sa=src -Da and
 	# -Sa -Da=html are fine too: the later one wins.
 	foreach my $k (sort keys %Ds) {
-		$Ss{$k} && defined $Ss{$k}[2] && defined $Ds{$k}[2] and die _status 0,
+		$Ss{$k} && defined $Ss{$k}->[2] && defined $Ds{$k}->[2] and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			"conflicting options: %s and %s"),
 			"-S$k", "-D$k"));
@@ -1387,7 +1387,7 @@ EOF
 		# -Dbin.perl reserves the name with no value, which a later
 		# -Svar.perl=bin.perl fills, but which may not follow it.
 		my $e = $Ds{$name};
-		$e && (defined $e->[2] || $e->[4] && $e->[6] > $Ss{$k}[3]) and die _status 0,
+		$e && (defined $e->[2] || $e->[4] && $e->[6] > $Ss{$k}->[3]) and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
 			"conflicting options: %s and %s"),
 			$opt, '-D' . format_opts($name)));
@@ -1491,7 +1491,7 @@ EOF
 		$opt->{provider} = $user{$PROVIDER} && exists $mods{$PROVIDER};
 	}
 	$mods = join "", map { "\t\t[ " . pq($_) .  ", " . pq($mods{$_}) . " ],\n"; } sort keys %mods;
-	exists $opt->{output}{render} && !defined $render
+	exists $opt->{output}->{render} && !defined $render
 		and die _status 0, $cs->tagmsg($prog => __(
 			"preset does not supply a render output"));
 	# The help of configure, as rows of its tables (see there): -D beyond
@@ -1544,12 +1544,12 @@ EOF
 			'configure', "\@$1\@"));
 		/ge;
 
-	my $out = exists $opt->{output}{configure}
-		? $opt->{output}{configure} : 'configure';
+	my $out = exists $opt->{output}->{configure}
+		? $opt->{output}->{configure} : 'configure';
 	my %out = ( configure => $out );
 	if (defined $render) {
-		my $name = defined $opt->{output}{render}
-			? $opt->{output}{render} : 'render';
+		my $name = defined $opt->{output}->{render}
+			? $opt->{output}->{render} : 'render';
 		my $dest = $name eq '/dev/null'
 			? $name : File::Spec->catfile($A, $name);
 		$out{render} = $dest;
@@ -1625,8 +1625,8 @@ sub render_text
 {
 	my ($opt, $render) = @_;
 	my ($path, $name, $path_q);
-	if (defined $opt->{output}{render}) {
-		$path = $opt->{output}{render};
+	if (defined $opt->{output}->{render}) {
+		$path = $opt->{output}->{render};
 		$name = basename($path) eq 'render'
 			? 'render' : "$path (render)";
 	} else {

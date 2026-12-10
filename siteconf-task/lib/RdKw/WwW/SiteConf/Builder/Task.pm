@@ -286,7 +286,7 @@ sub _text
 	# markers to make)
 	my $mkpath = $opt && $opt->{mkpath} ? 1 : 0;
 	my @dirs = $mkpath ? () : @{ $plan->{dirs} };
-	my %made = map { $_ => 1 } (map { $plan->{node}{$_}{bpath} } @{ $plan->{order} }),
+	my %made = map { $_ => 1 } (map { $plan->{node}->{$_}->{bpath} } @{ $plan->{order} }),
 		map { $_->{marker} } @dirs;
 	my %cmd = (
 		mkdir => _cmd($opt, 'cmd.mkdir' => q(mkdir --)),
@@ -305,7 +305,7 @@ sub _text
 		my $name = _name($goal->{name}, 1);
 		$tasks .= "\n  " . _qq_yaml(_task_name($name, $first)) . ":\n";
 		$tasks .= qq(    aliases: ["default"]\n) if $first && $name ne 'default';
-		$tasks .= "    deps: " . _list(map { _file_task(_name($plan->{node}{$_}{bpath})) }
+		$tasks .= "    deps: " . _list(map { _file_task(_name($plan->{node}->{$_}->{bpath})) }
 			@{ $goal->{files} }) . "\n";
 		$first = 0;
 	}
@@ -337,7 +337,7 @@ sub _text
 	}
 
 	for my $file (@{ $plan->{order} }) {
-		my $node = $plan->{node}{$file};
+		my $node = $plan->{node}->{$file};
 		my $target = _name($node->{bpath});
 		my @need = grep { !$marker{$_} } @{ $node->{deps} };
 		# (a marker has only to be there: it is a dep, and never newer)

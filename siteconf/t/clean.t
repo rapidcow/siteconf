@@ -44,8 +44,8 @@ sub plan_of
 	my @goal = do { local $/; <$fh>; } =~ /^MAKE (\S+)/mg;
 	RdKw::WwW::SiteConf->new(B => $dir, quiet => 1, goals => \@goal, S => { @_ })->plan;
 }
-sub names { join ' ', map { $_->{name} } @{ $_[0]{clean} } }
-sub makefile { $_[0]{prog} = "test"; RdKw::WwW::SiteConf::Builder::Make->_text($_[0]); }
+sub names { join ' ', map { $_->{name} } @{ $_[0]->{clean} } }
+sub makefile { $_[0]->{prog} = "test"; RdKw::WwW::SiteConf::Builder::Make->_text($_[0]); }
 
 # --- no -Sclean, no rule; -Sclean alone, or empty, is that default
 {
@@ -71,8 +71,8 @@ sub makefile { $_[0]{prog} = "test"; RdKw::WwW::SiteConf::Builder::Make->_text($
 {
 	my $plan = plan_of(project($manifest), clean => 'clean-&');
 	is(names($plan), 'clean-all clean-small', 'a rule for each goal');
-	is_deeply($plan->{clean}[0]{files}, [qw( site/a.css site/d/b.css )], 'all: what it makes');
-	is_deeply($plan->{clean}[1]{files}, ['site/a.css'], 'small: what it makes');
+	is_deeply($plan->{clean}->[0]->{files}, [qw( site/a.css site/d/b.css )], 'all: what it makes');
+	is_deeply($plan->{clean}->[1]->{files}, ['site/a.css'], 'small: what it makes');
 	my $mk = makefile($plan);
 	like($mk, qr/^\.PHONY: all small clean-all clean-small$/m, 'phony');
 	like($mk, qr!^clean-small:\n\trm -f -- site/a\.css\n!m, 'recipe');
@@ -126,13 +126,13 @@ sub makefile { $_[0]{prog} = "test"; RdKw::WwW::SiteConf::Builder::Make->_text($
 	close $fh or die;
 	open $fh, '>', "$dir/html/big.css" or die; close $fh;
 	my $plan = plan_of($dir, clean => 'clean-&');
-	is_deeply($plan->{clean}[0]{files}, ['site/big.css'], 'all: what it names, and not what is on the way');
-	is_deeply($plan->{clean}[1]{files}, ['site/a.css'], 'small: what it names');
-	is_deeply($plan->{clean}[2]{files}, ['site/a.css', 'site/big.css'], 'both: what the goals it includes name');
-	is_deeply(plan_of($dir, clean => 'clean')->{clean}[0]{files}, ['site/big.css'], 'clean: the opposite of make, which is all');
+	is_deeply($plan->{clean}->[0]->{files}, ['site/big.css'], 'all: what it names, and not what is on the way');
+	is_deeply($plan->{clean}->[1]->{files}, ['site/a.css'], 'small: what it names');
+	is_deeply($plan->{clean}->[2]->{files}, ['site/a.css', 'site/big.css'], 'both: what the goals it includes name');
+	is_deeply(plan_of($dir, clean => 'clean')->{clean}->[0]->{files}, ['site/big.css'], 'clean: the opposite of make, which is all');
 	$plan = plan_of($dir, purge => 'clean-&');
-	is_deeply($plan->{clean}[0]{files}, ['site/a.css', 'site/big.css'], '-Spurge=: and what is on the way');
-	is_deeply(plan_of($dir, clean => 'clean-&', purge => 'purge-&')->{clean}[0]{files}, ['site/big.css'], 'and -Sclean is as shallow as before');
+	is_deeply($plan->{clean}->[0]->{files}, ['site/a.css', 'site/big.css'], '-Spurge=: and what is on the way');
+	is_deeply(plan_of($dir, clean => 'clean-&', purge => 'purge-&')->{clean}->[0]->{files}, ['site/big.css'], 'and -Sclean is as shallow as before');
 	is(join(' ', map { $_->{name} } @{ plan_of($dir, clean => 'clean-&', purge => 'purge-&')->{clean} }), 'clean-all clean-small clean-both purge-all purge-small purge-both', 'both at once');
 	ok(!eval { plan_of($dir, clean => 'x', purge => 'x'); 1; } && $@ =~ /-Spurge=x: `x' is also the name of a goal or another rule/, 'they cannot share a name');
 	is(join(' ', map { $_->{name} } @{ plan_of($dir, purge => undef)->{clean} }), '', '-Spurge alone: none');

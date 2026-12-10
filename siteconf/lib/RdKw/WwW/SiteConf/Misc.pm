@@ -97,8 +97,8 @@ sub _to_build
 	if (File::Spec->file_name_is_absolute($path)) {
 		$path = File::Spec->canonpath($path);
 		my @root = ($self->{Babs});
-		File::Spec->file_name_is_absolute($self->{D}{B})
-			and unshift @root, File::Spec->canonpath($self->{D}{B});
+		File::Spec->file_name_is_absolute($self->{D}->{B})
+			and unshift @root, File::Spec->canonpath($self->{D}->{B});
 		for my $root (@root) {
 			$root eq File::Spec->rootdir and next;
 			index($path, "$root/") == 0 and return substr($path, length($root) + 1);
@@ -115,9 +115,9 @@ sub _to_build
 sub _key
 {
 	my ($self, $tree, $name) = @_;
-	$tree eq 'c' && defined $self->{D}{c}
-		&& File::Spec->canonpath($self->{D}{c})
-			ne File::Spec->canonpath($self->{D}{b})
+	$tree eq 'c' && defined $self->{D}->{c}
+		&& File::Spec->canonpath($self->{D}->{c})
+			ne File::Spec->canonpath($self->{D}->{b})
 		? "\${c}/$name" : $name;
 }
 
@@ -166,7 +166,7 @@ sub _mine
 # anyone who prints it or matches it.
 package RdKw::WwW::SiteConf::Undefined;
 
-use overload '""' => sub { $_[0]{msg} }, fallback => 1;
+use overload '""' => sub { $_[0]->{msg} }, fallback => 1;
 
 sub new
 {

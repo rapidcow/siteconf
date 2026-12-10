@@ -781,7 +781,7 @@ sub _o_write
 {
 	my ($spec, $key, $ind, $val) = @_;
 	$spec->{$key} ||= [undef, '', undef];
-	$spec->{$key}[$ind] = $val;
+	$spec->{$key}->[$ind] = $val;
 	$ind == 1 and return;
 	foreach (_o_kids($key, $spec)) {
 		my $e = $spec->{$_};

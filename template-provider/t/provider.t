@@ -201,8 +201,8 @@ mkdir File::Spec->canonpath('B/public/gen') or die;
 spew('B/public/gen/x', "[%# NEED: \${inc}/secret -%]\n");
 spew('site/entry', "[%#\n# NEED: \${B}/\${b}/gen/x\n-%]\n");
 my $p = provider();
-ok($p->{DECLARED}{File::Spec->canonpath('B/public/gen/x')}
-	&& !$p->{DECLARED}{File::Spec->canonpath('include/secret')},
+ok($p->{DECLARED}->{File::Spec->canonpath('B/public/gen/x')}
+	&& !$p->{DECLARED}->{File::Spec->canonpath('include/secret')},
 	'what is built is declared, and not followed');
 
 # --- what may be declared (RELATIVE_DEPS, ABSOLUTE_DEPS)
@@ -226,7 +226,7 @@ is_deeply($p->{REFUSED}, { pathkeys(
 	'/etc/group' => 'ABSOLUTE_DEPS',
 	'B/public/../../x' => 'RELATIVE_DEPS',
 ) }, 'what leaves its root may not be declared');
-ok($p->{DECLARED}{File::Spec->canonpath('site/etc/hosts')},
+ok($p->{DECLARED}->{File::Spec->canonpath('site/etc/hosts')},
 	'... and ${a}/////x is just under ${a}');
 $p = provider(RELATIVE_DEPS => 1, ABSOLUTE_DEPS => 1);
 is_deeply($p->{REFUSED}, {}, '... unless enabled by the options');
@@ -236,7 +236,7 @@ is_deeply($p->{REFUSED}, {}, '... unless enabled by the options');
 	$p = provider();
 	is_deeply($p->{REFUSED}, { pathkeys('site/z/../../y' => 'RELATIVE_DEPS') },
 		'... regardless of variables used after the root');
-	ok($p->{DECLARED}{File::Spec->canonpath('site/../../w')},
+	ok($p->{DECLARED}->{File::Spec->canonpath('site/../../w')},
 		'... but the root itself is as configured');
 }
 # A climb written by code point is a climb all the same.
@@ -279,16 +279,16 @@ is_deeply($p->{REFUSED}, { pathkeys(
 	'include/outer' => 'ALLOW_PREFIXES',
 	'plain' => 'ALLOW_PREFIXES',
 ) }, 'ALLOW_PREFIXES: only these roots, and only whole');
-ok($p->{DECLARED}{File::Spec->canonpath('site/x')}
-	&& $p->{DECLARED}{File::Spec->canonpath('site/y')}
-	&& $p->{DECLARED}{File::Spec->canonpath('B/public/z')},
+ok($p->{DECLARED}->{File::Spec->canonpath('site/x')}
+	&& $p->{DECLARED}->{File::Spec->canonpath('site/y')}
+	&& $p->{DECLARED}->{File::Spec->canonpath('B/public/z')},
 	'... through any equivalent path');
-ok(!exists $p->{DECLARED}{$inc_secret},
+ok(!exists $p->{DECLARED}->{$inc_secret},
 	'... and what the rest declare is not followed');
 $p = provider(ALLOW_PREFIXES => [ '', '${inc}' ]);
-ok($p->{DECLARED}{File::Spec->canonpath('plain')}
-	&& $p->{DECLARED}{$inc_secret}
-	&& !$p->{DECLARED}{File::Spec->canonpath('site/x')},
+ok($p->{DECLARED}->{File::Spec->canonpath('plain')}
+	&& $p->{DECLARED}->{$inc_secret}
+	&& !$p->{DECLARED}->{File::Spec->canonpath('site/x')},
 	'... and no root is a root too');
 is_deeply(provider()->{REFUSED}, {}, '... by default, any');
 ok(!eval { provider(ALLOW_PREFIXES => [ '${a}/x' ]) }, '... and a root is all it may be');
@@ -332,7 +332,7 @@ spew('site/entry', "[%#\n# NEED: \${inc}/allowed\n-%]\n");
 $p = provider(CHECK_DEPS => 1);
 my ($data, $status) = $p->fetch('allowed');
 ok(!$status, 'fetch') or diag $data;
-delete $p->{DECLARED}{File::Spec->canonpath('include/allowed')};
+delete $p->{DECLARED}->{File::Spec->canonpath('include/allowed')};
 ($data, $status) = $p->fetch('allowed');
 is($status, STATUS_ERROR(), 'a cached template is still checked');
 ($data, $status) = $p->fetch('ghost');
@@ -373,11 +373,11 @@ is($out, "caf\x{e9}", 'decoded as UTF-8');
 spew('include/binary', "# NEED: \${inc}/behind\n");
 spew('site/entry', "[%\n # NEED: \${a}/x\n # JUST-NEED: \${inc}/binary\n # JUST-WANT: \${a}/maybe\n-%]\n");
 $p = provider();
-ok($p->{DECLARED}{File::Spec->canonpath('include/binary')}
-	&& $p->{DECLARED}{File::Spec->canonpath('site/maybe')}
-	&& $p->{DECLARED}{File::Spec->canonpath('site/x')},
+ok($p->{DECLARED}->{File::Spec->canonpath('include/binary')}
+	&& $p->{DECLARED}->{File::Spec->canonpath('site/maybe')}
+	&& $p->{DECLARED}->{File::Spec->canonpath('site/x')},
 	'JUST-NEED and JUST-WANT are declared');
-ok(!exists $p->{DECLARED}{File::Spec->canonpath('include/behind')},
+ok(!exists $p->{DECLARED}->{File::Spec->canonpath('include/behind')},
 	'... and their declared dependencies are not followed');
 
 chdir $cwd or die $!;

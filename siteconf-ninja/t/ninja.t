@@ -44,12 +44,12 @@ my $plan = {
 };
 ok(!eval { RdKw::WwW::SiteConf::Builder::Ninja->_text($plan); 1; }, 'no recipe, no build');
 like($@, qr/\bx: empty recipe/, '... reports the error');
-$plan->{node}{x}{recipe} = [ [ [ word => "a\nb", 'x' ] ] ];
+$plan->{node}->{x}->{recipe} = [ [ [ word => "a\nb", 'x' ] ] ];
 ok(!eval { RdKw::WwW::SiteConf::Builder::Ninja->_text($plan); 1; }, 'a line feed from an expansion');
 like($@, qr/\bx: vertical space in recipe/, '... is vertical space in the recipe');
 
-$plan->{node}{x}{recipe} = [ [ [ text => 'cp in/x site/x', 'x' ] ] ];
-$plan->{node}{x}{deps} = [ 'in/x', 'a b', 'site/.ok' ];
+$plan->{node}->{x}->{recipe} = [ [ [ text => 'cp in/x site/x', 'x' ] ] ];
+$plan->{node}->{x}->{deps} = [ 'in/x', 'a b', 'site/.ok' ];
 $plan->{dirs} = [ { dir => 'site', marker => 'site/.ok', deps => [] } ];
 my $text = RdKw::WwW::SiteConf::Builder::Ninja->_text($plan);
 like($text, qr/^build site\/x: rule1 in\/x \| a\$ b \|\| site\/\.ok$/m,
@@ -57,8 +57,8 @@ like($text, qr/^build site\/x: rule1 in\/x \| a\$ b \|\| site\/\.ok$/m,
 like($text, qr/^default all$/m, 'default goal');
 like($text, qr/^build all: phony site\/x$/m, 'goal');
 
-$plan->{node}{x}{nosrc} = 1;
-$plan->{node}{x}{deps} = [ 'a b', 'site/.ok' ];
+$plan->{node}->{x}->{nosrc} = 1;
+$plan->{node}->{x}->{deps} = [ 'a b', 'site/.ok' ];
 $text = RdKw::WwW::SiteConf::Builder::Ninja->_text($plan);
 like($text, qr/^build site\/x: rule1 \| a\$ b \|\| site\/\.ok$/m,
 	'no source, no input: the first dependency is not one');

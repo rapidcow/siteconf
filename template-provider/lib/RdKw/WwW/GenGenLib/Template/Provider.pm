@@ -210,7 +210,7 @@ sub new
 			$rest =~ m{\A/*\z}
 				or die _status 0, tagmsg($prog, diag(__(
 				"ALLOW_PREFIXES: %q is not a symbolic root"), $_));
-			$self->{ALLOW_PREFIXES}{$root} = 1;
+			$self->{ALLOW_PREFIXES}->{$root} = 1;
 		}
 	}
 	$self->{$_} = exists $args->{$_} ? $args->{$_} : $default{$_} for keys %default;
@@ -250,13 +250,13 @@ sub new
 		});
 	# A JUST-NEED or JUST-WANT is declared as well, but is not read.
 	push @all, norm_deps(@{ $I{'JUST-NEED'} || [] }, @{ $I{'JUST-WANT'} || [] });
-	$self->{DECLARED}{ File::Spec->canonpath($source) } = 1;
+	$self->{DECLARED}->{ File::Spec->canonpath($source) } = 1;
 	for my $spec (@all) {
 		my $path = $self->_norm($spec);
 		if (defined(my $why = $self->_unreasonable($spec))) {
-			$self->{REFUSED}{$path} = $why;
+			$self->{REFUSED}->{$path} = $why;
 		} else {
-			$self->{DECLARED}{$path} = 1;
+			$self->{DECLARED}->{$path} = 1;
 		}
 	}
 	$self;
@@ -386,9 +386,9 @@ sub access
 		$path = $kind ? $name : $self->_resolve($name);
 		defined $path or return;
 		my $dep = File::Spec->canonpath($path);
-		my $declared = $self->{DECLARED}{$dep};
+		my $declared = $self->{DECLARED}->{$dep};
 		if ($self->{CHECK_DEPS} && !$declared) {
-			my $why = $self->{REFUSED}{$dep};
+			my $why = $self->{REFUSED}->{$dep};
 			return (undef, !defined $why
 				# HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 				# represents it; the second is an option name, unchanged

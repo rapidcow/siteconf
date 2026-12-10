@@ -48,7 +48,7 @@ write_make("$dir/MY/config.mk", {
 	F => "$dir/MANIFEST", R => "$dir/Makefile.in",
 }, prog => 'test');
 sub plan_of { RdKw::WwW::SiteConf->new(B => $dir, quiet => 1, goals => [ @_ ], S => { clean => 'clean-&' })->plan; }
-sub names { [ map { $_->{name} } @{ $_[0]{goals} } ]; }
+sub names { [ map { $_->{name} } @{ $_[0]->{goals} } ]; }
 sub run {
 	my $out = capture({ dir => $dir, stderr => 1 }, $^X, $script, @_);
 	($? >> 8, $out);
@@ -65,19 +65,19 @@ is_deeply(names(plan_of('small', 'other')), ['small', 'other'], 'without -t, the
 }
 my $p = plan_of('small');
 is_deeply(names($p), ['small'], 'only the requested goal');
-is_deeply($p->{goals}[0]{files}, ['present'], 'NEED stays needed; unavailable WANT is dropped');
+is_deeply($p->{goals}->[0]->{files}, ['present'], 'NEED stays needed; unavailable WANT is dropped');
 is_deeply($p->{order}, ['present'], 'unselected goals do not enter the graph');
 is_deeply([map { $_->{name} } @{ $p->{clean} }], ['clean-small'], 'clean rules follow selection');
 is_deeply(plan_of('NEED:small'), $p, 'explicit NEED is the default');
 
 $p = plan_of('WANT:broken');
-is_deeply($p->{goals}[0]{files}, ['present'], 'WANT keeps buildable files');
-is_deeply([map { $_->[0] } @{ $p->{goals}[0]{dropped} }], [qw(missing partial absent)],
+is_deeply($p->{goals}->[0]->{files}, ['present'], 'WANT keeps buildable files');
+is_deeply([map { $_->[0] } @{ $p->{goals}->[0]->{dropped} }], [qw(missing partial absent)],
 	'WANT drops original NEEDs and WANTs in manifest order');
-like($p->{goals}[0]{dropped}[1][1], qr/missing-dependency/, 'a missing prerequisite drops the whole file');
-ok(!exists $p->{node}{partial}, 'no incomplete rule for the dropped file');
+like($p->{goals}->[0]->{dropped}->[1]->[1], qr/missing-dependency/, 'a missing prerequisite drops the whole file');
+ok(!exists $p->{node}->{partial}, 'no incomplete rule for the dropped file');
 # How each goal was selected: [ name, as the default, as a goal of its own ]
-sub how { [ map { [ $_->{name}, $_->{default}, $_->{select} ] } @{ $_[0]{goals} } ]; }
+sub how { [ map { [ $_->{name}, $_->{default}, $_->{select} ] } @{ $_[0]->{goals} } ]; }
 is_deeply(how(plan_of('WANT:')), [ [ 'broken', 'WANT:', undef ] ], 'WANT: is the default goal, the first of the manifest');
 for my $sel ([], [','], [''], ["  \t "], ['NEED:'], [', small'], [',,small']) {
 	eval { plan_of(@$sel); };

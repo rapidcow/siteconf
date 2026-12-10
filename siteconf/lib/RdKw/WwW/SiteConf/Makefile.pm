@@ -159,7 +159,7 @@ sub read_rules
 	local $self->{reading} = { rule => {}, open => {}, node => [],
 		stanza => 0, stanzas => 0, augmented => [] };
 	my $st = $self->{reading};
-	$self->_read_rule_file(File::Spec->canonpath($self->{D}{R}));
+	$self->_read_rule_file(File::Spec->canonpath($self->{D}->{R}));
 	foreach my $entry (@{ $st->{augmented} }) {
 		my ($rule, $where) = @$entry;
 		$rule->{at} or _die(__(
@@ -248,8 +248,8 @@ sub _subst
 		# (a word that is empty is still one: it is quoted to '')
 		return unless length $s or $kind eq 'word';
 		if (!$runs) { $out .= $s; }
-		elsif ($kind eq 'text' && @$runs && $runs->[-1][0] eq 'text'
-			&& $runs->[-1][2] eq $where) { $runs->[-1][1] .= $s; }
+		elsif ($kind eq 'text' && @$runs && $runs->[-1]->[0] eq 'text'
+			&& $runs->[-1]->[2] eq $where) { $runs->[-1]->[1] .= $s; }
 		else { push @$runs, [ $kind, $s, $where ]; }
 	};
 	my $pos = 0;
@@ -330,7 +330,7 @@ sub _subst
 			if ($runs && $self->{recipe_target}
 				&& (!defined $mods || $mods eq 'Q')) {
 				push @$runs, [ target => $node, $where, defined $mods ? 1 : 0 ];
-				$self->{rule_now}{recipe_target} = $node if $self->{rule_now};
+				$self->{rule_now}->{recipe_target} = $node if $self->{rule_now};
 				$put->('text', $slash);
 				next;
 			}
@@ -510,7 +510,7 @@ sub _assign
 {
 	my ($self, $name, $first, $get, $pending, $pending_no, $lineno, $where) = @_;
 	(my $key = $name) =~ tr|.|/|;
-	exists $self->{D}{$key} and _die(__(
+	exists $self->{D}->{$key} and _die(__(
 		# HEY!  the second %s is a variable, as ${name}
 		"%s: %s is already defined"), $where, "\${$name}");
 	foreach my $other ($self->_relatives($key)) {
@@ -538,7 +538,7 @@ sub _assign
 	local $self->{noquote} = __("a variable assignment");
 	my $val = $self->_subst(join("\n", @part), undef, $where);
 	$self->{D} = { %{ $self->{D} }, $key => $val };
-	$self->{assigned}{$key} = 1;
+	$self->{assigned}->{$key} = 1;
 }
 
 # The defined variables whose names `key' is a part of, or that are a
@@ -597,9 +597,9 @@ sub _read_rule_file
 	# (a file is the same file whatever path names it)
 	my $key = abs_path($path);
 	defined $key or $key = $path;
-	$st->{open}{$key} and _die(__(
+	$st->{open}->{$key} and _die(__(
 		"%s: include cycle through %q"), $at, $file);
-	local $st->{open}{$key} = 1;
+	local $st->{open}->{$key} = 1;
 
 	# A line of the file; one that was read too far is given back
 	my ($lineno, $pending, $pending_no) = (0);
@@ -684,7 +684,7 @@ sub _recipe_line
 	my ($self, $text, $where) = @_;
 	my $st = $self->{reading};
 	foreach my $node (@{ $st->{node} }) {
-		my $rule = $st->{rule}{$node->[0]};
+		my $rule = $st->{rule}->{$node->[0]};
 		if (defined $rule->{stanza} && $rule->{stanza} != $st->{stanza}) {
 			_die(__(
 				"%s: more than one recipe for %q"),
@@ -734,9 +734,9 @@ sub _bind
 		$BUILTIN{$key} and _die(__(
 			# HEY!  the second %s is a name, as my.var
 			'%s: cannot BIND built-in name ${%s}'), $where, $name);
-		$self->{configured}{$key} and _die(__(
+		$self->{configured}->{$key} and _die(__(
 			'%s: cannot BIND configured name ${%s}'), $where, $name);
-		defined $D->{$key} && !$self->{bound}{$key} and _die(__(
+		defined $D->{$key} && !$self->{bound}->{$key} and _die(__(
 			'%s: cannot BIND name ${%s} while it is defined'), $where, $name);
 		foreach my $other ($self->_relatives($key)) {
 			_die(__(
@@ -747,7 +747,7 @@ sub _bind
 		}
 	}
 	$self->{D} = { %$D, $key => $val };
-	$self->{bound}{$key} = 1;
+	$self->{bound}->{$key} = 1;
 }
 
 # `targets: prerequisites', maybe with `; recipe' after it.  In a file
@@ -796,7 +796,7 @@ sub _rule_line
 	my ($D, $bound) = ($self->{D}, $self->{bound});
 	foreach my $node (@targets) {
 		my ($key, $name) = @$node;
-		my $rule = ($st->{rule}{$key} ||= { recipe => [], raw => [], deps => [],
+		my $rule = ($st->{rule}->{$key} ||= { recipe => [], raw => [], deps => [],
 			want => [], name => $name });
 		if ($augment) {
 			push @{ $st->{augmented} }, [ $rule, $where ];
@@ -901,16 +901,16 @@ sub _prerequisite
 	};
 	my $built = $self->_to_build($dep);
 	push @{ $rule->{$kind} }, $built;
-	$rule->{dependency_at}{$kind}{$built} ||= $where;
+	$rule->{dependency_at}->{$kind}->{$built} ||= $where;
 	# It is JUST only if every word that lists it is JUST.
-	$rule->{ $just ? 'j' : 'nj' }{$built} = 1;
+	$rule->{ $just ? 'j' : 'nj' }->{$built} = 1;
 	# Note also where it first appears without JUST, if it
 	# does: a file we make cannot, see B<_made> in F<SiteConf.pm>.
-	$rule->{plain_at}{$kind}{$built} ||= $where unless $just;
+	$rule->{plain_at}->{$kind}->{$built} ||= $where unless $just;
 	# A file of ${B}/MY that we write cannot either,
 	# see B<_mine_dep> in F<SiteConf.pm>.  It is matched by its
 	# normalized spelling, as in a header.
-	$rule->{mine_at}{$kind}{$built} ||= [ $word, $where ]
+	$rule->{mine_at}->{$kind}->{$built} ||= [ $word, $where ]
 		if !$just && _mine(norm_dep($word, pass_thru => 1));
 }
 

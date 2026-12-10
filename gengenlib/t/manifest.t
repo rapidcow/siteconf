@@ -53,8 +53,8 @@ my @at = map { +{ input => 'MANIFEST', line => $_, order => $_ } } 0 .. 6;
 is_deeply($g[0], { name => 'goal', %{ $at[3] },
 	need => [ { file => 'sunshine', %{ $at[4] }, just => 0 }, { file => 'rainbow', %{ $at[5] }, just => 0 } ],
 	want => [ { file => 'disco_ball', %{ $at[6] }, just => 0 } ] }, 'goals: with their lines');
-push @{ $g[0]{need} }, { file => 'x', line => 0, just => 0 };
-$g[0]{need}[0]{file} = 'y';
+push @{ $g[0]->{need} }, { file => 'x', line => 0, just => 0 };
+$g[0]->{need}->[0]->{file} = 'y';
 is_deeply([ $mf->needed ], [qw( sunshine rainbow )], '... which are copies');
 
 # --- escapes: what escape_dep writes, we read
@@ -123,7 +123,7 @@ bad("MAKE a\nNEED x\${U+0000}\n", qr/has a NUL/, 'NUL');
 	is_deeply([ $mf->needed('default') ], ['food'], 'NEED: food');
 	is_deeply([ $mf->needed('food') ], [ 'some bread', 'a', 'b' ], 'a string, and a name for each word');
 	is_deeply([ $mf->wanted('food') ], [ 'c', 'd', 'e' ], 'WANT:c, WANT: d e');
-	is_deeply([ $mf->goals ]->[1]{need}, [ map { +{ file => $_, input => 'MANIFEST', line => 4, order => 4, just => 0 } } 'some bread', 'a', 'b' ],
+	is_deeply([ $mf->goals ]->[1]->{need}, [ map { +{ file => $_, input => 'MANIFEST', line => 4, order => 4, just => 0 } } 'some bread', 'a', 'b' ],
 		'every name is on its line');
 	is_deeply([ parse("MAKE feed/表/x\nNEED a\n")->targets ], ['feed/表/x'], 'a goal with a slash and a letter');
 }

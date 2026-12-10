@@ -67,12 +67,12 @@ my $manifest = "MAKE all\n\tNEED a.html\n";
 	my $sc = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1);
 	my $rules = $sc->_read_rules;
 	is_deeply([sort keys %$rules], [qw(a.html b.css c.css)], 'continued target list');
-	is_deeply($rules->{'b.css'}{deps}, [qw(x y)], 'continued dependencies and substitution');
-	is($rules->{'c.css'}{line}, 3, 'rule records its first physical line');
-	is(rb($rules->{'a.html'}{recipe}), "\tcp html/a.html \\\n\t  site/a.html\n",
+	is_deeply($rules->{'b.css'}->{deps}, [qw(x y)], 'continued dependencies and substitution');
+	is($rules->{'c.css'}->{line}, 3, 'rule records its first physical line');
+	is(rb($rules->{'a.html'}->{recipe}), "\tcp html/a.html \\\n\t  site/a.html\n",
 		'recipe continuations are preserved');
 	my $plan = $sc->plan;
-	is_deeply($plan->{node}{'a.html'}{deps}, [qw(html/a.html x y site/.ok)],
+	is_deeply($plan->{node}->{'a.html'}->{deps}, [qw(html/a.html x y site/.ok)],
 		'continued rule participates in the build graph');
 
 	# comment lines between the pieces of a header are skipped
@@ -83,7 +83,7 @@ my $manifest = "MAKE all\n\tNEED a.html\n";
 	});
 	$rules = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
 	is_deeply([sort keys %$rules], [qw(a.html b.css)], 'comments inside a continued target list');
-	is_deeply($rules->{'b.css'}{deps}, ['x'], 'comments before the dependencies');
+	is_deeply($rules->{'b.css'}->{deps}, ['x'], 'comments before the dependencies');
 
 	# ... but a # that is not followed by a space is not a comment
 	$dir = project({
@@ -93,7 +93,7 @@ my $manifest = "MAKE all\n\tNEED a.html\n";
 	$rules = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
 	{
 		no warnings 'qw';
-		is_deeply($rules->{'a.html'}{deps}, [qw(x #y z)], '#y is a word, "# c" a comment');
+		is_deeply($rules->{'a.html'}->{deps}, [qw(x #y z)], '#y is a word, "# c" a comment');
 	}
 
 	# a `;' begins the recipe, and a tab line goes on with it
@@ -105,11 +105,11 @@ my $manifest = "MAKE all\n\tNEED a.html\n";
 		'html/a.html' => '', y => '',
 	});
 	$rules = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
-	is_deeply($rules->{'a.html'}{deps}, [qw(x .ok)], 'a ; ends the prerequisites (but not in a \${...})');
-	is(rb($rules->{'a.html'}{recipe}), "\tcp html/a.html site/a.html\n\ttouch site/a.html\n",
+	is_deeply($rules->{'a.html'}->{deps}, [qw(x .ok)], 'a ; ends the prerequisites (but not in a \${...})');
+	is(rb($rules->{'a.html'}->{recipe}), "\tcp html/a.html site/a.html\n\ttouch site/a.html\n",
 		'... and begins the recipe, which a tab line goes on with');
-	is_deeply($rules->{'c.css'}{deps}, ['x'], '... touching or not');
-	is(rb($rules->{'c.css'}{recipe}), "\techo \"a; b\"\n", '... and only the first ;');
+	is_deeply($rules->{'c.css'}->{deps}, ['x'], '... touching or not');
+	is(rb($rules->{'c.css'}->{recipe}), "\techo \"a; b\"\n", '... and only the first ;');
 
 	# ... and ${U+003B} is a ; that ends nothing, in :S too (where a
 	# lexer that split at the character would split)
@@ -120,8 +120,8 @@ my $manifest = "MAKE all\n\tNEED a.html\n";
 	});
 	$rules = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
 	is_deeply([keys %$rules], ['x.y'], '${U+003B} in :S/old/ and :S/new/ ends no prerequisites');
-	is_deeply($rules->{'x.y'}{deps}, ['x;y', ',.y'], '... and is a ;');
-	is(rb($rules->{'x.y'}{recipe}), "\techo x;y ; done\n", '... which is in the recipe as it is');
+	is_deeply($rules->{'x.y'}->{deps}, ['x;y', ',.y'], '... and is a ;');
+	is(rb($rules->{'x.y'}->{recipe}), "\techo x;y ; done\n", '... which is in the recipe as it is');
 
 	for my $case (
 		["a.html: x ; true\n\ttrue\na.html: ; false\n", qr/line 3: more than one recipe/],
@@ -148,7 +148,7 @@ MK
 		'html/a.html' => '',
 	});
 	my $rules = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
-	my $recipe = $rules->{'a.html'}{recipe};
+	my $recipe = $rules->{'a.html'}->{recipe};
 	is_deeply([ map { [ map { [ @$_[0, 1] ] } @$_ ] } @$recipe ], [ [
 		[ text => 'echo a ' ], [ fold => "\\\n" ], [ text => 'b' ],
 		[ fold => " \\\n" ], [ text => '  c $$HOME' ],
@@ -170,11 +170,11 @@ MK
 	my $plan = plan_of($dir);
 	is_deeply($plan->{order}, [qw( c.css b.css a.html )],
 		'what is needed is made first');
-	is_deeply($plan->{goals}[0]{files}, ['a.html'], 'but the goal retains its declared files');
-	is_deeply($plan->{node}{'a.html'}{deps}, [qw( html/a.html x site/b.css site/.ok )],
-		'a.html needs site/b.css') or diag explain $plan->{node}{'a.html'}{deps};
-	is_deeply($plan->{node}{'b.css'}{deps}[2], 'site/c.css', 'and so on');
-	ok(!grep({ /^MY\//; } @{ $plan->{node}{'a.html'}{deps} }), 'no MY/ in it');
+	is_deeply($plan->{goals}->[0]->{files}, ['a.html'], 'but the goal retains its declared files');
+	is_deeply($plan->{node}->{'a.html'}->{deps}, [qw( html/a.html x site/b.css site/.ok )],
+		'a.html needs site/b.css') or diag explain $plan->{node}->{'a.html'}->{deps};
+	is_deeply($plan->{node}->{'b.css'}->{deps}->[2], 'site/c.css', 'and so on');
+	ok(!grep({ /^MY\//; } @{ $plan->{node}->{'a.html'}->{deps} }), 'no MY/ in it');
 }
 
 # --- an absolute B: ${B}/${b}/x is still something we make
@@ -205,7 +205,7 @@ MK
 		}, B => 'build', A => '..');
 		my $plan = eval { plan_of($dir, "$dir/build") };
 		ok($plan, "tool `$tool', B = build") or diag $@;
-		like($plan ? "@{ $plan->{node}{'a.html'}{deps} }" : '', qr!\A\.\./html/a\.html \.\./render\b!,
+		like($plan ? "@{ $plan->{node}->{'a.html'}->{deps} }" : '', qr!\A\.\./html/a\.html \.\./render\b!,
 			'... is seen from the build dir');
 	}
 }
@@ -239,7 +239,7 @@ MK
 		'html/a.html' => lines( 'JUST-NEED' => [qw[ ${B}/${b}/c.css ]] ),
 	});
 	my $plan = plan_of($dir);
-	is_deeply($plan->{goals}[0]{files}, ['b.css'], 'WANT of what needs the unmakeable: dropped');
+	is_deeply($plan->{goals}->[0]->{files}, ['b.css'], 'WANT of what needs the unmakeable: dropped');
 }
 
 # --- what a header may specify
@@ -261,7 +261,7 @@ bad(lines( NEED => [qw[ ${z}/b.css ]] ), qr/no such variable \$\{z\}/, 'no such 
 		'temple/base/head.html' => '',
 	}, tem => 'temple');
 	my $plan = eval { plan_of($dir) };
-	ok($plan && grep({ $_ eq 'temple/base/head.html'; } @{ $plan->{node}{'a.html'}{deps} }),
+	ok($plan && grep({ $_ eq 'temple/base/head.html'; } @{ $plan->{node}->{'a.html'}->{deps} }),
 		'any configured variable: ${tem}') or diag $@;
 }
 bad(lines( NEED => [qw[ x$/y ]] ), qr/stray \$/, 'stray dollar');
@@ -283,10 +283,10 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 		'html/b.css' => "",
 	}, A => '..', B => 'build');
 	my $plan = plan_of($dir, "$dir/build");
-	is($plan->{node}{'a.html'}{apath}, '../html/a.html', 'apath is seen from the build dir');
-	is_deeply($plan->{node}{'a.html'}{deps},
+	is($plan->{node}->{'a.html'}->{apath}, '../html/a.html', 'apath is seen from the build dir');
+	is_deeply($plan->{node}->{'a.html'}->{deps},
 		[qw( ../html/a.html ../x MY/config.mk site/b.css site/.ok )],
-		'and so are the rest') or diag explain $plan->{node}{'a.html'}{deps};
+		'and so are the rest') or diag explain $plan->{node}->{'a.html'}->{deps};
 }
 
 # --- b is the build dir itself (-Db=.)
@@ -299,9 +299,9 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 	}, b => '.');
 	my $plan = eval { plan_of($dir) };
 	ok($plan, 'b = `.\': plans') or diag $@;
-	is_deeply($plan->{node}{'a.html'}{kids}, ['b.css'],
+	is_deeply($plan->{node}->{'a.html'}->{kids}, ['b.css'],
 		'b = `.\': what we make is an edge') if $plan;
-	ok(!$plan->{node}{'MY/config.mk'}, 'b = `.\': MY/config.mk is not ours to make') if $plan;
+	ok(!$plan->{node}->{'MY/config.mk'}, 'b = `.\': MY/config.mk is not ours to make') if $plan;
 }
 
 # --- a is the root itself (-Da=.)
@@ -313,8 +313,8 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 	}, a => '.');
 	my $plan = eval { plan_of($dir) };
 	ok($plan, 'a = `.\': plans') or diag $@;
-	is($plan->{node}{'a.html'}{apath}, 'a.html', 'a = `.\': apath') if $plan;
-	is_deeply($plan->{node}{'a.html'}{kids}, ['b.css'], 'a = `.\': HAVE agrees, and edges') if $plan;
+	is($plan->{node}->{'a.html'}->{apath}, 'a.html', 'a = `.\': apath') if $plan;
+	is_deeply($plan->{node}->{'a.html'}->{kids}, ['b.css'], 'a = `.\': HAVE agrees, and edges') if $plan;
 }
 
 # --- dependencies declared by the rule's tool headers
@@ -333,7 +333,7 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 	my $dir = project({ %f });
 	my $plan = eval { plan_of($dir) };
 	ok($plan, 'tools: plans') or diag $@;
-	is_deeply($plan->{node}{'a.html'}{deps},
+	is_deeply($plan->{node}->{'a.html'}->{deps},
 		[qw( html/a.html gen/tool plain gen/lib/Mod.pm MY/option.mk site/.ok )],
 		'tools: a header NEED is an edge, a missing WANT is not, no header is fine') if $plan;
 
@@ -349,7 +349,7 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 
 	$dir = project({ %f, 'gen/tool' => "\x00\x01\x02# NEED: nowhere\n" x 4 });
 	$plan = eval { plan_of($dir) };
-	ok($plan && !grep({ $_ eq 'nowhere'; } @{ $plan->{node}{'a.html'}{deps} }),
+	ok($plan && !grep({ $_ eq 'nowhere'; } @{ $plan->{node}->{'a.html'}->{deps} }),
 		'tools: a binary is not read') or diag $@;
 }
 
@@ -407,8 +407,8 @@ SKIP:	{
 	my $dir = project({ MANIFEST => $manifest, 'Makefile.in' => "a.html:\n\tcp\n" }, a => $src);
 	my $plan = eval { plan_of($dir) };
 	ok($plan, 'absolute a: HAVE with or without ${A}') or diag $@;
-	ok($plan && grep({ $_ eq "$src/b.css"; } @{ $plan->{node}{'a.html'}{deps} }),
-		'absolute a: ${A}/${a}/x NEEDs the right file') or diag explain $plan->{node}{'a.html'}{deps};
+	ok($plan && grep({ $_ eq "$src/b.css"; } @{ $plan->{node}->{'a.html'}->{deps} }),
+		'absolute a: ${A}/${a}/x NEEDs the right file') or diag explain $plan->{node}->{'a.html'}->{deps};
 }
 
 # --- _target, by b
@@ -433,9 +433,9 @@ SKIP:	{
 			'html/p/x.md' => '',
 		});
 		my $plan = plan_of($dir);
-		is_deeply($plan->{node}{'p/x.md.html'}{deps}, [qw(html/p/x.md x site/p/.ok)],
+		is_deeply($plan->{node}->{'p/x.md.html'}->{deps}, [qw(html/p/x.md x site/p/.ok)],
 			"source listed first: $form (no html/p/x.md.html needed)");
-		is(rb($plan->{node}{'p/x.md.html'}{recipe}), "\tconv p/x.md p/x.md p/x.md.html\n",
+		is(rb($plan->{node}->{'p/x.md.html'}->{recipe}), "\tconv p/x.md p/x.md p/x.md.html\n",
 			'${<} is the source, relative to ${a}') if $form eq $form[0];
 	}
 
@@ -445,7 +445,7 @@ SKIP:	{
 		'Makefile.in' => "a.html: \${A}/x \${a}/b.css\n\ttrue\n",
 		'html/a.html' => '', 'html/b.css' => '',
 	});
-	is_deeply(plan_of($dir)->{node}{'a.html'}{deps}, [qw(html/a.html x html/b.css site/.ok)],
+	is_deeply(plan_of($dir)->{node}->{'a.html'}->{deps}, [qw(html/a.html x html/b.css site/.ok)],
 		'a source that is not first is a prerequisite');
 
 	# ${a}/${@} is the implied source, written explicitly
@@ -454,7 +454,7 @@ SKIP:	{
 		'Makefile.in' => "a.html: \${a}/\${\@} \${A}/x\n\ttrue\n",
 		'html/a.html' => '',
 	});
-	is_deeply(plan_of($dir)->{node}{'a.html'}{deps}, [qw(html/a.html x site/.ok)],
+	is_deeply(plan_of($dir)->{node}->{'a.html'}->{deps}, [qw(html/a.html x site/.ok)],
 		'${a}/${@} is the implied source');
 
 	# its header HAVE is checked against the source it has
@@ -463,7 +463,7 @@ SKIP:	{
 		'Makefile.in' => "s.css: \${a}/s.scss\n\ttrue\n",
 		'html/s.scss' => lines( HAVE => [qw[ ${A}/${a}/s.scss ]] ),
 	});
-	is_deeply(plan_of($dir)->{node}{'s.css'}{deps}, [qw(html/s.scss site/.ok)],
+	is_deeply(plan_of($dir)->{node}->{'s.css'}->{deps}, [qw(html/s.scss site/.ok)],
 		'a HAVE of the source it has');
 	$dir = project({
 		MANIFEST => "MAKE all\n\tNEED s.css\n",
@@ -526,9 +526,9 @@ SKIP:	{
 		});
 		my $plan = eval { plan_of($dir) };
 		ok($plan, "no source: $form") or diag $@;
-		is_deeply($plan && $plan->{node}{stamp}{deps}, [qw(x site/.ok)],
+		is_deeply($plan && $plan->{node}->{stamp}->{deps}, [qw(x site/.ok)],
 			'... nothing from html/ is needed');
-		ok($plan && $plan->{node}{stamp}{nosrc}, '... and the node records the missing source');
+		ok($plan && $plan->{node}->{stamp}->{nosrc}, '... and the node records the missing source');
 	}
 
 	# ${A}// is not ${A}/: the slashes may not come between the symbols,
@@ -549,7 +549,7 @@ SKIP:	{
 			'html/x.html' => '', 'html/x.md' => '',
 		});
 		my $plan = eval { plan_of($dir) } or diag $@;
-		is_deeply($plan && $plan->{node}{'x.html'}{deps}, [qw( html/x.html html/x.md site/.ok )],
+		is_deeply($plan && $plan->{node}->{'x.html'}->{deps}, [qw( html/x.html html/x.md site/.ok )],
 			"$form first is no source: it adds to html/x.html");
 	}
 	{
@@ -559,7 +559,7 @@ SKIP:	{
 			'html/x.html' => '', 'html/y' => '',
 		});
 		my $rule = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
-		ok(!defined $rule->{'x.html'}{src} && !defined $rule->{'x.html'}{impsrc},
+		ok(!defined $rule->{'x.html'}->{src} && !defined $rule->{'x.html'}->{impsrc},
 			'${A}/${B}/${b}/... first is no source either');
 	}
 
@@ -569,7 +569,7 @@ SKIP:	{
 		'Makefile.in' => "a.html: \${A}/x \${a}\n\ttrue\n",
 		'html/a.html' => '',
 	});
-	is_deeply(plan_of($dir)->{node}{'a.html'}{deps}, [qw(html/a.html x html site/.ok)],
+	is_deeply(plan_of($dir)->{node}->{'a.html'}->{deps}, [qw(html/a.html x html site/.ok)],
 		'${a} that is not first is just a prerequisite');
 
 	# ${<} has no source path to expand
@@ -586,7 +586,7 @@ SKIP:	{
 		'Makefile.in' => "p/x.html: \${a}//\$\@ \${A}/x\n\ttrue\n",
 		'html/p/x.html' => '',
 	});
-	is_deeply(plan_of($dir)->{node}{'p/x.html'}{deps}, [qw(html/p/x.html x site/p/.ok)],
+	is_deeply(plan_of($dir)->{node}->{'p/x.html'}->{deps}, [qw(html/p/x.html x site/p/.ok)],
 		'${a}//$@ is the source (a bare $@ is the target)');
 
 	# targets: equivalent paths, with varying slashes
@@ -621,33 +621,33 @@ SKIP:	{
 	my $dir = project({%f}, c => 'cache/deep');
 	my $plan = plan_of($dir);
 	is_deeply($plan->{order}, ['${c}/x.md.html', 'x.html'], 'the cache is made first');
-	my $c = $plan->{node}{'${c}/x.md.html'};
+	my $c = $plan->{node}->{'${c}/x.md.html'};
 	is($c->{bpath}, 'cache/deep/x.md.html', 'cache target is in ${c}');
 	is_deeply($c->{deps}, [qw(html/x.md cache/deep/.ok)], 'no implied html/x.md.html');
 	is(rb($c->{recipe}), "\tpandoc -o cache/deep/x.md.html x.md\n"
 		=> '${@} is the name after ${c}/; ${B}/${c} too');
-	is_deeply($plan->{node}{'x.html'}{kids}, ['${c}/x.md.html'], 'the site depends on the cache');
-	is($plan->{node}{'x.html'}{bpath}, 'site/x.html', 'and is still in ${b}');
+	is_deeply($plan->{node}->{'x.html'}->{kids}, ['${c}/x.md.html'], 'the site depends on the cache');
+	is($plan->{node}->{'x.html'}->{bpath}, 'site/x.html', 'and is still in ${b}');
 	is_deeply([map { $_->{dir} } @{ $plan->{dirs} }], [qw(cache cache/deep site)],
 		'all of ${c} gets a marker, the parents first');
-	is_deeply($plan->{goals}[0]{files}, ['x.html'], 'only the site is a goal');
-	is_deeply($plan->{clean}[0]{files}, ['site/x.html'],
+	is_deeply($plan->{goals}->[0]->{files}, ['x.html'], 'only the site is a goal');
+	is_deeply($plan->{clean}->[0]->{files}, ['site/x.html'],
 		'clean leaves the cache alone');
 	$plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1,
 		S => { purge => 'purge' })->plan;
-	is_deeply($plan->{clean}[0]{files}, ['cache/deep/x.md.html', 'site/x.html'],
+	is_deeply($plan->{clean}->[0]->{files}, ['cache/deep/x.md.html', 'site/x.html'],
 		'... but -Spurge takes it');
 
 	# c defaults to b: then ${c}/x is x, the same node
 	$dir = project({%f});
 	$plan = plan_of($dir);
 	is_deeply($plan->{order}, [qw(x.md.html x.html)], 'with no ${c}, it is ${b}');
-	is($plan->{node}{'x.md.html'}{bpath}, 'site/x.md.html', 'in the site');
+	is($plan->{node}->{'x.md.html'}->{bpath}, 'site/x.md.html', 'in the site');
 
 	# ${b}/ explicitly selects the default target directory
 	$dir = project({ MANIFEST => $manifest,
 		'Makefile.in' => "\${b}/a.html: \${A}/x\n\ttrue\n", 'html/a.html' => '' });
-	is_deeply(plan_of($dir)->{node}{'a.html'}{deps}, [qw(html/a.html x site/.ok)], '${b}/ target');
+	is_deeply(plan_of($dir)->{node}->{'a.html'}->{deps}, [qw(html/a.html x site/.ok)], '${b}/ target');
 
 	# nowhere else under ${B}
 	for my $bad ('${B}/other/a.html', 'other/${@}', '${a}/a.html') {
@@ -684,29 +684,29 @@ SKIP:	{
 		'html/x.md' => '', y => '',
 	}, c => 'cache');
 	my $plan = plan_of($dir);
-	my $x = $plan->{node}{'x.html'};
+	my $x = $plan->{node}->{'x.html'};
 	is_deeply($x->{deps}, [qw( cache/page/x.html y site/.ok )],
 		'${B}/${c}/... first is the source, and no html/x.html is implied')
 		or diag explain $x->{deps};
 	is_deeply($x->{kids}, ['${c}/page/x.html'], '... which is made first');
 	is(rb($x->{recipe}), "\tstamp cache/page/x.html site/x.html\n",
 		'... and ${<} is its name after ${B}/${c}/');
-	my $z = $plan->{node}{'z.html'};
+	my $z = $plan->{node}->{'z.html'};
 	is_deeply($z->{kids}, ['x.html'], '${B}/${b}/... first is the source too');
 	is(rb($z->{recipe}), "\tcp site/x.html site/z.html\n",
 		'... and ${.IMPSRC} is its name after ${B}/${b}/');
 	my $rule = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
-	ok(!defined $rule->{'m.html'}{src} && !defined $rule->{'m.html'}{impsrc},
+	ok(!defined $rule->{'m.html'}->{src} && !defined $rule->{'m.html'}->{impsrc},
 		'${B}/MY/... first is no source: ${a}/${@} is still implied');
-	my $j = $plan->{node}{'404.html'};
+	my $j = $plan->{node}->{'404.html'};
 	is_deeply($j->{kids}, ['${c}/page/404.html'],
 		'JUST:${B}/${c}/... first is the source too: there is no html/404.html');
 	is(rb($j->{recipe}), "\tstamp cache/page/404.html\n",
 		'... and ${<} is its name after ${B}/${c}/');
-	is($rule->{'jn.html'}{impsrc}, 'x.html', 'JUST-NEED:${B}/${b}/... first is the source');
-	ok(!defined $rule->{'jw.html'}{src} && !defined $rule->{'jw.html'}{impsrc},
+	is($rule->{'jn.html'}->{impsrc}, 'x.html', 'JUST-NEED:${B}/${b}/... first is the source');
+	ok(!defined $rule->{'jw.html'}->{src} && !defined $rule->{'jw.html'}->{impsrc},
 		'JUST-WANT:${B}/${c}/... first is no source: a source cannot be optional');
-	ok(!defined $rule->{'ja.html'}{src} && !defined $rule->{'ja.html'}{impsrc},
+	ok(!defined $rule->{'ja.html'}->{src} && !defined $rule->{'ja.html'}->{impsrc},
 		'JUST:${A}/${B}/${b}/... first is no source');
 }
 
@@ -726,16 +726,16 @@ SKIP:	{
 	});
 	my $plan = eval { plan_of($dir) };
 	is($@, '', 'JUST:${a}/... first: the NEED in its header is not followed');
-	my $n = $plan && $plan->{node}{'n.html'};
+	my $n = $plan && $plan->{node}->{'n.html'};
 	is($n && $n->{apath}, 'html/n.md', 'NEED:${a}/... first is the source');
 	ok($n && grep({ $_ eq 'dep' } @{ $n->{deps} }), '... and its header is read');
-	my $b = $plan && $plan->{node}{'b.html'};
+	my $b = $plan && $plan->{node}->{'b.html'};
 	is($b && $b->{apath}, 'html/b.bin', 'JUST:${a}/... first is the source');
 	is($b && rb($b->{recipe}), "\tcp html/b.bin site/b.html\n", '... and ${<} is its name after ${a}/');
-	is($plan && $plan->{node}{'jn.html'}{apath}, 'html/b.bin', 'JUST-NEED:${a}/... first is the source');
+	is($plan && $plan->{node}->{'jn.html'}->{apath}, 'html/b.bin', 'JUST-NEED:${a}/... first is the source');
 	my $rule = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
-	ok(!defined $rule->{'w.html'}{src}, 'WANT:${a}/... first is no source');
-	ok(!defined $rule->{'jw.html'}{src}, 'JUST-WANT:${a}/... first is no source');
+	ok(!defined $rule->{'w.html'}->{src}, 'WANT:${a}/... first is no source');
+	ok(!defined $rule->{'jw.html'}->{src}, 'JUST-WANT:${a}/... first is no source');
 }
 
 # --- c is always configured
@@ -794,10 +794,10 @@ MSG
 	});
 	my $plan = eval { plan_of($dir) };
 	is($@, '', 'headers of headers: cycles and soft files are fine');
-	my $deps = $plan->{node}{'a.html'}{deps};
+	my $deps = $plan->{node}->{'a.html'}->{deps};
 	ok((grep { $_ eq 'html/t/leaf' } @$deps), 'a NEED of a NEED is a dependency');
 	ok((grep { $_ eq 'site/b.css' } @$deps), '... including what is made');
-	is_deeply($plan->{node}{'a.html'}{kids}, ['b.css'], '... and it is a kid of the page');
+	is_deeply($plan->{node}->{'a.html'}->{kids}, ['b.css'], '... and it is a kid of the page');
 	ok(!(grep { $_ eq 'html/bdep' } @$deps),
 		'what we make is not read: its NEEDs are none of the page\'s business');
 }
@@ -825,7 +825,7 @@ MSG
 		'html/t/z' => lines( NEED => [qw[ ${A}/html/t/gone ]] ),
 	});
 	$plan = plan_of($dir);
-	ok($plan->{node}{'a.html'}{ok}, 'but what a WANT NEEDs is only wanted');
+	ok($plan->{node}->{'a.html'}->{ok}, 'but what a WANT NEEDs is only wanted');
 }
 
 # --- NEED: and WANT: in Makefile.in: parsed before variable expansion,
@@ -842,31 +842,31 @@ MSG
 		($plan, $@);
 	};
 	my ($p, $err) = $rule->('NEED:${A}/x WANT:${A}/gone WANT:${A}/y ${A}/y');
-	is_deeply($p && $p->{node}{'a.html'}{deps}, [qw( html/a.html x y site/.ok )],
+	is_deeply($p && $p->{node}->{'a.html'}->{deps}, [qw( html/a.html x y site/.ok )],
 		'NEED: is needed, WANT: kept if there, dropped if not') or diag $err;
 
 	($p, $err) = $rule->('JUST-WANT:${B}/${b}/b.css JUST-WANT:${B}/${b}/c.css');
-	is_deeply($p && $p->{node}{'a.html'}{deps}, [qw( html/a.html site/b.css site/.ok )],
+	is_deeply($p && $p->{node}->{'a.html'}->{deps}, [qw( html/a.html site/b.css site/.ok )],
 		'WANT: of what we make (or cannot)') or diag $err;
-	is_deeply($p && $p->{node}{'a.html'}{kids}, ['b.css'], '... is an edge when it can be made');
+	is_deeply($p && $p->{node}->{'a.html'}->{kids}, ['b.css'], '... is an edge when it can be made');
 
 	($p, $err) = $rule->('NEED:${A}/gone');
 	like(fold($err), qr/NEEDs `gone' \(prerequisite in \S*Makefile\.in'? line 1\), which we don't seem to have/,
 		'NEED: is as firm as no prefix at all');
 
 	($p, $err) = $rule->('NEED:NEED:', 'NEED:' => '');
-	is_deeply($p && $p->{node}{'a.html'}{deps}, [ 'html/a.html', 'NEED:', 'site/.ok' ],
+	is_deeply($p && $p->{node}->{'a.html'}->{deps}, [ 'html/a.html', 'NEED:', 'site/.ok' ],
 		'NEED:NEED: is the file NEED:') or diag $err;
 
 	($p, $err) = $rule->('NEED:${a}/y.txt', 'html/y.txt' => '');
-	is_deeply($p && $p->{node}{'a.html'}{deps}, [qw( html/y.txt site/.ok )],
+	is_deeply($p && $p->{node}->{'a.html'}->{deps}, [qw( html/y.txt site/.ok )],
 		'a first prerequisite with NEED: is still the source') or diag $err;
 	($p, $err) = $rule->('WANT:${a}/y.txt', 'html/y.txt' => '');
-	is_deeply($p && $p->{node}{'a.html'}{deps}, [qw( html/a.html html/y.txt site/.ok )],
+	is_deeply($p && $p->{node}->{'a.html'}->{deps}, [qw( html/a.html html/y.txt site/.ok )],
 		'one with WANT: is not the source') or diag $err;
 
 	($p, $err) = $rule->('WANT:${A}/tool', tool => lines( NEED => [qw[ gen/Mod.pm ]] ));
-	is_deeply($p && $p->{node}{'a.html'}{deps}, [qw( html/a.html tool site/.ok )],
+	is_deeply($p && $p->{node}->{'a.html'}->{deps}, [qw( html/a.html tool site/.ok )],
 		'what a WANTed tool NEEDs is only wanted') or diag $err;
 
 	for my $bad ('need:x', 'Want:x', 'USE:x', 'x:y', ':x', 'NEED-ONLY:x') {
@@ -891,7 +891,7 @@ MSG
 		't$ool' => "# HAVE: t\${\$}ool\n",
 	});
 	my $plan = eval { plan_of($dir) };
-	is_deeply($plan && $plan->{node}{'a.html'}{deps}, [ 'html/a.html', 't$ool', 'd$/x', 'd$/y', 'site/.ok' ],
+	is_deeply($plan && $plan->{node}->{'a.html'}->{deps}, [ 'html/a.html', 't$ool', 'd$/x', 'd$/y', 'site/.ok' ],
 		'$$ and ${$} are a $, in headers too') or diag $@;
 	$dir = project({ MANIFEST => $manifest, 'html/a.html' => lines( NEED => [ 'x$' ] ) });
 	ok(!eval { plan_of($dir) }, 'a lone $ is still stray');
@@ -931,7 +931,7 @@ MSG
 		'html/lib/File/Spec.pm' => '',
 	});
 	my $plan = eval { plan_of($dir) };
-	is_deeply($plan && $plan->{node}{'man/3/File::Spec.html'}{deps},
+	is_deeply($plan && $plan->{node}->{'man/3/File::Spec.html'}->{deps},
 		[ 'site/man/3/File::Spec.pod', 'site/man/3/.ok' ],
 		'a colon in a MANIFEST entry, a target and a prerequisite') or diag $@;
 	my %emit = ( %{ $plan || {} }, prog => 'test', clean => [], dirs => [], goals => [] );
@@ -957,7 +957,7 @@ SKIP: {
 		'd x' => '', 'd#h' => '', "d\xf0\x9f\x98\x80" => '', 'd/y' => '',
 	});
 	my $plan = eval { plan_of($dir) };
-	is_deeply($plan && $plan->{node}{'a.html'}{deps},
+	is_deeply($plan && $plan->{node}->{'a.html'}->{deps},
 		[ 'html/a.html', 'x', 'd x', 'd#h', "d\x{1F600}", 'd/y', 'site/.ok' ],
 		'${U+...} is that character, in any case and of any length') or diag $@;
 	for my $bad ('${U+110000}', '${U+}', '${U+-1}', '${U+123456789}', '${U+G}') {
@@ -984,7 +984,7 @@ SKIP: {
 		'html/a.html' => '', 't#o!l' => "# HAVE: t\${U+0023}o!l\n",
 	});
 	my $plan = eval { plan_of($dir) };
-	is_deeply($plan && $plan->{node}{'a.html'}{deps}, [ 'html/a.html', 't#o!l', 'site/.ok' ],
+	is_deeply($plan && $plan->{node}->{'a.html'}->{deps}, [ 'html/a.html', 't#o!l', 'site/.ok' ],
 		'${U+...} in a prerequisite') or diag $@;
 	$dir = project({ MANIFEST => $manifest, 'Makefile.in' => "a.html: \${U+D800000}\n\ttrue\n",
 		'html/a.html' => '' });
@@ -1000,10 +1000,10 @@ SKIP: {
 		'html/a b.html' => '', 'd x' => '', 'x y' => '', 'maybe dep' => '',
 	}, X => 'x y');
 	my $plan = eval { plan_of($dir) };
-	is_deeply($plan && $plan->{node}{'a b.html'}{deps},
+	is_deeply($plan && $plan->{node}->{'a b.html'}->{deps},
 		['html/a b.html', 'd x', 'x y', 'maybe dep', 'site/.ok'],
 		'escaped targets, ${@} as the source, NEEDs and WANTs with spaces; a variable is one name') or diag $@;
-	is($plan && rb($plan->{node}{'a b.html'}{recipe}), "\tcp html/'a b.html' site/'a b.html'\n",
+	is($plan && rb($plan->{node}->{'a b.html'}->{recipe}), "\tcp html/'a b.html' site/'a b.html'\n",
 		':Q quotes each whole name');
 	my $sc = bless { D => { X => ' x y ', a => 'source dir' } }, 'RdKw::WwW::SiteConf::Makefile';
 	for my $case (
@@ -1018,7 +1018,7 @@ SKIP: {
 	$dir = project({ MANIFEST => $manifest,
 		'Makefile.in' => "a.html: \${a}/\${X}\n\ttrue\n", 'html/x y' => '' }, X => 'x y');
 	$plan = eval { plan_of($dir) };
-	is_deeply($plan && $plan->{node}{'a.html'}{deps}, ['html/x y', 'site/.ok'],
+	is_deeply($plan && $plan->{node}->{'a.html'}->{deps}, ['html/x y', 'site/.ok'],
 		'a variable with a space is one source, not a list') or diag $@;
 	$dir = project({ MANIFEST => $manifest,
 		'Makefile.in' => "a.html: \${a}/a.src \${X}\n\ttrue\n" }, X => '');

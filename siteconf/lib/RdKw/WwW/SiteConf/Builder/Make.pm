@@ -193,16 +193,16 @@ sub _text
 	# a target.
 	# (with -Smkpath=1, each recipe makes its directory, and there are no
 	# markers to make)
-	my $mkpath = $plan->{opt} && $plan->{opt}{mkpath} ? 1 : 0;
+	my $mkpath = $plan->{opt} && $plan->{opt}->{mkpath} ? 1 : 0;
 	my @dirs = $mkpath ? () : @{ $plan->{dirs} };
 	$name->($_, 'target') foreach (map { $_->{marker} } @dirs),
-		map { $plan->{node}{$_}{bpath} } @{ $plan->{order} };
+		map { $plan->{node}->{$_}->{bpath} } @{ $plan->{order} };
 	my $out = "#\n# Makefile!\n" . RdKw::WwW::SiteConf::Builder::header_comment($plan) . "#\n"
 		. ($class->_posix ? ".POSIX:\n" : '')
 		. ".PHONY: " . join(' ', map { $arg->($_->{name}) } @goal, @{ $plan->{clean} }) . "\n";
 
 	foreach my $goal (@goal) {
-		my @target = map { $name->($plan->{node}{$_}{bpath}) } @{ $goal->{files} };
+		my @target = map { $name->($plan->{node}->{$_}->{bpath}) } @{ $goal->{files} };
 		$out .= $arg->($goal->{name}) . ": @target\n";
 	}
 	my ($rm_at, $rm) = $class->_command($plan->{opt}, 'cmd.rm_f' => q(rm -f --));
@@ -246,7 +246,7 @@ sub _text
 	}
 
 	foreach my $file (@{ $plan->{order} }) {
-		my $node = $plan->{node}{$file};
+		my $node = $plan->{node}->{$file};
 		_check_recipe($node->{recipe});
 		# Each logical line, as its physical lines: the tab in front
 		# of each, and a line feed after each.

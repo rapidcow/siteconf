@@ -325,7 +325,7 @@ sub _spell_text
 	return $bytes unless $s =~ /[^\x00-\x7F]/;
 	my %seen;
 	foreach my $c (grep { !$seen{$_}++ } $s =~ /([^\x00-\x7F])/g) {
-		next if $SAFE{$cat}{$c};
+		next if $SAFE{$cat}->{$c};
 		my $b = $encode->($c);
 		if ($b =~ /([\x00-\x2A\x2F\x3A-\x3F\x5B-\x5E\x60\x7B-\x7F])/) {
 			require RdKw::I18N::CodeSets;
@@ -340,7 +340,7 @@ sub _spell_text
 				defined $enc ? diag(' (%#q)', $enc) : "");
 			die _status 0, tagmsg(E => $msg);
 		}
-		$SAFE{$cat}{$c} = 1;
+		$SAFE{$cat}->{$c} = 1;
 	}
 	$bytes;
 }

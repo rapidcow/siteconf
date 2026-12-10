@@ -145,7 +145,7 @@ sub _blame
 }
 
 # Where a line is: `input' (the name of a file) and `line'
-sub _where { _blame($_[0]{input}, $_[0]{line}); }
+sub _where { _blame($_[0]->{input}, $_[0]->{line}); }
 
 sub read
 {
@@ -184,10 +184,10 @@ sub _read_file
 		$key = abs_path($path);
 		$key = File::Spec->canonpath($key) if defined $key;
 		defined $key or $key = $path;
-		$st->{open}{$key} and die _status 0, tagmsg($prog => diag(__(
+		$st->{open}->{$key} and die _status 0, tagmsg($prog => diag(__(
 			"%s: include cycle through %q"), $at, $input));
 	}
-	local $st->{open}{$key} = 1 if defined $key;
+	local $st->{open}->{$key} = 1 if defined $key;
 	my $n = 0;
 	while (defined(my $text = <$fh>)) {
 		my $pos = { input => $name, line => ++$n, order => ++$st->{order} };
@@ -260,9 +260,9 @@ sub _read_line
 		$name =~ /$GOAL/
 			or die _status 0, tagmsg($prog => diag(__("%s: bad goal name %q"),
 			_where($pos), $name));
-		$st->{goal}{$name} and die _status 0, tagmsg($prog => diag(__(
+		$st->{goal}->{$name} and die _status 0, tagmsg($prog => diag(__(
 			"%s: goal %q is already made"), _where($pos), $name));
-		push @{ $st->{goals} }, $st->{cur} = $st->{goal}{$name}
+		push @{ $st->{goals} }, $st->{cur} = $st->{goal}->{$name}
 			= { name => $name, need => [], want => [], %$pos };
 		return;
 	}
@@ -277,7 +277,7 @@ sub _read_line
 			_where($pos), $kw));
 		(my $key = lc $kw) =~ s/\Ajust-//;
 		my $just = $kw =~ /\AJUST-/ ? 1 : 0;
-		push @{ $st->{cur}{$key} }, map {
+		push @{ $st->{cur}->{$key} }, map {
 			+{ file => _name($st, $_, $pos), %$pos, just => $just }
 		} @arg;
 		return;
@@ -293,7 +293,7 @@ The name of the file that was read.
 
 =cut
 
-sub file { $_[0]{file}; }
+sub file { $_[0]->{file}; }
 
 =item B<target>
 
@@ -310,9 +310,9 @@ The same, whatever the context.
 
 sub target { wantarray ? $_[0]->targets : $_[0]->default_target; }
 
-sub default_target { $_[0]{goals}[0]{name}; }
+sub default_target { $_[0]->{goals}->[0]->{name}; }
 
-sub targets { map { $_->{name} } @{ $_[0]{goals} } }
+sub targets { map { $_->{name} } @{ $_[0]->{goals} } }
 
 =item B<needed> [ I<goal> ]
 
@@ -327,8 +327,8 @@ goal that is not there is an error.
 sub _goal
 {
 	my ($self, $name) = @_;
-	defined $name or return $self->{goals}[0];
-	$self->{goal}{$name} or die _status 0, tagmsg($self->{prog} =>
+	defined $name or return $self->{goals}->[0];
+	$self->{goal}->{$name} or die _status 0, tagmsg($self->{prog} =>
 		diag(__("%#q: missing goal %q"), $self->{file}, $name));
 }
 
@@ -353,7 +353,7 @@ sub goals
 	map {
 		my $g = $_;
 		+{ %$g, map { $_ => [ map { +{ %$_ } } @{ $g->{$_} } ] } qw( need want ) };
-	} @{ $_[0]{goals} };
+	} @{ $_[0]->{goals} };
 }
 
 =back

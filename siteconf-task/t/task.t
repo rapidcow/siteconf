@@ -94,13 +94,13 @@ is(join(' ', $class->build_command('task', 'b d', 'T.yml', 'a=b')), q(task -t 'b
 is(join(' ', $class->build_command('task', 'build', undef, undef)), 'task -d build', '... -d');
 
 # --- unrepresentable recipe text
-$plan->{node}{x}{recipe} = [];
+$plan->{node}->{x}->{recipe} = [];
 ok(!eval { $class->_text($plan); 1; }, 'no recipe, no task');
 like($@, qr/no recipe/, '... reports the error');
-$plan->{node}{x}{recipe} = [ [ [ text => 'echo ', 'x' ], [ word => "a\nb", 'x' ] ] ];
+$plan->{node}->{x}->{recipe} = [ [ [ text => 'echo ', 'x' ], [ word => "a\nb", 'x' ] ] ];
 like($class->_text($plan), qr/^      - "\/bin\/sh -c 'echo '\\\\''a\\u000Ab'\\\\'''"$/m,
 	'a line feed from an expansion is escaped in the YAML string');
 codesets('filesys:ISO-8859-1,argv:UTF-8');
-$plan->{node}{x}{recipe} = [ [ [ text => 'touch ', 'x' ], [ word => "caf\x{e9}", 'x' ] ] ];
-$plan->{node}{y}{bpath} = "caf\x{e9}";
+$plan->{node}->{x}->{recipe} = [ [ [ text => 'touch ', 'x' ], [ word => "caf\x{e9}", 'x' ] ] ];
+$plan->{node}->{y}->{bpath} = "caf\x{e9}";
 like(eval { $class->_text($plan) } || $@, qr/is not UTF-8/, 'a name the file system encodes in Latin-1 is an error');

@@ -100,8 +100,12 @@ my %vpath = map { exists $varg{$_} ? ($_ => delete $varg{$_}) : () } qw( path fi
 # Load configuration parameters and build options,
 # so we can expose them to the template.
 my %D = load_vars($B, pick => \@vars, prog => $prog);
-my %O = load_opts($B, pick => \@opts, optional => 1, nullable => 1, prog => $prog);
-eval { parse_base(@O{$site_url, $base_url}, prog => $prog); 1; }
+my %O = load_opts($B, pick => \@opts,
+	optional => 1, nullable => 1, prog => $prog);
+eval {
+	parse_base(@O{$site_url, $base_url}, prog => $prog);
+	1;
+}
 	or die status 0, $cs->tagmsg(E => $@);
 
 #
@@ -114,8 +118,10 @@ check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 my %head;
 foreach (qw( GIVE PAVE )) {
 	defined $I{$_} or next;
-	$head{$_} = subs_deps({}, $I{$_}, { on_missing => 'croak',
-		prog => $cs->diag('%#q: %s', $apath, $_) });
+	$head{$_} = subs_deps({}, $I{$_}, {
+		on_missing => 'croak',
+		prog => $cs->diag('%#q: %s', $apath, $_),
+	});
 }
 
 # The file of the page, as the source is under ${a}, ${B}/${b} or
@@ -124,7 +130,8 @@ my $implicit;
 {
 	my $real = File::Spec->canonpath($apath);
 	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
-		my $rel = uproot(File::Spec->canonpath($root), $real, { native => 1 });
+		my $rel = uproot(File::Spec->canonpath($root),
+			$real, { native => 1 });
 		if (defined $rel && length $rel) {
 			$implicit = $rel;
 			last;
@@ -156,48 +163,65 @@ my %v = (
 	O => fancify_vars(%O, { prog => $prog }),
 	path => sub {# ([FILE])
 		my $me = 'path';
-		@_ <= 1 or die Template::Exception->new(usage => '[% path([FILE]) %]');
+		@_ <= 1 or die Template::Exception->new(
+			usage => '[% path([FILE]) %]');
 		@_ or return $path;
 		my ($file) = @_;
 		my $out;
-		eval { $out = file2uri($file, prog => undef); 1; }
+		eval {
+			$out = file2uri($file, prog => undef);
+			1;
+		}
 			or die Template::Exception->new($me => $@);
 		$out;
 	},
 	file => sub {# ([PATH])
 		my $me = 'file';
-		@_ <= 1 or die Template::Exception->new(usage => '[% file([PATH]) %]');
+		@_ <= 1 or die Template::Exception->new(
+			usage => '[% file([PATH]) %]');
 		@_ or return $file;
 		my ($uri) = @_;
 		my $out;
-		eval { $out = uri2file($uri, prog => undef); 1; }
+		eval {
+			$out = uri2file($uri, prog => undef);
+			1;
+		}
 			or die Template::Exception->new($me => $@);
 		$out;
 	},
-	setpath => sub { $path = $_[0]; ''; },
+	setpath => sub { $path = $_[0]; ''; },  # XXX: check arity here???
 	setfile => sub { $file = $_[0]; ''; },
 	locate => sub { locate(@O{qw( @URL_OPTS@ )}, $path, @_); },
 	escape => sub {# (FILE[, unicode => 1, unicode_space => 1])
 		my $me = 'escape';
 		@_ == 1 || @_ == 2
-			or die Template::Exception->new(usage => '[% escape(FILE[, options...]) %]');
+			or die Template::Exception->new(
+			usage => '[% escape(FILE[, options...]) %]');
 		my ($name, $kwds) = @_;
 		my $out;
-		eval { $out = escape_deps($name, $kwds || {}); 1; }
+		eval {
+			$out = escape_deps($name, $kwds || {});
+			1;
+		}
 			or die Template::Exception->new($me => $@);
 		$out;
 	},
 	expand => sub {# (SPEC[, strict => 0, on_missing => 'vanish'])
 		my $me = 'expand';
 		@_ == 1 || @_ == 2
-			or die Template::Exception->new(usage => '[% expand(SPEC[, options...]) %]');
+			or die Template::Exception->new(
+			usage => '[% expand(SPEC[, options...]) %]');
 		my ($spec, $kwds) = @_;
 		my $out;
 		eval {
-			$out = File::Spec->canonpath(subs_deps(\%D, $spec, { strict => 1,
-				on_missing => 'croak', %{ $kwds || {} }, prog => undef }));
+			$out = File::Spec->canonpath(subs_deps(\%D, $spec, {
+				strict => 1,
+				on_missing => 'croak',
+				%{ $kwds || {} },
+				prog => undef }));
 			1;
-		} or die Template::Exception->new($me => $@);
+		}
+			or die Template::Exception->new($me => $@);
 		$out;
 	},
 );

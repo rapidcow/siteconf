@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:57-0600\n"
+"POT-Creation-Date: 2026-12-09 23:24-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -70,8 +70,8 @@ msgid "missing soft dependencies and -A was requested."
 msgstr "missing soft dependencies and -A was requested."
 
 #: ../siteconf/script/siteconf:941 ../siteconf/script/siteconf:1106
-#: ../siteconf/share/presets/tem.render:194
-#: ../siteconf/share/presets/web.render:228
+#: ../siteconf/share/presets/tem.render:204
+#: ../siteconf/share/presets/web.render:252
 msgid "cannot write to stdout: %m"
 msgstr "cannot write to stdout: %m"
 
@@ -1311,7 +1311,7 @@ msgstr "need one or two arguments"
 msgid "%s: cannot set built-in variable %q"
 msgstr "%s: cannot set built-in variable %q"
 
-#: ../siteconf/share/presets/web.render:146
+#: ../siteconf/share/presets/web.render:153
 msgid "cannot infer path for %q"
 msgstr "cannot infer path for %q"
 

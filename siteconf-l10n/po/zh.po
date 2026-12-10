@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 23:24-0600\n"
+"POT-Creation-Date: 2026-12-09 23:30-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -70,8 +70,8 @@ msgid "missing soft dependencies and -A was requested."
 msgstr "缺少软依赖，而且指定了 -A。"
 
 #: ../siteconf/script/siteconf:941 ../siteconf/script/siteconf:1106
-#: ../siteconf/share/presets/tem.render:204
-#: ../siteconf/share/presets/web.render:252
+#: ../siteconf/share/presets/tem.render:210
+#: ../siteconf/share/presets/web.render:263
 msgid "cannot write to stdout: %m"
 msgstr "无法写入标准输出：%m"
 

@@ -189,8 +189,20 @@ my %v = (
 			or die Template::Exception->new($me => $@);
 		$out;
 	},
-	setpath => sub { $path = $_[0]; ''; },  # XXX: check arity here???
-	setfile => sub { $file = $_[0]; ''; },
+	setpath => sub {# (PATH)
+		my $me = 'setpath';
+		@_ == 1 or die Template::Exception->new(
+			usage => '[% setpath(PATH) %]');
+		$path = $_[0];
+		'';
+	},
+	setfile => sub {# (FILE)
+		my $me = 'setfile';
+		@_ == 1 or die Template::Exception->new(
+			usage => '[% setfile(FILE) %]');
+		$file = $_[0];
+		'';
+	},
 	locate => sub { locate(@O{qw( @URL_OPTS@ )}, $path, @_); },
 	escape => sub {# (FILE[, unicode => 1, unicode_space => 1])
 		my $me = 'escape';
@@ -198,9 +210,10 @@ my %v = (
 			or die Template::Exception->new(
 			usage => '[% escape(FILE[, options...]) %]');
 		my ($name, $kwds) = @_;
+		my %kwds = $kwds ? %$kwds : ();
 		my $out;
 		eval {
-			$out = escape_deps($name, $kwds || {});
+			$out = escape_deps($name, \%kwds);
 			1;
 		}
 			or die Template::Exception->new($me => $@);
@@ -212,13 +225,11 @@ my %v = (
 			or die Template::Exception->new(
 			usage => '[% expand(SPEC[, options...]) %]');
 		my ($spec, $kwds) = @_;
+		my %kwds = $kwds ? %$kwds : ();
+		undef $kwds{prog};
 		my $out;
 		eval {
-			$out = File::Spec->canonpath(subs_deps(\%D, $spec, {
-				strict => 1,
-				on_missing => 'croak',
-				%{ $kwds || {} },
-				prog => undef }));
+			$out = File::Spec->canonpath(subs_deps(\%D, $spec, \%kwds));
 			1;
 		}
 			or die Template::Exception->new($me => $@);

@@ -24,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 52 + 3;
+plan tests => 54 + 3;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -200,16 +200,17 @@ for my $case (
 	local @vopt = ();
 	local $body = "[% expand('\${nope}/x') %]\n";
 	($status, $got) = render('src', '${a}/x.html', 'src/x.html');
-	like($got, qr/bad substitution: \$\{nope\}/, 'expand: an undefined variable is an error');
-	local $body = "[% expand('\${nope}/x', strict => 0, on_missing => 'vanish') %]\n";
+	is($got, "x\n", 'expand: an undefined variable is empty, as for subs_deps') or diag "(exit $status)";
+	local $body = "[% expand('\${nope}/x', on_missing => 'croak') %]\n";
 	($status, $got) = render('src', '${a}/x.html', 'src/x.html');
-	is($got, "x\n", 'expand: options over strict and croak') or diag "(exit $status)";
+	like($got, qr/expand error - bad substitution: \$\{nope\}/, '... and with croak, an error');
 }
 
-# path, file, escape and expand check how many arguments they get
+# path, file, setpath, setfile, escape and expand check how many arguments they get
 {
 	my ($status, $got);
-	foreach my $call ("path('a', 'b')", "file('a', 'b')", 'escape()', "escape('a', 'b', 'c')", 'expand()') {
+	foreach my $call ("path('a', 'b')", "file('a', 'b')", 'setpath()', "setfile('a', 'b')",
+		'escape()', "escape('a', 'b', 'c')", 'expand()') {
 		local $body = "[% $call %]\n";
 		($status, $got) = render('src', '${a}/x.html', 'src/x.html');
 		like($got, qr/usage error - \[% \w+\(/, "$call: fails");

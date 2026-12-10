@@ -139,19 +139,28 @@ my %v = (
 	D => fancify_vars(%D, { prog => $prog }),
 	O => fancify_vars(%O, { prog => $prog }),
 	file => sub {# ()
-		@_ == 0 or die Template::Exception->new(usage => '[% file %]');
+		my $me = 'file';
+		@_ == 0 or die Template::Exception->new(
+			usage => '[% file %]');
 		$file;
 	},
-	setfile => sub { $file = $_[0]; ''; },
+	setfile => sub {# (FILE)
+		my $me = 'setfile';
+		@_ == 1 or die Template::Exception->new(
+			usage => '[% setfile(FILE) %]');
+		$file = $_[0];
+		'';
+	},
 	escape => sub {# (FILE[, unicode => 1, unicode_space => 1])
 		my $me = 'escape';
 		@_ == 1 || @_ == 2
 			or die Template::Exception->new(
 			usage => '[% escape(FILE[, options...]) %]');
 		my ($name, $kwds) = @_;
+		my %kwds = $kwds ? %$kwds : ();
 		my $out;
 		eval {
-			$out = escape_deps($name, $kwds || {});
+			$out = escape_deps($name, \%kwds);
 			1;
 		}
 			or die Template::Exception->new($me => $@);
@@ -163,14 +172,11 @@ my %v = (
 			or die Template::Exception->new(
 			usage => '[% expand(SPEC[, options...]) %]');
 		my ($spec, $kwds) = @_;
+		my %kwds = $kwds ? %$kwds : ();
+		undef $kwds{prog};
 		my $out;
 		eval {
-			$out = File::Spec->canonpath(subs_deps(
-				\%D, $spec, {
-				strict => 1,
-				on_missing => 'croak',
-				%{ $kwds || {} },
-				prog => undef }));
+			$out = File::Spec->canonpath(subs_deps(\%D, $spec, \%kwds));
 			1;
 		}
 			or die Template::Exception->new($me => $@);

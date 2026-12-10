@@ -321,19 +321,18 @@ The path that I<spec> is, as a header's names are: its variables
 expanded with the definitions (L<RdKw::WwW::GenGenLib/subs_deps>),
 then L<File::Spec/canonpath>.  C<expand('${B}/${b}/style.css')> is
 F<build/site/style.css> with C<B> C<build> and C<b> C<site>.  The
-options follow, as for C<escape>:
+options of C<subs_deps> follow, as for C<escape>:
 
 =over
 
 =item C<strict>
 
-A malformed escape is an error.  On by default; C<strict =E<gt> 0>
-leaves it as text.
+A malformed escape is an error.  Off by default.
 
 =item C<on_missing>
 
-What an undefined variable is: C<'croak'>, an error, by default; or
-C<'vanish'>, the empty string.
+What an undefined variable is: C<'vanish'>, the empty string, by
+default; or C<'croak'>, an error.
 
 =back
 
@@ -342,8 +341,8 @@ C<'vanish'>, the empty string.
 C<-v path=PATH> and C<-v file=FILE> change what C<path> and C<file>
 give; they are still functions.
 
-C<path>, C<file>, C<escape> and C<expand> check only how many
-arguments they get.  The wrong number is a C<usage> error, as in
+C<path>, C<file>, C<setpath>, C<setfile>, C<escape> and C<expand>
+check only how many arguments they get.  The wrong number is a C<usage> error, as in
 C<[TT] usage error - [% expand(SPEC[, options...]) %]>; any other
 error has the function's name as its type.
 

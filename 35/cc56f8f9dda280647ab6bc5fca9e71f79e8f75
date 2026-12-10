@@ -1,0 +1,117 @@
+茶? and a python? who tf came up with this ToT
+
+[38;5;31m[48;5;238m [1m[38;5;39m~[0m[38;5;31m[48;5;238m/[1m[38;5;39msiteconf[0m[38;5;31m[48;5;238m [38;5;246m|[38;5;76m [38;5;248mon [38;5;76mmaster [39m[49m                                                         [38;5;248m[48;5;238m took 6s [38;5;246m|[38;5;67m 5.8.9 perl [38;5;246m|[38;5;180m [38;5;248mwith [38;5;180memeng@vm-instunix-04 [38;5;246m|[38;5;66m [38;5;248mat [38;5;66m15:23:28
+[38;5;76m[49m>[39m make
+for m in codesets textdomain gengenlib genlib template-provider siteconf-l10n siteconf siteconf-doit siteconf-ninja siteconf-redo siteconf-task; do \
+	case "  " in *" $m "*) continue;; esac; \
+	case $m in \
+	siteconf-l10n) set -- LINGUAS="en zh";; \
+	*) set --;; \
+	esac; \
+	(cd $m && perl ../env.pl perl Makefile.PL "$@") || exit; \
+done
+Argument "6.55_03" isn't numeric in subroutine entry at Makefile.PL line 38.
+Writing Makefile for I18N::CodeSets
+Argument "6.55_03" isn't numeric in subroutine entry at Makefile.PL line 45.
+Writing Makefile for L10N::TextDomain
+Argument "6.55_03" isn't numeric in subroutine entry at Makefile.PL line 46.
+Writing Makefile for WwW::GenGenLib
+Argument "6.55_03" isn't numeric in subroutine entry at Makefile.PL line 46.
+Writing Makefile for WwW::GenLib
+Argument "6.55_03" isn't numeric in subroutine entry at Makefile.PL line 43.
+Writing Makefile for WwW::GenGenLib::Template::Provider
+Argument "6.55_03" isn't numeric in subroutine entry at Makefile.PL line 60.
+Writing Makefile for WwW::SiteConf::L10N
+Argument "6.55_03" isn't numeric in subroutine entry at Makefile.PL line 63.
+Writing Makefile for WwW::SiteConf
+Writing Makefile for WwW::SiteConf::Builder::Doit
+Writing Makefile for WwW::SiteConf::Builder::Ninja
+Writing Makefile for WwW::SiteConf::Builder::Redo
+Writing Makefile for WwW::SiteConf::Builder::Task
+for m in codesets textdomain gengenlib genlib template-provider siteconf-l10n siteconf siteconf-doit siteconf-ninja siteconf-redo siteconf-task; do \
+	case "  " in *" $m "*) continue;; esac; \
+	(cd $m && make) || exit; \
+done
+make[1]: Entering directory '/home/emeng/siteconf/codesets'
+Manifying blib/man3/RdKw::I18N::CodeSets.3
+Manifying blib/man3/RdKw::I18N::CodeSets::Functions.3
+make[1]: Leaving directory '/home/emeng/siteconf/codesets'
+make[1]: Entering directory '/home/emeng/siteconf/textdomain'
+Manifying blib/man3/RdKw::L10N::TextDomain.3
+make[1]: Leaving directory '/home/emeng/siteconf/textdomain'
+make[1]: Entering directory '/home/emeng/siteconf/gengenlib'
+Manifying blib/man3/RdKw::WwW::GenGenLib::Core.3
+Manifying blib/man3/RdKw::WwW::GenGenLib.3
+Manifying blib/man3/RdKw::WwW::GenGenLib::Misc.3
+Manifying blib/man3/RdKw::WwW::GenGenLib::Deps.3
+Manifying blib/man3/RdKw::WwW::GenGenLib::Manifest.3
+make[1]: Leaving directory '/home/emeng/siteconf/gengenlib'
+make[1]: Entering directory '/home/emeng/siteconf/genlib'
+Manifying blib/man3/RdKw::WwW::GenLib.3
+make[1]: Leaving directory '/home/emeng/siteconf/genlib'
+make[1]: Entering directory '/home/emeng/siteconf/template-provider'
+Manifying blib/man3/RdKw::WwW::GenGenLib::Template::Provider.3
+make[1]: Leaving directory '/home/emeng/siteconf/template-provider'
+make[1]: Entering directory '/home/emeng/siteconf/siteconf-l10n'
+Manifying blib/man3/RdKw::WwW::SiteConf::L10N.3
+make[1]: Leaving directory '/home/emeng/siteconf/siteconf-l10n'
+make[1]: Entering directory '/home/emeng/siteconf/siteconf'
+Skip blib/lib/auto/share/dist/WwW-SiteConf/presets/web.config (unchanged)
+Skip blib/lib/auto/share/dist/WwW-SiteConf/presets/tem.render (unchanged)
+Skip blib/lib/auto/share/dist/WwW-SiteConf/presets/web.render (unchanged)
+Skip blib/lib/auto/share/dist/WwW-SiteConf/presets/tem.config (unchanged)
+Skip blib/lib/auto/share/dist/WwW-SiteConf/configure.in (unchanged)
+cp script/siteconf blib/script/siteconf
+/home/emeng/perl5/perlbrew/perls/perl-5.8.9/bin/perl "-MExtUtils::MY" -e "MY->fixin(shift)" blib/script/siteconf
+Manifying blib/man1/siteconf.1
+Manifying blib/man3/RdKw::WwW::SiteConf::Makefile.3
+Manifying blib/man3/RdKw::WwW::SiteConf::Builder::Bmake.3
+Manifying blib/man3/RdKw::WwW::SiteConf::Render.3
+lib/RdKw/WwW/SiteConf/Render.pod:1: Unknown command paragraph "=encoding UTF-8"
+Manifying blib/man3/RdKw::WwW::SiteConf::Builder::Make.3
+Manifying blib/man3/RdKw::WwW::SiteConf::Configure.3
+lib/RdKw/WwW/SiteConf/Configure.pod:1: Unknown command paragraph "=encoding UTF-8"
+Manifying blib/man3/RdKw::WwW::SiteConf::Misc.3
+Manifying blib/man3/RdKw::WwW::SiteConf::Manifest.3
+Manifying blib/man3/RdKw::WwW::SiteConf::Builder::Gmake.3
+Manifying blib/man3/RdKw::WwW::SiteConf::Builder.3
+lib/RdKw/WwW/SiteConf/Builder.pm:13: Unknown command paragraph "=encoding UTF-8"
+Manifying blib/man3/RdKw::WwW::SiteConf.3
+lib/RdKw/WwW/SiteConf.pm:11: Unknown command paragraph "=encoding utf8"
+Manifying blib/man3/RdKw::WwW::SiteConf::Modifiers.3
+Manifying blib/man3/RdKw::WwW::SiteConf::Syntax.3
+lib/RdKw/WwW/SiteConf/Syntax.pod:1: Unknown command paragraph "=encoding UTF-8"
+make[1]: Leaving directory '/home/emeng/siteconf/siteconf'
+make[1]: Entering directory '/home/emeng/siteconf/siteconf-doit'
+Manifying blib/man3/RdKw::WwW::SiteConf::Builder::Doit.3
+make[1]: Leaving directory '/home/emeng/siteconf/siteconf-doit'
+make[1]: Entering directory '/home/emeng/siteconf/siteconf-ninja'
+Manifying blib/man3/RdKw::WwW::SiteConf::Builder::Ninja.3
+make[1]: Leaving directory '/home/emeng/siteconf/siteconf-ninja'
+make[1]: Entering directory '/home/emeng/siteconf/siteconf-redo'
+Manifying blib/man3/RdKw::WwW::SiteConf::Builder::Redo.3
+make[1]: Leaving directory '/home/emeng/siteconf/siteconf-redo'
+make[1]: Entering directory '/home/emeng/siteconf/siteconf-task'
+Manifying blib/man3/RdKw::WwW::SiteConf::Builder::Task.3
+make[1]: leaving directory '/home/emeng/siteconf/siteconf-task'
+
+[38;5;31m[48;5;238m [1m[38;5;39m~[0m[38;5;31m[48;5;238m/[1m[38;5;39msiteconf[0m[38;5;31m[48;5;238m [38;5;246m|[38;5;76m [38;5;248mon [38;5;76mmaster [39m[49m                                                         [38;5;248m[48;5;238m took 3s [38;5;246m|[38;5;67m 5.8.9 perl [38;5;246m|[38;5;180m [38;5;248mwith [38;5;180memeng@vm-instunix-04 [38;5;246m|[38;5;66m [38;5;248mat [38;5;66m15:23:32
+[38;5;76m[49m>[39m PY_DOIT=~/venv/bin/doit ./env.pl perl siteconf-doit/t/doit.t
+1..11
+ok 1 - coding cookie
+ok 2 - ASCII only
+ok 3 - code point escapes
+ok 4 - short escapes and literal backslash
+ok 5 - no footer without options
+ok 6 - normalized options at EOF
+ok 7 - normalized options at EOF
+.  file:out/茶 🐍 %25'$$
+
+ok 8 - run Unicode recipe
+ok 9 - shell wrote the declared target
+.  file:out/茶 🐍 %25'$$
+
+ok 10 - rebuild changed input
+ok 11 - updated output
+
+(i never even noticed the emoji.... lmao)

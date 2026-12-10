@@ -265,7 +265,7 @@ LOL
 
 	$f = spew('page.vim', <<\vim);
 "     ME HAVE: page.vim
-"     ME NEED: vim
+"     ME NEED: /usr/bin/vim
 " RUN ME WITH: vim -N -n -es -u NONE -i NONE -S page.vim
 
 function! Tag(name, body)
@@ -282,7 +282,7 @@ call writefile([
 
 qa!
 vim
-	is_deeply({ read_deps($f) }, { HAVE => 'page.vim', 'NEED' => [ 'vim' ] }, 'header in LOLCODE');
+	is_deeply({ read_deps($f) }, { HAVE => 'page.vim', 'NEED' => [ '/usr/bin/vim' ] }, 'header in LOLCODE');
 
 	# *roff comments are covered under Vimscript's
 	# comment-character.

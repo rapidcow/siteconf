@@ -500,7 +500,10 @@ SSS:		while ($spec =~ /\G([^\$]*)\$\{([^}]+)\}/gc) {
 			}
 			if ($name =~ /\AU\+([0-9A-F]+)\z/) {
 				# a character (normalized: it is a code point)
-				my $c = chr hex $1;
+				my $c = do {
+					no warnings 'utf8';
+					chr hex $1;
+				};
 				$out .= $c;
 				$seg = $c eq '/';
 				next SSS;
@@ -537,6 +540,22 @@ sub subs_dep
 	scalar subs_deps($D, $spec, \%opt);
 }
 
+# Before Perl 5.14, a character class dies with "Malformed UTF-8
+# character (fatal)" when it meets a surrogate.  split and ord work on
+# surrogates, so those Perls split the string at each surrogate and run
+# the regex only on the text between them.
+use constant _CAN_REGEX_SURROGATE => $] >= 5.014;
+
+# Surrogates are \xED\xA0\x80 to \xED\xBF\xBF in UTF-8.  A regex on
+# those bytes does not die.
+sub _has_surrogate
+{
+	my ($s) = @_;
+	return 0 unless Encode::is_utf8($s);
+	utf8::encode($s);
+	($s =~ /\xED[\xA0-\xBF]/);
+}
+
 # What is left as it is: what a file name is made of, and nothing
 # that means anything to a shell, make or a header line
 my $ESCAPE = qr/[^A-Za-z0-9\/._+\@-]/;
@@ -545,17 +564,40 @@ sub _escape_char
 {
 	my ($c, $opt) = @_;
 	return '${$}' if $c eq '$';
-	return $c if $opt->{unicode} && ord($c) > 0x7E
-		&& $c !~ /[\p{Cc}\p{Cs}\x{2028}\x{2029}]/
+	my $o = ord $c;
+	return $c if $opt->{unicode} && $o > 0x7E
+		&& !($o >= 0xD800 && $o <= 0xDFFF)
+		&& $c !~ /[\p{Cc}\x{2028}\x{2029}]/
 		&& ($opt->{unicode_space} || $c !~ /\p{Space}/);
-	sprintf '${U+%04X}', ord $c;
+	sprintf '${U+%04X}', $o;
+}
+
+sub _escape_one
+{
+	my ($s, $opt) = @_;
+	if (_CAN_REGEX_SURROGATE() || !_has_surrogate($s)) {
+		$s =~ s/($ESCAPE)/_escape_char($1, $opt)/ge;
+		return $s;
+	}
+	my ($out, $text) = ('', '');
+	foreach my $c (split //, $s) {
+		my $o = ord $c;
+		if ($o >= 0xD800 && $o <= 0xDFFF) {
+			$text =~ s/($ESCAPE)/_escape_char($1, $opt)/ge;
+			$out .= $text . sprintf('${U+%04X}', $o);
+			$text = '';
+		} else {
+			$text .= $c;
+		}
+	}
+	$text =~ s/($ESCAPE)/_escape_char($1, $opt)/ge;
+	$out . $text;
 }
 
 sub escape_deps
 {
 	my $opt = ref($_[-1]) eq 'HASH' ? pop : {};
-	my @s = @_;
-	s/($ESCAPE)/_escape_char($1, $opt)/ge for @s;
+	my @s = map { _escape_one($_, $opt) } @_;
 	wantarray ? @s : $s[0];
 }
 

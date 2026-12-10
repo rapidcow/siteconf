@@ -62,7 +62,7 @@ sub _decode_string
 		if (defined $1) {
 			my $cp = hex $1;
 			$cp <= MAX_RUNE()
-				? chr $cp
+				? do { no warnings 'utf8'; chr $cp; }
 				: die diag(__('bad rune: %s'),
 					diag('U+%04X', $cp)) . "\n";
 		}

@@ -536,9 +536,12 @@ is(subs_deps({ a => 'v' }, 'x$a$'), 'xv$', 'bare letter and trailing dollar');
 	is(escape_dep("\x{1F600}"), '${U+1F600}', '... of as many digits as it takes');
 	is(escape_dep('{}!~'), '${U+007B}${U+007D}${U+0021}${U+007E}', '... and so is other printable ASCII');
 	is(escape_dep("r\x{e9}\x{1F600}", unicode => 1), "r\x{e9}\x{1F600}", 'unicode => 1: as it is');
-	is(escape_dep("\x{7f}\x{85}\x{d800}\x{2028}\x{2029}", unicode => 1),
-		'${U+007F}${U+0085}${U+D800}${U+2028}${U+2029}',
-		'... but for controls, surrogates and line breaks');
+	{
+		no warnings 'utf8';
+		is(escape_dep("\x{7f}\x{85}\x{d800}\x{2028}\x{2029}", unicode => 1),
+			'${U+007F}${U+0085}${U+D800}${U+2028}${U+2029}',
+			'... but for controls, surrogates and line breaks');
+	}
 	is(escape_dep("\x{a0}\x{3000}", unicode => 1), '${U+00A0}${U+3000}', '... and white space');
 	is(escape_dep("\x{a0}\x{3000}\x{2028} \t", unicode => 1, unicode_space => 1),
 		"\x{a0}\x{3000}" . '${U+2028}${U+0020}${U+0009}',

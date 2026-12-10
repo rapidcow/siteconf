@@ -34,7 +34,10 @@ plan tests => 17;
 my $dir = tempdir(CLEANUP => 1);
 my $udir = Encode::decode(locale_fs => $dir);
 sub fs { Encode::encode(locale_fs => $_[0]); }
-my $bad = "x\x{D800}";
+my $bad = do {
+	no warnings 'utf8';
+	"x\x{D800}";
+};
 
 # --- names are encoded according to CodeSets, and errors identify the caller
 {
@@ -44,7 +47,10 @@ my $bad = "x\x{D800}";
 		'... and identifies the caller');
 }
 ok(!eval { read_make("$udir/$bad"); 1; }, 'read_make: no surrogates');
-is($bad, "x\x{D800}", '... leaving the name be');
+{
+	no warnings 'utf8';
+	is($bad, "x\x{D800}", '... leaving the name be');
+}
 
 # --- write_file, write_make, read_make: the name on disk is the locale's
 {

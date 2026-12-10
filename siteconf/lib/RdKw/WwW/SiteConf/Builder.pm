@@ -394,12 +394,12 @@ sub generators
 	foreach my $dir (grep { !ref } @INC) {
 		my $sub = "$dir/RdKw/WwW/SiteConf/Builder";
 		opendir my $dh, $sub or next;
-		while (readdir $dh) {
-			my ($leaf) = /\A((?:[A-Z][a-z0-9]*)+)\.pm\z/ or next;
+		while (defined(my $file = readdir $dh)) {
+			my ($leaf) = ($file =~ /\A((?:[A-Z][a-z0-9]*)+)\.pm\z/) or next;
 			# Translate file names back into -G names:
 			# so Gmake => gmake, Plan9Mk => plan9-mk...
 			my $name = join '-', map { lc } ($leaf =~ /([A-Z][a-z0-9]*)/g);
-			$found{$name} ||= "$sub/$_";
+			$found{$name} ||= "$sub/$file";
 		}
 		closedir $dh;
 	}

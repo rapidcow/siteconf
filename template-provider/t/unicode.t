@@ -83,10 +83,13 @@ is($out, 'résumé', 'a source and an INCLUDE of any name') or diag $err;
 is($out, 'secret', '... unchecked, all the same');
 
 # Unencodable template paths cause errors.
-($ok, $out, $err) = run("x\x{D800}");
-ok(!$ok, 'a name the file system encoding cannot represent is not loaded');
-like("$err", qr/\Aundef error - \S+: cannot encode file name "\\x\{30b5\}\\x\{30a4\}\\x\{30c8\}\/x\\x\{d800\}"/, '... and reports the error');
-($ok, $out, $err) = run("x\x{D800}", CHECK_DEPS => 0);
-like("$err", qr/\Aundef error - \S+: cannot encode file name "\\x\{30b5\}\\x\{30a4\}\\x\{30c8\}\/x\\x\{d800\}"/, '... unchecked, too');
+{
+	no warnings 'utf8';
+	($ok, $out, $err) = run("x\x{D800}");
+	ok(!$ok, 'a name the file system encoding cannot represent is not loaded');
+	like("$err", qr/\Aundef error - \S+: cannot encode file name "\\x\{30b5\}\\x\{30a4\}\\x\{30c8\}\/x\\x\{d800\}"/, '... and reports the error');
+	($ok, $out, $err) = run("x\x{D800}", CHECK_DEPS => 0);
+	like("$err", qr/\Aundef error - \S+: cannot encode file name "\\x\{30b5\}\\x\{30a4\}\\x\{30c8\}\/x\\x\{d800\}"/, '... unchecked, too');
+}
 
 chdir $cwd or die $!;

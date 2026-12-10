@@ -261,6 +261,7 @@ sub _expand
 			$u =~ /\A[Uu]\+([0-9A-Fa-f]{1,8})\z/ and hex($1) <= MAX_RUNE()
 				or _die("%s: %q: %s",
 					$where, $spec, diag(__('bad rune: %s'), "\${$u}"));
+			no warnings 'utf8';
 			$out .= chr hex $1;
 		} elsif ($spec =~ /\G\$(?:\{(\w+(?:[.\/]\w+)*)\}|(\w)|\{([^}]*)\})/gc) {
 			my $x = defined $1 ? $1 : defined $2 ? $2 : $3;

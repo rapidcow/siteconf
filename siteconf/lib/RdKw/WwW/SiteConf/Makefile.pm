@@ -308,6 +308,7 @@ sub _subst
 				and hex($1) <= MAX_RUNE()
 				or _die("%s: %s",
 					$where, diag(__('bad rune: %s'), "\${$x}"));
+			no warnings 'utf8';
 			$val = chr hex $1;
 		} elsif ($x eq '.UNDEF') {
 			$val = undef;

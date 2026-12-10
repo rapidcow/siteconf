@@ -24,11 +24,14 @@ is (file2uri('a/b c/%#?;x.html'), 'a/b%20c/%25%23%3F%3Bx.html', 'URI characters 
 is (file2uri('a/b/'), 'a/b/', 'trailing slash is kept');
 is (file2uri(''), '', 'empty is empty');
 is (file2uri("a\\r\x{e9}", os => 'MSWin32'), 'a/r%C3%A9', 'os: backslash separates on MSWin32');
-ok (!eval { file2uri("\x{d800}"); 1; }, 'a lone surrogate dies');
-like ($@, qr/\Afile2uri: cannot encode file name "\\x\{d800\}" in UTF-8: .+\n\z/,
-	'... identifies the input and reports the reason');
-ok (!eval { file2uri("\x{d800}", prog => 'E'); 1; }, '... prog');
-like ($@, qr/\AE: cannot encode /, '... identifies the caller');
+{
+	no warnings 'utf8';
+	ok (!eval { file2uri("\x{d800}"); 1; }, 'a lone surrogate dies');
+	like ($@, qr/\Afile2uri: cannot encode file name "\\x\{d800\}" in UTF-8: .+\n\z/,
+		'... identifies the input and reports the reason');
+	ok (!eval { file2uri("\x{d800}", prog => 'E'); 1; }, '... prog');
+	like ($@, qr/\AE: cannot encode /, '... identifies the caller');
+}
 
 # uri2file: escapes are UTF-8, in either case
 is (uri2file($resume_uri), $resume, 'UTF-8 escapes');

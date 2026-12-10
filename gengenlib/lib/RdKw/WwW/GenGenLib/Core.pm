@@ -295,10 +295,17 @@ sub escape_var
 				? ' ' : '${U+0020}';
 		} elsif ($c eq '$') {
 			$out .= substr($v, $i + 1, 1) eq '{' ? '${$}' : '$';
-		} elsif ($c =~ /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Z}]/) {
-			$out .= sprintf '${U+%04X}', ord $c;
 		} else {
-			$out .= $c;
+			my $o = ord $c;
+			# Check surrogates by code point before \p{...}:
+			# Perls before 5.14 die on them.
+			if (($o >= 0xD800 && $o <= 0xDFFF)
+				|| $c =~ /[\p{Cc}\p{Cf}\p{Co}\p{Z}]/)
+			{
+				$out .= sprintf '${U+%04X}', $o;
+			} else {
+				$out .= $c;
+			}
 		}
 	}
 	$out;
@@ -325,6 +332,7 @@ sub unescape_var
 			$cp <= MAX_RUNE() or die _status 0,
 				tagmsg($prog => diag("%q: %s",
 					$all, __('bad rune')));
+			no warnings 'utf8';
 			chr $cp;
 		}
 		else {

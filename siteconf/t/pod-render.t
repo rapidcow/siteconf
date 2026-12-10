@@ -2,17 +2,39 @@
 #
 # t/pod-render.t - run the rewrite() example of Render.pod
 # the way a reader would: copy the verbatim block and close
-# it over the renderer's %O and option names
+# it over the renderer's %O and option names.
+#
+# This test is optional, since it is documentation only.
 
 use strict;
 use warnings;
 use Test::More;
+use File::Spec;
 use FindBin;
 
-my $pod = "$FindBin::Bin/../lib/RdKw/WwW/SiteConf/Render.pod";
-open my $fh, '<', $pod or die "$pod: $!\n";
-my $doc = do { local $/; <$fh> };
-close $fh or die "$pod: $!\n";
+sub slurp
+{
+	local $/;
+	open my $fh, '<', shift or return;
+	defined (my $doc = <$fh>) or do {
+		local $!;
+		close $fh;
+		return;
+	};
+	close $fh or return;
+	$doc;
+}
+
+my $pod = File::Spec->catfile($FindBin::Bin, File::Spec->updir,
+	split '/', 'lib/RdKw/WwW/SiteConf/Render.pod');
+
+my $doc;
+unless (defined ($doc = slurp($pod))) {
+	my $eaugh = "cannot slurp $pod: $!";
+	$!{ENOENT} && !$ENV{AUTHOR_TESTING}
+		? plan skip_all => $eaugh
+		: die $eaugh . "\n";
+}
 
 my ($code) = ($doc =~ m{^    (sub rewrite\n.*?^    \})$}ms)
 	or die "rewrite example not found in $pod\n";

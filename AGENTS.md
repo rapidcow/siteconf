@@ -105,7 +105,9 @@ or unclear relative clauses.  Do not inherit these parenthetical fragments or
 relative clauses from surrounding code.
 
 Prefer high-level comments that explain intent or constraints.
-Omit comments that only restate the code.
+Omit comments that only restate the code.  Prefer to write code
+in a way such that the code speaks for itself and does not use
+comments as an escape hatch.
 
 Always write an explicit `->` between chained array or hash subscripts,
 including in synopsis examples and other documentation code blocks:

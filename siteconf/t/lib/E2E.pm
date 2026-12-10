@@ -137,6 +137,9 @@ sub capture
 			$pid = IPC::Open3::open3(my $in, $ph, '', @cmd);
 			close $in;
 		} elsif (CAN_PIPE_LIST()) {
+			# Failed exec warns in addition to setting $!.
+			# Since we use die, the warning can be silenced.
+			no warnings 'exec';
 			open $ph, '-|', @cmd or die "$cmd[0]: $!";
 		} else {
 			require IPC::Open2;

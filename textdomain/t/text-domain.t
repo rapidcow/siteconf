@@ -164,7 +164,6 @@ PO
 	my $locale = POSIX::setlocale(POSIX::LC_MESSAGES());
 	unless (defined $locale && $locale =~ $XPG) {
 		my @try;
-		no warnings 'exec';
 		if (defined(my $list = eval { capture('locale', '-a') })) {
 			@try = grep { /$XPG/ } split /\r?\n/, $list;
 		}

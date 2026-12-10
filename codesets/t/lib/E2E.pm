@@ -18,6 +18,9 @@ sub capture
 {
 	my (@cmd) = @_;
 	if (CAN_PIPE_LIST()) {
+		# Failed exec warns in addition to setting $!.
+		# Since we use die, the warning can be silenced.
+		no warnings 'exec';
 		open my $ph, '-|', @cmd or die "$cmd[0]: $!";
 		my $out = do { local $/; <$ph>; };
 		close $ph;

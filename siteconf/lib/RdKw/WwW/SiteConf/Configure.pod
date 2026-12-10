@@ -162,7 +162,7 @@ The standard definitions are:
 
 =over
 
-=item C<A> (default C<.>)
+=item C<A> (default F<.>)
 
 The project root, as seen from the directory F<configure> is run in, or an
 absolute path.  What F<MY/config.mk> records as C<A> is something else: the
@@ -170,22 +170,22 @@ project root as seen from the build directory, derived each time -- unless
 C<A> is absolute, in which case it is recorded as given.  (So is an
 absolute C<B>.)
 
-=item C<B> (default C<.>)
+=item C<B> (default F<.>)
 
 The build directory, as seen from the project root, or an absolute path.
 F<configure> creates it if needed.  For example, C<-DB=build> selects a
 subdirectory of the project root, wherever the script is invoked from.
 
-=item C<a> (default C<html>)
+=item C<a> (default F<html>)
 
 The source directory, relative to the project root, or an absolute path.
 
-=item C<b> (default C<site>)
+=item C<b> (default F<site>)
 
 The output directory, relative to the build directory.  Must be relative;
 C<.> is allowed.
 
-=item C<c> (default C<temp>)
+=item C<c> (default F<temp>)
 
 The cache directory, relative to the build directory, for what is
 made along the way but does not go into the site (see
@@ -212,7 +212,7 @@ C<siteconf -g -R path> overrides it for that generation.
 The manifest, using the same path base as C<R>.
 C<siteconf -g -F path> overrides it for that generation.
 
-=item C<e> (default C<.ok>)
+=item C<e> (default F<.ok>)
 
 The directory marker filename.  Must not contain a slash.
 

@@ -324,12 +324,19 @@ Revision history of WwW-SiteConf
         renderer's page has a URI path, `path', from -v path, -v file,
         PAVE, GIVE, or apath; without one it stops.  location,
         target, file2uri and uri2file are replaced by path, file,
-        path(FILE) and file(PATH); setpath, setfile and escape are
-        new.  -v name=value sets a template variable.  bpath is
-        optional; without it, the standard output.  The web renderer
-        requires GenLib 0.03_00.  The tem renderer has no path,
-        setpath or locate, and its file ignores any argument, so it
-        needs no GenLib.
+        path(FILE) and file(PATH); setpath, setfile, escape(NAME)
+        and expand(SPEC) are new.  A template passes options as one
+        hash: escape takes those of escape_deps, and expand takes
+        strict (1 by default) and on_missing ('croak' by default,
+        or 'vanish'), and gives what subs_deps gives, after
+        canonpath.  path(FILE), file(PATH), escape and expand die
+        with a Template::Exception: usage for a wrong number of
+        arguments, and the function's name for any other error.
+        -v name=value sets a template variable, but not a built-in
+        one.  bpath is optional; without it, the standard output.
+        The web renderer requires GenLib 0.03_00.  The tem renderer
+        has no path, setpath or locate, so it needs no GenLib.  Its
+        file takes no argument: file(PATH) is a usage error.
     *** render with the provider: CHECK_DEPS and CHECK_HAVE are on.
     + configure, siteconf -i: an alias in braces moves the file of a
       name in ${B}/MY/var or ${B}/MY/opt (-DB@{build_root}); {}
@@ -386,12 +393,10 @@ Revision history of WwW-SiteConf
       or defined variable (top-level global assignments) you must
       undefine/un-BIND it first with `BIND:var' (note that it has
       no `=').
-    + The web and tem renders give templates expand(SPEC): SPEC
-      with its variables expanded with the definitions (strict,
-      and an undefined variable is an error), after canonpath.
-      -v expand is refused, as for the other built-in variables.
-      Render.pod's get_version takes a path as it is (pass a
-      spec through expand first) and finds its aka with decomp.
+    * render manual: [RdKw::]WwW::SiteConf::Render.  The header,
+      the page's path and file, declared dependencies (with a
+      get_version example for cache busting), and the web and tem
+      presets.  Written by Claude Opus 5.5.
 
 
 0.02_03  2026-11-09  RC

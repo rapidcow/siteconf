@@ -16,7 +16,7 @@ use File::Temp qw( tempdir );
 
 eval { require Template; 1; } or plan skip_all => 'Template is not installed';
 my $script = script_path();
-plan tests => 39;
+plan tests => 41;
 # The preset comes from the built share
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
 
@@ -103,6 +103,13 @@ is($status ? $out : slurp('out.txt'), File::Spec->canonpath('html/x y') . "\n",
 	'render: expand, which drops a leading ./');
 ($status, $out) = run('render', '-B', 'build', '-v', 'expand=1', '--', 'html/a.txt', 'out.txt');
 like($out, qr/-v expand: cannot set built-in variable `expand'/, '... which -v cannot set');
+spew('html/f.txt', "[%# HAVE: \${a}/f.txt: -%]\n[% escape('\xc3\xa9 x', unicode => 1) %]"
+	. "|[% expand('\${nope}/x', on_missing => 'vanish') %]\n");
+($status, $out) = run('render', '-B', 'build', '--', 'html/f.txt', 'out.txt');
+is($status ? $out : slurp('out.txt'), "\xc3\xa9\${U+0020}x|x\n", 'render: escape and expand with options');
+spew('html/g.txt', "[%# HAVE: \${a}/g.txt: -%]\n[% file('x') %]\n");
+($status, $out) = run('render', '-B', 'build', '--', 'html/g.txt', 'out.txt');
+like($out, qr/usage error - \[% file %\]/, 'render: file takes no argument');
 
 spew('html/inc.txt', "included\n");
 spew('html/b.txt', "[%# HAVE: html/b.txt: -%]\n[% INCLUDE inc.txt %]");

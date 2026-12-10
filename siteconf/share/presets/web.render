@@ -154,22 +154,51 @@ my %v = (
 	%{ fancify_vars(%varg, { prog => $prog }) },
 	D => fancify_vars(%D, { prog => $prog }),
 	O => fancify_vars(%O, { prog => $prog }),
-	path => sub { @_ ? file2uri($_[0], prog => $prog) : $path; },
-	file => sub { @_ ? uri2file($_[0], prog => $prog) : $file; },
+	path => sub {# ([FILE])
+		my $me = 'path';
+		@_ <= 1 or die Template::Exception->new(usage => '[% path([FILE]) %]');
+		@_ or return $path;
+		my ($file) = @_;
+		my $out;
+		eval { $out = file2uri($file, prog => undef); 1; }
+			or die Template::Exception->new($me => $@);
+		$out;
+	},
+	file => sub {# ([PATH])
+		my $me = 'file';
+		@_ <= 1 or die Template::Exception->new(usage => '[% file([PATH]) %]');
+		@_ or return $file;
+		my ($uri) = @_;
+		my $out;
+		eval { $out = uri2file($uri, prog => undef); 1; }
+			or die Template::Exception->new($me => $@);
+		$out;
+	},
 	setpath => sub { $path = $_[0]; ''; },
 	setfile => sub { $file = $_[0]; ''; },
 	locate => sub { locate(@O{qw( @URL_OPTS@ )}, $path, @_); },
-	# Options come as a list or, from a template, as a hash.
-	escape => sub {
-		my ($s, @opt) = @_;
-		@opt = %{ $opt[0] } if @opt == 1 && ref $opt[0] eq 'HASH';
-		escape_deps($s, { @opt });
+	escape => sub {# (FILE[, unicode => 1, unicode_space => 1])
+		my $me = 'escape';
+		@_ == 1 || @_ == 2
+			or die Template::Exception->new(usage => '[% escape(FILE[, options...]) %]');
+		my ($name, $kwds) = @_;
+		my $out;
+		eval { $out = escape_deps($name, $kwds || {}); 1; }
+			or die Template::Exception->new($me => $@);
+		$out;
 	},
-	# expand(spec) expands the variables in spec with the definitions,
-	# as a header's names are, and returns the path after canonpath.
-	expand => sub {
-		File::Spec->canonpath(scalar subs_deps(\%D, $_[0],
-			{ strict => 1, on_missing => 'croak', prog => $prog }));
+	expand => sub {# (SPEC[, strict => 0, on_missing => 'vanish'])
+		my $me = 'expand';
+		@_ == 1 || @_ == 2
+			or die Template::Exception->new(usage => '[% expand(SPEC[, options...]) %]');
+		my ($spec, $kwds) = @_;
+		my $out;
+		eval {
+			$out = File::Spec->canonpath(subs_deps(\%D, $spec, { strict => 1,
+				on_missing => 'croak', %{ $kwds || {} }, prog => undef }));
+			1;
+		} or die Template::Exception->new($me => $@);
+		$out;
 	},
 );
 

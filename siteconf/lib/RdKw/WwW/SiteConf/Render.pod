@@ -315,18 +315,37 @@ L<RdKw::WwW::GenLib/locate>.
 I<name> as a header writes it (L<RdKw::WwW::GenGenLib/escape_deps>).
 The options follow, as in C<escape(name, unicode =E<gt> 1)>.
 
-=item C<expand(spec)>
+=item C<expand(spec, ...)>
 
 The path that I<spec> is, as a header's names are: its variables
 expanded with the definitions (L<RdKw::WwW::GenGenLib/subs_deps>),
 then L<File::Spec/canonpath>.  C<expand('${B}/${b}/style.css')> is
-F<build/site/style.css> with C<B> C<build> and C<b> C<site>.  An
-undefined variable or a malformed escape is an error.
+F<build/site/style.css> with C<B> C<build> and C<b> C<site>.  The
+options follow, as for C<escape>:
+
+=over
+
+=item C<strict>
+
+A malformed escape is an error.  On by default; C<strict =E<gt> 0>
+leaves it as text.
+
+=item C<on_missing>
+
+What an undefined variable is: C<'croak'>, an error, by default; or
+C<'vanish'>, the empty string.
+
+=back
 
 =back
 
 C<-v path=PATH> and C<-v file=FILE> change what C<path> and C<file>
 give; they are still functions.
+
+C<path>, C<file>, C<escape> and C<expand> check only how many
+arguments they get.  The wrong number is a C<usage> error, as in
+C<[TT] usage error - [% expand(SPEC[, options...]) %]>; any other
+error has the function's name as its type.
 
 =head2 Links with locate
 
@@ -426,7 +445,7 @@ C<https://example.org/~me/blog/> for F<blog/index.html>.
 
 The tem renderer gives templates C<D>, C<O>, C<file>, C<setfile>,
 C<escape> and C<expand>, as the web renderer does, except that C<file> takes no
-argument: C<file(PATH)> is the page's file name, as C<file> is.  It
+argument: C<file(PATH)> is a C<usage> error.  It
 does not need L<RdKw::WwW::GenLib>.  It checks C<HAVE> (see
 L</HAVE>), but has no C<path>, C<setpath> or C<locate>, and so
 C<-v path>, C<-v setpath> and C<-v locate> set ordinary variables.  It

@@ -16,6 +16,7 @@ use Encode ();
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make );
+use RdKw::WwW::SiteConf::Makefile ();
 
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();

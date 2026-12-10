@@ -95,7 +95,7 @@ make[1]: Entering directory '/home/emeng/siteconf/siteconf-task'
 Manifying blib/man3/RdKw::WwW::SiteConf::Builder::Task.3
 make[1]: leaving directory '/home/emeng/siteconf/siteconf-task'
 
-[38;5;31m[48;5;238m [1m[38;5;39m~[0m[38;5;31m[48;5;238m/[1m[38;5;39msiteconf[0m[38;5;31m[48;5;238m [38;5;246m|[38;5;76m [38;5;248mon [38;5;76mmaster [39m[49m                                                         [38;5;248m[48;5;238m took 3s [38;5;246m|[38;5;67m 5.8.9 perl [38;5;246m|[38;5;180m [38;5;248mwith [38;5;180memeng@vm-instunix-04 [38;5;246m|[38;5;66m [38;5;248mat [38;5;66m15:23:32
+[38;5;31m[48;5;238m [1m[38;5;39m~[0m[38;5;31m[48;5;238m/[1m[38;5;39msiteconf[0m[38;5;31m[48;5;238m [38;5;246m|[38;5;76m [38;5;248mon [38;5;76mmaster [39m[49m                                                      [38;5;248m[48;5;238m took 3s [38;5;246m|[38;5;67m 5.8.9 perl [38;5;246m|[38;5;180m [38;5;248mwith [38;5;180memeng@vm-instunix-04 [38;5;246m|[38;5;66m [38;5;248mat [38;5;66m15:23:32
 [38;5;76m[49m>[39m PY_DOIT=~/venv/bin/doit ./env.pl perl siteconf-doit/t/doit.t
 1..11
 ok 1 - coding cookie
@@ -114,4 +114,5 @@ ok 9 - shell wrote the declared target
 ok 10 - rebuild changed input
 ok 11 - updated output
 
-(i never even noticed the emoji.... lmao)
+(i never even noticed the emoji.... lmao (calling it
+"cookie" is kind of funny too ngl :P))

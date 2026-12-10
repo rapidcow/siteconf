@@ -4,10 +4,11 @@
 
 use strict;
 use warnings;
-use Test::More tests => 89;
+use Test::More tests => 90;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use Config;
+use File::Spec;
 use RdKw::WwW::SiteConf::Builder::Redo;
 
 my $class = 'RdKw::WwW::SiteConf::Builder::Redo';
@@ -59,6 +60,15 @@ exec >&2
 redo-ifchange "\$d"site/x
 EOF
 	'the goal needs its files, from the build directory');
+
+{
+	my $absolute = File::Spec->rel2abs('a b');
+	local $plan->{node}->{x}->{deps} = [ 'in/x', $absolute ];
+	my $quoted = RdKw::WwW::SiteConf::Builder::shell_quote(
+		RdKw::WwW::SiteConf::Builder::fs_text($absolute));
+	like(files($plan)->{'site/x.do'}, qr/^redo-ifchange "\$d"in\/x \Q$quoted\E$/m,
+		'absolute dependencies are quoted without the build-directory prefix');
+}
 
 # A recipe that references ${@} (or ${@:Q}) writes $3: see recipe_target,
 # and t/modifiers.t of siteconf for the runs that ${@} is

@@ -245,6 +245,7 @@ behavior).
 =cut
 
 use Config ();
+use File::Spec;
 use RdKw::I18N::CodeSets::Functions qw( diag tagmsg );
 # Use the same gettext domain as SiteConf.pm.
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
@@ -616,12 +617,14 @@ sub _preamble
 	$text . "exec >&2\n";
 }
 
-# Dependencies, each relative to the build directory (see _preamble.)
+# Relative dependencies are resolved from the build directory (see _preamble.)
 sub _ifchange
 {
 	my ($v, @need) = @_;
 	@need or return '';
-	"redo-ifchange " . join(' ', map { qq("\$$v->{d}") . _word($_) } @need) . "\n";
+	"redo-ifchange " . join(' ', map {
+		(File::Spec->file_name_is_absolute($_) ? '' : qq("\$$v->{d}")) . _word($_)
+	} @need) . "\n";
 }
 
 # Change to the build directory (see _preamble.)

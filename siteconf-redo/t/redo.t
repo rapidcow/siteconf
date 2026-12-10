@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 100;
+use Test::More tests => 101;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use Config;
@@ -76,18 +76,22 @@ EOF
 		RdKw::WwW::SiteConf::Builder::fs_text($absolute));
 	like(files($plan)->{'site/x.do'}, qr/^redo-ifchange "\$d"in\/x \Q$quoted\E$/m,
 		'absolute dependencies are quoted without the build-directory prefix');
-	# in/x takes 4 + 1 bytes, and -Sdir_len more; the absolute name takes
-	# only its own bytes and its NUL.
+	# in/x takes 4 + 1 bytes, and 3 more for the `../' of site/x.do, or
+	# -Sdir_len if that is more; the absolute name takes only its own
+	# bytes and its NUL.
 	my $n = length($quoted) + 1;
-	local $plan->{opt} = { arg_max => $n + 5, dir_len => 0 };
+	local $plan->{opt} = { arg_max => $n + 8 };
 	like(files($plan)->{'site/x.do'}, qr/^redo-ifchange "\$d"in\/x \Q$quoted\E$/m,
-		"-Sarg_max=@{[ $n + 5 ]} -Sdir_len=0: one line");
-	$plan->{opt} = { arg_max => $n + 5, dir_len => 1 };
+		"-Sarg_max=@{[ $n + 8 ]}: one line, with 3 bytes for \$d");
+	$plan->{opt} = { arg_max => $n + 7 };
 	like(files($plan)->{'site/x.do'}, qr/^redo-ifchange "\$d"in\/x\nredo-ifchange \Q$quoted\E$/m,
-		'... -Sdir_len=1: a line for each');
-	$plan->{opt} = { arg_max => 35 };
+		'... one byte less: a line for each');
+	$plan->{opt} = { arg_max => $n + 8, dir_len => 3 };
+	like(files($plan)->{'site/x.do'}, qr/^redo-ifchange "\$d"in\/x \Q$quoted\E$/m,
+		'... -Sdir_len=3: still one line');
+	$plan->{opt} = { arg_max => $n + 8, dir_len => 4 };
 	like(files($plan)->{'site/x.do'}, qr/^redo-ifchange "\$d"in\/x\nredo-ifchange \Q$quoted\E$/m,
-		'-Sarg_max=35: 30 bytes for $d by default, so a line for each');
+		'... -Sdir_len=4: a line for each');
 	$plan->{opt} = { arg_max => 0, dir_len => 1000 };
 	like(files($plan)->{'site/x.do'}, qr/^redo-ifchange "\$d"in\/x \Q$quoted\E$/m,
 		'-Sarg_max=0: one line, however long $d is');

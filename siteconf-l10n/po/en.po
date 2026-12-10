@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 16:51-0600\n"
+"POT-Creation-Date: 2026-12-10 17:35-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -982,7 +982,7 @@ msgstr "%s: make cannot represent a line terminator in %q (it ends a command)"
 #. a character (U+000A).
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:321
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:206
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:488
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:490
 #, perl-format
 msgid "%s: a command is one line, and this one has %s in it"
 msgstr "%s: a command is one line, and this one has %s in it"
@@ -1037,94 +1037,94 @@ msgstr "%#q: vertical space in recipe"
 msgid "ninja cannot represent %q (with inescapable %s)"
 msgstr "ninja cannot represent %q (with inescapable %s)"
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:341
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:343
 msgid "%#q: no recipe to make it (and redo has no way to make nothing)"
 msgstr "%#q: no recipe to make it (and redo has no way to make nothing)"
 
 #. HEY!  %s is the name given with -o, for the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:376
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:378
 msgid "redo cannot find %q: the name of a .do file ends in .do"
 msgstr "redo cannot find %q: the name of a .do file ends in .do"
 
 #. HEY!  %s is the name given with -o (e.g., default.do)
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:381
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:383
 msgid "redo cannot name the default goal %q: a file has that name"
 msgstr "redo cannot name the default goal %q: a file has that name"
 
 #. HEY!  the second %s is the .do file of the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:396
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:398
 msgid "redo cannot name goal %q: %s is the default goal's"
 msgstr "redo cannot name goal %q: %s is the default goal's"
 
 #. HEY!  %s is the name of a goal, which a .do file
 #. takes its name from.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:402
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:404
 msgid "redo cannot name goal %q: a file has that name"
 msgstr "redo cannot name goal %q: a file has that name"
 
 #. HEY!  the second %s is the .do file of the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:424
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:426
 msgid "redo cannot name cleaning rule %q: %s is the default goal's"
 msgstr "redo cannot name cleaning rule %q: %s is the default goal's"
 
 #. HEY!  %s is the name of a cleaning rule (-Sclean),
 #. which a .do file takes its name from
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:430
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:432
 msgid "redo cannot name cleaning rule %q: a file has that name"
 msgstr "redo cannot name cleaning rule %q: a file has that name"
 
 #. HEY!  %s is the name of a cleaning rule; default.do is what
 #. redo runs for a name that has no .do of its own.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:438
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:440
 msgid ""
 "redo cannot name cleaning rule %q: redo would run its .do for other names"
 msgstr ""
 "redo cannot name cleaning rule %q: redo would run its .do for other names"
 
 #. HEY!  %s is the name of a .do file to be written.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:455
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:457
 msgid "redo cannot write %q: another file has that name"
 msgstr "redo cannot write %q: another file has that name"
 
 #. HEY!  %s is the option, as -Ssh.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:510
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:512
 #, perl-format
 msgid "%s: no interpreter to run"
 msgstr "%s: no interpreter to run"
 
 #. HEY!  %s is the option, as -Ssh; #! is the first line of a script.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:514
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:516
 #, perl-format
 msgid "%s: the line of #! cannot contain a line terminator"
 msgstr "%s: the line of #! cannot contain a line terminator"
 
 #. HEY!  %s is the name of a target, or a goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:579
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:581
 msgid "redo cannot name %q: it is not in the build directory"
 msgstr "redo cannot name %q: it is not in the build directory"
 
 #. HEY!  %s is the option, as -Sdir_len=lots
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:698
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:704
 #, perl-format
 msgid "%s: expected a number of bytes"
 msgstr "%s: expected a number of bytes"
 
 #. HEY!  %s is the option, as -Sarg_prefix=1x.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:717
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:723
 #, perl-format
 msgid "%s: a prefix should a letter or `_' followed by letters, digits, or `_'"
 msgstr ""
 "%s: a prefix should a letter or `_' followed by letters, digits, or `_'"
 
 #. HEY!  %s is a target name.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:745
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:751
 msgid "redo cannot encode %q: argument encoding cannot represent it"
 msgstr "redo cannot encode %q: argument encoding cannot represent it"
 
 #. HEY!  %s is a target name.  The encoding of arguments
 #. and the encoding of file names give it different bytes.
 #. Arguments are what is typed after redo.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:753
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:759
 msgid ""
 "redo cannot encode %q: argument and file name encodings disagree on "
 "representation"

@@ -135,14 +135,16 @@ limit.  See L<RdKw::WwW::SiteConf::Builder/parse_arg_max>.
 
 =item C<dir_len>
 
-How many bytes C<$d> is expected to have, for L</arg_max>: each name
-that C<redo-ifchange> takes from the build directory counts that many
-bytes more.  For a redo that runs a F<.do> in its own directory, C<$d>
-is a C<../> for each directory between the F<.do> and the build
-directory.  For a redo that runs a F<.do> where redo was run (JdeBP's),
-C<$d> is the path from there to the build directory.  Defaults
-to 30 when omitted or empty.  C<-Sdir_len=>I<bytes> sets the estimate.
-Any other value is an error.
+How many bytes C<$d> is expected to have, for L</arg_max>.  A redo that
+runs a F<.do> in the directory of the F<.do> (apenwarr's redo, goredo
+and redo-c) makes C<$d> a C<../> for each directory in the name of the
+F<.do>, and these bytes are counted exactly.  A redo that runs every
+F<.do> where redo was started (JdeBP's) makes C<$d> the path from there
+to the build directory.  The generator cannot know that path, so
+C<-Sdir_len=>I<bytes> estimates it.  Each name that C<redo-ifchange>
+takes from the build directory counts the larger of the two numbers of
+bytes more.  Defaults to 0 when omitted or empty, which fits a redo
+started in the build directory.  Any other value is an error.
 
 =item C<cmd.rm_f>
 
@@ -343,7 +345,7 @@ sub emit
 			$file));
 		my $text = $target_head . _preamble($v, $target, 'out', $node->{recipe_target});
 		my @need = grep { !/$marker/ } @{ $node->{deps} };
-		$text .= _ifchange($v, $max, $dir_len, @need);
+		$text .= _ifchange($v, $max, $dir_len, $target, @need);
 		# redo-c creates $3 with mkstemp(3), which has the
 		# side-effect of also creating the file with mode 0600
 		# (irrespective of our umask).  Remove it so we can
@@ -408,7 +410,7 @@ sub emit
 		foreach (@do) {
 			my ($do, $how) = @$_;
 			my $text = $head->(0, $how) . _preamble($v, $do);
-			$text .= _ifchange($v, $max, $dir_len, @files);
+			$text .= _ifchange($v, $max, $dir_len, $do, @files);
 			push @file, [ "$do.do", $text, 1 ];
 		}
 	}
@@ -650,15 +652,19 @@ sub _preamble
 
 # Relative dependencies are resolved from the build directory (see
 # _preamble.)  The names go on lines of at most `max' bytes (see _lines).
-# A relative name is counted with `dir_len' bytes for $d.
+# A relative name is counted with the bytes of $d: those of the `../'
+# for each directory in `name', the name of the .do without `.do', or
+# `dir_len', whichever is more.
 sub _ifchange
 {
-	my ($v, $max, $dir_len, @need) = @_;
+	my ($v, $max, $dir_len, $name, @need) = @_;
+	my $up = 3 * (() = ($name =~ m!/!g));
+	my $d_len = $up > $dir_len ? $up : $dir_len;
 	join '', map { "redo-ifchange $_\n" } _lines($max, map {
 		my $word = _word($_);
 		File::Spec->file_name_is_absolute($_)
 			? [ $word ]
-			: [ qq("\$$v->{d}") . $word, $dir_len + length($word) ];
+			: [ qq("\$$v->{d}") . $word, $d_len + length($word) ];
 	} @need);
 }
 
@@ -685,13 +691,13 @@ sub _lines
 	@line;
 }
 
-# The estimate of the bytes in $d, as set by -Sdir_len.  Defaults to 30
+# The estimate of the bytes in $d, as set by -Sdir_len.  Defaults to 0
 # when omitted or empty.
 sub _dir_len
 {
 	my ($opt) = @_;
 	my $v = $opt ? $opt->{dir_len} : undef;
-	defined $v && length $v or return 30;
+	defined $v && length $v or return 0;
 	$v =~ /\A[0-9]+\z/
 		or die _status 0, tagmsg(E => diag(__(
 			# HEY!  %s is the option, as -Sdir_len=lots

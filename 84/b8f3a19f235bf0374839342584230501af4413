@@ -1,0 +1,12 @@
+for the record, here is claude's correction:
+
+  ${d} goes to
+      the build root, and it's only nonempty when (1) redo is
+      invoked with a path into ${B}, absolute or relative (e.g.,
+      redo ${B}/all), and does not chdir, or (2) the redo
+      implementation chdirs (e.g., for apenwarr/redo
+      a web/page.html.do needs ../ to get to ${B}/${b} and
+
+i feel like it reworded my words a bit too much
+(i may have phrased it a little awkwardly, but i do
+mean chdir vs. no chdir!) so keeping it elsewhere ^^;

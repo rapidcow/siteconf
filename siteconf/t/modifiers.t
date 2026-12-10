@@ -378,7 +378,8 @@ sub rb
 	is($sc->expand('${Nope:Dx}${Nope:Dx}'), '', '... and so are two expressions');
 	is($sc->expand('${Nope:Ua${Nope:Dx}}'), 'a', '... and a value with text in it');
 	is($sc->expand('${Empty}'), '', 'an empty value is empty');
-	is($sc->expand('$$${^X:T}'), '$' . (File::Spec->splitpath($^X))[2],
+	is($sc->expand('$$${^X:T}'), '$' . (File::Spec->splitpath(
+		RdKw::WwW::SiteConf::Makefile::_perl_path($^X)))[2],
 		'$$ is a $, and ${^X} is there');
 	eval { $sc->expand('${W:Q}', where => 'here'); };
 	like($@, qr/here: :Q \(shell quote\) is not valid in an expression/, ':Q is an error');

@@ -160,7 +160,19 @@ sub builds
 
 SKIP: {
 	skip 'no GNU make', 5 unless $gmake;
-	builds($gmake, sub { !(run($_[0], $gmake, '-q'))[0] }, @name);
+	# Win32 and Cygwin take a `\' for a directory separator, and Win32
+	# rejects a tab, `|', `*' and `?'.  Build with the names that remain.
+	my $tmp = tempdir(CLEANUP => 1);
+	my @ok;
+	for my $name (@name) {
+		my $why = fs_surprise($name, $tmp);
+		if (defined $why) {
+			note "not tested: $why";
+		} else {
+			push @ok, $name;
+		}
+	}
+	builds($gmake, sub { !(run($_[0], $gmake, '-q'))[0] }, @ok);
 }
 
 

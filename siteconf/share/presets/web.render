@@ -211,7 +211,6 @@ my %v = (
 			usage => '[% escape(FILE[, options...]) %]');
 		my ($name, $kwds) = @_;
 		my %kwds = $kwds ? %$kwds : ();
-		undef $kwds{prog};
 		my $out;
 		eval {
 			$out = escape_deps($name, \%kwds);
@@ -227,7 +226,6 @@ my %v = (
 			usage => '[% expand(SPEC[, options...]) %]');
 		my ($spec, $kwds) = @_;
 		my %kwds = $kwds ? %$kwds : ();
-		undef $kwds{prog};
 		my $out;
 		eval {
 			$out = File::Spec->canonpath(subs_deps(\%D, $spec, \%kwds));

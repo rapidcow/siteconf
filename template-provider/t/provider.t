@@ -155,7 +155,7 @@ like("$err", qr/absent: not found/, '... and not found, used');
 	my $tt = Template->new({ LOAD_TEMPLATES => [ provider(SOURCE => 'site/entry',
 		INCLUDE_PATH => [ '.' ], CHECK_DEPS => 1) ] });
 	$tt->process('site/entry', {}, \my $o);
-	like($tt->error, qr/: undeclared dependency: `\Q$inc_secret\E'$/, 'just what is wrong');
+	like($tt->error, qr/file error - \Q$inc_secret\E: undeclared dependency: `\Q$inc_secret\E'\z/, 'just what is wrong');
 }
 
 # PREFIXES: what a file is also known as, using header path syntax
@@ -343,12 +343,12 @@ my $src_allowed = File::Spec->canonpath('site/allowed');
 $p = provider(CHECK_DEPS => 1);
 ($data, $status) = $p->fetch('allowed');
 is($status, STATUS_ERROR(), 'an undeclared namesake earlier in the path is not skipped');
-like($data, qr/undeclared dependency: `\Q$src_allowed\E' \(aka `\$\{a\}\/allowed'\)$/,
+like($data, qr/\Aallowed: undeclared dependency: `\Q$src_allowed\E' \(aka `\$\{a\}\/allowed'\)\z/,
 	'... and formatted using header path syntax');
 spew('site/a b$', 'x');
 my $src_gibberish = File::Spec->canonpath('site/a b$');
 ($data, $status) = $p->fetch('a b$');
-like($data, qr/`\Q$src_gibberish\E' \(aka `\$\{a\}\/a\$\{U\+0020\}b\$\{\$\}'\)$/, '... escaped, so that it is one name there');
+like($data, qr/\A`a b\$': undeclared dependency: `\Q$src_gibberish\E' \(aka `\$\{a\}\/a\$\{U\+0020\}b\$\{\$\}'\)\z/, '... escaped, so that it is one name there');
 unlink File::Spec->canonpath('site/a b$');
 unlink File::Spec->canonpath('site/allowed');
 

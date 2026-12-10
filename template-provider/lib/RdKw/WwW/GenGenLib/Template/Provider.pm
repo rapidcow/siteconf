@@ -421,13 +421,24 @@ is declined, for the next provider.
 
 =cut
 
+sub _check_access
+{
+	my ($self, $name) = @_;
+	my ($path, $error) = $self->access($name);
+	if (defined $error) {
+		chomp(my $msg = tagmsg($name => $error));
+		return (undef, $msg, STATUS_ERROR);
+	}
+	defined $path or return (undef, undef, STATUS_DECLINED);
+	($path);
+}
+
 sub fetch
 {
 	my ($self, $name, @rest) = @_;
 	ref $name and return $self->SUPER::fetch($name, @rest);
-	my ($path, $error) = $self->access($name);
-	defined $error and return (diag('%q: %s', $name, $error), STATUS_ERROR);
-	defined $path or return (undef, STATUS_DECLINED);
+	my ($path, $msg, $status) = $self->_check_access($name);
+	defined $path or return ($msg, $status);
 	$self->SUPER::fetch($path, @rest);
 }
 
@@ -435,9 +446,8 @@ sub load
 {
 	my ($self, $name, @rest) = @_;
 	ref $name and return $self->SUPER::load($name, @rest);
-	my ($path, $error) = $self->access($name);
-	defined $error and return (diag('%q: %s', $name, $error), STATUS_ERROR);
-	defined $path or return (undef, STATUS_DECLINED);
+	my ($path, $msg, $status) = $self->_check_access($name);
+	defined $path or return ($msg, $status);
 	$self->SUPER::load($path, @rest);
 }
 

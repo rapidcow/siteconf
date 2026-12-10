@@ -68,7 +68,7 @@ is($out, 'résumé', 'a source and an INCLUDE of any name') or diag $err;
 	no warnings 'once';
 	local $RdKw::I18N::CodeSets::LOCALE = RdKw::I18N::CodeSets->locale->new(stderr => 'UTF-8', diag => 'unicode');
 	($ok, $out, $err) = run('秘密');
-	like("$err", qr/\A\S+ error - "秘密": undeclared dependency: "サイト\/秘密" \(aka "\\\$\{a\}\/秘密"\)/,
+	like("$err", qr/\A\S+ error - 秘密: undeclared dependency: "サイト\/秘密" \(aka "\\\$\{a\}\/秘密"\)/,
 		'and undeclared, of any name');
 }
 {

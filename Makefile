@@ -22,7 +22,7 @@ make:
 		siteconf-l10n) set -- LINGUAS="${LINGUAS}";; \
 		*) set --;; \
 		esac; \
-		(cd $$m && ${PERL} Makefile.PL "$$@") || exit; \
+		(cd $$m && ${PERL} ../env.pl ${PERL} Makefile.PL "$$@") || exit; \
 	done
 
 all:

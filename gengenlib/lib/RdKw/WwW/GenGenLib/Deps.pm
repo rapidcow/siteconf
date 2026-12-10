@@ -30,6 +30,10 @@ See L<RdKw::WwW::GenGenLib/enroot>.
 
 See L<RdKw::WwW::GenGenLib/uproot>.
 
+=item B<decomp>
+
+See L<RdKw::WwW::GenGenLib/decomp>.
+
 =item B<norm_deps>
 
 See L<RdKw::WwW::GenGenLib/norm_deps>.
@@ -336,6 +340,31 @@ sub _uproot_native
 	return '' if $rel eq File::Spec->curdir;
 	my (undef, $directories) = File::Spec->splitpath($rel, 1);
 	join '/', File::Spec->splitdir($directories);
+}
+
+sub decomp
+{
+	my $kwds = _getkwds(\@_);
+	my $prog = _getprog($kwds, 'decomp');
+	my ($D, $path, @prefix) = @_;
+	my %opt = (on_missing => 'croak', prog => $prog);
+	$opt{strict} = 1 if $kwds->{strict};
+	my ($best, $len, $rest);
+	foreach (@prefix) {
+		(my $prefix = $_) =~ s{/+\z}{};
+		# Without strict, a prefix that does not expand leads nowhere.
+		my $dir = $kwds->{strict}
+			? subs_deps($D, $prefix, \%opt)
+			: eval { subs_deps($D, $prefix, \%opt) };
+		defined $dir or next;
+		$dir = File::Spec->canonpath($dir);
+		my $r = uproot($dir, $path, { native => 1 });
+		defined $r or next;
+		my $l = $dir eq '.' ? 0 : length $dir;
+		next if defined $best and $l <= $len;
+		($best, $len, $rest) = ($prefix, $l, $r);
+	}
+	defined $best ? ($best, $rest) : ('', $path);
 }
 
 sub norm_deps

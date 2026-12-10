@@ -11,11 +11,12 @@ use E2E qw( capture );
 use TestPaths qw( project_root script_path perl5lib );
 
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 
 eval { require Template; 1; } or plan skip_all => 'Template is not installed';
 my $script = script_path();
-plan tests => 37;
+plan tests => 39;
 # The preset comes from the built share
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
 
@@ -96,6 +97,12 @@ is($status, 0, 'configure, with no site_url') or diag $out;
 spew('html/a.txt', "[%# HAVE: \${a}/a.txt: -%]\n[% O.greeting %], [% D.b %]!\n");
 ($status, $out) = run('render', '-B', 'build', '--', 'html/a.txt', 'out.txt');
 is($status ? $out : slurp('out.txt'), "hello, site!\n", 'render: D and O');
+spew('html/e.txt', "[%# HAVE: \${a}/e.txt: -%]\n[% expand('./\${a}/x\${U+0020}y') %]\n");
+($status, $out) = run('render', '-B', 'build', '--', 'html/e.txt', 'out.txt');
+is($status ? $out : slurp('out.txt'), File::Spec->canonpath('html/x y') . "\n",
+	'render: expand, which drops a leading ./');
+($status, $out) = run('render', '-B', 'build', '-v', 'expand=1', '--', 'html/a.txt', 'out.txt');
+like($out, qr/-v expand: cannot set built-in variable `expand'/, '... which -v cannot set');
 
 spew('html/inc.txt', "included\n");
 spew('html/b.txt', "[%# HAVE: html/b.txt: -%]\n[% INCLUDE inc.txt %]");

@@ -151,7 +151,7 @@ use Template::Constants qw(
 use RdKw::WwW::GenGenLib 0.0100 qw(
 	read_deps walk_deps follow_ok
 	norm_deps subs_deps split_dep
-	escape_dep uproot );
+	escape_dep decomp );
 
 use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_fs un_fs );
 # Use the same gettext domain as our (distant) parent GenGenLib.pm.
@@ -315,24 +315,14 @@ sub _named
 	defined $alias ? diag(__("%q (aka %q)"), $path, $alias) : diag('%q', $path);
 }
 
-# The longest of the PREFIXES that `path' is under (as they expand),
-# with the rest of it; ties go to the first
+# `path' as a header writes it under one of the PREFIXES (see
+# decomp), or undef if none of them leads to it.
 sub _alias
 {
 	my ($self, $path) = @_;
-	my ($best, $len, $rest);
-	for (@{ $self->{PREFIXES} }) {
-		(my $prefix = $_) =~ s{/+\z}{};
-		my $dir = eval { $self->_norm($prefix) };
-		defined $dir or next;
-		my ($l, $r);
-		defined($r = uproot($dir, $path, { native => 1 })) or next;
-		$l = $dir eq '.' ? 0 : length $dir;
-		next if defined $best and $l <= $len;
-		($best, $len, $rest) = ($prefix, $l, $r);
-	}
-	defined $best or return;
-	length $rest ? "$best/" . escape_dep($rest, unicode => 1) : $best;
+	my ($root, $rest) = decomp($self->{DEFINITION}, $path, @{ $self->{PREFIXES} });
+	length $root or return;
+	length $rest ? "$root/" . escape_dep($rest, unicode => 1) : $root;
 }
 
 # The first file matching this path in INCLUDE_PATH, which is the one we would load

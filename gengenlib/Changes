@@ -152,6 +152,12 @@ Revision history of WwW-GenGenLib
       load_vars and load_opts always call it.
     + uproot now has a native => 1 option that (hopefully) doesn't
       completely break on MSWin32 (strawberry).
+    + decomp(\%D, PATH, PREFIX...): the longest PREFIX (as \%D
+      expands it) that a host PATH is under, without its trailing
+      slashes, and the rest of PATH with / separators, unescaped.
+      ('', PATH) if none leads there.  A PREFIX with an undefined
+      variable is skipped; with { strict => 1 }, it is an error,
+      and so is a malformed escape.
 
 
 0.00_03  2026-11-08  RC

@@ -25,7 +25,7 @@ WwW::GenGenLib - general-purpose generation utilities
 
         read_deps norm_deps norm_dep subs_deps subs_dep
         escape_deps escape_dep split_dep walk_deps follow_ok
-        check_have enroot uproot
+        check_have enroot uproot decomp
 
         read_manifest
     );
@@ -65,7 +65,7 @@ my %FROM = (
 		read_deps norm_deps norm_dep subs_deps subs_dep
 		escape_deps escape_dep
 		split_dep walk_deps follow_ok
-		check_have enroot uproot ) ],
+		check_have enroot uproot decomp ) ],
 );
 
 our @EXPORT_OK = ( (map { @$_ } values %FROM), 'read_manifest' );
@@ -674,6 +674,34 @@ I<root> is the current directory, as C<"."> is.  The comparison is
 lexical: it does not resolve filesystem aliases or symbolic links.
 
 Added in 0.0002.  The B<native> option was added in 0.0100.
+
+=item B<decomp> I<D>, I<path>, I<prefix>...[, { B<strict> => 0, B<prog> => 'decomp' }]
+
+Split the host pathname I<path> into one of the symbolic
+I<prefix>es and the rest.  Each I<prefix> is a specification such
+as C<'${B}/${b}'>, expanded by L</subs_deps> with the definitions
+I<D>.  I<path> is under a prefix if L</uproot> with B<native> finds it
+there.  The longest expansion wins; on a tie, the first prefix wins.
+A prefix that expands to C<"."> or the empty string has length 0.
+
+On success, return the prefix as given, without its trailing
+slashes, and the rest of I<path> with C</> separators, as
+L</uproot> returns it.  The rest is empty if I<path> is the
+prefix itself.  If no prefix leads to I<path>, return the empty
+string and I<path> as it is.  Nothing is escaped.  To write the
+path as a header would, join the two with a C</> and escape the
+rest:
+
+    my ($root, $rest) = decomp(\%D, $path, qw( ${a} ${B}/${b} ${B}/${c} ));
+    my $alias = !length $root ? undef
+        : length $rest ? "$root/" . escape_dep($rest)
+        : $root;
+
+A prefix with an undefined variable leads nowhere.  A malformed
+escape is literal text, as L</norm_deps> leaves it.  With B<strict>,
+both are errors.
+
+Added in 0.0100.
 
 =item B<norm_dep> I<spec>, [ B<strict> => 0, B<pass_thru> => 0 ]
 

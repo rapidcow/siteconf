@@ -16,6 +16,7 @@ use E2E qw( capture );
 use TestPaths qw( project_root script_path perl5lib );
 
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make );
 
@@ -23,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 44 + 3;
+plan tests => 46 + 3;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -178,17 +179,17 @@ for my $case (
 	like($got, qr/cannot infer path for `elsewhere\/x\.html'/, 'no path: fails, and says why');
 }
 
-# the page can set its own path and file; it has escape, and -v sets
+# the page can set its own path and file; it has escape and expand, and -v sets
 # variables, but not the built-in ones
 {
 	local $body = "[% setpath('a/b/c.html') %][% setfile('f') %][% path %]|[% file %]"
 		. "|[% locate('y.html') %]|[% escape('a b\$') %]|[% escape('\xc3\xa9 x', unicode => 1) %]"
-		. "|[% slug.cat %]\n";
+		. "|[% expand('\${B}/\${b}/x y.css') %]|[% slug.cat %]\n";
 	local @vopt = ('-v', 'slug.cat=meow');
 	my ($status, $got) = render('src', '${a}/x.html', 'src/x.html');
-	is($got, "a/b/c.html|f|../../y.html|a\${U+0020}b\${\$}|\xc3\xa9\${U+0020}x|meow\n",
-		'setpath, setfile, escape and -v') or diag "(exit $status)";
-	foreach my $v ('locate=x', 'D.x=1', 'path.x=1', 'setfile=1') {
+	is($got, "a/b/c.html|f|../../y.html|a\${U+0020}b\${\$}|\xc3\xa9\${U+0020}x|" . File::Spec->canonpath('../B/public/x y.css') . "|meow\n",
+		'setpath, setfile, escape, expand and -v') or diag "(exit $status)";
+	foreach my $v ('locate=x', 'D.x=1', 'path.x=1', 'setfile=1', 'expand=1') {
 		local @vopt = ('-v', $v);
 		($status, $got) = render('src', '${a}/x.html', 'src/x.html');
 		like($got, qr/-v \S+: cannot set built-in variable/, "-v $v: fails");
@@ -196,6 +197,10 @@ for my $case (
 	local @vopt = ('-v', 'path');
 	($status, $got) = render('src', '${a}/x.html', 'src/x.html');
 	isnt($status, 0, '-v path, without a value: fails');
+	local @vopt = ();
+	local $body = "[% expand('\${nope}/x') %]\n";
+	($status, $got) = render('src', '${a}/x.html', 'src/x.html');
+	like($got, qr/bad substitution: \$\{nope\}/, 'expand: an undefined variable is an error');
 }
 
 # the renderer is stateless between runs of different ${a}

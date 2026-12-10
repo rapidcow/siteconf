@@ -386,6 +386,12 @@ Revision history of WwW-SiteConf
       or defined variable (top-level global assignments) you must
       undefine/un-BIND it first with `BIND:var' (note that it has
       no `=').
+    + The web and tem renders give templates expand(SPEC): SPEC
+      with its variables expanded with the definitions (strict,
+      and an undefined variable is an error), after canonpath.
+      -v expand is refused, as for the other built-in variables.
+      Render.pod's get_version takes a path as it is (pass a
+      spec through expand first) and finds its aka with decomp.
 
 
 0.02_03  2026-11-09  RC

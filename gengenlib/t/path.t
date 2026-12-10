@@ -1,18 +1,18 @@
 #!perl
 #
-# t/path.t - path manip, enroot and uproot
+# t/path.t - path manip, enroot, uproot and decomp
 
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 61;
+use Test::More tests => 73;
 use Cwd qw( getcwd );
 use File::Spec ();
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
 
-use RdKw::WwW::GenGenLib qw( enroot uproot );
+use RdKw::WwW::GenGenLib qw( enroot uproot decomp );
 
 is(enroot('site', ''), 'site/', 'affix trailing slash for empty file component');
 is(enroot('site', '', ''), 'site/', 'affixation is idempotent');
@@ -98,3 +98,32 @@ is(uproot('site', File::Spec->rel2abs(File::Spec->catfile('site', 'x', 'y')), { 
 is(uproot($root, $root, { native => 1 }), '', 'native uproot identifies an absolute root with itself');
 is(uproot('C:base', 'C:base/x', { native => 1 }), $^O eq 'MSWin32' ? undef : 'x',
 	'native uproot treats drive-relative names according to the host');
+
+# decomp: the longest of the prefixes, with the rest as uproot gives it
+{
+	my %D = (a => 'site', B => 'B', b => 'public', c => 'temp');
+	my @prefix = qw( ${a} ${B}/${b} ${B}/${c} );
+	is_deeply([ decomp(\%D, File::Spec->catfile('B', 'public', 'x', 'y'), @prefix) ],
+		[ '${B}/${b}', 'x/y' ], 'decomp: the prefix, as given, and the rest');
+	is_deeply([ decomp(\%D, 'site', @prefix) ], [ '${a}', '' ],
+		'decomp: the rest is empty if the path is the prefix');
+	is_deeply([ decomp(\%D, 'site/x', '${a}/') ], [ '${a}', 'x' ],
+		'decomp: trailing slashes are not part of the prefix');
+	is_deeply([ decomp(\%D, 'site/a$b', @prefix) ], [ '${a}', 'a$b' ],
+		'decomp: nothing is escaped');
+	is_deeply([ decomp(\%D, 'elsewhere/a$b', @prefix) ], [ '', 'elsewhere/a$b' ],
+		'decomp: no prefix leads there, and the path is as given');
+	is_deeply([ decomp(\%D, 'B/x', qw( ${B} ${B}/${b} )) ], [ '${B}', 'x' ],
+		'decomp: a path under one prefix only');
+	is_deeply([ decomp(\%D, 'B/public/x', qw( ${B} ${B}/${b} )) ], [ '${B}/${b}', 'x' ],
+		'decomp: the longest expansion wins');
+	is_deeply([ decomp({ %D, c => 'public' }, 'B/public/x', qw( ${B}/${c} ${B}/${b} )) ],
+		[ '${B}/${c}', 'x' ], 'decomp: on a tie, the first prefix wins');
+	is_deeply([ decomp({ %D, B => '.' }, 'x', qw( ${B} ${a} )) ], [ '${B}', 'x' ],
+		'decomp: a prefix that expands to . leads anywhere relative');
+	is_deeply([ decomp(\%D, 'site/x', qw( ${nope} ${a} )) ], [ '${a}', 'x' ],
+		'decomp: a prefix that does not expand leads nowhere');
+	is(eval { decomp(\%D, 'site/x', qw( ${nope} ${a} ), { strict => 1 }); 1; }, undef,
+		'decomp: with strict, a prefix that does not expand is an error');
+	like($@, qr/bad substitution: \$\{nope\}/, '... which names the variable');
+}

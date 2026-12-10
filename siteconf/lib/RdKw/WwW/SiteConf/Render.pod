@@ -223,29 +223,32 @@ function gives a hash of a file that the page declares, for a query
 string that changes when the file changes:
 
     use Digest::SHA;
-    use File::Spec;
+    use RdKw::WwW::GenGenLib qw( decomp );
     use Template::Exception;
 
     sub get_version
     {
-        my ($name) = @_;    # For example, '${B}/${b}/style.css'.
-        my $path = File::Spec->canonpath(
-            subs_deps(\%D, $name, { strict => 1, on_missing => 'croak' }));
-        my $error;
-        ($path, $error) = $provider->access($path);
+        my ($path) = @_;    # For example, 'build/site/style.css'.
+        my ($found, $error) = $provider->access($path);
         defined $error and die Template::Exception->new(
             access => "get_version: $error\n");
-        defined $path or die Template::Exception->new(
-            access => "get_version: $name: not found\n");
-        open my $fh, '<:raw', $cs->to_fs($path) or die "$path: $!\n";
+        unless (defined $found) {
+            my ($root, $rest) = decomp(\%D, $path, qw( ${a} ${B}/${b} ${B}/${c} ));
+            $rest =~ s/\$/\${\$}/g;
+            my $alias = length $rest ? "$root/$rest" : $root;
+            die Template::Exception->new(access => length $root
+                ? $cs->diag("get_version: %q (aka %q): not found", $path, $alias) . "\n"
+                : $cs->diag("get_version: %q: not found", $path) . "\n");
+        }
+        open my $fh, '<:raw', $cs->to_fs($found) or die "$found: $!\n";
         (my $hash = Digest::SHA->new(1)->addfile($fh)->b64digest)
             =~ tr'+/='-_.';
         close $fh;
         $hash;
     }
 
-(L<RdKw::WwW::GenGenLib/subs_deps> is already imported by the stock
-renderer, so its import is omitted here.)
+The stock renderer does not import
+L<decomp|RdKw::WwW::GenGenLib/decomp>, so the example imports it.
 
 Put it in C<%v> as C<get_version =E<gt> \&get_version>, and use it in a
 template:
@@ -255,7 +258,10 @@ template:
     # JUST: ${B}/${b}/style.css
     -%]
     <link rel="stylesheet"
-      href="[% locate('style.css') %]?v=[% get_version('${B}/${b}/style.css') %]">
+      href="[% locate('style.css') %]?v=[% get_version(expand('${B}/${b}/style.css')) %]">
+
+C<get_version> takes a path as it is: a C<$> in it is a C<$>.  A
+spec with variables goes through C<expand> first, as above.
 
 With C<CHECK_DEPS>, the page must declare F<style.css> to hash it.
 Since a rule makes F<style.css>, the declaration is C<JUST:> (see
@@ -267,11 +273,12 @@ Without it:
     `build/site/style.css' (aka `${B}/${b}/style.css')
 
 The function goes in the renderer, which already has the names it
-uses: C<$provider>, C<%D> (the definitions), C<$cs> (the
-L<RdKw::I18N::CodeSets> object that encodes file names), and
-C<subs_deps> from L<RdKw::WwW::GenGenLib>, which expands the
-variables in a name (with C<strict> and C<on_missing =E<gt> 'croak'>, a
-malformed escape or an undefined variable is an error).
+uses: C<$provider>, C<%D> (the definitions), and C<$cs> (the
+L<RdKw::I18N::CodeSets> object that encodes file names).  C<decomp>
+splits the path into one of the prefixes and the rest, unescaped.
+The example escapes only the C<$> in the rest, and C<%q> of
+C<diag> quotes the result as L<RdKw::I18N::CodeSets> quotes any
+name in a message.
 C<%v> is the hash of template variables that the renderer gives to
 C<process>.
 
@@ -307,6 +314,14 @@ L<RdKw::WwW::GenLib/locate>.
 
 I<name> as a header writes it (L<RdKw::WwW::GenGenLib/escape_dep>).
 The options follow, as in C<escape(name, unicode =E<gt> 1)>.
+
+=item C<expand(spec)>
+
+The path that I<spec> is, as a header's names are: its variables
+expanded with the definitions (L<RdKw::WwW::GenGenLib/subs_deps>),
+then L<File::Spec/canonpath>.  C<expand('${B}/${b}/style.css')> is
+F<build/site/style.css> with C<B> C<build> and C<b> C<site>.  An
+undefined variable or a malformed escape is an error.
 
 =back
 
@@ -409,8 +424,8 @@ C<https://example.org/~me/blog/> for F<blog/index.html>.
 
 =head1 TEM PRESET
 
-The tem renderer gives templates C<D>, C<O>, C<file>, C<setfile> and
-C<escape>, as the web renderer does, except that C<file> takes no
+The tem renderer gives templates C<D>, C<O>, C<file>, C<setfile>,
+C<escape> and C<expand>, as the web renderer does, except that C<file> takes no
 argument: C<file(PATH)> is the page's file name, as C<file> is.  It
 does not need L<RdKw::WwW::GenLib>.  It checks C<HAVE> (see
 L</HAVE>), but has no C<path>, C<setpath> or C<locate>, and so

@@ -89,7 +89,7 @@ my ($apath, $bpath) = @ARGV;
 foreach my $k (sort keys %varg) {
 	next if $k eq 'path' || $k eq 'file';
 	my ($top) = split m!/!, $k;
-	$top =~ /\A(?:path|file|setpath|setfile|locate|escape|D|O)\z/
+	$top =~ /\A(?:path|file|setpath|setfile|locate|escape|expand|D|O)\z/
 		and die status 0, $cs->tagmsg($prog => $cs->diag(__(
 		# HEY!  %s is the option, as -v name, and %q a built-in variable.
 		"%s: cannot set built-in variable %q"),
@@ -164,6 +164,12 @@ my %v = (
 		my ($s, @opt) = @_;
 		@opt = %{ $opt[0] } if @opt == 1 && ref $opt[0] eq 'HASH';
 		escape_dep($s, @opt);
+	},
+	# expand(spec) expands the variables in spec with the definitions,
+	# as a header's names are, and returns the path after canonpath.
+	expand => sub {
+		File::Spec->canonpath(scalar subs_deps(\%D, $_[0],
+			{ strict => 1, on_missing => 'croak', prog => $prog }));
 	},
 );
 

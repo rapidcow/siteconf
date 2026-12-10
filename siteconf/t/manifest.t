@@ -44,8 +44,8 @@ bad("MAKE a\nNEED /etc/passwd\n", qr/must be relative/, 'absolute');
 bad("MAKE a\nNEED ../x\n", qr/out of tree/, 'dotdot');
 # Accept either quoting style in the error returned by GenGenLib.
 bad("MAKE a\nNEED a\$b\n", qr/\AE: (?:MANIFEST|`MANIFEST') line 2: bad substitution: \$\{b\}$/, 'a variable');
-is_deeply(files((parse("MAKE a\nNEED a\${\$}b\n"))[0]{need}), ['a$b'], 'an escaped $, unescaped (for the backend to escape)');
-is_deeply(files((parse("MAKE a\nNEED a\${U+0025}b a%b#c\n"))[0]{need}), ['a%b', 'a%b#c'],
+is_deeply(files((parse("MAKE a\nNEED a\${\$}b\n"))[0]->{need}), ['a$b'], 'an escaped $, unescaped (for the backend to escape)');
+is_deeply(files((parse("MAKE a\nNEED a\${U+0025}b a%b#c\n"))[0]->{need}), ['a%b', 'a%b#c'],
 	'a % and a # in a word (for the backend to escape)');
 @g = parse("MAKE a\nNEED a\${U+0020}b\nWANT c\${U+20}d\n");
 is_deeply(files($g[0]{need}), ['a b'], 'an escaped blank in NEED');

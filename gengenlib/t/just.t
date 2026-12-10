@@ -92,8 +92,8 @@ is_deeply(walk('proj/two', { terminal => 1 }), [ 'proj/behind' ], '... and is no
 	my $mf = read_manifest({}, \$t);
 	is_deeply([ $mf->needed ], [ qw( one-thing two four five ) ], 'needed: JUST-NEED too');
 	is_deeply([ $mf->wanted ], [ qw( not-a-lot three ) ], 'wanted: JUST-WANT too');
-	is_deeply([ map { $_->{just} } @{ ($mf->goals)[0]{need} } ], [ 1, 1, 1, 0 ], 'references marked JUST');
-	is_deeply([ map { $_->{just} } @{ ($mf->goals)[0]{want} } ], [ 0, 1 ], '... or not');
+	is_deeply([ map { $_->{just} } @{ ($mf->goals)[0]->{need} } ], [ 1, 1, 1, 0 ], 'references marked JUST');
+	is_deeply([ map { $_->{just} } @{ ($mf->goals)[0]->{want} } ], [ 0, 1 ], '... or not');
 	$t = "MAKE a\nJUST-NEED\n";
 	ok(!eval { read_manifest({}, \$t); 1; }, 'JUST-NEED of nothing: dies');
 	like($@, qr/line 2: JUST-NEED takes a file/, '... reports the error');

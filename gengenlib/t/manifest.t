@@ -144,7 +144,7 @@ bad("MAKE a\nNEED x\${U+0000}\n", qr/has a NUL/, 'NUL');
 	is_deeply([ $mf->targets ], [qw( all more )], 'INCLUDE: its goals are ours');
 	is_deeply([ $mf->needed('all') ], [qw( a b )], '... and it goes on with our MAKE');
 	is_deeply([ $mf->needed('more') ], ['c'], '... and we with its');
-	my ($b) = @{ ($mf->goals)[0]{need} }[1];
+	my ($b) = @{ ($mf->goals)[0]->{need} }[1];
 	is_deeply([ @$b{qw( input line order )} ], [ 'part/one', 1, 4 ], '... and records the input location');
 	ok(!eval { read_manifest({}, 'MANIFEST'); 1; }, 'INCLUDE: an undefined variable dies');
 	like($@, qr/\Aread_manifest: MANIFEST line 3: bad substitution: \$\{p\}$/, '... identifies the input location');

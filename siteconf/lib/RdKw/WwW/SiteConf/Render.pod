@@ -8,12 +8,13 @@ WwW::SiteConf::Render - stock renderer of the web and tem presets
 
     # Makefile.in: render ${a}/FILE into ${B}/${b}/FILE
     index.html blog/post.html: ${A}/render
-    	cd -- ${A:Q} && ${^X} render -B ${B:Q} ${a}/${.TARGET} ${B:Q}/${b}/${.TARGET}
+    	cd -- ${A:Q} && ${^X} render -B ${B:Q} ${a}/${.IMPSRC} ${B:Q}/${b}/${.TARGET}
 
-    [%# html/blog/post.html, with the web preset
-    # HAVE: ${a}/blog/post.html
-    # NEED: skel/layout.html
-    # NEED: ${a}/inc/nav.html
+    [%
+     # html/blog/post.html, with the web preset
+     # HAVE: ${a}/blog/post.html
+     # NEED: skel/layout.html
+     # NEED: ${a}/inc/nav.html
     -%]
     [% WRAPPER "skel/layout.html" title = "A post" -%]
     [% INCLUDE "inc/nav.html" -%]
@@ -72,8 +73,8 @@ A template begins with a header that declares its path and what it
 uses.  In a template the header is a Template Toolkit comment:
 
     [%
-    # HAVE: ${a}/blog/post.html
-    # NEED: skel/layout.html
+     # HAVE: ${a}/blog/post.html
+     # NEED: skel/layout.html
     -%]
 
 L<RdKw::WwW::GenGenLib/read_deps> documents header parsing, and
@@ -101,8 +102,8 @@ path.  Each names one file.  Their escapes (C<${U+0020}>, C<${$}>) are
 characters, and any variable is an error:
 
     [%
-    # HAVE: ${a}/drafts/post-3.html
-    # GIVE: blog/r${U+00E9}sum${U+00E9}.html
+     # HAVE: ${a}/drafts/post-3.html
+     # GIVE: blog/r${U+00E9}sum${U+00E9}.html
     -%]
 
 =head2 The page's path and file
@@ -116,7 +117,7 @@ undefined.  The first of these that is there is the path:
 
 =item 1. C<-v path=PATH>
 
-=item 2. C<-v file=FILE>, as a URI path (L<RdKw::WwW::GenLib/file2uri>)
+=item 2. C<-v file=FILE>, as a URI path (via L<RdKw::WwW::GenLib/file2uri>)
 
 =item 3. C<PAVE>
 
@@ -156,14 +157,16 @@ must exist, or have a rule; otherwise C<siteconf -g> stops.  A
 C<WANT>ed file that is not there is dropped from the rule.
 
     [%
-    # HAVE: ${a}/blog/post.html
-    # NEED: skel/layout.html
-    # NEED: ${a}/inc/nav.html
+     # HAVE: ${a}/blog/post.html
+     # NEED: skel/layout.html
+     # NEED: ${a}/inc/nav.html
     -%]
 
-makes this rule in the F<Makefile>, with C<a> C<html>, C<B> C<build>
-and C<b> C<site> (the last prerequisite, cut here, is the directory
-marker):
+makes the rule in the F<Makefile>, with a source directory
+(B<a>) of F<html>, a build directory (C<B>) of F<build>, and
+a build path (B<b>) of F<site> (assuming F<Makefile.in>
+declares dependency on F<render> and omitting the directory
+marker at the end), as the following:
 
     site/blog/post.html: ../html/blog/post.html ../render \
         ../skel/layout.html ../html/inc/nav.html MY/option.mk ...
@@ -206,7 +209,7 @@ Then a template can load only what its header (or the header of
 something it declares) names.  Without the C<NEED> for
 F<${a}/inc/nav.html>, the C<INCLUDE> above fails:
 
-    [TT] file error - `inc/nav.html': undeclared dependency:
+    [TT] file error - inc/nav.html: undeclared dependency:
     `html/inc/nav.html' (aka `${a}/inc/nav.html')
 
 Add C<CHECK_DEPS =E<gt> 0> to its options to load what is not
@@ -233,12 +236,16 @@ string that changes when the file changes:
         defined $error and die Template::Exception->new(
             access => "get_version: $error\n");
         unless (defined $found) {
-            my ($root, $rest) = decomp(\%D, $path, qw( ${a} ${B}/${b} ${B}/${c} ));
+            my ($root, $rest) = decomp(\%D, $path,
+                qw( ${a} ${B}/${b} ${B}/${c} ));
             $rest =~ s/\$/\${\$}/g;
             my $alias = length $rest ? "$root/$rest" : $root;
-            die Template::Exception->new(access => length $root
-                ? $cs->diag("get_version: %q (aka %q): not found", $path, $alias) . "\n"
-                : $cs->diag("get_version: %q: not found", $path) . "\n");
+            my $mesg = length $root
+                ? $cs->diag("get_version: %q (aka %q): not found",
+                    $path, $alias)
+                : $cs->diag("get_version: %q: not found",
+                    $path);
+            die Template::Exception->new(access => "$mesg\n");
         }
         open my $fh, '<:raw', $cs->to_fs($found) or die "$found: $!\n";
         (my $hash = Digest::SHA->new(1)->addfile($fh)->b64digest)
@@ -254,11 +261,11 @@ Put it in C<%v> as C<get_version =E<gt> \&get_version>, and use it in a
 template:
 
     [%
-    # HAVE: ${a}/index.html
-    # JUST: ${B}/${b}/style.css
+     # HAVE: ${a}/index.html
+     # JUST: ${B}/${b}/style.css
     -%]
-    <link rel="stylesheet"
-      href="[% locate('style.css') %]?v=[% get_version(expand('${B}/${b}/style.css')) %]">
+    <link rel="stylesheet" href="[% locate('style.css')
+    %]?v=[% get_version(expand('${B}/${b}/style.css')) %]">
 
 C<get_version> takes a path as it is: a C<$> in it is a C<$>.  A
 spec with variables goes through C<expand> first, as above.

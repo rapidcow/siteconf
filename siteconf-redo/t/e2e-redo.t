@@ -53,7 +53,7 @@ probe
 	defined $line && $line eq "ok\n" ? undef : "$why: probe is not ok";
 }
 if (defined(my $why = redo_builds())) { plan skip_all => $why; }
-plan tests => 49;
+plan tests => 50;
 
 run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
@@ -112,6 +112,8 @@ unlike($out, qr{\.do}, q(-t , -o /dev/null: no .do at all, as the targets' are a
 $out = run(q(siteconf -g -G redo -Sclean=clean -Spurge=purge -Sarg_prefix=sc_), $^X, $script,
 	qw( -g -G redo -B build -t all -Sclean=clean -Spurge=purge -Sarg_prefix=sc_ -Sarg_max=40 ), @Ssh);
 ok(-x 'build/clean.do' && -x 'build/purge.do', '-Sclean -Spurge: clean.do and purge.do');
+like(slurp('build/all.do'), qr/^redo-ifchange [^\n]*\nredo-ifchange /m,
+	'-Sarg_max=40: all.do runs redo-ifchange more than once');
 like(slurp('build/site/robots.txt.do'), qr/^sc_O=\$\{3##\*\/\}\n.*^rm -f -- "\$3"\n.* build\/site\/\$sc_O \)\n\z/ms, '-Sarg_prefix=sc_: $sc_O');
 run('redo all', $redo, 'build/all');
 ok(-f 'build/site/robots.txt', '... redo all');
@@ -119,8 +121,9 @@ run('redo clean', $redo, 'build/clean');
 ok(!-e 'build/site/robots.txt' && !-e 'build/site/sub/index.html', 'redo clean: the files are gone');
 run('redo all, after clean', $redo, 'build/all');
 ok(-f 'build/site/robots.txt' && -f 'build/site/sub/index.html', '... and redo all makes them again');
-$out = run('siteconf -g -G redo, without -Sclean -Spurge -Sarg_max', $^X, $script,
-	qw( -g -G redo -B build -t all -Sarg_prefix=sc_ ), @Ssh);
+# -Sarg_max stays: it splits the redo-ifchange lines of the targets.
+$out = run('siteconf -g -G redo, without -Sclean -Spurge', $^X, $script,
+	qw( -g -G redo -B build -t all -Sarg_prefix=sc_ -Sarg_max=40 ), @Ssh);
 unlike($out, qr{site/}, q(... the targets' .do files are left alone)) or diag $out;
 $out = run('siteconf -g -G redo, with them again', $^X, $script,
 	qw( -g -G redo -B build -t all -Sclean=clean -Spurge=purge -Sarg_prefix=sc_ -Sarg_max=40 ), @Ssh);

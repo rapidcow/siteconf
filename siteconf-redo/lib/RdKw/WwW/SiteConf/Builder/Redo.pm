@@ -86,8 +86,10 @@ have the name of the default goal's F<.do> (F<all.do>, or the path supplied
 with C<-o>).  Nor may a cleaning rule be C<default> or C<default.>I<ext>, in
 any directory: redo runs F<default.do> and F<default.>I<ext>F<.do> for a
 name that has no F<.do> of its own.  The F<.do> of a target or a goal does
-not record C<-Sclean>, C<-Spurge> or C<-Sarg_max> in its header, so it does
-not change with them, and redo does not make the target again.
+not record C<-Sclean>, C<-Spurge>, C<-Sarg_max> or C<-Sdir_len> in its
+header.  C<-Sclean> and C<-Spurge> do not change it.  C<-Sarg_max> and
+C<-Sdir_len> change it only where they change how its C<redo-ifchange>
+lines are split; only then does redo make the target again.
 
 Each target or goal name is used both in a file path and as an argument
 to C<redo> or C<redo-ifchange>.  Its encodings under
@@ -123,11 +125,24 @@ each cleaning rule.
 
 =item C<arg_max>
 
-How many bytes of file names a C<rm> line of a cleaning rule may
-have, as with L<RdKw::WwW::SiteConf::Builder::Make/Options>.  The F<.do>
-runs C<rm> with each name an argument of its own, so
+How many bytes of file names a C<rm> line of a cleaning rule, or a
+C<redo-ifchange> line, may have, as with
+L<RdKw::WwW::SiteConf::Builder::Make/Options>.  Each name counts 1 byte
+more for the NUL that ends an argument.  The F<.do> runs C<rm> and
+C<redo-ifchange> with each name an argument of its own, so
 C<-Sarg_max=auto> is an eighth of C<sysconf(_SC_ARG_MAX)>, with no other
 limit.  See L<RdKw::WwW::SiteConf::Builder/parse_arg_max>.
+
+=item C<dir_len>
+
+How many bytes C<$d> is expected to have, for L</arg_max>: each name
+that C<redo-ifchange> takes from the build directory counts that many
+bytes more.  For a redo that runs a F<.do> in its own directory, C<$d>
+is a C<../> for each directory between the F<.do> and the build
+directory.  For a redo that runs a F<.do> where redo was run (JdeBP's),
+C<$d> is the path from there to the build directory.  Defaults
+to 30 when omitted or empty.  C<-Sdir_len=>I<bytes> sets the estimate.
+Any other value is an error.
 
 =item C<cmd.rm_f>
 
@@ -177,8 +192,8 @@ They change with siteconf: they are not a stable interface.
 
 =item B<options>
 
-L</arg_prefix>, C<clean>, C<purge>, L</arg_max>, C<cmd.rm_f>,
-C<cmd.mv_f>, L</sh> and L</literal_target>.
+L</arg_prefix>, C<clean>, C<purge>, L</arg_max>, L</dir_len>,
+C<cmd.rm_f>, C<cmd.mv_f>, L</sh> and L</literal_target>.
 
 =item B<recipe_target> I<options>
 
@@ -254,7 +269,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 sub _status { $! = 0; $? = shift; @_; }
 
-sub options { qw( arg_prefix clean purge arg_max cmd.rm_f cmd.mv_f sh literal_target ); }
+sub options { qw( arg_prefix clean purge arg_max dir_len cmd.rm_f cmd.mv_f sh literal_target ); }
 
 # True if ${@} in a recipe expands to $3 (see DESCRIPTION and _target).
 # -Sliteral_target=1 makes ${@} the target's own path instead.
@@ -283,8 +298,10 @@ sub emit
 	# So a .do is the same file whatever else is asked for, and is then
 	# left alone.  The #! comes first: a redo may run a .do as a program,
 	# by execve(2).  The options of the cleaning rules are recorded only
-	# in their own .do (a redo makes a target again if its .do changes)
-	my $clean_opt = qr/\A-S(?:clean|purge|arg_max|cmd\.rm_f)(?:=|\z)/;
+	# in their own .do (a redo makes a target again if its .do changes).
+	# -Sarg_max and -Sdir_len change a target's .do only where they
+	# change how its redo-ifchange lines are split.
+	my $clean_opt = qr/\A-S(?:clean|purge|arg_max|dir_len|cmd\.rm_f)(?:=|\z)/;
 	my $sh = _sh($plan->{opt});
 	my $head = sub {
 		my ($all, @goal) = @_;
@@ -298,6 +315,10 @@ sub emit
 	# The commands of -S go in as they are: a .do is a shell script.
 	my $mv = _cmd($plan->{opt}, 'cmd.mv_f' => q(mv -f --));
 	my $rm = _cmd($plan->{opt}, 'cmd.rm_f' => q(rm -f --));
+	# Each redo-ifchange runs with the names as separate arguments, so
+	# -Sarg_max=auto has no other limit.
+	my $max = RdKw::WwW::SiteConf::Builder::parse_arg_max($plan->{opt});
+	my $dir_len = _dir_len($plan->{opt});
 	my @file;
 
 	# Check for illegal goal names: a file, which redo would take for
@@ -322,7 +343,7 @@ sub emit
 			$file));
 		my $text = $target_head . _preamble($v, $target, 'out', $node->{recipe_target});
 		my @need = grep { !/$marker/ } @{ $node->{deps} };
-		$text .= _ifchange($v, @need);
+		$text .= _ifchange($v, $max, $dir_len, @need);
 		# redo-c creates $3 with mkstemp(3), which has the
 		# side-effect of also creating the file with mode 0600
 		# (irrespective of our umask).  Remove it so we can
@@ -387,7 +408,7 @@ sub emit
 		foreach (@do) {
 			my ($do, $how) = @$_;
 			my $text = $head->(0, $how) . _preamble($v, $do);
-			$text .= _ifchange($v, @files);
+			$text .= _ifchange($v, $max, $dir_len, @files);
 			push @file, [ "$do.do", $text, 1 ];
 		}
 	}
@@ -395,7 +416,6 @@ sub emit
 	# A cleaning rule (-Sclean, -Spurge) is name.do, which removes the
 	# files of the rule from the build directory.  Its name has the same
 	# restrictions as a goal's.
-	my $max = RdKw::WwW::SiteConf::Builder::parse_arg_max($plan->{opt});
 	foreach my $rule (@{ $plan->{clean} || [] }) {
 		my $name = $rule->{name};
 		defined $alias && $name eq $alias
@@ -419,14 +439,8 @@ sub emit
 				. " for other names"),
 				$name));
 		my $text = $head->(1) . _preamble($v, $name) . _cd($v);
-		my @word = map { _word($_) } grep { !/$marker/ } @{ $rule->{files} };
-		while (@word) {
-			my $line = shift @word;
-			$line .= ' ' . shift @word
-				while @word and (!$max ||
-					length($line) + 1 + length($word[0]) <= $max);
-			$text .= "$rm $line\n";
-		}
+		$text .= "$rm $_\n" for _lines($max,
+			map { [ _word($_) ] } grep { !/$marker/ } @{ $rule->{files} });
 		push @file, [ "$name.do", $text, 1 ];
 	}
 
@@ -539,6 +553,11 @@ sub _with_goals
 # is kept in $o (if `out'), as an absolute name, for the mv(1) after the
 # recipe's `cd'.
 #
+# JdeBP's redo runs the .do of a prerequisite as $d followed by its
+# name, so $0 ends in `name.do' and $d is what is in front of it.
+# Removing that suffix keeps $d the same at every level of the build.
+# With `${0%/*}/../', each level would add a directory and a `../'.
+#
 # When `at' is enabled, $O is set to exactly the spoofed ${@}:
 # its directory, and the basename of $3 included (see _target).
 # mv is unused in this branch.
@@ -584,31 +603,43 @@ sub _preamble
 				. ";; "
 			. "esac\n";
 	}
-	# Set $d to the directory of the .do, as seen from the
+	# Set $d to the build directory, as seen from the
 	# directory that the .do starts in.  $0 is the path of
-	# the .do.
+	# the .do.  A directory that begins with `-' gets `./'
+	# in front, so that redo-ifchange does not read an
+	# argument "$d"file as an option.
+	my $do = RdKw::WwW::SiteConf::Builder::shell_quote(
+		RdKw::WwW::SiteConf::Builder::fs_text("$name.do"));
+	my $up = '../' x @up;
 	$text .= "case \$0 in "
-		# A directory that begins with `-' gets `./' in
-		# front, so that redo-ifchange does not read an
-		# argument "$d"file as an option.
-		. "-*/*) "
-			. "$d=./\${0%/*}/ "
+		# The .do starts in the build directory.
+		. "$do) "
+			. "$d= "
 			. ";; "
-		# A $0 with a `/' (e.g., `build/site/x.do' from
-		# JdeBP's redo) gives a $d of `build/site/'.
+		# $0 is the build directory followed by `name.do'
+		# (e.g., `build/site/x.do' from JdeBP's redo).
+		. "-*/$do) "
+			. "$d=./\${0%$do} "
+			. ";; "
+		. "*/$do) "
+			. "$d=\${0%$do} "
+			. ";; "
+		# Any other $0 with a `/' names the directory of
+		# the .do; a `../' for each directory in `name'
+		# goes from there to the build directory.
+		. "-*/*) "
+			. "$d=./\${0%/*}/$up "
+			. ";; "
 		. "*/*) "
-			. "$d=\${0%/*}/ "
+			. "$d=\${0%/*}/$up "
 			. ";; "
 		# A $0 without a `/' (e.g., `x.do' from apenwarr's
 		# redo) means that the .do starts in its own
-		# directory, so $d is empty.
+		# directory.
 		. "*) "
-			. "$d= "
+			. "$d=$up "
 			. ";; "
 		. "esac\n";
-	# Append a `../' for each directory in `name', so that
-	# $d is the build directory.
-	$text .= "$d=\$$d" . ('../' x @up) . "\n" if @up;
 	# Certain redo implementations redirect standard
 	# output to $3 for writing, which is inconsistent
 	# with an ordinary Make backend.  So we'll merge
@@ -617,14 +648,55 @@ sub _preamble
 	$text . "exec >&2\n";
 }
 
-# Relative dependencies are resolved from the build directory (see _preamble.)
+# Relative dependencies are resolved from the build directory (see
+# _preamble.)  The names go on lines of at most `max' bytes (see _lines).
+# A relative name is counted with `dir_len' bytes for $d.
 sub _ifchange
 {
-	my ($v, @need) = @_;
-	@need or return '';
-	"redo-ifchange " . join(' ', map {
-		(File::Spec->file_name_is_absolute($_) ? '' : qq("\$$v->{d}")) . _word($_)
-	} @need) . "\n";
+	my ($v, $max, $dir_len, @need) = @_;
+	join '', map { "redo-ifchange $_\n" } _lines($max, map {
+		my $word = _word($_);
+		File::Spec->file_name_is_absolute($_)
+			? [ $word ]
+			: [ qq("\$$v->{d}") . $word, $dir_len + length($word) ];
+	} @need);
+}
+
+# Joins words into lines whose arguments take no more than `max' bytes.
+# A `max' of 0 sets no limit.  Each word is [ text, bytes ]: `bytes' is the length
+# of its argument, or the length of `text' if it is not given.  Each
+# argument takes 1 byte more for the NUL that ends it in execve(2).
+# A word that is over the limit by itself has a line of its own.
+sub _lines
+{
+	my ($max, @word) = @_;
+	my (@line, $used);
+	foreach (@word) {
+		my ($text, $bytes) = @$_;
+		my $n = (defined $bytes ? $bytes : length $text) + 1;
+		if (@line && (!$max || $used + $n <= $max)) {
+			$line[-1] .= " $text";
+			$used += $n;
+		} else {
+			push @line, $text;
+			$used = $n;
+		}
+	}
+	@line;
+}
+
+# The estimate of the bytes in $d, as set by -Sdir_len.  Defaults to 30
+# when omitted or empty.
+sub _dir_len
+{
+	my ($opt) = @_;
+	my $v = $opt ? $opt->{dir_len} : undef;
+	defined $v && length $v or return 30;
+	$v =~ /\A[0-9]+\z/
+		or die _status 0, tagmsg(E => diag(__(
+			# HEY!  %s is the option, as -Sdir_len=lots
+			"%s: expected a number of bytes"), "-Sdir_len=$v"));
+	0 + $v;
 }
 
 # Change to the build directory (see _preamble.)

@@ -70,8 +70,8 @@ msgid "missing soft dependencies and -A was requested."
 msgstr "missing soft dependencies and -A was requested."
 
 #: ../siteconf/script/siteconf:941 ../siteconf/script/siteconf:1106
-#: ../siteconf/share/presets/tem.render:175
-#: ../siteconf/share/presets/web.render:193
+#: ../siteconf/share/presets/tem.render:181
+#: ../siteconf/share/presets/web.render:199
 msgid "cannot write to stdout: %m"
 msgstr "cannot write to stdout: %m"
 
@@ -125,7 +125,7 @@ msgstr "cannot find %q (is WwW-SiteConf installed?)"
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:605
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:857
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:178
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:182
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:182
 msgid "cannot open file %q: %m"
 msgstr "cannot open file %q: %m"
@@ -134,7 +134,7 @@ msgstr "cannot open file %q: %m"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:677
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:608
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:260
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:264
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:198
 msgid "cannot read file %q: %m"
 msgstr "cannot read file %q: %m"
@@ -347,7 +347,7 @@ msgstr "%1$s: %2$q: ${%3$s} is relative to ${B}; use ${B}/${%3$s}."
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:263
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:310
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:362
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:391
 #, perl-format
 msgid "bad rune: %s"
 msgstr "bad rune: %s"
@@ -400,7 +400,7 @@ msgstr "source %q is missing."
 #. HEY!  Keep the question mark: we are as puzzled as
 #. anyone.  The (aka %q) is the expanded HAVE path.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:439
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:555
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:584
 msgid ""
 "You HAVE %q (aka %q),\n"
 "but I got %q?"
@@ -409,7 +409,7 @@ msgstr ""
 "but I got %q?"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:441
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:557
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:586
 msgid ""
 "You HAVE %q,\n"
 "but I got %q?"
@@ -1506,14 +1506,14 @@ msgstr "sidecar %q of %q should not be under sidecar %q of %q"
 #. in... "you HAVE too many.  The hell are
 #. you tryin' to be, the whole universe?"
 #. Like that.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:217
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:221
 msgid "%#q line %d: You HAVE too many."
 msgstr "%#q line %d: You HAVE too many."
 
 #. HEY!  With this sentence I was thinking of
 #. "you give too much; have some dignity for
 #. yourself..."
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:227
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:231
 msgid "%#q line %d: You GIVE too much."
 msgstr "%#q line %d: You GIVE too much."
 
@@ -1524,41 +1524,41 @@ msgstr "%#q line %d: You GIVE too much."
 #. It also reminds me of Robert Frost's "Two roads"
 #. but two to us is goddamn *two* many!  (Only if
 #. there's actually two paths though.)
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:241
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:245
 msgid "%#q line %d: two many PAVEments"
 msgid_plural "%#q line %d: too many PAVEments"
 msgstr[0] "%#q line %d: two many PAVEments"
 msgstr[1] "%#q line %d: too many PAVEments"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:361
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:377
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:390
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:406
 msgid "cannot normalize %q: %s"
 msgstr "cannot normalize %q: %s"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:383
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:412
 msgid "cannot normalize %q: bad string after ${"
 msgstr "cannot normalize %q: bad string after ${"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:394
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:423
 msgid "cannot normalize %q: trailing $"
 msgstr "cannot normalize %q: trailing $"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:397
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:426
 msgid "cannot normalize %q: unterminated or empty ${"
 msgstr "cannot normalize %q: unterminated or empty ${"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:399
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:428
 msgid "stray $ in %q"
 msgstr "stray $ in %q"
 
 #. HEY!  A substitution is ``bad'' if its variable is undefined,
 #. or if only escapes are allowed and it references a variable.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:426
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:455
 #, perl-format
 msgid "bad substitution: %s"
 msgstr "bad substitution: %s"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:545
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:574
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:230
 msgid "%#q: missing HAVE"
 msgstr "%#q: missing HAVE"
@@ -1646,30 +1646,30 @@ msgstr "%q (aka %q)"
 
 #. HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 #. represents it; the second is an option name, unchanged
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:405
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:395
 #, perl-format
 msgid "undeclared dependency: %s"
 msgstr "undeclared dependency: %s"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:407
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:397
 #, perl-format
 msgid "%s is declared, but forbidden because %s does not permit its root"
 msgstr "%s is declared, but forbidden because %s does not permit its root"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:409
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:399
 #, perl-format
 msgid "%s is declared, but forbidden because %s is unset"
 msgstr "%s is declared, but forbidden because %s is unset"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:414
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:404
 msgid "absolute paths are not allowed (ABSOLUTE is unset)"
 msgstr "absolute paths are not allowed (ABSOLUTE is unset)"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:415
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:405
 msgid "relative paths are not allowed (RELATIVE is unset)"
 msgstr "relative paths are not allowed (RELATIVE is unset)"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:474
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:464
 msgid "%#q: not a file"
 msgstr "%#q: not a file"
 

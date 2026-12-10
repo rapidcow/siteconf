@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:23+0000\n"
+"POT-Creation-Date: 2026-12-09 21:40-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -72,8 +72,8 @@ msgid "missing soft dependencies and -A was requested."
 msgstr ""
 
 #: ../siteconf/script/siteconf:941 ../siteconf/script/siteconf:1106
-#: ../siteconf/share/presets/tem.render:175
-#: ../siteconf/share/presets/web.render:193
+#: ../siteconf/share/presets/tem.render:181
+#: ../siteconf/share/presets/web.render:199
 msgid "cannot write to stdout: %m"
 msgstr ""
 
@@ -127,7 +127,7 @@ msgstr ""
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:605
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:857
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:178
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:182
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:182
 msgid "cannot open file %q: %m"
 msgstr ""
@@ -136,7 +136,7 @@ msgstr ""
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:677
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:608
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:260
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:264
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:198
 msgid "cannot read file %q: %m"
 msgstr ""
@@ -345,7 +345,7 @@ msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:263
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:310
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:362
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:391
 #, perl-format
 msgid "bad rune: %s"
 msgstr ""
@@ -394,14 +394,14 @@ msgstr ""
 #. HEY!  Keep the question mark: we are as puzzled as
 #. anyone.  The (aka %q) is the expanded HAVE path.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:439
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:555
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:584
 msgid ""
 "You HAVE %q (aka %q),\n"
 "but I got %q?"
 msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:441
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:557
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:586
 msgid ""
 "You HAVE %q,\n"
 "but I got %q?"
@@ -1449,14 +1449,14 @@ msgstr ""
 #. in... "you HAVE too many.  The hell are
 #. you tryin' to be, the whole universe?"
 #. Like that.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:217
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:221
 msgid "%#q line %d: You HAVE too many."
 msgstr ""
 
 #. HEY!  With this sentence I was thinking of
 #. "you give too much; have some dignity for
 #. yourself..."
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:227
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:231
 msgid "%#q line %d: You GIVE too much."
 msgstr ""
 
@@ -1467,41 +1467,41 @@ msgstr ""
 #. It also reminds me of Robert Frost's "Two roads"
 #. but two to us is goddamn *two* many!  (Only if
 #. there's actually two paths though.)
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:241
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:245
 msgid "%#q line %d: two many PAVEments"
 msgid_plural "%#q line %d: too many PAVEments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:361
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:377
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:390
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:406
 msgid "cannot normalize %q: %s"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:383
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:412
 msgid "cannot normalize %q: bad string after ${"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:394
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:423
 msgid "cannot normalize %q: trailing $"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:397
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:426
 msgid "cannot normalize %q: unterminated or empty ${"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:399
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:428
 msgid "stray $ in %q"
 msgstr ""
 
 #. HEY!  A substitution is ``bad'' if its variable is undefined,
 #. or if only escapes are allowed and it references a variable.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:426
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:455
 #, perl-format
 msgid "bad substitution: %s"
 msgstr ""
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:545
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:574
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:230
 msgid "%#q: missing HAVE"
 msgstr ""
@@ -1589,29 +1589,29 @@ msgstr ""
 
 #. HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 #. represents it; the second is an option name, unchanged
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:405
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:395
 #, perl-format
 msgid "undeclared dependency: %s"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:407
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:397
 #, perl-format
 msgid "%s is declared, but forbidden because %s does not permit its root"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:409
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:399
 #, perl-format
 msgid "%s is declared, but forbidden because %s is unset"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:414
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:404
 msgid "absolute paths are not allowed (ABSOLUTE is unset)"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:415
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:405
 msgid "relative paths are not allowed (RELATIVE is unset)"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:474
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:464
 msgid "%#q: not a file"
 msgstr ""

@@ -211,6 +211,7 @@ my %v = (
 			usage => '[% escape(FILE[, options...]) %]');
 		my ($name, $kwds) = @_;
 		my %kwds = $kwds ? %$kwds : ();
+		undef $kwds{prog};
 		my $out;
 		eval {
 			$out = escape_deps($name, \%kwds);

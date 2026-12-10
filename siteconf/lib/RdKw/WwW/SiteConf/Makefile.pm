@@ -208,7 +208,7 @@ sub read_rules
 
 # Append $Config{_exe} when the platform requires one and it is absent,
 # matching perlvar's recipe for $^X.
-sub _perl_path
+sub _exec_path
 {
 	my ($bin) = @_;
 	if ($^O ne 'VMS') {
@@ -344,9 +344,9 @@ sub _subst
 				$where, "\${$x}");
 			$val = $src;
 		} elsif ($x eq '^X' or $x eq "\030" or $x eq '.PERL') {
-			$val = _perl_path($^X);
+			$val = _exe_path($^X);
 		} elsif ($x eq '.PERLPATH') {
-			$val = _perl_path($Config{perlpath});
+			$val = _exe_path($Config{perlpath});
 		} elsif ($x eq '.SHELL') {
 			$val = _un_fs($Config{sh});
 		} else {

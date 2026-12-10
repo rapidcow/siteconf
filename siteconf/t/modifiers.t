@@ -200,8 +200,8 @@ push @ok, (
 	['${Nope:Ua b:Q}',   "'a b'"],
 	['${Nope:U${"x:y"}}', 'x:y'],
 	['${.SHELL}',        $Config{sh}],
-	['${.PERL}',         RdKw::WwW::SiteConf::Makefile::_perl_path($^X)],
-	['${.PERLPATH}',     RdKw::WwW::SiteConf::Makefile::_perl_path($Config{perlpath})],
+	['${.PERL}',         RdKw::WwW::SiteConf::Makefile::_exe_path($^X)],
+	['${.PERLPATH}',     RdKw::WwW::SiteConf::Makefile::_exe_path($Config{perlpath})],
 );
 plan tests => @ok + 15 + 7 + 1 + 3 + keys(%Q) + 1 + 1 + 1 + 7 + 2 + 9 + 5 + 7;
 

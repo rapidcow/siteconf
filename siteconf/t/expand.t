@@ -48,7 +48,7 @@ is($ok ? $out : $err, "html\n\n-\nfb\npy3\n",
 
 ($out, $err, $ok) = expand('-e', '${.SHELL}', '-e', '${^X:T}', '-e', '$$${U+41}${"b"}');
 is($ok ? $out : $err, "$Config{sh}\n" . (File::Spec->splitpath(
-	RdKw::WwW::SiteConf::Makefile::_perl_path($^X)))[2] . "\n\$Ab\n",
+	RdKw::WwW::SiteConf::Makefile::_exe_path($^X)))[2] . "\n\$Ab\n",
 	'${.SHELL}, ${^X}, $$, ${U+...} and ${"..."}');
 {
 	my $exe = $^O ne 'VMS' ? $Config{_exe} : '';

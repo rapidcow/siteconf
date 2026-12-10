@@ -208,7 +208,7 @@ sub read_rules
 
 # Append $Config{_exe} when the platform requires one and it is absent,
 # matching perlvar's recipe for $^X.
-sub _exec_path
+sub _exe_path
 {
 	my ($bin) = @_;
 	if ($^O ne 'VMS') {

@@ -6,11 +6,11 @@
 use strict;
 use warnings;
 use Test::More;
-use FindBin;
-use lib "$FindBin::Bin/lib";
 
 use File::Spec;
 
+use FindBin;
+use lib "$FindBin::Bin/lib";
 use E2E;
 use Tools qw( doit_cmd );
 

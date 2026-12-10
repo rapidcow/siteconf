@@ -6,14 +6,15 @@
 use strict;
 use warnings;
 use Test::More tests => 11;
-use FindBin;
-use lib "$FindBin::Bin/lib";
-use Tools qw( doit_cmd );
 
 use Cwd qw( getcwd );
 use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::SiteConf::Builder::Doit;
+
+use FindBin;
+use lib "$FindBin::Bin/lib";
+use Tools qw( doit_cmd );
 
 my $backend = 'RdKw::WwW::SiteConf::Builder::Doit';
 my $doit = doit_cmd();

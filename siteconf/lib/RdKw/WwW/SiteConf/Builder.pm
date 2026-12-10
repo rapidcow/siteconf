@@ -6,7 +6,7 @@ use warnings;
 
 # Same as SiteConf.pm (have to do this
 # way to avoid circular dependency).
-use version;
+use version 0.9913;
 our $VERSION = '0.03_00';
 $VERSION = version->parse( $VERSION );
 

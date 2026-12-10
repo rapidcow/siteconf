@@ -4,7 +4,7 @@ use 5.008;
 use strict;
 use warnings;
 
-use version;
+use version 0.9913;
 our $VERSION = '0.00_00';
 $VERSION = version->parse( $VERSION );
 

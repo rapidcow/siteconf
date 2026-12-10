@@ -4,7 +4,7 @@ use 5.008;
 use strict;
 use warnings;
 
-use version;
+use version 0.9913;
 # We are going to use the same version since this module
 # has to update whenever translation strings change anyways.
 our $VERSION = '0.03_00';

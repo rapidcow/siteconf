@@ -19,9 +19,7 @@ sub status { $! = 0; $? = shift; @_; }
 # Bootstrap code.
 our @CORE;
 BEGIN {
-	# version.pm before 0.9913 compares 0.01_00 below '0.0100'.
 	@CORE = (
-		[ "version" => '0.9913' ],
 		[ "RdKw::I18N::CodeSets" => '0' ],
 		[ "RdKw::L10N::TextDomain" => '0' ],
 		[ "RdKw::WwW::GenGenLib" => '0.0100' ],

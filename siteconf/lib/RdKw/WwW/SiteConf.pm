@@ -4,7 +4,7 @@ use 5.008;
 use strict;
 use warnings;
 
-use version;
+use version 0.9913;
 our $VERSION = '0.03_00';
 $VERSION = version->parse( $VERSION );
 
@@ -24,7 +24,7 @@ WwW::SiteConf - read the build graph of a configured source tree
     foreach my $goal (@{ $plan->{goals} }) {
         print "$goal->{name}:\n";
         for my $file (@{ $goal->{files} }) {
-            my $node = $plan->{node}{$file};
+            my $node = $plan->{node}->{$file};
             print "  $node->{bpath} <- @{ $node->{deps} }\n";
         }
     }

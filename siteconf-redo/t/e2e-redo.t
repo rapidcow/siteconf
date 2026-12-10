@@ -30,7 +30,7 @@ my @Ssh = defined $sh ? shq("-Ssh=$sh") : ();
 sub redo_builds
 {
 	my $dir = tempdir(CLEANUP => 1);
-	my $shebang = "#!" . (defined $sh ? $sh : q(/bin/sh));
+	my $shebang = "#!" . (defined $sh ? $sh : '/bin/sh');
 	open my $fh, '>', "$dir/probe.do" or die "probe.do: $!";
 	print $fh $shebang, "\n", <<\probe;
 echo ok >"$3";
@@ -92,37 +92,37 @@ ok(-f 'build/site/robots.txt', 'redo all');
 # Other goals: the same rules, so the targets' .do files are left alone;
 # and the default goal (-t ,: all, the first of the manifest) is all.do,
 # which was the goal all's
-$out = run(q(siteconf -g -G redo -t , -t basic), $^X, $script, qw( -g -G redo -B build -t ), q(,), qw( -t basic ), @Ssh);
-unlike($out, qr{site/}, q(... and only the goals are written)) or diag $out;
+$out = run(q(siteconf -g -G redo -t , -t basic), $^X, $script, qw( -g -G redo -B build -t ), ',', qw( -t basic ), @Ssh);
+unlike($out, qr{site/}, '... and only the goals are written') or diag $out;
 like($out, qr{^Updated all\.do$}m, q(... all.do, now the default goal's));
-like(slurp(q(build/all.do)), qr/^# options: -t ,(?: \S*-Ssh=.*)?$/m, q(... as recorded in its header));
-like($out, qr{To build, run: \( cd build && redo all \)$}m, q(... which is what to run));
-run(q(redo, for all.do), $redo, q(build/all));
+like(slurp('build/all.do'), qr/^# options: -t ,(?: \S*-Ssh=.*)?$/m, '... as recorded in its header');
+like($out, qr{To build, run: \( cd build && redo all \)$}m, '... which is what to run');
+run('redo, for all.do', $redo, 'build/all');
 
 # -o: the default goal's .do; /dev/null, none
-$out = run(q(siteconf -g -G redo -t ,basic -o top.do), $^X, $script, qw( -g -G redo -B build -t ), q(,basic), qw( -o top.do ), @Ssh);
-like($out, qr{^Wrote top\.do$}m, q(-t ,basic -o top.do: the default goal is top.do));
-like($out, qr{To build, run: \( cd build && redo top \)$}m, q(... which is what to run));
-run(q(redo top), $redo, q(build/top));
-$out = run(q(siteconf -g -G redo -o /dev/null), $^X, $script, qw( -g -G redo -B build -t ), q(,), qw( -o /dev/null ), @Ssh);
+$out = run(q(siteconf -g -G redo -t ,basic -o top.do), $^X, $script, qw( -g -G redo -B build -t ), ',basic', qw( -o top.do ), @Ssh);
+like($out, qr{^Wrote top\.do$}m, '-t ,basic -o top.do: the default goal is top.do');
+like($out, qr{To build, run: \( cd build && redo top \)$}m, '... which is what to run');
+run('redo top', $redo, 'build/top');
+$out = run(q(siteconf -g -G redo -o /dev/null), $^X, $script, qw( -g -G redo -B build -t ), ',', qw( -o /dev/null ), @Ssh);
 unlike($out, qr{\.do}, q(-t , -o /dev/null: no .do at all, as the targets' are as they were)) or diag $out;
 
 # -Sclean: clean.do removes what all makes, and redo makes it again
 # (-Sarg_prefix: the .do files work by other names too)
 $out = run(q(siteconf -g -G redo -Sclean=clean -Spurge=purge -Sarg_prefix=sc_), $^X, $script,
 	qw( -g -G redo -B build -t all -Sclean=clean -Spurge=purge -Sarg_prefix=sc_ -Sarg_max=40 ), @Ssh);
-ok(-x 'build/clean.do' && -x 'build/purge.do', q(-Sclean -Spurge: clean.do and purge.do));
-like(slurp('build/site/robots.txt.do'), qr/^sc_O=\$\{3##\*\/\}\n.*^rm -f -- "\$3"\n.* build\/site\/\$sc_O \)\n\z/ms, q(-Sarg_prefix=sc_: $sc_O));
+ok(-x 'build/clean.do' && -x 'build/purge.do', '-Sclean -Spurge: clean.do and purge.do');
+like(slurp('build/site/robots.txt.do'), qr/^sc_O=\$\{3##\*\/\}\n.*^rm -f -- "\$3"\n.* build\/site\/\$sc_O \)\n\z/ms, '-Sarg_prefix=sc_: $sc_O');
 run('redo all', $redo, 'build/all');
 ok(-f 'build/site/robots.txt', '... redo all');
 run('redo clean', $redo, 'build/clean');
 ok(!-e 'build/site/robots.txt' && !-e 'build/site/sub/index.html', 'redo clean: the files are gone');
 run('redo all, after clean', $redo, 'build/all');
 ok(-f 'build/site/robots.txt' && -f 'build/site/sub/index.html', '... and redo all makes them again');
-$out = run(q(siteconf -g -G redo, without -Sclean -Spurge -Sarg_max), $^X, $script,
+$out = run('siteconf -g -G redo, without -Sclean -Spurge -Sarg_max', $^X, $script,
 	qw( -g -G redo -B build -t all -Sarg_prefix=sc_ ), @Ssh);
 unlike($out, qr{site/}, q(... the targets' .do files are left alone)) or diag $out;
-$out = run(q(siteconf -g -G redo, with them again), $^X, $script,
+$out = run('siteconf -g -G redo, with them again', $^X, $script,
 	qw( -g -G redo -B build -t all -Sclean=clean -Spurge=purge -Sarg_prefix=sc_ -Sarg_max=40 ), @Ssh);
 run('redo purge', $redo, 'build/purge');
 ok(!-e 'build/site/robots.txt', 'redo purge: gone too');

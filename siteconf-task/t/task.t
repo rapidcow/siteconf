@@ -83,7 +83,7 @@ $plan->{opt} = { 'cmd.touch' => "\x{a0}" };
 like($class->_text($plan), qr/^      - "\xc2\xa0 site\/\.ok"\n/m, 'a no-break space is a command');
 $plan->{opt} = { 'cmd.touch' => "\x{a0}\x{2192}" };
 codesets('filesys:ISO-8859-1,argv:UTF-8');
-like(eval { $class->_text($plan) } || $@, qr/^E: cannot encode .*does not map/m, q(a command that the file system encoding cannot represent is an error));
+like(eval { $class->_text($plan) } || $@, qr/^E: cannot encode .*does not map/m, 'a command that the file system encoding cannot represent is an error');
 $plan->{opt} = { 'cmd.touch' => "\x{e9}" };
 like(eval { $class->_text($plan) } || $@, qr/^E: -Scmd.touch: task cannot run it: it is not UTF-8/m, '... and so is one that is not UTF-8');
 codesets('filesys:UTF-8,argv:UTF-8');

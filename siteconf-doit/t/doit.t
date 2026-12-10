@@ -1,14 +1,19 @@
 #!perl
+#
+# t/doit.t - dodo.py: escapes, the options footer, and doit building
+# a target with a name that is not ASCII
+
 use strict;
 use warnings;
 use Test::More tests => 11;
-use File::Spec;
-use File::Temp qw(tempdir);
-use Cwd qw(getcwd);
-use RdKw::WwW::SiteConf::Builder::Doit;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use Tools qw( doit_cmd );
+
+use Cwd qw( getcwd );
+use File::Spec;
+use File::Temp qw( tempdir );
+use RdKw::WwW::SiteConf::Builder::Doit;
 
 my $backend = 'RdKw::WwW::SiteConf::Builder::Doit';
 my $doit = doit_cmd();
@@ -29,12 +34,12 @@ is(RdKw::WwW::SiteConf::Builder::Doit::_literal("\a\b\t\n\x0b\f\r\x1b\\n"),
 	q{'\a\b\t\n\v\f\r\x1b\\\\n'}, 'short escapes and literal backslash');
 unlike($file->[1], qr/^options = /m, 'no footer without options');
 for my $case (
-	[{clean => '', mode => 'cmdline', arg_prefix => undef, no_chdir => undef, purge => undef},
-	 '-Smode=cmdline -Sarg_prefix=arg -Sno_chdir=1 -Sclean=clean -Spurge=purge'],
-	[{mode => 'cmdline', arg_prefix => '', no_chdir => '0'},
-	 '-Smode=cmdline -Sarg_prefix= -Sno_chdir=0'],
+	[ { clean => '', mode => 'cmdline', arg_prefix => undef, no_chdir => undef, purge => undef },
+	  q(-Smode=cmdline -Sarg_prefix=arg -Sno_chdir=1 -Sclean=clean -Spurge=purge) ],
+	[ { mode => 'cmdline', arg_prefix => '', no_chdir => '0' },
+	  q(-Smode=cmdline -Sarg_prefix= -Sno_chdir=0) ],
 ) {
-	my ($configured) = $backend->emit({%$plan, opt => $case->[0]}, 'dodo.py');
+	my ($configured) = $backend->emit({ %$plan, opt => $case->[0] }, 'dodo.py');
 	like($configured->[1], qr/^options = '\Q$case->[1]\E'\n\z/m, 'normalized options at EOF');
 }
 SKIP: {
@@ -57,4 +62,3 @@ SKIP: {
 	is(-s $name, -s 'input', 'updated output');
 	chdir $cwd or die $!;
 }
-done_testing();

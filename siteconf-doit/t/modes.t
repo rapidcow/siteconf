@@ -1,22 +1,28 @@
 #!perl
+#
+# t/modes.t - recipes in dodo.py by -Smode, -Sarg_prefix and -Sno_chdir,
+# and doit running them
+
 use strict;
 use warnings;
-use Cwd qw(getcwd);
-use File::Spec;
-use File::Temp qw(tempdir);
-use Test::More;
-use RdKw::WwW::SiteConf::Builder::Doit;
+use Test::More tests => 33;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use Tools qw( doit_cmd );
+
+use Cwd qw( getcwd );
+use File::Spec;
+use File::Temp qw( tempdir );
+use RdKw::WwW::SiteConf::Builder::Doit;
+
 my $backend = 'RdKw::WwW::SiteConf::Builder::Doit';
 my $doit = doit_cmd();
-my @recipe = ([text => "cd -- "], [word => '.'], [text => ' && cd sub && cp '],
-	[word => 'source $'], [text => ' '], [word => '../target']);
+my @recipe = ([ text => "cd -- " ], [ word => '.' ], [ text => ' && cd sub && cp ' ],
+	[ word => 'source $' ], [ text => ' ' ], [ word => '../target' ]);
 my $plan = { prog => 'test', dirs => [], order => ['target'],
-	goals => [{ name => 'all', files => ['target'] }],
+	goals => [ { name => 'all', files => ['target'] } ],
 	node => { target => { bpath => 'target', deps => [], recipe => [ \@recipe ] } },
-	clean => [{ name => 'sweep', files => [qw(missing sub target)] }] };
+	clean => [ { name => 'sweep', files => [ qw( missing sub target ) ] } ] };
 my $cwd = getcwd();
 chdir tempdir(CLEANUP => 1) or die $!;
 mkdir 'sub' or die $!;
@@ -24,7 +30,7 @@ open my $src, '>', 'sub/source $' or die $!;
 print $src "data";
 close $src or die $!;
 my $installed = system("$doit --version >" . File::Spec->devnull . " 2>&1") == 0;
-for my $mode (qw(exec cmdline prefix)) {
+for my $mode (qw( exec cmdline prefix )) {
 	$plan->{opt} = $mode eq 'prefix' ? { mode => 'cmdline', arg_prefix => 'saved' } : { mode => $mode };
 	$recipe[2]->[1] = ' && cd sub && set -- changed; cp ' if $mode eq 'prefix';
 	my ($file) = $backend->emit($plan, "$mode.py");
@@ -54,30 +60,30 @@ SKIP: {
 	like($out, qr/W: 'sub':/, 'warning names failed path');
 	ok(!-e 'target', 'sweep continued after error');
 }
-@recipe = ([text => 'cat '], [word => 'input file'], [text => ' > target']);
+@recipe = ([ text => 'cat ' ], [ word => 'input file' ], [ text => ' > target' ]);
 $plan->{opt} = { mode => 'exec' };
 my ($fallback) = $backend->emit($plan, 'dodo.py');
 like($fallback->[1], qr{\['/bin/sh', '-c', .* > target', 'sh'\]}, 'exec fallback keeps textual quoting');
-@recipe = ([text => 'cd -- '], [word => 'space dir'], [text => '/sub && cat input > target']);
-for my $mode (qw(shell exec cmdline)) {
-	$plan->{opt} = {mode => $mode};
+@recipe = ([ text => 'cd -- ' ], [ word => 'space dir' ], [ text => '/sub && cat input > target' ]);
+for my $mode (qw( shell exec cmdline )) {
+	$plan->{opt} = { mode => $mode };
 	my ($out) = $backend->emit($plan, 'dodo.py');
 	like($out->[1], qr/'cat input > target', 'sh'\], 'space dir\/sub'/, "cwd for redirection in $mode");
 	$plan->{opt}->{no_chdir} = undef;
 	($out) = $backend->emit($plan, 'dodo.py');
 	like($out->[1], qr/'-c', '.*cd -- .*cat input > target'.*\], None/, "explicit cd in $mode");
 }
-$plan->{opt} = {mode => 'exec'};
+$plan->{opt} = { mode => 'exec' };
 for my $case (
-	['cd a || exit $$? ; cp x y', qr/\['cp', 'x', 'y'\], 'a'/],
-	['cd a || exit ; cd b || exit', qr/'-c', ':', 'sh'\], 'a\/b'/],
-	['cd a && cd b || exit; cp x y', qr/\['cp', 'x', 'y'\], 'a\/b'/],
-	['cd -L -- a && cd -P b/.. || exit; cp x y', qr/\['cp', 'x', 'y'\], 'a\/b\/\.\.'/],
-	['cd link && cd -L .. || exit', qr/'-c', 'cd link && cd -L \.\. \|\| exit', 'sh'\], None/],
-	['cd a || exit 0; cp x y', qr/'-c', 'cd a \|\| exit 0; cp x y', 'sh'\], None/],
-	['{ cd a || exit; }', qr/'-c', '\{ cd a \|\| exit; \}', 'sh'\], None/],
+	[ 'cd a || exit $$? ; cp x y', qr/\['cp', 'x', 'y'\], 'a'/ ],
+	[ 'cd a || exit ; cd b || exit', qr/'-c', ':', 'sh'\], 'a\/b'/ ],
+	[ 'cd a && cd b || exit; cp x y', qr/\['cp', 'x', 'y'\], 'a\/b'/ ],
+	[ 'cd -L -- a && cd -P b/.. || exit; cp x y', qr/\['cp', 'x', 'y'\], 'a\/b\/\.\.'/ ],
+	[ 'cd link && cd -L .. || exit', qr/'-c', 'cd link && cd -L \.\. \|\| exit', 'sh'\], None/ ],
+	[ 'cd a || exit 0; cp x y', qr/'-c', 'cd a \|\| exit 0; cp x y', 'sh'\], None/ ],
+	[ '{ cd a || exit; }', qr/'-c', '\{ cd a \|\| exit; \}', 'sh'\], None/ ],
 ) {
-	@recipe = ([text => $case->[0]]);
+	@recipe = ([ text => $case->[0] ]);
 	my ($out) = $backend->emit($plan, 'dodo.py');
 	like($out->[1], $case->[1], $case->[0]);
 }
@@ -86,9 +92,9 @@ SKIP: {
 	mkdir 'sub/nested' or die $!;
 	skip "cannot create directory symlink: " . ($@ || $!), 4
 		unless eval { symlink('sub/nested', 'link') };
-	for my $case ([L => 'marker-L'], [P => 'sub/marker-P']) {
+	for my $case ([ L => 'marker-L' ], [ P => 'sub/marker-P' ]) {
 		my ($flag, $marker) = @$case;
-		@recipe = ([text => "cd link && cd -$flag .. || exit; touch marker-$flag"]);
+		@recipe = ([ text => "cd link && cd -$flag .. || exit; touch marker-$flag" ]);
 		my ($file) = $backend->emit($plan, "link_$flag.py");
 		open my $fh, '>', $file->[0] or die $!;
 		print $fh $file->[1];
@@ -97,16 +103,15 @@ SKIP: {
 		ok(-f $marker, "cd -$flag reached expected parent");
 	}
 }
-@recipe = ([text => 'set -- changed; cat '], [word => 'source $']);
-for my $opt ({}, {arg_prefix => undef}) {
-	$plan->{opt} = {mode => 'cmdline', %$opt};
+@recipe = ([ text => 'set -- changed; cat ' ], [ word => 'source $' ]);
+for my $opt ({}, { arg_prefix => undef }) {
+	$plan->{opt} = { mode => 'cmdline', %$opt };
 	my ($out) = $backend->emit($plan, 'dodo.py');
 	like($out->[1], qr/arg1=\$\{1\}; shift 1; set -- changed; cat "\$\{arg1\}"/,
 		'default prefix survives set --');
 }
-$plan->{opt} = {mode => 'cmdline', arg_prefix => ''};
+$plan->{opt} = { mode => 'cmdline', arg_prefix => '' };
 my ($unsaved) = $backend->emit($plan, 'dodo.py');
 like($unsaved->[1], qr/'-c', 'set -- changed; cat "\$\{1\}"', 'sh', 'source \$'/,
 	'explicit empty prefix leaves arguments positional, without saving or shifting');
 chdir $cwd or die $!;
-done_testing();

@@ -107,6 +107,16 @@ relative clauses from surrounding code.
 Prefer high-level comments that explain intent or constraints.
 Omit comments that only restate the code.
 
+Always write an explicit `->` between chained array or hash subscripts,
+including in synopsis examples and other documentation code blocks:
+`$a[0]->{key}`, `$a{key}->[0]`, and `$ref->{items}->[0]->{key}`.
+Perl 5.8 permits omitted arrows in those three forms;
+we use explicit arrows consistently for readability.
+After a parenthesized list slice, Perl 5.8 requires the arrow:
+write `($mf->goals)[0]->{need}`.  Omitting that arrow became supported
+in Perl 5.10.  See
+[perl5100delta, "Subscripts of slices"](https://perldoc.perl.org/perl5100delta#Subscripts-of-slices).
+
 End statements inside Perl blocks with semicolons, including the final
 statement. The following blocks may omit the final semicolon only when
 they contain exactly one statement:

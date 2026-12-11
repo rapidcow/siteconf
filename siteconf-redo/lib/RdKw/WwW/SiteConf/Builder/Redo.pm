@@ -607,9 +607,7 @@ sub _preamble
 	}
 	# Set $d to the build directory, as seen from the
 	# directory that the .do starts in.  $0 is the path of
-	# the .do.  A directory that begins with `-' gets `./'
-	# in front, so that redo-ifchange does not read an
-	# argument "$d"file as an option.
+	# the .do.
 	my $me = RdKw::WwW::SiteConf::Builder::shell_quote(
 		RdKw::WwW::SiteConf::Builder::fs_text("${name}.do"));
 	my $up = '../' x @up;
@@ -620,6 +618,16 @@ sub _preamble
 			. ";; "
 		# $0 is the build directory followed by ${name}.do
 		# (e.g., `build/site/x.do' from JdeBP's redo).
+		#
+		# A $0 that begins with `-' gets `./' in front, so that
+		# no argument "$d"file begins with `-': the redo-ifchange
+		# of JdeBP's redo and of redo-c would read it as an option.
+		# (though not the redo-ifchange of apenwarr's redo, of
+		# goredo, and of redo-sh.)
+		#
+		# For the record, no redo we know of runs a .do with such
+		# a $0 that produces a leading dash like `sh -- -b/x.do'
+		# does, so this is very much speculative.
 		. "-*/${me}) "
 			. "$d=./\${0%${me}} "
 			. ";; "

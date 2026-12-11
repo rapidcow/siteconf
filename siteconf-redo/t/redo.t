@@ -109,9 +109,12 @@ SKIP: {
 	my $d = sub {
 		my ($zeros) = @_;
 		my ($case) = (files($plan)->{"$plan->{node}->{x}->{bpath}.do"} =~ /^(case \$0 .*)$/m);
+		# $1 stands in for $0: FreeBSD's sh reads options after the
+		# command string, and so it reads a $0 of -b/x.do as options.
+		$case =~ s/\$(\{?)0\b/\$${1}1/g;
 		my %got = map {
 			my $zero = $_;
-			open my $fh, '-|', $bin_sh, '-c', "$case\nprintf %s \"\$d\"", $zero
+			open my $fh, '-|', $bin_sh, '-c', "$case\nprintf %s \"\$d\"", 'sh', $zero
 				or die "$bin_sh: $!";
 			local $/;
 			my $d = <$fh>;

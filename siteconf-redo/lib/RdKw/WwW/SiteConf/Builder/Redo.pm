@@ -620,10 +620,10 @@ sub _preamble
 		# (e.g., `build/site/x.do' from JdeBP's redo).
 		#
 		# A $0 that begins with `-' gets `./' in front, so that
-		# no argument "$d"file begins with `-': the redo-ifchange
-		# of JdeBP's redo and of redo-c would read it as an option.
-		# (though not the redo-ifchange of apenwarr's redo, of
-		# goredo, and of redo-sh.)
+		# "$d"file is never mistaken for an option.  (The redo-
+		# ifchange of JdeBP's redo and of redo-c would read it
+		# as an option, though not the redo-ifchange of apenwarr
+		# redo, of goredo, and of redo-sh.)
 		#
 		# For the record, no redo we know of runs a .do with such
 		# a $0 that produces a leading dash like `sh -- -b/x.do'

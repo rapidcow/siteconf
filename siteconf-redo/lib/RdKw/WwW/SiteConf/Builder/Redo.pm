@@ -617,7 +617,7 @@ sub _preamble
 			. "$d= "
 			. ";; "
 		# $0 is the build directory followed by ${name}.do
-		# (e.g. `build/site/x.do' from JdeBP's redo).
+		# (e.g., `build/site/x.do' from JdeBP's redo).
 		#
 		# A $0 that begins with `-' gets `./' in front, so that
 		# "$d"file is never mistaken for an option.  (The redo-
@@ -643,7 +643,7 @@ sub _preamble
 		. "*/*) "
 			. "$d=\${0%/*}/${up} "
 			. ";; "
-		# A $0 without a `/' (e.g. `x.do' from apenwarr redo)
+		# A $0 without a `/' (e.g., `x.do' from apenwarr redo)
 		# means that the .do starts in its own directory.
 		. "*) "
 			. "$d=${up} "

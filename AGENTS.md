@@ -145,8 +145,8 @@ returns a true value on success.
     map { $_->name } @items           # good (single-statement exception)
     $pid = eval { open2(...) };       # likewise
 
-e.g. (*exempli gratia*, "for example") should always be followed by comma.
-i.e. (*id est*, "that is") should probably followed by comma most of the time.
+e.g. (*exempli gratia*, "for example") that begins a sentence should
+always be followed by comma; likewise for i.e. (*id est*, "that is").
 For the sake of simplicity, these rules can be forgiven
 if they are followed by code and not a natural sentence.
 

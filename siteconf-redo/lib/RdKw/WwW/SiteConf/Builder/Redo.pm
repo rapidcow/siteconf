@@ -379,7 +379,7 @@ sub emit
 				$default));
 		length $alias && !$taken{$alias}
 			or die _status 0, tagmsg(E => diag(__(
-				# HEY!  %s is the name given with -o (e.g., default.do)
+				# HEY!  %s is the name given with -o (e.g. default.do)
 				"redo cannot name the default goal %q: a file has that name"),
 				$default));
 	}
@@ -617,7 +617,7 @@ sub _preamble
 			. "$d= "
 			. ";; "
 		# $0 is the build directory followed by ${name}.do
-		# (e.g., `build/site/x.do' from JdeBP's redo).
+		# (e.g. `build/site/x.do' from JdeBP's redo).
 		#
 		# A $0 that begins with `-' gets `./' in front, so that
 		# "$d"file is never mistaken for an option.  (The redo-
@@ -634,18 +634,17 @@ sub _preamble
 		. "*/${me}) "
 			. "$d=\${0%${me}} "
 			. ";; "
-		# Any other $0 with a `/' names the directory of
-		# the .do; a `../' for each directory in ${name}
-		# goes from there to the build directory.
+		# Any other $0 with a `/' names the directory of the .do;
+		# a `../' for each directory in ${name} goes from there
+		# to the build directory.
 		. "-*/*) "
 			. "$d=./\${0%/*}/${up} "
 			. ";; "
 		. "*/*) "
 			. "$d=\${0%/*}/${up} "
 			. ";; "
-		# A $0 without a `/' (e.g., `x.do' from apenwarr's
-		# redo) means that the .do starts in its own
-		# directory.
+		# A $0 without a `/' (e.g. `x.do' from apenwarr redo)
+		# means that the .do starts in its own directory.
 		. "*) "
 			. "$d=${up} "
 			. ";; "

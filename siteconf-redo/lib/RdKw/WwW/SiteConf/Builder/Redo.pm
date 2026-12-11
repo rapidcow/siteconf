@@ -610,36 +610,36 @@ sub _preamble
 	# the .do.  A directory that begins with `-' gets `./'
 	# in front, so that redo-ifchange does not read an
 	# argument "$d"file as an option.
-	my $do = RdKw::WwW::SiteConf::Builder::shell_quote(
-		RdKw::WwW::SiteConf::Builder::fs_text("$name.do"));
+	my $me = RdKw::WwW::SiteConf::Builder::shell_quote(
+		RdKw::WwW::SiteConf::Builder::fs_text("${name}.do"));
 	my $up = '../' x @up;
 	$text .= "case \$0 in "
 		# The .do starts in the build directory.
-		. "$do) "
+		. "${me}) "
 			. "$d= "
 			. ";; "
-		# $0 is the build directory followed by `name.do'
+		# $0 is the build directory followed by ${name}.do
 		# (e.g., `build/site/x.do' from JdeBP's redo).
-		. "-*/$do) "
-			. "$d=./\${0%$do} "
+		. "-*/${me}) "
+			. "$d=./\${0%${me}} "
 			. ";; "
-		. "*/$do) "
-			. "$d=\${0%$do} "
+		. "*/${me}) "
+			. "$d=\${0%${me}} "
 			. ";; "
 		# Any other $0 with a `/' names the directory of
-		# the .do; a `../' for each directory in `name'
+		# the .do; a `../' for each directory in ${name}
 		# goes from there to the build directory.
 		. "-*/*) "
-			. "$d=./\${0%/*}/$up "
+			. "$d=./\${0%/*}/${up} "
 			. ";; "
 		. "*/*) "
-			. "$d=\${0%/*}/$up "
+			. "$d=\${0%/*}/${up} "
 			. ";; "
 		# A $0 without a `/' (e.g., `x.do' from apenwarr's
 		# redo) means that the .do starts in its own
 		# directory.
 		. "*) "
-			. "$d=$up "
+			. "$d=${up} "
 			. ";; "
 		. "esac\n";
 	# Certain redo implementations redirect standard

@@ -11,6 +11,10 @@ use Config;
 use File::Spec;
 use RdKw::WwW::SiteConf::Builder::Redo;
 
+use FindBin;
+use lib "$FindBin::Bin/lib";
+use Tools qw( redo_sh );
+
 my $class = 'RdKw::WwW::SiteConf::Builder::Redo';
 # files returns the .do files, keyed by file name;
 # the default goal's is all.do unless given.
@@ -104,7 +108,9 @@ EOF
 
 SKIP: {
 	# The build directory, from $0 of the .do of site/x
-	-x $bin_sh or skip "no $bin_sh", 2;
+	# $REDO_SH runs the .do files if it is set.
+	my $sh = defined redo_sh() ? redo_sh() : $bin_sh;
+	-x $sh or skip "no $sh", 2;
 	# d returns $d for each $0, from the .do of the plan's target.
 	my $d = sub {
 		my ($zeros) = @_;
@@ -114,8 +120,8 @@ SKIP: {
 		$case =~ s/\$(\{?)0\b/\$${1}1/g;
 		my %got = map {
 			my $zero = $_;
-			open my $fh, '-|', $bin_sh, '-c', "$case\nprintf %s \"\$d\"", 'sh', $zero
-				or die "$bin_sh: $!";
+			open my $fh, '-|', $sh, '-c', "$case\nprintf %s \"\$d\"", 'sh', $zero
+				or die "$sh: $!";
 			local $/;
 			my $d = <$fh>;
 			close $fh;

@@ -39,3 +39,5 @@
 	permission = rwsx
 [shell "meng69@INFO-COL-A401.ad.wisc.edu"]
 	permission = rwsx
+[shell "claude@anthropic.com"]
+	permission = rwx

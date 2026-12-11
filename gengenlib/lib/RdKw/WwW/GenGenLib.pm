@@ -467,9 +467,12 @@ C<-1> for a sidecar map that is removed, and C<0> for one that is
 absent before and after.
 
 Only the files that I<ok> turns on for I<o>, those that I<Ok> turns on
-for I<O>, and those that the journal names are removed or written.
-A file at any other path stays, even the path of a name that has no
-file.  On a file system that ignores case, the file F<b> of the name
+for I<O>, and those that the journal names are removed or written, and
+also the file of each name that the old F<I<mf>.km> lists and turns
+on: this removes the file of an alias that is no longer in use when
+I<ok> does not name it, as after a reset of the sidecar map.  An old
+F<I<mf>.km> that cannot be read names nothing.  A file at any other
+path stays, even the path of a name that has no file.  On a file system that ignores case, the file F<b> of the name
 C<b> therefore stays when the name C<B> has no file.
 
 The journal F<I<md>.jnl> records the union of the old and new paths

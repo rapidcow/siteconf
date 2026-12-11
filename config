@@ -37,3 +37,5 @@
 	autoGc = false
 [shell "com.termux@RCs-Tab-S7.local"]
 	permission = rwsx
+[shell "meng69@INFO-COL-A401.ad.wisc.edu"]
+	permission = rwsx

@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 21 + 4 + 8 + 6 + 7 + 8;
+use Test::More tests => 21 + 4 + 8 + 6 + 9 + 8;
 use Config ();
 use File::Spec ();
 use File::Temp qw( tempdir );
@@ -146,6 +146,15 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 		{ n => 'new' }, {});
 	is("@res", '0 0', '... and stays away');
 	is(-e "$dir/stray" ? 1 : 0, 1, 'a file that no map names stays');
+	# The old sidecar map on disk names the alias that the caller no
+	# longer passes, as after a reset of the sidecar map.
+	my @report;
+	save_mdir($dir, $mf, {}, {}, { n => 'new' }, { n => '1,bunny' });
+	save_mdir($dir, $mf, {}, {}, { n => 'new' }, { n => 1 },
+		report => sub { push @report, [ @_ ]; });
+	is_deeply(\@report, [ [ 'bunny', -1 ], [ 'n', 2 ] ],
+		'the file of an alias in the old sidecar map is removed');
+	is(-e "$dir/bunny" ? 1 : 0, 0, '... and is gone');
 	# B has no file.  Its path stands in for b on a file system that
 	# ignores case, where removing it would remove the file of b.
 	my %O = ( b => 'y', B => 'z' );
@@ -153,7 +162,7 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 	# Append, so that where case is ignored the file of b keeps its value.
 	open $fh, '>>', "$dir/B" or die "$dir/B: $!";
 	close $fh or die "$dir/B: $!";
-	my @report;
+	@report = ();
 	save_mdir($dir, $mf, \%O, { b => 1 }, \%O, { b => 1 },
 		report => sub { push @report, [ @_ ]; });
 	is_deeply(\@report, [ [ 'b', 0 ] ], 'the path of a name without a file is left alone');

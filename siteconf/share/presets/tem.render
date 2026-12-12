@@ -87,12 +87,10 @@ my %vpath = map { exists $varg{$_} ? ($_ => delete $varg{$_}) : () } qw( file );
 
 # Process dependency headers from $apath.
 my %I = read_deps($apath, prog => $prog);
-check_have(\%D, $apath, $I{HAVE}, prog => $prog);
-my %head;
 for (qw( GIVE )) {
 	defined $I{$_} or next;
 	eval {
-		$head{$_} = subs_deps({}, $I{$_}, {
+		$I{$_} = subs_deps({}, $I{$_}, {
 			prog => undef,
 			on_missing => 'croak',
 		});
@@ -106,6 +104,8 @@ for (qw( GIVE )) {
 my %D = load_vars($B, pick => \@vars, prog => $prog);
 my %O = load_opts($B, pick => \@opts,
 	optional => 1, nullable => 1, prog => $prog);
+
+check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 
 # Compute the implicit file name of this page by reversing the
 # target name under ${a}, ${B}/${b} or ${B}/${c} from $apath.
@@ -123,7 +123,7 @@ my $implicit;
 }
 
 my $file = defined $vpath{file} ? $vpath{file}
-	: defined $head{GIVE} ? $head{GIVE}
+	: defined $I{GIVE} ? $I{GIVE}
 	: $implicit;
 
 # Define Template variables (see also Template::Stash

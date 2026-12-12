@@ -88,12 +88,10 @@ my %vpath = map { exists $varg{$_} ? ($_ => delete $varg{$_}) : () } qw( path fi
 
 # Process dependency headers from $apath.
 my %I = read_deps($apath, prog => $prog);
-check_have(\%D, $apath, $I{HAVE}, prog => $prog);
-my %head;
 for (qw( GIVE PAVE )) {
 	defined $I{$_} or next;
 	eval {
-		$head{$_} = subs_deps({}, $I{$_}, {
+		$I{$_} = subs_deps({}, $I{$_}, {
 			prog => undef,
 			on_missing => 'croak',
 		});
@@ -113,6 +111,8 @@ eval {
 }
 	or die $cs->tagmsg(E => $@);
 
+check_have(\%D, $apath, $I{HAVE}, prog => $prog);
+
 # Compute the implicit file name of this page by reversing the
 # target name under ${a}, ${B}/${b} or ${B}/${c} from $apath.
 my $implicit;
@@ -129,12 +129,12 @@ my $implicit;
 }
 
 my $file = defined $vpath{file} ? $vpath{file}
-	: defined $head{GIVE} ? $head{GIVE}
+	: defined $I{GIVE} ? $I{GIVE}
 	: $implicit;
 (my $path = defined $vpath{path} ? $vpath{path}
 	: defined $vpath{file} ? file2uri($vpath{file}, prog => $prog)
-	: defined $head{PAVE} ? $head{PAVE}
-	: defined $head{GIVE} ? file2uri($head{GIVE}, prog => $prog)
+	: defined $I{PAVE} ? $I{PAVE}
+	: defined $I{GIVE} ? file2uri($I{GIVE}, prog => $prog)
 	: defined $implicit ? file2uri($implicit, prog => $prog)
 	: die status 0, $cs->tagmsg(E => $cs->diag(__(
 		'cannot infer path for %q'), $apath))

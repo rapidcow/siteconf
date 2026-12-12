@@ -63,7 +63,7 @@ like($do, qr/^redo-ifchange "\$d"in\/x "\$d"'a b' "\$d"\.\/-o\ncd -- "\$\{d:-\.\
 	'needs what it needs (quoted), but not the marker; then goes to the build directory');
 like($do, qr/^\( cd \.\. && cp in\/x site\/x \)$/m, 'a command of its own, @ dropped');
 like($do, qr/^\( rm junk \$HOME \) \|\| true$/m, '- ignores failure; $$ is $');
-like($do, qr/^\( sed 's:a:b:' q \)$/m, 'a backslash joins lines, and the indent after it is dropped');
+like($do, qr/^\( sed 's:a:b:' \tq \)$/m, 'a backslash joins lines');
 like($do, qr/\nmv -f -- site\/x "\$o"\n\z/, 'the target is moved to $3');
 is($f->{'all.do'} =~ /\n(set -e\ncase .*\nexec >&2\nredo-ifchange .*\n)\z/ && $1, <<EOF,
 set -e

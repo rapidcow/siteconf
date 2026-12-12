@@ -156,25 +156,23 @@ MK
 	is(rb($recipe), "\techo a b \\\n\t  c \$\$HOME\n",
 		'recipe_to_make: a fold without blanks joins the lines, and one with blanks stays');
 	is_deeply([ RdKw::WwW::SiteConf::Builder::recipe_to_shell($recipe) ],
-		[ [ '', 'echo a b c $HOME' ] ],
-		'recipe_to_shell: a fold keeps its blanks and drops the indent after it, and $$ is $');
+		[ [ '', 'echo a b   c $HOME' ] ], 'recipe_to_shell: folds keep their blanks, and $$ is $');
 }
 
-# --- as in an assignment, the indent after a fold without blanks is
-# dropped, and the fold joins the words
+# --- a continuation line loses exactly one leading tab
 {
 	my $dir = project({
 		MANIFEST => $manifest,
 		'Makefile.in' => <<"MK",
 a.html: \${A}/x
-\techo a\\
-\t  b
+\tcd x && \\
+\t\tcp a b
 MK
 		'html/a.html' => '',
 	});
 	my $rules = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
 	is_deeply([ RdKw::WwW::SiteConf::Builder::recipe_to_shell($rules->{'a.html'}->{recipe}) ],
-		[ [ '', 'echo ab' ] ], 'recipe_to_shell: the indent after a fold without blanks is dropped');
+		[ [ '', "cd x && \tcp a b" ] ], 'recipe_to_shell: the second tab of a continuation line stays');
 }
 
 # --- an edge to what we make: it is made, and first

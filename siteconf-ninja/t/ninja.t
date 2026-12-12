@@ -29,8 +29,8 @@ is(cmd(['@- +rm x']), '( ( rm x ) || true )', 'any run of @, - and +');
 is(cmd([ [ text => '@', 'NOECHO' ], [ text => '-rm x', 'x' ] ]), '( ( rm x ) || true )',
 	'... also from a variable, as ${NOECHO} would be');
 is(cmd([ [ word => '-n', 'x' ], ' x' ]), '( -n x )', '... but never from a :Q word');
-is(cmd([ "sed 's:a:b:'", [ fold => " \\\n", 'x' ], "\ta > b" ]), "( sed 's:a:b:' a > b )",
-	'a fold joins lines, and keeps its blanks but not the indent after it');
+is(cmd([ "sed 's:a:b:'", [ fold => " \\\n", 'x' ], "\ta > b" ]), "( sed 's:a:b:' \ta > b )",
+	'a fold joins lines, and keeps its blanks');
 is(cmd(["sed 's:\$\$:x:' a"]), q{( sed 's:$$:x:' a )}, '$$ is $ for the shell, and $$ for ninja');
 is(cmd([ 'echo ', [ word => 'a$b', 'x' ] ]), q{( echo 'a$$b' )}, '... and so is the $ of a word');
 is(cmd(), '', 'nothing');

@@ -3,13 +3,6 @@
 # HAVE: @PATH@
 # JUST-NEED: ${B}/MY/option.mk
 #
-# (Note that we do not ``NEED'' MY/config.mk; doing so
-# would declare an undesirable dependency edge that
-# undermines the very point of separating these two.
-#
-# We do depend on it to be very clear; it's just that
-# we don't need to re-render stuff when it changes.)
-#
 # @NAME@ - Template Toolkit renderer
 #
 # To invoke this, add to your Makefile.in:
@@ -18,8 +11,7 @@
 #       cd -- ${A:Q} && ${^X:Q} @PATH_Q@ -B ${B:Q} -- \
 #          ${a:Q}/${.IMPSRC:Q} ${B:Q}/${b:Q}/${.TARGET:Q}
 #
-# (Multiple files are okay!)  Without the last argument,
-# the page is written to the standard output.
+# (Multiple files are okay!)
 #
 # More information about Template Toolkit here:
 # https://template-toolkit.org/
@@ -39,7 +31,7 @@ use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
 	subs_deps uproot check_have escape_deps fancify_vars );
 use Template;
 @USE_PROVIDER@
-# Definitions and options this renderer reads, exposed
+# Definitions and options this renderer loads, exposed
 # under D and O.  Add names that your templates use here!
 my @vars = qw( A a B b c );
 my @opts = ();
@@ -81,7 +73,7 @@ my ($apath, $bpath) = @ARGV;
 
 # Among built-in variables, `file'
 # may be set externally by the command-line;
-# all other names are forbidden.
+# all other names are off-limits.
 foreach my $k (sort keys %varg) {
 	next if $k eq 'file';
 	my ($top) = split m!/!, $k;
@@ -93,47 +85,49 @@ foreach my $k (sort keys %varg) {
 }
 my %vpath = map { exists $varg{$_} ? ($_ => delete $varg{$_}) : () } qw( file );
 
-# Load configuration parameters and build options,
-# so we can expose them to the template.
-my %D = load_vars($B, pick => \@vars, prog => $prog);
-my %O = load_opts($B, pick => \@opts, optional => 1, nullable => 1, prog => $prog);
-
-#
-# The source must HAVE itself.  Its GIVE (a file name) may name the
-# page; its escapes are characters, and any variable is an error.
-#
+# Process dependency headers from $apath.
 my %I = read_deps($apath, prog => $prog);
 check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 my %head;
-foreach (qw( GIVE )) {
+for (qw( GIVE )) {
 	defined $I{$_} or next;
-	$head{$_} = subs_deps({}, $I{$_}, { on_missing => 'croak',
-		prog => $cs->diag('%#q: %s', $apath, $_) });
+	eval {
+		$head{$_} = subs_deps({}, $I{$_}, {
+			prog => undef,
+			on_missing => 'croak',
+		});
+		1;
+	}
+		or die $cs->tagmsg($prog => $cs->tagmsg($apath => "$_: $@"));
 }
 
-# The file of the page, as the source is under ${a}, ${B}/${b} or
-# ${B}/${c}.  There may be none.
-my $inferred;
+# Load configuration parameters and build options,
+# so we can expose them to the template.
+my %D = load_vars($B, pick => \@vars, prog => $prog);
+my %O = load_opts($B, pick => \@opts,
+	optional => 1, nullable => 1, prog => $prog);
+
+# Compute the implicit file name of this page by reversing the
+# target name under ${a}, ${B}/${b} or ${B}/${c} from $apath.
+my $implicit;
 {
 	my $real = File::Spec->canonpath($apath);
 	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
-		my $rel = uproot(File::Spec->canonpath($root), $real, { native => 1 });
+		my $rel = uproot(File::Spec->canonpath($root),
+			$real, { native => 1 });
 		if (defined $rel && length $rel) {
-			$inferred = $rel;
+			$implicit = $rel;
 			last;
 		}
 	}
 }
 
-# The page's file name
 my $file = defined $vpath{file} ? $vpath{file}
 	: defined $head{GIVE} ? $head{GIVE}
-	: $inferred;
+	: $implicit;
 
-#
 # Define Template variables (see also Template::Stash
 # if you want access to these from a plugin/filter).
-#
 my %v = (
 	%{ fancify_vars(%varg, { prog => $prog }) },
 	D => fancify_vars(%D, { prog => $prog }),

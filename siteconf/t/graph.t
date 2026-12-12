@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 273;
+use Test::More tests => 274;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( lines );
@@ -156,7 +156,25 @@ MK
 	is(rb($recipe), "\techo a b \\\n\t  c \$\$HOME\n",
 		'recipe_to_make: a fold without blanks joins the lines, and one with blanks stays');
 	is_deeply([ RdKw::WwW::SiteConf::Builder::recipe_to_shell($recipe) ],
-		[ [ '', 'echo a b   c $HOME' ] ], 'recipe_to_shell: folds keep their blanks, and $$ is $');
+		[ [ '', 'echo a b c $HOME' ] ],
+		'recipe_to_shell: a fold keeps its blanks and drops the indent after it, and $$ is $');
+}
+
+# --- as in an assignment, the indent after a fold without blanks is
+# dropped, and the fold joins the words
+{
+	my $dir = project({
+		MANIFEST => $manifest,
+		'Makefile.in' => <<"MK",
+a.html: \${A}/x
+\techo a\\
+\t  b
+MK
+		'html/a.html' => '',
+	});
+	my $rules = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->_read_rules;
+	is_deeply([ RdKw::WwW::SiteConf::Builder::recipe_to_shell($rules->{'a.html'}->{recipe}) ],
+		[ [ '', 'echo ab' ] ], 'recipe_to_shell: the indent after a fold without blanks is dropped');
 }
 
 # --- an edge to what we make: it is made, and first

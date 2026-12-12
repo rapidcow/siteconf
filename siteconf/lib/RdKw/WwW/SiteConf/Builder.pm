@@ -274,7 +274,9 @@ a C<word> never does.  A C<-> in I<prefix> asks that a failure be
 ignored.
 
 I<command> is in the syntax of the shell.  In C<text>, C<$$> is a C<$>.
-A fold leaves its blanks and drops the backslash and the line feed.  A
+A fold leaves its blanks and drops the backslash and the line feed.  The
+blanks at the start of the next line are removed, as they are in an
+assignment.  A
 line terminator that a run contains is kept.  These options change what
 is written for a run, and each function is given the value and the
 I<where> of the run:
@@ -504,6 +506,8 @@ sub recipe_to_shell
 	my @cmd;
 	foreach my $runs (@$recipe) {
 		my ($prefix, $line, $lead) = ('', '', 1);
+		# As in an assignment, the line after a fold loses its indent.
+		my $trim = 0;
 		foreach (@$runs) {
 			my ($kind, $s, $where, $quoted) = @$_;
 			if ($lead && $kind eq 'text') {
@@ -513,9 +517,14 @@ sub recipe_to_shell
 				$s =~ s/\A[ \t]+//;
 				length $s or next;
 			}
-			$lead = 0;
+			if ($trim && $kind eq 'text') {
+				$s =~ s/\A[ \t]+//;
+				length $s or next;
+			}
+			$lead = $trim = 0;
 			if ($kind eq 'fold') {
 				$line .= _fold_blanks($s);
+				$trim = 1;
 			} elsif ($kind eq 'target' && $opt{target}) {
 				$line .= $opt{target}->($s, $quoted);
 			} elsif ($kind eq 'word' || $kind eq 'target' && $quoted) {

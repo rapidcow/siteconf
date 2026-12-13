@@ -116,9 +116,9 @@ my %maybe = (
 	var => { map { $_ => 0 } @vars },
 	opt => { (map { $_ => 0 } @opts), $site_url => 1, $base_url => 1 },
 );
-foreach my $field (qw( JUST-NEED JUST-WANT )) {
-	foreach my $spec (@{ $I{$field} || [] }) {
-		norm_deps($spec)
+foreach my $verb (qw( JUST-NEED JUST-WANT )) {
+	foreach (@{ $I{$verb} || [] }) {
+		norm_deps($_)
 			=~ m!\A\$\{B\}/MY/(var|opt)/(?=.)!s
 			or next;
 		my ($dir, $file) = ($1, substr($_, $+[0]));
@@ -126,7 +126,7 @@ foreach my $field (qw( JUST-NEED JUST-WANT )) {
 			? $names{$dir}->{$file} : $file;
 		push @{$picks{$dir}}, $key unless grep
 			{ $_ eq $key } @{$picks{$dir}};
-		if ($field eq 'JUST-NEED') {
+		if ($verb eq 'JUST-NEED') {
 			$maybe{$dir}->{$key} = 0;
 		} else {
 			exists $maybe{$dir}->{$key} or

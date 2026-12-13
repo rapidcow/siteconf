@@ -27,7 +27,7 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 use Getopt::Long qw( GetOptions );
 use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
-	subs_deps uproot check_have escape_deps fancify_vars );
+	norm_dep subs_deps uproot check_have escape_deps fancify_vars );
 use Template;
 @USE_PROVIDER@
 # Definitions and options this renderer loads, exposed
@@ -98,11 +98,31 @@ for (qw( GIVE )) {
 		or die $cs->tagmsg($prog => $cs->tagmsg($apath => "$_: $@"));
 }
 
+# A JUST-NEED or JUST-WANT of a file in ${B}/MY/var or ${B}/MY/opt
+# names a variable or an option by its file, which may be an alias.
+# The variables and options so named are loaded too.  One that is only
+# a JUST-WANT may be missing.
+my (%Daka, %Oaka);
+load_vars($B, pick => [], alias => \%Daka, prog => $prog);
+load_opts($B, pick => [], alias => \%Oaka, prog => $prog);
+my %name = (var => { reverse %Daka }, opt => { reverse %Oaka });
+my %pick = (var => \@vars, opt => \@opts);
+my %want = (var => [], opt => []);
+foreach my $field (qw( JUST-NEED JUST-WANT )) {
+	foreach my $spec (@{ $I{$field} || [] }) {
+		my ($dir, $file) = (norm_dep($spec) =~ m!\A\$\{B\}/MY/(var|opt)/(.+)\z!s)
+			or next;
+		my $key = exists $name{$dir}->{$file} ? $name{$dir}->{$file} : $file;
+		grep { $_ eq $key } @{ $pick{$dir} } and next;
+		push @{ $pick{$dir} }, $key;
+		push @{ $want{$dir} }, $key if $field eq 'JUST-WANT';
+	}
+}
+
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, pick => \@vars, prog => $prog);
-my %O = load_opts($B, pick => \@opts,
-	optional => 1, nullable => 1, prog => $prog);
+my %D = load_vars($B, pick => \@vars, optional => $want{var}, prog => $prog);
+my %O = load_opts($B, pick => \@opts, optional => $want{opt}, prog => $prog);
 
 check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 

@@ -24,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 54 + 3;
+plan tests => 54 + 3 + 8;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -274,4 +274,48 @@ SKIP: {
 	$out = capture({ dir => 'project', stderr => 1 },
 		$^X, 'bin/render-named', '-B', "$tmp/B", 'src/x.html', 'out.html');
 	is($? ? $out : slurp('project/out.html'), "https://named.test/sub/y.html\n", '... and locate uses them');
+}
+
+# A JUST-NEED or JUST-WANT of a file in ${B}/MY/var or ${B}/MY/opt
+# loads the variable or the option of that file, by its alias or by
+# its name.  A JUST-WANT alone may be missing.
+{
+	my $page = sub {
+		my ($header, $body) = @_;
+		spew('project/src/x.html', "[%\n# HAVE: \${a}/x.html\n$header-%]\n$body\n");
+		unlink 'project/out.html';
+		my $out = capture({ dir => 'project', stderr => 1 },
+			$^X, 'bin/render-page', '-B', "$tmp/B", 'src/x.html', 'out.html');
+		my $status = $? >> 8;
+		($status, $status ? $out : slurp('project/out.html'));
+	};
+	render('src', '${a}/x.html', 'src/x.html');	# config.mk, for a = src
+	write_make('B/MY/config.km', { flavor => '1,flav' }, prog => 'test');
+	spew('B/MY/var/flav', "sweet\n");
+	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test',
+		'www/base_url' => '/', greeting => 'hi' }, prog => 'test');
+
+	my ($status, $got) = $page->(
+		"# JUST-NEED: \${B}/MY/var/flav \$B/MY/opt/greeting \${B}/MY/var/b\n",
+		'[% O.greeting %] [% D.flavor %] [% D.b %]');
+	is($got, "hi sweet public\n",
+		'a variable by its alias, an option by a bare $B, and a name the render reads anyway')
+		or diag "(exit $status)";
+
+	($status, $got) = $page->("# JUST-WANT: \${B}/MY/var/gone\n",
+		"[% D.exists('gone') ? 'there' : 'missing' %]");
+	is($got, "missing\n", 'a JUST-WANT may be missing') or diag "(exit $status)";
+
+	($status, $got) = $page->("# JUST-NEED: \${B}/MY/var/gone\n", '');
+	isnt($status, 0, 'a missing JUST-NEED: fails');
+	like($got, qr/missing variable `gone'/, '... and reports the error');
+
+	($status, $got) = $page->("# JUST-NEED: \${B}/MY/opt/gone\n# JUST-WANT: \${B}/MY/opt/gone\n", '');
+	isnt($status, 0, 'a JUST-NEED that is also a JUST-WANT: fails when missing');
+	like($got, qr/missing option `gone'/, '... and reports the error');
+
+	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test' }, prog => 'test');
+	($status, $got) = $page->('', '');
+	isnt($status, 0, 'the URL options are not optional');
+	like($got, qr/missing option `www\/base_url'/, '... and reports the error');
 }

@@ -49,6 +49,23 @@ and C<-Sopt.base_url> name, which are these by default.  The tem
 renderer lists no options (C<my @opts = ();>).  Add the names that your
 templates use.
 
+A template may also name a variable or an option by its file in
+F<${B}/MY/var> or F<${B}/MY/opt>, in a C<JUST-NEED> or C<JUST-WANT> of
+its header.  The renderer reads that name too.  The file is the alias
+of the name, if the sidecar map gives it one (see
+L<RdKw::WwW::GenGenLib/load_mdir>):
+
+    [%
+    # HAVE: ${a}/index.html
+    # JUST-NEED: ${B}/MY/var/debug
+    # JUST-WANT: ${B}/MY/opt/www/title
+    -%]
+
+With C<-Dd@{debug}>, this page reads the variable C<d>, as
+C<[% D.d %]>, and the option C<www/title>.  Every name that the
+renderer reads must exist and have a value, except a name that only a
+C<JUST-WANT> names, which may be missing.
+
 C<-v name=value> sets the template variable I<name>.  Its parts are
 joined by C<.>, as in C<-v slug.cat=x>, which is C<[% slug.cat %]>.  A
 name may not be one of the renderer's own (see L</WEB PRESET> and

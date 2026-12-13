@@ -1442,10 +1442,11 @@ EOF
 				"%s needs the web preset (-P web)."), "-S$opt_k"));
 		}
 	}
-	# The render reads the variables A, B, a, b and c, and the web
-	# preset's URL options.  Each that has a file of its own in
-	# ${B}/MY/var or ${B}/MY/opt is a JUST-NEED of the render.  When
-	# both URL options do, the render needs nothing of MY/option.mk.
+	# The render reads the variables A, B, a, b and c.  Each that has a
+	# file of its own in ${B}/MY/var is a JUST-NEED of the render.  The
+	# web preset's URL options are optional: a page that uses them
+	# JUST-NEEDs them itself.  When both have files, the render needs
+	# nothing of MY/option.mk.
 	{
 		my @var = grep { defined } map { sidecar_path(\%DK, $_) } qw( A B a b c );
 		my @opt;
@@ -1456,7 +1457,6 @@ EOF
 		$opt->{car_needs} = [
 			($all_opt ? () : '${B}/MY/option.mk'),
 			map({ "\${B}/MY/var/$_" } @var),
-			map({ "\${B}/MY/opt/$_" } grep { defined } @opt),
 		];
 	}
 	# configure must find these: requirements declared by the preset (in `# USE:

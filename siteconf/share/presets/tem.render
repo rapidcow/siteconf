@@ -107,22 +107,28 @@ load_vars($B, pick => [], alias => \%Daka, prog => $prog);
 load_opts($B, pick => [], alias => \%Oaka, prog => $prog);
 my %name = (var => { reverse %Daka }, opt => { reverse %Oaka });
 my %pick = (var => \@vars, opt => \@opts);
-my %want = (var => [], opt => []);
+my %optional = (var => {}, opt => {});
 foreach my $field (qw( JUST-NEED JUST-WANT )) {
 	foreach my $spec (@{ $I{$field} || [] }) {
 		my ($dir, $file) = (norm_deps($spec) =~ m!\A\$\{B\}/MY/(var|opt)/(.+)\z!s)
 			or next;
 		my $key = exists $name{$dir}->{$file} ? $name{$dir}->{$file} : $file;
-		grep { $_ eq $key } @{ $pick{$dir} } and next;
-		push @{ $pick{$dir} }, $key;
-		push @{ $want{$dir} }, $key if $field eq 'JUST-WANT';
+		my $picked = grep { $_ eq $key } @{ $pick{$dir} };
+		push @{ $pick{$dir} }, $key unless $picked;
+		if ($field eq 'JUST-NEED') {
+			delete $optional{$dir}->{$key};
+		} elsif (!$picked) {
+			$optional{$dir}->{$key} = 1;
+		}
 	}
 }
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, pick => \@vars, optional => $want{var}, prog => $prog);
-my %O = load_opts($B, pick => \@opts, optional => $want{opt}, prog => $prog);
+my %D = load_vars($B, pick => \@vars,
+	optional => [ sort keys %{ $optional{var} } ], prog => $prog);
+my %O = load_opts($B, pick => \@opts,
+	optional => [ sort keys %{ $optional{opt} } ], prog => $prog);
 
 check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 

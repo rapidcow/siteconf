@@ -64,8 +64,14 @@ L<RdKw::WwW::GenGenLib/load_mdir>):
 With C<-Dd@{debug}>, this page reads the variable C<d>, as
 C<[% D.d %]>, and the option C<www/title>.  Every name that the
 renderer reads must exist and have a value, except a name that only a
-C<JUST-WANT> names, which may be missing.  The web renderer's base URL
-may be undefined: it is then the path of the site URL.
+C<JUST-WANT> names, which may be missing.
+
+The web renderer's URL options may be missing too, unless a
+C<JUST-NEED> names them.  The base URL may also be undefined: it is
+then the path of the site URL.  A page that locates C</x> or C<//x>
+should C<JUST-NEED> the URL options that it uses (see
+L</Links with locate>).  A page that C<JUST-WANT>s them can test
+whether they exist, as in C<[% IF O.www.site_url.defined %]>.
 
 C<-v name=value> sets the template variable I<name>.  Its parts are
 joined by C<.>, as in C<-v slug.cat=x>, which is C<[% slug.cat %]>.  A
@@ -76,9 +82,10 @@ The renderer's own header declares C<JUST-NEED: ${B}/MY/option.mk>.  Every rule
 with the renderer as a prerequisite inherits that, so pages are made
 again when an option changes.  C<siteconf -i> adds a C<JUST-NEED> of
 the file in F<${B}/MY/var> of each of C<A>, C<B>, C<a>, C<b> and C<c>
-that has one (as with C<-Db@>), and for the web preset, the file in
-F<${B}/MY/opt> of each URL option that has one.  If both URL options
-have files, the header does not declare F<${B}/MY/option.mk>.
+that has one (as with C<-Db@>).  For the web preset, if both URL
+options have files in F<${B}/MY/opt>, the header does not declare
+F<${B}/MY/option.mk>: a page that uses the URL options declares their
+files itself.
 
 A change to F<MY/config.mk> alone does not make pages again:
 definitions specify file locations, and moving a build directory is
@@ -413,6 +420,12 @@ for the URL of the site.  C<O.www.site_url _ O.www.base_url> gives the
 same string as C<locate('//')>, because L<RdKw::WwW::GenLib/parse_base>
 removes the path from C<www.site_url> and starts C<www.base_url> with a
 C</>.
+
+Without C<www.base_url>, the base URL is the path of C<www.site_url>.
+Without either, C<locate('/x')> fails with C<undefined base_url>.
+Without C<www.site_url>, C<locate('//x')> fails with
+C<undefined site_url>.  Both are C<locate> exceptions, which a
+C<TRY> ... C<CATCH locate> block can handle.
 With C<locate>, a renderer that rewrites paths (below) rewrites
 these too.
 

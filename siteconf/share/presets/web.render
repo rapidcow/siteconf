@@ -102,32 +102,46 @@ for (qw( GIVE PAVE )) {
 # A JUST-NEED or JUST-WANT of a file in ${B}/MY/var or ${B}/MY/opt
 # names a variable or an option by its file, which may be an alias.
 # The variables and options so named are loaded too.  One that is only
-# a JUST-WANT may be missing.
+# a JUST-WANT may be missing.  The URL options may be missing too,
+# unless a JUST-NEED names them.
 my (%Daka, %Oaka);
 load_vars($B, pick => [], alias => \%Daka, prog => $prog);
 load_opts($B, pick => [], alias => \%Oaka, prog => $prog);
 my %name = (var => { reverse %Daka }, opt => { reverse %Oaka });
 my %pick = (var => \@vars, opt => \@opts);
-my %want = (var => [], opt => []);
+my %optional = (var => {}, opt => { $site_url => 1, $base_url => 1 });
 foreach my $field (qw( JUST-NEED JUST-WANT )) {
 	foreach my $spec (@{ $I{$field} || [] }) {
 		my ($dir, $file) = (norm_deps($spec) =~ m!\A\$\{B\}/MY/(var|opt)/(.+)\z!s)
 			or next;
 		my $key = exists $name{$dir}->{$file} ? $name{$dir}->{$file} : $file;
-		grep { $_ eq $key } @{ $pick{$dir} } and next;
-		push @{ $pick{$dir} }, $key;
-		push @{ $want{$dir} }, $key if $field eq 'JUST-WANT';
+		my $picked = grep { $_ eq $key } @{ $pick{$dir} };
+		push @{ $pick{$dir} }, $key unless $picked;
+		if ($field eq 'JUST-NEED') {
+			delete $optional{$dir}->{$key};
+		} elsif (!$picked) {
+			$optional{$dir}->{$key} = 1;
+		}
 	}
 }
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, pick => \@vars, optional => $want{var}, prog => $prog);
+my %D = load_vars($B, pick => \@vars,
+	optional => [ sort keys %{ $optional{var} } ], prog => $prog);
 # base_url may be undef: parse_base then takes the path of site_url.
-my %O = load_opts($B, pick => \@opts, optional => $want{opt},
+my %O = load_opts($B, pick => \@opts,
+	optional => [ sort keys %{ $optional{opt} } ],
 	nullable => [ $base_url ], prog => $prog);
+# Normalize the URL options that are there, as configure does: a
+# site_url fills in base_url, and a base_url alone is checked alone.
 eval {
-	parse_base(@O{$site_url, $base_url}, prog => $prog);
+	if (exists $O{$site_url}) {
+		parse_base(@O{$site_url, $base_url}, prog => $prog);
+	} elsif (defined $O{$base_url}) {
+		my $none = '';
+		parse_base($none, $O{$base_url}, prog => $prog);
+	}
 	1;
 }
 	or die $cs->tagmsg(E => $@);
@@ -211,7 +225,17 @@ my %v = (
 		$file = $_[0];
 		!!0;
 	},
-	locate => sub { locate(@O{qw( @URL_OPTS@ )}, $path, @_); },
+	locate => sub {# (SPEC...)
+		my ($spec) = @_;
+		# `/x' is from base_url, and `//x' from site_url as well.
+		if (defined $spec && $spec =~ m!\A/!) {
+			exists $O{$site_url} || $spec !~ m!\A//!
+				or die Template::Exception->new(locate => 'undefined site_url');
+			defined $O{$base_url}
+				or die Template::Exception->new(locate => 'undefined base_url');
+		}
+		locate(@O{$site_url, $base_url}, $path, @_);
+	},
 	escape => sub {# (FILE[, unicode => 1, unicode_space => 1])
 		my $me = 'escape';
 		@_ == 1 || @_ == 2

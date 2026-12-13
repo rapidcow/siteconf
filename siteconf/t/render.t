@@ -24,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 54 + 3 + 12;
+plan tests => 54 + 3 + 20;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -314,10 +314,36 @@ SKIP: {
 	isnt($status, 0, 'a JUST-NEED that is also a JUST-WANT: fails when missing');
 	like($got, qr/missing option `gone'/, '... and reports the error');
 
-	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test' }, prog => 'test');
-	($status, $got) = $page->('', '');
-	isnt($status, 0, 'the URL options are not optional');
-	like($got, qr/missing option `www\/base_url'/, '... and reports the error');
+	# The URL options are optional.  Without them, locate fails on
+	# `//x' and `/x' alone.
+	write_make('B/MY/option.mk', {}, prog => 'test');
+	($status, $got) = $page->('', "[% locate('y.html') %]");
+	is($got, "y.html\n", 'without the URL options, a page that does not need them')
+		or diag "(exit $status)";
+	($status, $got) = $page->('', "[% locate('//y.html') %]");
+	isnt($status, 0, '... but locate of //y.html fails');
+	like($got, qr/locate error - undefined site_url/, '... for want of site_url');
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	isnt($status, 0, '... and locate of /y.html fails');
+	like($got, qr/locate error - undefined base_url/, '... for want of base_url');
+
+	write_make('B/MY/option.mk', { 'www/base_url' => '/sub/' }, prog => 'test');
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	is($got, "/sub/y.html\n", 'with base_url alone, locate of /y.html')
+		or diag "(exit $status)";
+	($status, $got) = $page->('', "[% locate('//y.html') %]");
+	like($got, qr/locate error - undefined site_url/, '... but not of //y.html');
+
+	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test/sub/' },
+		prog => 'test');
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	is($got, "/sub/y.html\n", 'with site_url alone, base_url is its path')
+		or diag "(exit $status)";
+
+	write_make('B/MY/option.mk', {}, prog => 'test');
+	($status, $got) = $page->("# JUST-NEED: \${B}/MY/opt/www/site_url\n", '');
+	isnt($status, 0, 'a JUST-NEED of a URL option makes it required');
+	like($got, qr/missing option `www\/site_url'/, '... and reports the error');
 
 	# An undefined base_url is the path of site_url.
 	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test/sub/',

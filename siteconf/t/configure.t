@@ -291,7 +291,7 @@ SKIP: {
 	is($status, 0, 'init -P web') or diag $out;
 	like(slurp('configure'), qr/^our %Od = \(\s*\);$/m, '... gives no URL by default');
 	($status, $out) = run('configure', '-q');
-	like($out, qr/missing `www\.site_url' option/, 'configure without www.site_url: fails');
+	is($status, 0, 'configure without www.site_url: the URL options are optional') or diag $out;
 	($status, $out) = run('configure', '-q', '-Owww.site_url=https://example.test/~me/');
 	is($status, 0, 'www.base_url is the path of www.site_url') or diag $out;
 	like(slurp('MY/option.mk'), qr/^www\.base_url=\t\/~me\/$/m, '... and is saved so');

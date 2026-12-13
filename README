@@ -5,7 +5,9 @@ it is a very minimal static site generator
 
 Since siteconf 0.03 (gengenlib 0.01 genlib 0.03),
 perl 5.008 is required for Unicode support.
-it is recommended to use at least perl 5.010
-(since version.pm would be core by then).
+version.pm 0.9913 or later is also required,
+and though version.pm has been bundled with perl
+since v5.10, the first perl release to include
+a sufficiently recent version was v5.24.
 
 WWW: https://foss.rapidcow.org/project/siteconf/

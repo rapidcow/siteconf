@@ -24,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 54 + 3 + 22;
+plan tests => 54 + 3 + 24;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -313,6 +313,15 @@ SKIP: {
 	($status, $got) = $page->("# JUST-NEED: \${B}/MY/opt/gone\n# JUST-WANT: \${B}/MY/opt/gone\n", '');
 	isnt($status, 0, 'a JUST-NEED that is also a JUST-WANT: fails when missing');
 	like($got, qr/missing option `gone'/, '... and reports the error');
+
+	# A JUST-WANT does not make optional a name that the renderer reads.
+	my $config = slurp('B/MY/config.mk');
+	(my $no_c = $config) =~ s/^c=.*\n//m;
+	spew('B/MY/config.mk', $no_c);
+	($status, $got) = $page->("# JUST-WANT: \${B}/MY/var/c\n", '');
+	isnt($status, 0, 'a JUST-WANT of a name the renderer reads: fails when missing');
+	like($got, qr/missing variable `c'/, '... and reports the error');
+	spew('B/MY/config.mk', $config);
 
 	# The URL options are optional.  Without them, locate fails on
 	# `//x' and `/x' alone.

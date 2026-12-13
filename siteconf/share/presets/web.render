@@ -110,7 +110,12 @@ my %names = do {
 	map { $_ => { reverse %{$alias{$_}} } } keys %alias;
 };
 my %picks = (var => \@vars, opt => \@opts);
-my %maybe = (var => {}, opt => {});
+# A JUST-WANT leaves required the names that the renderer reads.  The
+# URL options are optional unless a JUST-NEED names them.
+my %maybe = (
+	var => { map { $_ => 0 } @vars },
+	opt => { (map { $_ => 0 } @opts), $site_url => 1, $base_url => 1 },
+);
 foreach my $field (qw( JUST-NEED JUST-WANT )) {
 	foreach my $spec (@{ $I{$field} || [] }) {
 		norm_deps($spec)

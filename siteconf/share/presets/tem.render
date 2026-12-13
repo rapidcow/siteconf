@@ -101,7 +101,8 @@ for (qw( GIVE )) {
 # We treat JUST-NEED or JUST-WANT dependencies prefixed with
 # `${B}/MY/var/' or `${B}/MY/opt/' as a request to augment
 # the existing %D/%O by an explicit (possibly aliased) name.
-# WANT dependencies correspond to optional variables.
+# WANT dependencies correspond to optional variables; they
+# are noted below as boolean flags in %maybe.
 my %names = do {
 	my %alias = (var => {}, opt => {});
 	load_vars($B, pick => [], alias => $alias{var}, prog => $prog);
@@ -109,11 +110,11 @@ my %names = do {
 	map { $_ => { reverse %{$alias{$_}} } } keys %alias;
 };
 my %picks = (var => \@vars, opt => \@opts);
-# A JUST-WANT leaves required the names that the renderer reads.
 my %maybe = (
 	var => { map { $_ => 0 } @vars },
-	opt => { map { $_ => 0 } @opts },
+	opt => { map { $_ => 1 } @opts },
 );
+
 foreach my $verb (qw( JUST-NEED JUST-WANT )) {
 	foreach (@{ $I{$verb} || [] }) {
 		(my $spec = norm_deps($_))

@@ -93,15 +93,16 @@ SKIP: {
 	mkdir 'sub/nested' or die $!;
 	skip "cannot create directory symlink: " . ($@ || $!), 4
 		unless eval { symlink('sub/nested', 'link') };
-	for my $case ([ L => 'marker-L' ], [ P => 'sub/marker-P' ]) {
-		my ($flag, $marker) = @$case;
-		@recipe = ([ text => "cd link && cd -$flag .. || exit; touch marker-$flag" ]);
+	# NetBSD sh defaults to logical cd but rejects an explicit -L.
+	for my $case ([ L => 'cd ..', 'marker-L' ], [ P => 'cd -P ..', 'sub/marker-P' ]) {
+		my ($flag, $cd, $marker) = @$case;
+		@recipe = ([ text => "cd link && $cd || exit; touch marker-$flag" ]);
 		my ($file) = $backend->emit($plan, "link_$flag.py");
 		open my $fh, '>', $file->[0] or die $!;
 		print $fh $file->[1];
 		close $fh or die $!;
-		is(system($doit, '-f', $file->[0], '-a'), 0, "run cd -$flag through symlink");
-		ok(-f $marker, "cd -$flag reached expected parent");
+		is(system($doit, '-f', $file->[0], '-a'), 0, "run $cd through symlink");
+		is(-f $marker ? 1 : 0, 1, "$cd reached expected parent");
 	}
 }
 @recipe = ([ text => 'set -- changed; cat ' ], [ word => 'source $' ]);

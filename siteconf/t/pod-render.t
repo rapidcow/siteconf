@@ -68,7 +68,7 @@ my @file = (
 	['../index.html', '../index.html'],
 );
 
-plan tests => 1 + @web + @file;
+plan tests => 1 + @web + @file + 2;
 
 unlike($code, qr/\(\?<[=!]/, 'the example uses no lookbehind');
 
@@ -82,4 +82,13 @@ $O{$site_url} = 'file:///home/me/public_html';
 for my $case (@file) {
 	my ($uri, $want) = @$case;
 	is($rewrite->($uri), $want, "file: rewrite('$uri')");
+}
+
+# Without a site_url, nothing is rewritten, and nothing warns.
+$O{$site_url} = undef;
+{
+	my @warn;
+	local $SIG{__WARN__} = sub { push @warn, @_ };
+	is($rewrite->('usage.html'), 'usage.html', 'undef site_url: rewrite(\'usage.html\')');
+	is_deeply(\@warn, [], '... without a warning');
 }

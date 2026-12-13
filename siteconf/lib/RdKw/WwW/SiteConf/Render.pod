@@ -421,9 +421,16 @@ Use C<locate('//' _ path)> for a canonical URL, and C<locate('//')>
 for the URL of the site.  C<O.www.site_url _ O.www.base_url> gives the
 same string as C<locate('//')>, because L<RdKw::WwW::GenLib/parse_base>
 removes the path from C<www.site_url> and starts C<www.base_url> with a
-C</>.  Prefer C<locate>: a renderer that rewrites paths (see
-L</Paths for a web server>) rewrites what C<locate> returns, and not
-the joined options.
+C</>.
+
+After a leading C</> or C<//> is removed, the rest of the path is read
+as a path without one, so the three forms name the same file.  From
+F<blog/post.html>, C<x.css>, C</x.css> and C<//x.css> name F<x.css> in
+the root of the site, and C<./pic.png>, C</./pic.png> and
+C<//./pic.png> name F<blog/pic.png>.  A renderer that rewrites paths
+(see L</Paths for a web server>) rewrites what C<locate> returns, so
+it rewrites all three forms alike.  It does not rewrite
+C<O.www.site_url _ O.www.base_url>.
 
 Without C<www.base_url>, the base URL is the path of C<www.site_url>.
 Without either, C<locate('/x')> fails with C<undefined base_url>.
@@ -476,10 +483,19 @@ keeps the F<.html> names:
         $uri;
     }
 
-To use it, change the call to C<locate> in the C<locate> entry of
-C<%v>:
+To use it, call it in the C<locate> entry of C<%v>.  The C<eval>
+turns an error into a C<locate> exception, as before:
 
-    $out = rewrite(locate(@O{$site_url, $base_url}, $path, @_));
+    locate => sub {# (SPEC...)
+        my $me = 'locate';
+        my $out;
+        eval {
+            $out = rewrite(locate(@O{$site_url, $base_url}, $path, @_));
+            1;
+        }
+            or die Template::Exception->new($me => $@);
+        $out;
+    },
 
 Templates still name the files that they mean (C<usage.html>), the
 same names that their headers and the rulebook use.  C<locate('//' _ path)> then

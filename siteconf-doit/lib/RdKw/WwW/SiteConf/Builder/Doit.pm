@@ -157,7 +157,7 @@ sub _action
 	my ($ignore, $line, $word, $mode, $prefix, $no_chdir) = @_;
 	my ($argv, $cwd);
 	unless ($no_chdir) {
-		my (@steps, $resolve);
+		my (@parts, $resolve);
 		while ($line =~ /\A[ \t]*cd[ \t]+((?:-[LP]+[ \t]+)*)(?:(--)[ \t]+)?($literal_word)[ \t]*
 				(?: && [ \t]*(?=\S)
 				 | \|\| [ \t]*exit (?:[ \t]+\$\?)? [ \t]*(?:;(?![;&])[ \t]*|\z)
@@ -167,16 +167,16 @@ sub _action
 			last if !length($dir) || $dir eq '-' || (!$dash && $dir =~ /^-/);
 			my $kind = ($flags =~ /P[ \t]*\z/) ? 'P' : 'L';
 			# A single cwd suffices unless a logical parent needs the
-			# earlier steps, or an absolute path would discard them.
+			# earlier directory changes, or an absolute path would discard them.
 			$resolve = 1 if $kind eq 'L' && $dir =~ m{(?:^|/)\.\.(?:/|$)};
-			$resolve = 1 if @steps && $dir =~ m{^/};
-			push @steps, "('$kind', " . _literal($dir) . ")";
+			$resolve = 1 if @parts && $dir =~ m{^/};
+			push @parts, "('$kind', " . _literal($dir) . ")";
 			$cwd = defined $cwd ? "$cwd/$dir" : $dir;
 			substr($line, 0, $end, '');
 			$line = ':' unless length $line;
 		}
-		if (@steps) {
-			$cwd = $resolve ? '[' . join(', ', @steps) . ']' : _literal($cwd);
+		if (@parts) {
+			$cwd = $resolve ? '[' . join(', ', @parts) . ']' : _literal($cwd);
 		}
 	}
 	$argv = _exec($line, $word) if $mode eq 'exec';
@@ -248,12 +248,12 @@ sub emit
 
 class WorkingDirectory:
     """Deferred evaluation of POSIX cd -P and cd -L (the default)."""
-    def __init__(self, steps):
-        self.steps = steps
+    def __init__(self, parts):
+        self.parts = parts
 
     def __fspath__(self):
         path = os.getcwd()
-        for mode, directory in self.steps:
+        for mode, directory in self.parts:
             if mode == 'P':
                 path = os.path.join(path, directory)
                 os.stat(os.path.join(path, '.'))

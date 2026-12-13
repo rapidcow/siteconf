@@ -99,11 +99,13 @@ for (qw( GIVE PAVE )) {
 		or die $cs->tagmsg($prog => $cs->tagmsg($apath => "$_: $@"));
 }
 
-# The aliases are read first, then the names: a shared lock of each
-# directory, held across both reads, keeps configure from writing
-# between them.
-my %lock = map {
-	$_ => lock_mdir(File::Spec->catdir($B, 'MY', $_), shared => 1, prog => $prog)
+# Lock ${B}/MY state directories to prevent a double-read.
+# (This is a read-only operation, so LOCK_SH is sufficient.)
+my %locks = map {
+	$_ => lock_mdir(
+		File::Spec->catdir($B, 'MY', $_),
+		prog => $prog, shared => 1,
+	),
 } qw( var opt );
 
 # We treat JUST-NEED or JUST-WANT dependencies prefixed with
@@ -113,9 +115,9 @@ my %lock = map {
 # are noted below as boolean flags in %maybe.
 my %names = do {
 	my %alias = (var => {}, opt => {});
-	load_vars($B, pick => [], alias => $alias{var}, lock => $lock{var},
+	load_vars($B, pick => [], alias => $alias{var}, lock => $locks{var},
 		prog => $prog);
-	load_opts($B, pick => [], alias => $alias{opt}, lock => $lock{opt},
+	load_opts($B, pick => [], alias => $alias{opt}, lock => $locks{opt},
 		prog => $prog);
 	map { $_ => { reverse %{$alias{$_}} } } keys %alias;
 };
@@ -149,15 +151,17 @@ foreach my $verb (qw( JUST-NEED JUST-WANT )) {
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, prog => $prog, lock => $lock{var}, pick => \@vars,
+my %D = load_vars($B, prog => $prog, lock => $locks{var}, pick => \@vars,
 	optional => [ sort grep { $maybe{var}->{$_} } keys %{$maybe{var}} ]);
 # A missing URL option is undef.  parse_base takes an undef base_url
 # from site_url; with both undef, locate makes only relative paths.
-my %O = load_opts($B, prog => $prog, lock => $lock{opt}, pick => \@opts,
+my %O = load_opts($B, prog => $prog, lock => $locks{opt}, pick => \@opts,
 	optional => [ sort grep { $maybe{opt}->{$_} } keys %{$maybe{opt}} ],
 	nullable => [ $site_url, $base_url ]);
-# The page is made without the locks.
-undef %lock;
+
+# Read is complete; release the locks.
+undef %locks;
+
 if (defined $O{$site_url} || defined $O{$base_url}) {
 	eval { parse_base(@O{$site_url, $base_url}, prog => $prog); 1; }
 		or die $cs->tagmsg(E => $@);

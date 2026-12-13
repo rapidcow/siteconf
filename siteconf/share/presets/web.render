@@ -53,12 +53,14 @@ sub status { $! = 0; $? = shift; @_; }
 
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
 my $B = '.';
-# -v name=value sets a template variable.  Name segments are
-# joined by `.' on the command line (as in -v slug.cat='waa'),
-# and transliterated to `/' here (as in 'slug/cat' => 'waa').
 my %varg;
 GetOptions(
 	'B=s' => \$B,
+	# -v name=value sets a template variable.
+	# Name segments are joined by `.' on the
+	# command line, with `.' transliterated to
+	# `/' for the hash key: -v slug.cat='waa'
+	# gives 'slug/cat' => 'waa', for instance.
 	'v=s%' => sub { (my $k = $_[1]) =~ tr|.|/|; $varg{$k} = $_[2]; },
 	# Reject misplaced -C arguments
 	'C:s' => sub { die status 0, $cs->tagmsg($prog => __("too late to -C now.")); },

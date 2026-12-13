@@ -137,11 +137,11 @@ our %OK = (@OKAR@);
 # The default may be a plain scalar or a lambda that
 # returns the format parameters passed to $cs->diag.
 our @DHELP = (
-	[ '-DA', N__('Project root, seen from current directory'), $Dd{A} ],
-	[ '-DB', N__('Build directory, seen from the source tree'), $Dd{B} ],
-	[ '-Da', N__('Source directory, seen from the source tree'), $Dd{a} ],
-	[ '-Db', N__('Target directory, seen from the build directory'), $Dd{b} ],
-	[ '-Dc', N__('Cache directory, seen from the build directory'), $Dd{c} ],
+	[ '-DA', N__('Project root, from current directory'), $Dd{A} ],
+	[ '-DB', N__('Build directory, from the source tree'), $Dd{B} ],
+	[ '-Da', N__('Source directory, from the source tree'), $Dd{a} ],
+	[ '-Db', N__('Target directory, from the build directory'), $Dd{b} ],
+	[ '-Dc', N__('Cache directory, from the build directory'), $Dd{c} ],
 	[ '-DR', N__('Makefile, from the current directory'), $Dd{R} ],
 	[ '-DF', N__('Manifest, from the current directory'), $Dd{F} ],
 	[ '-De', N__('Directory marker'), $Dd{e} ],

@@ -51,10 +51,13 @@ the supported literal-word syntax run through the default shell form.
 In all modes, a leading C<cd [-L|-P] [--] dir &&> with a literal directory
 sets the working directory of the action. The backend also recognizes
 C<cd dir || exit> and C<cd dir || exit $?>, optionally followed by
-a semicolon and another command. Consecutive relative directories
-are joined in order. Logical directory changes (the default or C<-L>)
-that contain a C<..> component stay in the shell to preserve symlink
-semantics. Adjacent literal and C<:Q>
+a semicolon and another command. Python resolves these directory changes
+in order when the action runs. By default and with C<-L>, C<..> goes
+to the parent of the logical path. With C<-P>, it goes to the parent
+of the directory reached through any symlinks. For example, if F<link>
+points to F<sub/nested>, C<cd link && cd ..> returns to the starting
+directory and C<cd link && cd -P ..> enters F<sub>.
+Adjacent literal and C<:Q>
 fragments can form the directory. C<-Sno_chdir> keeps these commands
 in the shell, for example when the recipe relies on C<CDPATH> or handles
 a failed C<cd> itself. C<-Sno_chdir=0> enables extraction again.
@@ -154,7 +157,7 @@ sub _action
 	my ($ignore, $line, $word, $mode, $prefix, $no_chdir) = @_;
 	my ($argv, $cwd);
 	unless ($no_chdir) {
-		my $original = $line;
+		my (@steps, $resolve);
 		while ($line =~ /\A[ \t]*cd[ \t]+((?:-[LP]+[ \t]+)*)(?:(--)[ \t]+)?($literal_word)[ \t]*
 				(?: && [ \t]*(?=\S)
 				 | \|\| [ \t]*exit (?:[ \t]+\$\?)? [ \t]*(?:;(?![;&])[ \t]*|\z)
@@ -162,14 +165,18 @@ sub _action
 			my ($end, $flags, $dash, $token) = ($+[0], $1, $2, $3);
 			my $dir = _word_value($token, $word);
 			last if !length($dir) || $dir eq '-' || (!$dash && $dir =~ /^-/);
-			if ($flags !~ /P[ \t]*\z/ && $dir =~ m{(?:^|/)\.\.(?:/|$)}) {
-				($line, $cwd) = ($original, undef);
-				last;
-			}
-			last if defined $cwd && $dir =~ m{^/};
+			my $kind = ($flags =~ /P[ \t]*\z/) ? 'P' : 'L';
+			# A single cwd suffices unless a logical parent needs the
+			# earlier steps, or an absolute path would discard them.
+			$resolve = 1 if $kind eq 'L' && $dir =~ m{(?:^|/)\.\.(?:/|$)};
+			$resolve = 1 if @steps && $dir =~ m{^/};
+			push @steps, "('$kind', " . _literal($dir) . ")";
 			$cwd = defined $cwd ? "$cwd/$dir" : $dir;
 			substr($line, 0, $end, '');
 			$line = ':' unless length $line;
+		}
+		if (@steps) {
+			$cwd = $resolve ? '[' . join(', ', @steps) . ']' : _literal($cwd);
 		}
 	}
 	$argv = _exec($line, $word) if $mode eq 'exec';
@@ -191,7 +198,7 @@ sub _action
 		$argv = ['/bin/sh', '-c', $line, 'sh', @args];
 	}
 	'[' . ($ignore ? 'True' : 'False') . ', ' . _list(@$argv) . ', '
-		. (defined $cwd ? _literal($cwd) : 'None') . ']';
+		. (defined $cwd ? $cwd : 'None') . ']';
 }
 
 sub _commands
@@ -239,6 +246,34 @@ sub emit
 	$out .= "DOIT_CONFIG = {'default_tasks': " . _list(@default) . "}\n";
 	$out .= <<'PY';
 
+class _WorkingDirectory:
+    # subprocess asks for the path when the action runs. A prerequisite
+    # or an earlier recipe line may have created a directory by then.
+    def __init__(self, steps):
+        self.steps = steps
+
+    def __fspath__(self):
+        path = os.getcwd()
+        for mode, directory in self.steps:
+            if mode == 'P':
+                path = os.path.join(path, directory)
+                os.stat(os.path.join(path, '.'))
+                path = os.path.realpath(path)
+                continue
+            if os.path.isabs(directory):
+                path = '/'
+            for part in directory.split('/'):
+                if part == '..':
+                    # Check the directory before dropping its name. Merely
+                    # normalizing missing/.. would let the command run.
+                    os.stat(os.path.join(path, '.'))
+                    path = os.path.dirname(path)
+                elif part not in ('', '.'):
+                    path = os.path.join(path, part)
+            os.stat(os.path.join(path, '.'))
+        return path
+
+
 class _IgnoreFailure(CmdAction):
     def execute(self, out=None, err=None):
         try:
@@ -253,6 +288,8 @@ def _file(name, target, inputs, commands):
     if parent:
         actions.append((os.makedirs, [parent], {'exist_ok': True}))
     for ignore, argv, cwd in commands:
+        if isinstance(cwd, list):
+            cwd = _WorkingDirectory(cwd)
         action = _IgnoreFailure if ignore else CmdAction
         actions.append(action(argv, shell=False, cwd=cwd))
     return dict(basename=name, targets=[target], file_dep=inputs,

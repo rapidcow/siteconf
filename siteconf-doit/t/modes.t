@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 33;
+use Test::More tests => 43;
 
 use Cwd qw( getcwd );
 use File::Spec;
@@ -80,7 +80,8 @@ for my $case (
 	[ 'cd a || exit ; cd b || exit', qr/'-c', ':', 'sh'\], 'a\/b'/ ],
 	[ 'cd a && cd b || exit; cp x y', qr/\['cp', 'x', 'y'\], 'a\/b'/ ],
 	[ 'cd -L -- a && cd -P b/.. || exit; cp x y', qr/\['cp', 'x', 'y'\], 'a\/b\/\.\.'/ ],
-	[ 'cd link && cd -L .. || exit', qr/'-c', 'cd link && cd -L \.\. \|\| exit', 'sh'\], None/ ],
+	[ 'cd link && cd .. || exit; cp x y', qr/\['cp', 'x', 'y'\], \[\('L', 'link'\), \('L', '\.\.'\)\]/ ],
+	[ 'cd link && cd -L .. || exit; cp x y', qr/\['cp', 'x', 'y'\], \[\('L', 'link'\), \('L', '\.\.'\)\]/ ],
 	[ 'cd a || exit 0; cp x y', qr/'-c', 'cd a \|\| exit 0; cp x y', 'sh'\], None/ ],
 	[ '{ cd a || exit; }', qr/'-c', '\{ cd a \|\| exit; \}', 'sh'\], None/ ],
 ) {
@@ -88,21 +89,44 @@ for my $case (
 	my ($out) = $backend->emit($plan, 'dodo.py');
 	like($out->[1], $case->[1], $case->[0]);
 }
+@recipe = ([ text => 'cd link && cd -L .. && touch marker' ]);
+my ($explicit) = $backend->emit({ %$plan, opt => { no_chdir => 1 } }, 'dodo.py');
+like($explicit->[1], qr/cd link && cd -L \.\. && touch marker/, 'no_chdir leaves logical cd to sh');
 SKIP: {
 	skip 'no doit', 4 unless $installed;
+	for my $case ([ 'missing', 0 ], [ 'created', 1 ]) {
+		my ($dir, $create) = @$case;
+		my @lines = ([ [ text => "cd $dir/.. && touch marker-$dir" ] ]);
+		unshift @lines, [ [ text => "mkdir $dir" ] ] if $create;
+		local $plan->{node}->{target}->{recipe} = \@lines;
+		my ($file) = $backend->emit($plan, "$dir.py");
+		open my $fh, '>', $file->[0] or die $!;
+		print $fh $file->[1];
+		close $fh or die $!;
+		my $out = `$doit -f $dir.py -a 2>&1`;
+		is($? == 0 ? 1 : 0, $create, "check $dir/.. when the action runs") or diag $out;
+		is(-f "marker-$dir" ? 1 : 0, $create, "run touch only if $dir exists");
+	}
+}
+SKIP: {
+	skip 'no doit', 8 unless $installed;
 	mkdir 'sub/nested' or die $!;
-	skip "cannot create directory symlink: " . ($@ || $!), 4
+	skip "cannot create directory symlink: " . ($@ || $!), 8
 		unless eval { symlink('sub/nested', 'link') };
-	# NetBSD sh defaults to logical cd but rejects an explicit -L.
-	for my $case ([ L => 'cd ..', 'marker-L' ], [ P => 'cd -P ..', 'sub/marker-P' ]) {
-		my ($flag, $cd, $marker) = @$case;
-		@recipe = ([ text => "cd link && $cd || exit; touch marker-$flag" ]);
+	for my $case (
+		[ default => 'cd link && cd ..', '.' ],
+		[ L => 'cd -L link/..', '.' ],
+		[ P => 'cd link && cd -P ..', 'sub' ],
+		[ mixed => 'cd -P link && cd -L ..', 'sub' ],
+	) {
+		my ($flag, $cd, $dir) = @$case;
+		@recipe = ([ text => "$cd || exit; touch marker-$flag" ]);
 		my ($file) = $backend->emit($plan, "link_$flag.py");
 		open my $fh, '>', $file->[0] or die $!;
 		print $fh $file->[1];
 		close $fh or die $!;
 		is(system($doit, '-f', $file->[0], '-a'), 0, "run $cd through symlink");
-		is(-f $marker ? 1 : 0, 1, "$cd reached expected parent");
+		is(-f "$dir/marker-$flag" ? 1 : 0, 1, "$cd reached $dir through link");
 	}
 }
 @recipe = ([ text => 'set -- changed; cat ' ], [ word => 'source $' ]);

@@ -85,7 +85,8 @@ foreach my $k (sort keys %varg) {
 		"%s: cannot set built-in variable %q"),
 		do { (my $n = $k) =~ tr|/|.|; "-v $n"; }, $top));
 }
-my %vpath = map { exists $varg{$_} ? ($_ => delete $varg{$_}) : () } qw( path file );
+my %vpath = map { exists $varg{$_} ? ($_ => delete $varg{$_}) : () }
+	qw( path file );
 
 # Process dependency headers from $apath.
 my %I = read_deps($apath, prog => $prog);
@@ -117,10 +118,10 @@ my %locks = map {
 # are noted below as boolean flags in %maybe.
 my %names = do {
 	my %alias = (var => {}, opt => {});
-	load_vars($B, pick => [], alias => $alias{var}, lock => $locks{var},
-		prog => $prog);
-	load_opts($B, pick => [], alias => $alias{opt}, lock => $locks{opt},
-		prog => $prog);
+	load_vars($B, pick => [], alias => $alias{var},
+		prog => $prog, lock => $locks{var});
+	load_opts($B, pick => [], alias => $alias{opt},
+		prog => $prog, lock => $locks{opt});
 	map { $_ => { reverse %{$alias{$_}} } } keys %alias;
 };
 my %picks = (var => \@vars, opt => \@opts);
@@ -302,7 +303,8 @@ my %v = (
 @TT_NEW@
 my @out;
 if (defined $bpath) {
-	@out = ($cs->to_fs($bpath, { prog => 'E' }), { binmode => ':encoding(UTF-8)' });
+	@out = ($cs->to_fs($bpath, { prog => 'E' }),
+		{ binmode => ':encoding(UTF-8)' });
 } else {
 	binmode STDOUT;
 	binmode STDOUT, ':encoding(UTF-8)';

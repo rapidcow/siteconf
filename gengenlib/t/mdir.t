@@ -259,6 +259,8 @@ sub hold_lock
 	};
 	my $ok = eval { $code->(); 1; };
 	my $err = $@;
+	# On Windows the child may inherit a write handle and never see EOF.
+	print {$in} "release\n" or die "cannot release lock holder: $!";
 	close $in;
 	close $out;
 	waitpid $pid, 0;

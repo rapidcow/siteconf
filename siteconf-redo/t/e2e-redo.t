@@ -22,7 +22,7 @@ defined $redo or plan skip_all => $why;
 $redo = shq($redo);	# run passes this command to sh.
 my $sh = redo_sh();
 # Exercise the builder's default unless REDO_SH overrides it.
-my @Ssh = length $ENV{REDO_SH} ? shq("-Ssh=$sh") : ();
+my @Ssh = defined $ENV{REDO_SH} && length $ENV{REDO_SH} ? shq("-Ssh=$sh") : ();
 # Not --version: a redo may not have it, or not print its name in it.
 # What we need of redo is that it builds a file from its .do (in a
 # directory of its own, for redo keeps its state there).  Returns

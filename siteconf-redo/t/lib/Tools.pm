@@ -150,7 +150,7 @@ sub _together
 # Match the builder's default unless the tests request another interpreter.
 sub redo_sh
 {
-	return $ENV{REDO_SH} if length $ENV{REDO_SH};
+	return $ENV{REDO_SH} if defined $ENV{REDO_SH} && length $ENV{REDO_SH};
 	$Config{sh} || '/bin/sh';
 }
 

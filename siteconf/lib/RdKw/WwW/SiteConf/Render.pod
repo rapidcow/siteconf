@@ -421,15 +421,15 @@ Use C<locate('//' _ path)> for a canonical URL, and C<locate('//')>
 for the URL of the site.  C<O.www.site_url _ O.www.base_url> gives the
 same string as C<locate('//')>, because L<RdKw::WwW::GenLib/parse_base>
 removes the path from C<www.site_url> and starts C<www.base_url> with a
-C</>.
+C</>.  Prefer C<locate>: a renderer that rewrites paths (see
+L</Paths for a web server>) rewrites what C<locate> returns, and not
+the joined options.
 
 Without C<www.base_url>, the base URL is the path of C<www.site_url>.
 Without either, C<locate('/x')> fails with C<undefined base_url>.
 Without C<www.site_url>, C<locate('//x')> fails with
 C<undefined site_url>.  Both are C<locate> exceptions, which a
 C<TRY> ... C<CATCH locate> block can handle.
-With C<locate>, a renderer that rewrites paths (below) rewrites
-these too.
 
 =head2 Names that are not ASCII
 
@@ -465,7 +465,7 @@ keeps the F<.html> names:
     sub rewrite
     {
         my ($uri) = @_;
-        if ($O{$site_url} =~ m{^https?://}i) {
+        if (defined $O{$site_url} && $O{$site_url} =~ m{^https?://}i) {
             if ($uri =~ s{([^/]+)\.html$}{(
                 $1 eq "index" ? "" : $1 )}eig)
             {
@@ -476,9 +476,10 @@ keeps the F<.html> names:
         $uri;
     }
 
-To use it, change C<locate> in C<%v>:
+To use it, change the call to C<locate> in the C<locate> entry of
+C<%v>:
 
-    locate => sub { rewrite(locate(@O{$site_url, $base_url}, $path, @_)); },
+    $out = rewrite(locate(@O{$site_url, $base_url}, $path, @_));
 
 Templates still name the files that they mean (C<usage.html>), the
 same names that their headers and the rulebook use.  C<locate('//' _ path)> then

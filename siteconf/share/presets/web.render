@@ -26,7 +26,7 @@ use RdKw::I18N::CodeSets ();
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 use Getopt::Long qw( GetOptions );
-use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
+use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts lock_mdir
 	norm_deps subs_deps uproot check_have escape_deps fancify_vars );
 use RdKw::WwW::GenLib 0.03_00 qw( parse_base locate file2uri uri2file );
 use Template;
@@ -99,6 +99,13 @@ for (qw( GIVE PAVE )) {
 		or die $cs->tagmsg($prog => $cs->tagmsg($apath => "$_: $@"));
 }
 
+# The aliases are read first, then the names: a shared lock of each
+# directory, held across both reads, keeps configure from writing
+# between them.
+my %lock = map {
+	$_ => lock_mdir(File::Spec->catdir($B, 'MY', $_), shared => 1, prog => $prog)
+} qw( var opt );
+
 # We treat JUST-NEED or JUST-WANT dependencies prefixed with
 # `${B}/MY/var/' or `${B}/MY/opt/' as a request to augment
 # the existing %D/%O by an explicit (possibly aliased) name.
@@ -106,8 +113,10 @@ for (qw( GIVE PAVE )) {
 # are noted below as boolean flags in %maybe.
 my %names = do {
 	my %alias = (var => {}, opt => {});
-	load_vars($B, pick => [], alias => $alias{var}, prog => $prog);
-	load_opts($B, pick => [], alias => $alias{opt}, prog => $prog);
+	load_vars($B, pick => [], alias => $alias{var}, lock => $lock{var},
+		prog => $prog);
+	load_opts($B, pick => [], alias => $alias{opt}, lock => $lock{opt},
+		prog => $prog);
 	map { $_ => { reverse %{$alias{$_}} } } keys %alias;
 };
 my %picks = (var => \@vars, opt => \@opts);
@@ -140,13 +149,15 @@ foreach my $verb (qw( JUST-NEED JUST-WANT )) {
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, prog => $prog, pick => \@vars,
+my %D = load_vars($B, prog => $prog, lock => $lock{var}, pick => \@vars,
 	optional => [ sort grep { $maybe{var}->{$_} } keys %{$maybe{var}} ]);
 # A missing URL option is undef.  parse_base takes an undef base_url
 # from site_url; with both undef, locate makes only relative paths.
-my %O = load_opts($B, prog => $prog, pick => \@opts,
+my %O = load_opts($B, prog => $prog, lock => $lock{opt}, pick => \@opts,
 	optional => [ sort grep { $maybe{opt}->{$_} } keys %{$maybe{opt}} ],
 	nullable => [ $site_url, $base_url ]);
+# The page is made without the locks.
+undef %lock;
 if (defined $O{$site_url} || defined $O{$base_url}) {
 	eval { parse_base(@O{$site_url, $base_url}, prog => $prog); 1; }
 		or die $cs->tagmsg(E => $@);
@@ -181,10 +192,8 @@ my $file = defined $vpath{file} ? $vpath{file}
 		'cannot infer path for %q'), $apath))
 	) =~ s/\A\/+//;
 
-#
 # Define Template variables (see also Template::Stash
 # if you want access to these from a plugin/filter).
-#
 my %v = (
 	%{ fancify_vars(%varg, { prog => $prog }) },
 	D => fancify_vars(%D, { prog => $prog }),

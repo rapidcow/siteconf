@@ -1,11 +1,14 @@
 Revision history of WwW-GenGenLib
 
 
-0.01_00  2026-12-06  RC
+0.01_00  2026-12-12  RC
     *** Perl 5.008 is required.
     *** I18N::CodeSets is required.
     *** L10N::TextDomain is required.
     *** The version pragmatic module is required.
+        (Specifically version 0.9913 (first included in perl v5.24)
+         so that it is possible to include this version as 0.0100.
+        (Older version.pm treats 0.01_00 < 0.0100...))
     *** update_file is renamed to write_file.
     *** load_state is split into load_vars and load_opts,
         implemented by load_mdir.

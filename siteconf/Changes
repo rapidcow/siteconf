@@ -1,9 +1,13 @@
 Revision history of WwW-SiteConf
 
 
-0.03_00  2026-12-06  RC
+0.03_00  2026-12-12  RC
     BIG Unicode (I18N) update!  Due to the sheer size of
     this patch, many items aren't written by me.
+
+    Note that this (along with other siteconf-*) modules lack
+    testing for Win32 (the tests currently fail, in fact), and
+    will probably remain that way until I get more time on it.
 
     *** Perl 5.8 is required, and so is GenGenLib 0.0100.
         Two new modules are required ([RdKw::]I18N::CodeSets and
@@ -397,6 +401,20 @@ Revision history of WwW-SiteConf
       the page's path and file, declared dependencies (with a
       get_version example for cache busting), and the web and tem
       presets.  Written by Claude Opus 5.5.
+    + :A :? modifiers for undef/null assertion
+    + recipe-local BINDing!  (For a somewhat more bearable experience
+      when ${<} cannot be inferred from one of the built-in prefixes.)
+    + backslash continuation is now consistent with POSIX (namely
+      that the backslash deletes the newline entirely, not reduce
+      it to a space).  For readability's sake, make backends will
+      preserve <SP> "\" <LF>, where the line-joining logic is left
+      to make.  If preserving this space is significant the space
+      should not be escaped (e.g., as ${U+0020}).
+    + render also interprets JUST-dependencies on sidecar files as
+      intent to import them *in addition* to the pre-loaded list
+      in @vars and @opts.
+    + Support for origin-agnostic sites, which only use a base_url
+      without site_url.  (see GenLib locate...)
 
 
 0.02_03  2026-11-09  RC

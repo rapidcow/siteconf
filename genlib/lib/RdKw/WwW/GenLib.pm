@@ -154,9 +154,13 @@ sub locate
 	if ($spec =~ s!\A/(/?)!!) {
 		my $slash = !!$1;
 		!$slash || defined $site_url
-			or die _status 0, tagmsg(undef, __("undefined site_url"));
+			or die _status 0, tagmsg(undef, diag(__(
+				# HEY!  %s is the name, site_url or base_url.
+				"undefined %s"), 'site_url'));
 		defined $base_url
-			or die _status 0, tagmsg(undef, __("undefined base_url"));
+			or die _status 0, tagmsg(undef, diag(__(
+				# HEY!  %s is the name, site_url or base_url.
+				"undefined %s"), 'base_url'));
 		(my $burl = $base_url) =~ s/\A\///;
 		my $path = '/' . joinpath($burl, '.')
 			. joinpath(($spec =~ /\A\.\.?(?:\/|\z)/)

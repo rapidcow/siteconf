@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 03:47-0600\n"
+"POT-Creation-Date: 2026-12-13 14:32-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1268,50 +1268,48 @@ msgstr ""
 msgid "cannot infer path for %q"
 msgstr ""
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:157
-msgid "undefined site_url"
+#. HEY!  %s is the name, site_url or base_url.
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:159 ../genlib/lib/RdKw/WwW/GenLib.pm:163
+#, perl-format
+msgid "undefined %s"
 msgstr ""
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:159
-msgid "undefined base_url"
-msgstr ""
-
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:345 ../genlib/lib/RdKw/WwW/GenLib.pm:385
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:349 ../genlib/lib/RdKw/WwW/GenLib.pm:389
 msgid "absolute path"
 msgstr ""
 
 #. HEY! %#q is the operating system.
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:381
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:385
 msgid "%q: URI not representable in %#q"
 msgstr ""
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:431
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:435
 msgid "missing site_url"
 msgstr ""
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:439
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:443
 msgid "site_url has no URI scheme: %q"
 msgstr ""
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:452
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:456
 msgid "base_url must begin with a slash"
 msgstr ""
 
 #. HEY!  the first %q is the path of site_url, and the
 #. second is base_url
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:457
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:461
 msgid ""
 "site_url has a nonempty path (%q), and\n"
 "is inconsistent with base_url (%q)"
 msgstr ""
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:463
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:467
 msgid ""
 "base_url cannot be inferred from site_url,\n"
 "as the latter has an empty path"
 msgstr ""
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:469
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:473
 msgid "base_url lacks a trailing slash"
 msgstr ""
 

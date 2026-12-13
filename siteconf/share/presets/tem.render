@@ -1,8 +1,7 @@
 #!/usr/bin/env perl
 #
 # HAVE: @PATH@
-# JUST-NEED: ${B}/MY/option.mk
-#
+@CAR_NEEDS@#
 # @NAME@ - Template Toolkit renderer
 #
 # To invoke this, add to your Makefile.in:
@@ -27,8 +26,8 @@ use RdKw::I18N::CodeSets ();
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 use Getopt::Long qw( GetOptions );
-use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts
-	subs_deps uproot check_have escape_deps fancify_vars );
+use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts lock_mdir
+	norm_deps subs_deps uproot check_have escape_deps fancify_vars );
 use Template;
 @USE_PROVIDER@
 # Definitions and options this renderer loads, exposed
@@ -53,12 +52,14 @@ sub status { $! = 0; $? = shift; @_; }
 
 Getopt::Long::Configure(qw( bundling no_ignore_case ));
 my $B = '.';
-# -v name=value sets a template variable.  Name segments are
-# joined by `.' on the command line (as in -v slug.cat='waa'),
-# and transliterated into `/' here (as in 'slug/cat' => 'waa').
 my %varg;
 GetOptions(
 	'B=s' => \$B,
+	# -v name=value sets a template variable.
+	# Name segments are joined by `.' on the
+	# command line, with `.' transliterated to
+	# `/' for the hash key: -v slug.cat='waa'
+	# gives 'slug/cat' => 'waa', for instance.
 	'v=s%' => sub { (my $k = $_[1]) =~ tr|.|/|; $varg{$k} = $_[2]; },
 	# Reject misplaced -C arguments
 	'C:s' => sub { die status 0, $cs->tagmsg($prog => __("too late to -C now.")); },
@@ -99,11 +100,65 @@ for (qw( GIVE )) {
 		or die $cs->tagmsg($prog => $cs->tagmsg($apath => "$_: $@"));
 }
 
+# Lock ${B}/MY state directories to prevent a double-read.
+# (This is a read-only operation, so LOCK_SH is sufficient.)
+my %locks = map {
+	$_ => lock_mdir(
+		File::Spec->catdir($B, 'MY', $_),
+		prog => $prog, shared => 1,
+	),
+} qw( var opt );
+
+# We treat JUST-NEED or JUST-WANT dependencies prefixed with
+# `${B}/MY/var/' or `${B}/MY/opt/' as a request to augment
+# the existing %D/%O by an explicit (possibly aliased) name.
+# WANT dependencies correspond to optional variables; they
+# are noted below as boolean flags in %maybe.
+my %names = do {
+	my %alias = (var => {}, opt => {});
+	load_vars($B, pick => [], alias => $alias{var}, lock => $locks{var},
+		prog => $prog);
+	load_opts($B, pick => [], alias => $alias{opt}, lock => $locks{opt},
+		prog => $prog);
+	map { $_ => { reverse %{$alias{$_}} } } keys %alias;
+};
+my %picks = (var => \@vars, opt => \@opts);
+my %maybe = (
+	var => { map { $_ => 0 } @vars },
+	opt => { map { $_ => 1 } @opts },
+);
+
+foreach my $verb (qw( JUST-NEED JUST-WANT )) {
+	foreach (@{ $I{$verb} || [] }) {
+		(my $spec = norm_deps($_))
+			=~ m!\A\$\{B\}/MY/(var|opt)/!
+			or next;
+		# ${B}/MY/var/ is a directory, not a variable
+		# of empty name.
+		$+[0] < length($spec) or next;
+		my ($dir, $file) = ($1, substr($spec, $+[0]));
+		my $key = exists $names{$dir}->{$file}
+			? $names{$dir}->{$file} : $file;
+		push @{$picks{$dir}}, $key unless grep
+			{ $_ eq $key } @{$picks{$dir}};
+		if ($verb eq 'JUST-NEED') {
+			$maybe{$dir}->{$key} = 0;
+		} else {
+			exists $maybe{$dir}->{$key} or
+			$maybe{$dir}->{$key} = 1;
+		}
+	}
+}
+
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, pick => \@vars, prog => $prog);
-my %O = load_opts($B, pick => \@opts,
-	optional => 1, nullable => 1, prog => $prog);
+my %D = load_vars($B, prog => $prog, lock => $locks{var}, pick => \@vars,
+	optional => [ sort grep { $maybe{var}->{$_} } keys %{$maybe{var}} ]);
+my %O = load_opts($B, prog => $prog, lock => $locks{opt}, pick => \@opts,
+	optional => [ sort grep { $maybe{opt}->{$_} } keys %{$maybe{opt}} ]);
+
+# Read is complete; release the locks.
+undef %locks;
 
 check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 

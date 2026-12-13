@@ -42,12 +42,38 @@ C<[% O.www.site_url %]>.  The renderer reads only the names that it
 lists near its top, in C<@vars> and C<@opts>:
 
     my @vars = qw( A a B b c );
-    my @opts = my ($site_url, $base_url) = qw( www/site_url www/base_url );
+    my @opts = (my ($site_url, $base_url) = qw( www/site_url www/base_url ));
 
 The web renderer lists the options that C<siteconf -i -Sopt.site_url>
 and C<-Sopt.base_url> name, which are these by default.  The tem
 renderer lists no options (C<my @opts = ();>).  Add the names that your
 templates use.
+
+A template may also name a variable or an option by its file in
+F<${B}/MY/var> or F<${B}/MY/opt>, in a C<JUST-NEED> or C<JUST-WANT> of
+its header.  The renderer reads that name too.  The file is the alias
+of the name, if the sidecar map gives it one (see
+L<RdKw::WwW::GenGenLib/load_mdir>):
+
+    [%
+     # HAVE: ${a}/index.html
+     # JUST-NEED: ${B}/MY/var/debug
+     # JUST-WANT: ${B}/MY/opt/www/title
+    -%]
+
+With C<-Dd@{debug}>, this page reads the variable C<d>, as
+C<[% D.d %]>, and the option C<www/title>.  Every variable that the
+renderer reads must exist and have a value, except one that only a
+C<JUST-WANT> names, which may be missing.  An option may be missing,
+whether C<@opts> or a C<JUST-WANT> names it, unless a C<JUST-NEED>
+names it.
+
+The web renderer's URL options may also be undefined, which is the
+same as missing.  An undefined base URL is the path of the site URL, if
+there is one.  A page that locates C</x> or C<//x>
+should C<JUST-NEED> the URL options that it uses (see
+L</Links with locate>).  A page that C<JUST-WANT>s them can test
+whether they exist, as in C<[% IF O.www.site_url.defined %]>.
 
 C<-v name=value> sets the template variable I<name>.  Its parts are
 joined by C<.>, as in C<-v slug.cat=x>, which is C<[% slug.cat %]>.  A
@@ -56,9 +82,16 @@ L</TEM PRESET>), nor be under one, except as those sections say.
 
 The renderer's own header declares C<JUST-NEED: ${B}/MY/option.mk>.  Every rule
 with the renderer as a prerequisite inherits that, so pages are made
-again when an option changes.  A change to F<MY/config.mk> alone does
-not make them again: definitions specify file locations, and moving a
-build directory is not a change to the pages (see
+again when an option changes.  C<siteconf -i> adds a C<JUST-NEED> of
+the file in F<${B}/MY/var> of each of C<A>, C<B>, C<a>, C<b> and C<c>
+that has one (as with C<-Db@>).  For the web preset, if both URL
+options have files in F<${B}/MY/opt>, the header does not declare
+F<${B}/MY/option.mk>: a page that uses the URL options declares their
+files itself.
+
+A change to F<MY/config.mk> alone does not make pages again:
+definitions specify file locations, and moving a build directory is
+not a change to the pages (see
 L<RdKw::WwW::SiteConf::Configure/RATIONALE>).
 
 The rule runs the renderer from the project root (C<cd -- ${A:Q}>).
@@ -389,8 +422,21 @@ for the URL of the site.  C<O.www.site_url _ O.www.base_url> gives the
 same string as C<locate('//')>, because L<RdKw::WwW::GenLib/parse_base>
 removes the path from C<www.site_url> and starts C<www.base_url> with a
 C</>.
-With C<locate>, a renderer that rewrites paths (below) rewrites
-these too.
+
+After a leading C</> or C<//> is removed, the rest of the path is read
+as a path without one, so the three forms name the same file.  From
+F<blog/post.html>, C<x.css>, C</x.css> and C<//x.css> name F<x.css> in
+the root of the site, and C<./pic.png>, C</./pic.png> and
+C<//./pic.png> name F<blog/pic.png>.  A renderer that rewrites paths
+(see L</Paths for a web server>) rewrites what C<locate> returns, so
+it rewrites all three forms alike.  It does not rewrite
+C<O.www.site_url _ O.www.base_url>.
+
+Without C<www.base_url>, the base URL is the path of C<www.site_url>.
+Without either, C<locate('/x')> fails with C<undefined base_url>.
+Without C<www.site_url>, C<locate('//x')> fails with
+C<undefined site_url>.  Both are C<locate> exceptions, which a
+C<TRY> ... C<CATCH locate> block can handle.
 
 =head2 Names that are not ASCII
 
@@ -426,7 +472,7 @@ keeps the F<.html> names:
     sub rewrite
     {
         my ($uri) = @_;
-        if ($O{$site_url} =~ m{^https?://}i) {
+        if (defined $O{$site_url} && $O{$site_url} =~ m{^https?://}i) {
             if ($uri =~ s{([^/]+)\.html$}{(
                 $1 eq "index" ? "" : $1 )}eig)
             {
@@ -437,9 +483,18 @@ keeps the F<.html> names:
         $uri;
     }
 
-To use it, change C<locate> in C<%v>:
+To use it, patch the stock C<locate> as follows:
 
-    locate => sub { rewrite(locate(@O{$site_url, $base_url}, $path, @_)); },
+    locate => sub {# (SPEC...)
+        my $me = 'locate';
+        my $out;
+        eval {
+            $out = locate(@O{$site_url, $base_url}, $path, @_);
+            1;
+        }
+            or die Template::Exception->new($me => $@);
+        rewrite($out);
+    },
 
 Templates still name the files that they mean (C<usage.html>), the
 same names that their headers and the rulebook use.  C<locate('//' _ path)> then

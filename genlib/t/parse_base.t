@@ -6,7 +6,7 @@ use utf8;
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 24;
+use Test::More tests => 30;
 
 use File::Temp qw( tempdir );
 
@@ -27,10 +27,19 @@ use RdKw::WwW::GenLib qw( parse_base );
 	%O = (site_url => 'gemini://example.test', base_url => '/');
 	ok(eval { parse_base(@O{qw( site_url base_url )}); 1; }, 'non-www scheme') or diag $@;
 	is($O{site_url}, 'gemini://example.test', 'non-www site_url');
-	%O = (base_url => '/');
+	%O = (base_url => '');
 	ok(!eval { parse_base(@O{qw( site_url base_url )}); 1; }, 'missing site_url');
-	like($@, qr/\Aparse_base: /, 'default prog');
-	%O = (base_url => '/');
+	like($@, qr/\Aparse_base: missing site_url\n\z/, 'default prog');
+	%O = ();
+	ok(!eval { parse_base(@O{qw( site_url base_url )}); 1; }, 'missing site_url and base_url');
+	like($@, qr/missing site_url/, '... complains of site_url');
+	%O = (base_url => '/~me/');
+	ok(eval { parse_base(@O{qw( site_url base_url )}); 1; }, 'base_url alone') or diag $@;
+	is_deeply([ @O{qw( site_url base_url )} ], [ undef, '/~me/' ], '... leaves site_url undef');
+	%O = (base_url => '~me/');
+	ok(!eval { parse_base(@O{qw( site_url base_url )}); 1; }, 'base_url alone is checked');
+	like($@, qr/must begin with a slash/, '... for its leading slash');
+	%O = ();
 	eval { parse_base(@O{qw( site_url base_url )}, prog => 'E'); 1; };
 	like($@, qr/\AE: [^\n]*\n\z/, 'prog supplies the error prefix');
 

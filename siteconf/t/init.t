@@ -22,7 +22,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 246 + 27 + 17 + 3 + 17 + 9;
+plan tests => 246 + 27 + 17 + 3 + 17 + 9 + 16;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -466,8 +466,8 @@ for my $case (
 	like(slurp('opt-named'), qr/^# options: -P web -Sopt\.site_url=site\.url -Sopt\.base_url=site\.base$/m,
 		'... in the options comment');
 	($status, $out) = invoke_configure('opt-named', '-q', '-DB=opt-state');
-	isnt($status, 0, '... configure needs that site URL');
-	like($out, qr/missing `site\.url' option/, '... and names it');
+	is($status, 0, '... configure runs without that site URL, which is optional') or diag $out;
+	unlike(slurp('opt-state/MY/option.mk'), qr/^site\.url=/m, '... and records none');
 	is(system($^X, 'opt-named', '-q', '-DB=opt-state',
 		'-Osite.url=https://example.test/x/'), 0, '... and runs with it');
 	my %O = read_make('opt-state/MY/option.mk');
@@ -494,6 +494,39 @@ for my $case (
 			'-o', 'render:/dev/null', @{ $case->[0] });
 		isnt($status, 0, "reject @{ $case->[0] }");
 		like($out, $case->[1], '... and say why');
+	}
+}
+
+# The render JUST-NEEDs the files in MY/var of A, B, a, b and c, and
+# MY/option.mk unless both of the URL options have files.  It does not
+# JUST-NEED the files of the URL options, which are optional.
+{
+	foreach my $case (
+		[ [qw( -P web )], [ '${B}/MY/option.mk' ],
+			'web, without files: MY/option.mk alone' ],
+		[ [qw( -P web -DA@ -Db@{bunny} -Dd@ )],
+			[ '${B}/MY/option.mk', '${B}/MY/var/A', '${B}/MY/var/bunny' ],
+			'A, and b by its alias; d is no variable that the render reads' ],
+		[ [qw( -P web -Owww.site_url@ )], [ '${B}/MY/option.mk' ],
+			'one URL option with a file: MY/option.mk stays, and no file of an option' ],
+		[ [qw( -P web -Owww.site_url@{site} -Owww.base_url@ )], [],
+			'both URL options with files: no MY/option.mk' ],
+		[ [qw( -P web -Owww@ )], [],
+			'... and so with the flag of their parent' ],
+		[ [qw( -P web -Sopt.site_url=u.site -Ou.site@ -Owww.base_url@ )], [],
+			'the options that -Sopt.site_url and -Sopt.base_url name' ],
+		[ [qw( -P web -Sopt.site_url=u.site -Owww.site_url@ -Owww.base_url@ )],
+			[ '${B}/MY/option.mk' ], '... and no other' ],
+		[ [qw( -P tem -D@ -Ox@ )],
+			[ '${B}/MY/option.mk', map { "\${B}/MY/var/$_" } qw( A B a b c ) ],
+			'tem: each variable, and no option' ],
+	) {
+		my ($args, $want, $name) = @$case;
+		my ($status, $out) = invoke('init', '-q', '-f', @$args,
+			'-o', 'configure:/dev/null', '-o', 'render:car-render');
+		is($status, 0, "init @$args") or diag $out;
+		my %I = read_deps('car-render');
+		is_deeply($I{'JUST-NEED'} || [], $want, $name);
 	}
 }
 chdir $root or die $!;

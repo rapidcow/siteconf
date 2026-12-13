@@ -467,9 +467,12 @@ sub load_mdir
 		# It is the %s of "missing %s %q" and "undefined %s %q".
 		"variable");
 
+	my $alias = _load_alias($opt{alias}, $prog);
+
 	# Without pick, the make file alone holds every name.
 	if (!defined $opt{pick} && defined $mf) {
 		my $lock = $opt{lock} || _lock_mdir($md, LOCK_SH, $prog);
+		%$alias = _load_akas(_load_map("$mf.km", $prog), $prog) if $alias;
 		return read_make("$mf.mk", prog => $prog);
 	}
 
@@ -480,6 +483,7 @@ sub load_mdir
 	# The lock makes the sidecar map, the leaves, and the make file agree.
 	my $lock = $opt{lock} || _lock_mdir($md, LOCK_SH, $prog);
 	my $Ok = defined $mf ? _load_map("$mf.km", $prog) : undef;
+	%$alias = _load_akas($Ok, $prog) if $alias;
 	my %vars = _load_leaves($md, $mf, $Ok, $pick, $prog);
 	foreach my $key (@$pick) {
 		if (!exists $vars{$key}) {
@@ -559,6 +563,32 @@ sub _load_policy
 				$what, defined $key ? $key : ''));
 	}
 	+{ map { $_ => 1 } @$policy };
+}
+
+# The hash of the alias option, or undef without one.
+sub _load_alias
+{
+	my ($alias, $prog) = @_;
+	defined $alias or return;
+	ref $alias eq 'HASH'
+		or die _status 0, tagmsg($prog => diag(__(
+			# HEY!  %s is the name of an option of the function: alias.
+			"%s should be a hash reference"), 'alias'));
+	$alias;
+}
+
+# The aliases of the sidecar map `Ok', from each name to its alias.  A
+# name without an alias, and an undefined map, give nothing.
+sub _load_akas
+{
+	my ($Ok, $prog) = @_;
+	$Ok or return;
+	my %aka;
+	foreach my $key (keys %$Ok) {
+		my (undef, $aka) = _o_rec($Ok->{$key}, $prog);
+		$aka{$key} = $aka if defined $aka;
+	}
+	%aka;
 }
 
 # The sidecar map `km' as a hash reference, or undef if there is no

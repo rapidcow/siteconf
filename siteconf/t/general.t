@@ -132,7 +132,7 @@ like($out, qr/You HAVE `other\/d\.txt',\n.*but I got `html\/d\.txt'/, '... and r
 # Out of the tree: the output has an absolute path, which Template
 # would not have (ABSOLUTE)
 mkdir "$tmp/out" or die "mkdir: $!";
-($status, $out) = run('configure', '-q', "-DB=$tmp/out");
+($status, $out) = run('configure', '-q', "-DB=$tmp/out", '-Ogreeting=hello');
 is($status, 0, 'configure, out of the tree') or diag $out;
 spew("$tmp/out/gen.txt", "made\n");
 spew('html/c.txt', "[%# HAVE: \${a}/c.txt: -%]\n[%# NEED: \${B}/gen.txt: -%]\n[% INCLUDE \"$tmp/out/gen.txt\" %]");

@@ -16,7 +16,7 @@ use File::Temp qw( tempdir );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 130;
+plan tests => 134;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -284,14 +284,14 @@ sub cof {
 # --- the web preset: no URL by default, and parse_base on what is given
 SKIP: {
 	eval { require Template; require RdKw::WwW::GenLib; 1; }
-		or skip 'the web preset needs Template and RdKw::WwW::GenLib', 9;
+		or skip 'the web preset needs Template and RdKw::WwW::GenLib', 13;
 	my $here = Cwd::getcwd();
 	mkdir 'web' or die; chdir 'web' or die;
 	($status, $out) = run($script, 'init', '-P', 'web', '-o', 'render:/dev/null');
 	is($status, 0, 'init -P web') or diag $out;
 	like(slurp('configure'), qr/^our %Od = \(\s*\);$/m, '... gives no URL by default');
 	($status, $out) = run('configure', '-q');
-	like($out, qr/missing `www\.site_url' option/, 'configure without www.site_url: fails');
+	is($status, 0, 'configure without www.site_url: the URL options are optional') or diag $out;
 	($status, $out) = run('configure', '-q', '-Owww.site_url=https://example.test/~me/');
 	is($status, 0, 'www.base_url is the path of www.site_url') or diag $out;
 	like(slurp('MY/option.mk'), qr/^www\.base_url=\t\/~me\/$/m, '... and is saved so');
@@ -304,6 +304,12 @@ SKIP: {
 	like(slurp('MY/option.mk'), qr/^www\.site_url=\t$/m, '... is saved empty');
 	($status, $out) = run('configure', '-q', '-Owww.base_url');
 	like($out, qr/cannot be inferred/, 'an empty www.site_url without www.base_url: fails');
+	($status, $out) = run('configure', '-q', '-Owww.site_url', '-Owww.base_url=/~me/');
+	is($status, 0, 'a www.base_url without www.site_url') or diag $out;
+	like(slurp('MY/option.mk'), qr/^www\.base_url=\t\/~me\/$/m, '... is saved');
+	like(slurp('MY/option.mk'), qr/^www\.site_url=\t\$\{\.UNDEF\}$/m, '... with an undef www.site_url');
+	($status, $out) = run('configure', '-q');
+	is($status, 0, '... which configure takes again') or diag $out;
 	chdir $here or die;
 }
 

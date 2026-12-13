@@ -24,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 54 + 3;
+plan tests => 54 + 3 + 24;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -265,7 +265,7 @@ SKIP: {
 		'-Sopt.site_url=site.url', '-Sopt/base_url=site.base');
 	is($?, 0, 'init with -Sopt.site_url and -Sopt.base_url') or diag $out;
 	like(slurp('project/bin/render-named'),
-		qr/^my \@opts = my \(\$site_url, \$base_url\) = qw\( site\/url site\/base \);$/m,
+		qr/^my \@opts = \(my \(\$site_url, \$base_url\) = qw\( site\/url site\/base \)\);$/m,
 		'... which the render reads');
 	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test',
 		'www/base_url' => '/', 'site/url' => 'https://named.test',
@@ -274,4 +274,117 @@ SKIP: {
 	$out = capture({ dir => 'project', stderr => 1 },
 		$^X, 'bin/render-named', '-B', "$tmp/B", 'src/x.html', 'out.html');
 	is($? ? $out : slurp('project/out.html'), "https://named.test/sub/y.html\n", '... and locate uses them');
+}
+
+# A JUST-NEED or JUST-WANT of a file in ${B}/MY/var or ${B}/MY/opt
+# loads the variable or the option of that file, by its alias or by
+# its name.  A JUST-WANT alone may be missing.
+{
+	my $page = sub {
+		my ($header, $body) = @_;
+		spew('project/src/x.html', "[%\n# HAVE: \${a}/x.html\n$header-%]\n$body\n");
+		unlink 'project/out.html';
+		my $out = capture({ dir => 'project', stderr => 1 },
+			$^X, 'bin/render-page', '-B', "$tmp/B", 'src/x.html', 'out.html');
+		my $status = $? >> 8;
+		($status, $status ? $out : slurp('project/out.html'));
+	};
+	render('src', '${a}/x.html', 'src/x.html');	# config.mk, for a = src
+	write_make('B/MY/config.km', { flavor => '1,flav' }, prog => 'test');
+	spew('B/MY/var/flav', "sweet\n");
+	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test',
+		'www/base_url' => '/', greeting => 'hi' }, prog => 'test');
+
+	my ($status, $got) = $page->(
+		"# JUST-NEED: \${B}/MY/var/flav \$B/MY/opt/greeting \${B}/MY/var/b\n",
+		'[% O.greeting %] [% D.flavor %] [% D.b %]');
+	is($got, "hi sweet public\n",
+		'a variable by its alias, an option by a bare $B, and a name the render reads anyway')
+		or diag "(exit $status)";
+
+	($status, $got) = $page->("# JUST-WANT: \${B}/MY/var/gone\n",
+		"[% D.exists('gone') ? 'there' : 'missing' %]");
+	is($got, "missing\n", 'a JUST-WANT may be missing') or diag "(exit $status)";
+
+	($status, $got) = $page->("# JUST-NEED: \${B}/MY/var/gone\n", '');
+	isnt($status, 0, 'a missing JUST-NEED: fails');
+	like($got, qr/missing variable `gone'/, '... and reports the error');
+
+	($status, $got) = $page->("# JUST-NEED: \${B}/MY/opt/gone\n# JUST-WANT: \${B}/MY/opt/gone\n", '');
+	isnt($status, 0, 'a JUST-NEED that is also a JUST-WANT: fails when missing');
+	like($got, qr/missing option `gone'/, '... and reports the error');
+
+	# A JUST-WANT does not make optional a name that the renderer reads.
+	my $config = slurp('B/MY/config.mk');
+	(my $no_c = $config) =~ s/^c=.*\n//m;
+	spew('B/MY/config.mk', $no_c);
+	($status, $got) = $page->("# JUST-WANT: \${B}/MY/var/c\n", '');
+	isnt($status, 0, 'a JUST-WANT of a name the renderer reads: fails when missing');
+	like($got, qr/missing variable `c'/, '... and reports the error');
+	spew('B/MY/config.mk', $config);
+
+	# The URL options are optional.  Without them, locate fails on
+	# `//x' and `/x' alone.
+	write_make('B/MY/option.mk', {}, prog => 'test');
+	($status, $got) = $page->('', "[% locate('y.html') %]");
+	is($got, "y.html\n", 'without the URL options, a page that does not need them')
+		or diag "(exit $status)";
+	($status, $got) = $page->('', "[% locate('//y.html') %]");
+	isnt($status, 0, '... but locate of //y.html fails');
+	like($got, qr/locate error - undefined site_url/, '... for want of site_url');
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	isnt($status, 0, '... and locate of /y.html fails');
+	like($got, qr/locate error - undefined base_url/, '... for want of base_url');
+
+	write_make('B/MY/option.mk', { 'www/base_url' => '/sub/' }, prog => 'test');
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	is($got, "/sub/y.html\n", 'with base_url alone, locate of /y.html')
+		or diag "(exit $status)";
+	($status, $got) = $page->('', "[% locate('//y.html') %]");
+	like($got, qr/locate error - undefined site_url/, '... but not of //y.html');
+
+	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test/sub/' },
+		prog => 'test');
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	is($got, "/sub/y.html\n", 'with site_url alone, base_url is its path')
+		or diag "(exit $status)";
+
+	write_make('B/MY/option.mk', {}, prog => 'test');
+	($status, $got) = $page->("# JUST-NEED: \${B}/MY/opt/www/site_url\n", '');
+	isnt($status, 0, 'a JUST-NEED of a URL option makes it required');
+	like($got, qr/missing option `www\/site_url'/, '... and reports the error');
+
+	# An undefined base_url is the path of site_url.
+	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test/sub/',
+		'www/base_url' => undef }, prog => 'test');
+	($status, $got) = $page->('', "[% locate('//y.html') %]");
+	is($got, "https://example.test/sub/y.html\n",
+		'base_url may be undefined in option.mk') or diag "(exit $status)";
+
+	write_make('B/MY/option.km', { 'www/base_url' => 1 }, prog => 'test');
+	spew('B/MY/opt/www/base_url', '');
+	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test/sub/',
+		'www/base_url' => '/' }, prog => 'test');
+	($status, $got) = $page->("# JUST-NEED: \${B}/MY/opt/www/base_url\n",
+		"[% locate('//y.html') %]");
+	is($got, "https://example.test/sub/y.html\n",
+		'... and so is an empty file in MY/opt, which a JUST-NEED names')
+		or diag "(exit $status)";
+	unlink 'B/MY/option.km', 'B/MY/opt/www/base_url';
+
+	write_make('B/MY/option.mk', { 'www/site_url' => undef, 'www/base_url' => '/sub/' },
+		prog => 'test');
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	is($got, "/sub/y.html\n", 'site_url may be undefined in option.mk')
+		or diag "(exit $status)";
+	($status, $got) = $page->('', "[% locate('//y.html') %]");
+	like($got, qr/locate error - undefined site_url/, '... and then // fails');
+
+	write_make('B/MY/option.mk', { 'www/site_url' => undef, 'www/base_url' => undef },
+		prog => 'test');
+	($status, $got) = $page->('', "[% locate('y.html') %]");
+	is($got, "y.html\n", 'both may be undefined, for relative paths')
+		or diag "(exit $status)";
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	like($got, qr/locate error - undefined base_url/, '... and then / fails');
 }

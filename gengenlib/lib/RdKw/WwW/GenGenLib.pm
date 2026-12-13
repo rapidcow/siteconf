@@ -245,9 +245,9 @@ C<< $r > 1 ? 'created' : $r ? 'updated' : 'unchanged' >>.
 
 The B<prog>, B<raw>, and B<encoding> options were added in 0.0100.
 
-=item B<load_vars> I<B>[, B<prog> => 'load_vars', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh> ]
+=item B<load_vars> I<B>[, B<prog> => 'load_vars', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<alias> => I<\%aka> ]
 
-=item B<load_opts> I<B>[, B<prog> => 'load_opts', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh> ]
+=item B<load_opts> I<B>[, B<prog> => 'load_opts', B<pick> => [...], B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<alias> => I<\%aka> ]
 
 B<load_vars> returns the variables of F<${B}/MY/config.mk>, and
 B<load_opts> the options of F<${B}/MY/option.mk>, as a list of names
@@ -257,14 +257,14 @@ not there, they die kindly: you have not configured.
 They return what L</load_mdir> returns for the stem F<${B}/MY/config>
 or F<${B}/MY/option> and the directory F<${B}/MY/var> or
 F<${B}/MY/opt>, which L</save_mdir> writes.  B<pick>, B<optional>,
-B<nullable>, and B<lock> are passed directly to L</load_mdir>.
+B<nullable>, B<lock>, and B<alias> are passed directly to L</load_mdir>.
 B<load_opts> passes B<thing> => C<__("option")>.
 
 Errors are prefixed with B<prog>, else C<'load_vars'> or C<'load_opts'>.
 
 Added in 0.0100.
 
-=item B<load_mdir> I<md>, I<mf>[, B<pick> => [...], B<prog> => 'load_mdir', B<thing> => __("variable"), B<optional> => 0, B<nullable> => 0, B<lock> => I<fh> ]
+=item B<load_mdir> I<md>, I<mf>[, B<pick> => [...], B<prog> => 'load_mdir', B<thing> => __("variable"), B<optional> => 0, B<nullable> => 0, B<lock> => I<fh>, B<alias> => I<\%aka> ]
 
 The picked names, as a list of names and values.  B<pick> is a
 reference to a list of names.  I<mf> is the stem of the files that
@@ -315,6 +315,18 @@ The rule is relaxed for the names in the list.  Each must be picked.
 
 A name that is missing and optional is left out of the result, so that
 C<exists> tells it from a name whose value is undef.
+
+B<alias> is a reference to a hash, which is filled with the aliases
+of the sidecar map F<I<mf>.km>: each name that has an alias, mapped
+to its alias.  What the hash held before is gone.  A name without an
+alias is left out.  Without F<I<mf>.km>, or if I<mf> is undef, the
+hash is empty.  The map is read with or without B<pick>, so
+
+   load_vars($B, pick => [], alias => \%aka)
+
+reads the aliases of F<${B}/MY/config.km> alone: it reads no
+variable, and not F<${B}/MY/config.mk>.  If the map gives the name C<b>
+the record C<1,bunny>, C<%aka> is C<< ( b => 'bunny' ) >>.
 
 B<thing> is the translated word for a value in the errors
 C<missing %s %q> and C<undefined %s %q>.  It defaults to the

@@ -145,6 +145,13 @@ returns a true value on success.
     map { $_->name } @items           # good (single-statement exception)
     $pid = eval { open2(...) };       # likewise
 
+Two kinds of functions are exempt: a `parse` function (`parse_opts`,
+`parse_base`, `parse_from_env`, `parse_from_argv`) and a constructor
+(`new`).  Each returns a value that is true on success: a boolean, a
+list (its length in scalar context), or a blessed reference.  So
+`eval { parse_base($site, $base) }` is fine.  A version check is not
+exempt: `VERSION` returns the version, which may be 0.
+
 e.g. (*exempli gratia*, "for example") that begins a sentence should
 always be followed by comma; likewise for i.e. (*id est*, "that is").
 For the sake of simplicity, these rules can be forgiven

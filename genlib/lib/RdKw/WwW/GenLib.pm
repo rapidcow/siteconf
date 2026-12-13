@@ -78,9 +78,11 @@ A link from the page at I<base> to I<spec>.  This is the C<locate>
 function of the web preset's renderer (see
 L<RdKw::WwW::SiteConf::Render/WEB PRESET>), which passes the options
 C<www.site_url> and C<www.base_url>, and the page's path as I<base>.
-I<site_url> and I<base_url> are as L</parse_base> leaves them.  An
-undef I<site_url> is the empty string, and an undef I<base_url> is
-C</>.
+I<site_url> and I<base_url> are as L</parse_base> leaves them.  Each
+may be undef if no I<spec> needs it.  A I<spec> that begins with C</>
+needs I<base_url>, and one that begins with C<//> needs I<site_url> as
+well.  Without them, C<locate> dies with C<undefined site_url> or
+C<undefined base_url>, in that order.  The message has no prefix.
 
 I<base> and I<spec> are URI paths, so a character that is not ASCII
 must be escaped (L</file2uri> does this).  I<base> is from the root of
@@ -138,7 +140,9 @@ to the empty string and C<base_url> to C</>), and relative components following 
 or site-relative specification are supported since 0.0203.
 
 Since 0.03_00, I<site_url> and I<base_url> are the first two arguments,
-in place of the options hash.
+in place of the options hash.  An undef I<site_url> or I<base_url> is
+an error where a I<spec> needs it: it is no longer the empty string or
+C</>.
 
 =cut
 
@@ -149,14 +153,17 @@ sub locate
 
 	if ($spec =~ s!\A/(/?)!!) {
 		my $slash = !!$1;
-		defined $base_url or $base_url = '/';
+		!$slash || defined $site_url
+			or die _status 0, tagmsg(undef, __("undefined site_url"));
+		defined $base_url
+			or die _status 0, tagmsg(undef, __("undefined base_url"));
 		(my $burl = $base_url) =~ s/\A\///;
 		my $path = '/' . joinpath($burl, '.')
 			. joinpath(($spec =~ /\A\.\.?(?:\/|\z)/)
 				? ($base, $spec, @spec)
 				: ($spec, @spec));
 		if ($slash) {
-			return (defined $site_url ? $site_url : '') . $path;
+			return $site_url . $path;
 		}
 		return $path;
 	}
@@ -390,9 +397,11 @@ Both arguments are replaced with their normal forms:
 
 I<site_url> is a URL with a scheme (C<https://example.org/~me/>), or the
 empty string, for links that are relative to the origin, whatever it is.
-It may not be undef, nor a path without a scheme: for that, give the
-empty I<site_url> and the path as I<base_url>.  Its normal form has no
-path, query or fragment.
+It may not be a path without a scheme: for that, give the empty
+I<site_url> and the path as I<base_url>.  Its normal form has no path,
+query or fragment.  It may be undef if I<base_url> is neither undef nor
+empty, and stays undef then: L</locate> then makes paths from
+I<base_url>, but no URLs.
 
 I<base_url> is a path that begins and ends with a slash.  If the path of
 I<site_url> is not empty, I<base_url> must be that path.  An empty or
@@ -404,9 +413,9 @@ which was previously hard-coded to the string C<'parse_base'>.
 The B<prog> option was added in 0.0300.
 
 Since 0.03_00, I<site_url> and I<base_url> are the first two arguments,
-in place of the options hash.  I<site_url> may be empty, and a
-I<base_url> of C</> is a path like any other: it is no longer taken from
-I<site_url>.
+in place of the options hash.  I<site_url> may be empty, or undef with
+a I<base_url>, and a I<base_url> of C</> is a path like any other: it is
+no longer taken from I<site_url>.
 
 =cut
 
@@ -416,10 +425,12 @@ sub parse_base
 	my $prog = exists $kwds{prog} ? $kwds{prog} : 'parse_base';
 	my ($site_in, $base_in) = @_[0, 1];
 
-	defined $site_in
-		or die _status 0, tagmsg($prog => __("missing site_url"));
 	my ($site_url, $site_path) = ('', '');
-	if ($site_in ne '') {
+	if (!defined $site_in) {
+		defined $base_in && $base_in ne ''
+			or die _status 0, tagmsg($prog => __("missing site_url"));
+		$site_url = undef;
+	} elsif ($site_in ne '') {
 		my $uri = URI->new($site_in);
 		# Any scheme will do (http, file, gemini, ...),
 		# but there must be one.
@@ -457,7 +468,7 @@ sub parse_base
 	$base_url =~ /\/\z/ or die _status 0, tagmsg($prog => __(
 		"base_url lacks a trailing slash"));
 
-	# The caller's variables get the normal forms, as plain strings.
+	# The caller's variables get the normal forms.
 	$_[0] = $site_url;
 	$_[1] = $base_url;
 	# All is well

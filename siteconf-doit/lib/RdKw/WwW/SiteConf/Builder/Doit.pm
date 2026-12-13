@@ -227,7 +227,10 @@ sub emit
 		"%q: doit needs an output name of the form name.py"),
 		$file))
 		if defined $file && $file !~ /\A[^.]+\.py\z/;
-	my $out = "# -*- coding: utf-8 -*-\n# doit dodo.py!\n" . RdKw::WwW::SiteConf::Builder::header_comment($plan);
+	my $out = <<'PY' . RdKw::WwW::SiteConf::Builder::header_comment($plan);
+# -*- coding: utf-8 -*-
+# doit dodo.py!
+PY
 	my $opt = $plan->{opt} || {};
 	my $mode = exists $opt->{mode} ? ($opt->{mode} || '') : 'shell';
 	die _status 0, tagmsg(E => diag(__("unknown recipe mode %q"), $mode))
@@ -242,12 +245,21 @@ sub emit
 	$prefix = 'arg' unless defined $prefix;
 	my @goal = @{ $plan->{goals} };
 	my @default = @goal ? _goal($goal[0]->{name}) : ();
-	$out .= "\nimport errno\nimport os\nimport sys\nfrom doit.action import CmdAction\nfrom doit.tools import config_changed\n\n";
+	$out .= <<'PY';
+
+import errno
+import os
+import sys
+from doit.action import CmdAction
+from doit.tools import config_changed
+
+PY
 	$out .= "DOIT_CONFIG = {'default_tasks': " . _list(@default) . "}\n";
 	$out .= <<'PY';
 
+
 class WorkingDirectory:
-    """Deferred evaluation of POSIX cd -P and cd -L (the default)."""
+    """Deferred evaluation of POSIX cd -P and cd -L (or cd plainly)."""
     def __init__(self, parts):
         self.parts = parts
 
@@ -282,7 +294,8 @@ class IgnoreFailure(CmdAction):
             print(error, file=err or sys.stderr)
 
 
-def _file(name, target, inputs, commands):
+def file(name, target, inputs, commands):
+    """Construct a build artifact with the provided parameters."""
     actions = []
     parent = os.path.dirname(target)
     if parent:
@@ -297,7 +310,7 @@ def _file(name, target, inputs, commands):
                 uptodate=[config_changed({'commands': commands})])
 
 
-def task_siteconf():
+def task_make():
 PY
 	my %marker = map { $_->{marker} => 1 } @{ $plan->{dirs} };
 	for my $f (@{ $plan->{order} }) {
@@ -306,7 +319,7 @@ PY
 		my @cmd = _commands($node->{recipe}, $mode, $prefix, $no_chdir);
 		die _status 0, tagmsg(E => diag(__("%#q: no recipe to make it"), $target)) unless @cmd;
 		my @deps = grep { !$marker{$_} } @{ $node->{deps} };
-		$out .= '    yield _file(' . _literal(_task_name('file', $target)) . ', '
+		$out .= '    yield file(' . _literal(_task_name('file', $target)) . ', '
 			. _literal($target) . ', ' . _list(@deps) . ", [\n";
 		$out .= "        $_,\n" for @cmd;
 		$out .= "    ])\n";

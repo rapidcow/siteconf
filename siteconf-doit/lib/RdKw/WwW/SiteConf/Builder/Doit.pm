@@ -311,7 +311,6 @@ def file(name, target, inputs, commands):
 
 
 def task_make():
-    """Build rules."""
 PY
 	my %marker = map { $_->{marker} => 1 } @{ $plan->{dirs} };
 	for my $f (@{ $plan->{order} }) {

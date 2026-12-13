@@ -49,8 +49,8 @@ dd4392397a4da4cfe04871cb30e04f04321b5671	refs/tags/genlib/v0.02_03
 a7aa67c81e6ecdc953c19abd1b4d33868401cd7a	refs/tags/genlib/v0.03_00^{}
 3da506f0aa824d3f6179f37e6501fd163f811a3a	refs/tags/siteconf-doit/v0.03_00
 78e49cff2ea092a13f0d3650bcb900696fa03d44	refs/tags/siteconf-doit/v0.03_00^{}
-d691dc4a68447726174b15c1a415ca62a677dac8	refs/tags/siteconf-l10n/v0.00_00
-fe2ef7b6294ecdc904b28e786d412b163a23558c	refs/tags/siteconf-l10n/v0.00_00^{}
+4d752d91470a1f38149f246b3cbce23e30973a5f	refs/tags/siteconf-l10n/v0.00_00
+57c0f70c4d5993bf62a44f4f382a66d8aa11e514	refs/tags/siteconf-l10n/v0.00_00^{}
 fd372e3bb54c4c5c5f6931ea46b238cb930e2f54	refs/tags/siteconf-l10n/v0.03_00
 1681e6576ccabea6305cc2817558a6cd5c3d70f4	refs/tags/siteconf-l10n/v0.03_00^{}
 dea1802825f4575c23258f4230e9a112914047fc	refs/tags/siteconf-ninja/v0.03_00

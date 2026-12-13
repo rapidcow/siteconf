@@ -246,9 +246,8 @@ sub emit
 	$out .= "DOIT_CONFIG = {'default_tasks': " . _list(@default) . "}\n";
 	$out .= <<'PY';
 
-class _WorkingDirectory:
-    # subprocess asks for the path when the action runs. A prerequisite
-    # or an earlier recipe line may have created a directory by then.
+class WorkingDirectory:
+    """Deferred evaluation of POSIX cd -P and cd -L (the default)."""
     def __init__(self, steps):
         self.steps = steps
 
@@ -274,7 +273,8 @@ class _WorkingDirectory:
         return path
 
 
-class _IgnoreFailure(CmdAction):
+class IgnoreFailure(CmdAction):
+    """Imitation of the - Make prefix."""
     def execute(self, out=None, err=None):
         try:
             super().execute(out, err)
@@ -289,8 +289,8 @@ def _file(name, target, inputs, commands):
         actions.append((os.makedirs, [parent], {'exist_ok': True}))
     for ignore, argv, cwd in commands:
         if isinstance(cwd, list):
-            cwd = _WorkingDirectory(cwd)
-        action = _IgnoreFailure if ignore else CmdAction
+            cwd = WorkingDirectory(cwd)
+        action = IgnoreFailure if ignore else CmdAction
         actions.append(action(argv, shell=False, cwd=cwd))
     return dict(basename=name, targets=[target], file_dep=inputs,
                 actions=actions, clean=True,

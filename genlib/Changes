@@ -36,23 +36,26 @@ Revision history of WwW-GenLib
 
     *** parse_base: a BASE_URL of `/' is a regular path that must
         agree with the path of SITE_URL (if it is not empty); it is
-        longer a request to simply inherit whatever path is given
-        in SITE_URL.  SITE_URL may be null (or alternatively, the
+        no longer a request to simply inherit whatever path is given
+        in SITE_URL.  SITE_URL may be undef (or alternatively, the
         empty string) for links relative to the origin; a nonempty
         SITE_URL that is a path without a scheme is still an error.
+
+        SITE_URL and BASE_URL may not both be undef simultaneously.
+        (It's called parse_BASE because it needs a BASE_URL, duh!)
 
     *** locate(SITE_URL, BASE_URL, BASE, SPEC...): likewise, in place
         of the options hash.  In addition, both SITE_URL and BASE_URL
         are nullable, provided that SPEC refrains from using a form
         that require them to be defined whether directly or indirectly
         (in the case of inferring BASE_URL from SITE_URL).  Namely, a
-        non-null SITE_URL is required for `//' URLs, which in turn is
-        also sufficient for `/' URLs; but if not that then BASE_URL is
-        required for `/' URLs; and if neither is set then only relative
-        URLs are allowed.  (It is worth noting that setting SITE_URL
-        to undef rather effectively rejects any usage of `//', while
-        setting it to the empty string makes it degrade to a `/' URL
-        (which would not be optional then).)
+        non-null SITE_URL is required for `//' URLs (which in turn is
+        also sufficient for `/' URLs assuming parse_base has processed
+        it); but if not that then BASE_URL is required for `/' URLs;
+        and if neither is set then only relative URLs are allowed.
+        (It is worth noting that setting SITE_URL to undef effectively
+        rejects any usage of `//', while setting it to the empty string
+        makes it degrade to a `/' URL (which would not be optional then).)
 
 
 0.02_03  2026-11-09  RC

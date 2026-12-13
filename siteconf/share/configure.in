@@ -142,8 +142,8 @@ our @DHELP = (
 	[ '-Da', N__('Source directory, seen from the source tree'), $Dd{a} ],
 	[ '-Db', N__('Target directory, seen from the build directory'), $Dd{b} ],
 	[ '-Dc', N__('Cache directory, seen from the build directory'), $Dd{c} ],
-	[ '-DR', N__('Transformation rules, from current directory'), $Dd{R} ],
-	[ '-DF', N__('Manifest, from current directory'), $Dd{F} ],
+	[ '-DR', N__('Makefile, from the current directory'), $Dd{R} ],
+	[ '-DF', N__('Manifest, from the current directory'), $Dd{F} ],
 	[ '-De', N__('Directory marker'), $Dd{e} ],
 @VARHELP@);
 our @OHELP = (@OPTHELP@);

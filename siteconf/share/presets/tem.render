@@ -117,8 +117,11 @@ my %maybe = (
 foreach my $verb (qw( JUST-NEED JUST-WANT )) {
 	foreach (@{ $I{$verb} || [] }) {
 		(my $spec = norm_deps($_))
-			=~ m!\A\$\{B\}/MY/(var|opt)/(?=.)!s
+			=~ m!\A\$\{B\}/MY/(var|opt)/!
 			or next;
+		# ${B}/MY/var/ is a directory, not a variable
+		# of empty name.
+		$+[0] < length($spec) or next;
 		my ($dir, $file) = ($1, substr($spec, $+[0]));
 		my $key = exists $names{$dir}->{$file}
 			? $names{$dir}->{$file} : $file;

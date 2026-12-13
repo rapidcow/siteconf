@@ -163,7 +163,7 @@ my %O = load_opts($B, prog => $prog, lock => $locks{opt}, pick => \@opts,
 undef %locks;
 
 if (defined $O{$site_url} || defined $O{$base_url}) {
-	eval { parse_base(@O{$site_url, $base_url}, prog => $prog); 1; }
+	eval { parse_base(@O{$site_url, $base_url}, prog => $prog) }
 		or die $cs->tagmsg(E => $@);
 }
 

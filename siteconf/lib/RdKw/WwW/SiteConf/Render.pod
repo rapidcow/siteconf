@@ -56,9 +56,9 @@ of the name, if the sidecar map gives it one (see
 L<RdKw::WwW::GenGenLib/load_mdir>):
 
     [%
-    # HAVE: ${a}/index.html
-    # JUST-NEED: ${B}/MY/var/debug
-    # JUST-WANT: ${B}/MY/opt/www/title
+     # HAVE: ${a}/index.html
+     # JUST-NEED: ${B}/MY/var/debug
+     # JUST-WANT: ${B}/MY/opt/www/title
     -%]
 
 With C<-Dd@{debug}>, this page reads the variable C<d>, as

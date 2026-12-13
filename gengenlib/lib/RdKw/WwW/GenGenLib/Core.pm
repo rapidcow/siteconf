@@ -959,10 +959,12 @@ sub save_mdir
 	# A map that cannot be read, which a reset may be meant to replace,
 	# names nothing.
 	my @old = eval {
+		my %mk = read_make("$mf.mk", prog => $prog, forgive_missing => 1);
 		my %km = read_make("$mf.km", prog => $prog, forgive_missing => 1);
 		my @path;
 		foreach my $key (keys %km) {
-			length $key && _o_car($key, $prog, \%km) or next;
+			length $key && exists $mk{$key} or next;
+			_o_car($key, $prog, \%km) or next;
 			my $path = _o_aka($key, $prog, \%km);
 			$path =~ $NAME or die "bad name\n";
 			push @path, $path;

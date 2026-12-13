@@ -478,14 +478,16 @@ results of the two files: what L</write_file> returns for each, except
 C<-1> for a sidecar map that is removed, and C<0> for one that is
 absent before and after.
 
-Only the files that I<ok> turns on for I<o>, those that I<Ok> turns on
-for I<O>, and those that the journal names are removed or written, and
-also the file of each name that the old F<I<mf>.km> lists and turns
-on: this removes the file of an alias that is no longer in use when
-I<ok> does not name it, as after a reset of the sidecar map.  An old
-F<I<mf>.km> that cannot be read names nothing.  A file at any other
-path stays, even the path of a name that has no file.  On a file system that ignores case, the file F<b> of the name
-C<b> therefore stays when the name C<B> has no file.
+C<save_mdir> writes or removes the files that I<ok> turns on for I<o>,
+those that I<Ok> turns on for I<O>, and those that the journal names.
+It also removes obsolete files for names that the old F<I<mf>.km>
+lists and turns on for values in the old F<I<mf>.mk>.  This lets it
+remove an old alias after a reset of the sidecar map.  If either saved
+map cannot be read, the pair contributes no paths.
+
+A flag alone does not authorize removal.  For example, if F<I<mf>.km>
+turns on C<B> but F<I<mf>.mk> has no C<B>, the file F<b> of C<b>
+stays even on a file system that ignores case.
 
 The journal F<I<md>.jnl> records the union of the old and new paths
 before any file is changed.  A subsequent call can recover from an

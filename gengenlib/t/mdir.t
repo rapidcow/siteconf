@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 21 + 4 + 8 + 6 + 9 + 8;
+use Test::More tests => 21 + 4 + 8 + 6 + 9 + 8 + 2;
 use Config ();
 use File::Spec ();
 use File::Temp qw( tempdir );
@@ -88,6 +88,20 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 		{ final => 'done' }, {});
 	is(-e "$mf.km" ? 1 : 0, 0, 'an empty sidecar map has no file');
 	is(-e "$dir/final" ? 1 : 0, 0, '... and no name has a file');
+}
+
+# On a case-insensitive file system, removing B would also remove b.
+{
+	my %O = ( b => 'keep' );
+	my %Ok = ( b => 1, B => 1, stray => 1 );
+	save_mdir($dir, $mf, {}, {}, \%O, \%Ok);
+	open my $fh, '>', "$dir/stray" or die $!;
+	close $fh or die $!;
+	utime $ancient, $ancient, "$dir/b" or die $!;
+	save_mdir($dir, $mf, \%O, \%Ok, \%O, \%Ok);
+	is((stat "$dir/b")[9], $ancient, 'a flag for B alone leaves the mtime of b unchanged');
+	is(-e "$dir/stray" ? 1 : 0, 1, 'a flag without a saved value leaves an unrelated file alone');
+	save_mdir($dir, $mf, \%O, \%Ok, {}, {});
 }
 
 # The alias is the path, relative to the sidecar directory.

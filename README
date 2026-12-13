@@ -3,8 +3,8 @@ script generator.  with the web preset (-P),
 it is a very minimal static site generator
 (if it even deserves to be called one.)
 
-Since siteconf 0.03 (gengenlib 0.01 genlib 0.03),
-perl 5.008 is required for Unicode support.
+Since siteconf 0.03 (gengenlib 0.01, genlib 0.03),
+perl 5.008 has been required for Unicode support.
 version.pm 0.9913 or later is also required,
 and though version.pm has been bundled with perl
 since v5.10, the first perl release to include

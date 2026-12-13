@@ -13,9 +13,16 @@ use TestDiag qw( fold );
 
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make );
+use RdKw::I18N::CodeSets::Functions qw( diag );
 use RdKw::WwW::SiteConf;
+
+# The plan has host paths, except for the directory markers.
+sub host { map { File::Spec->canonpath($_) } @_; }
+# Where Makefile.in is, as a message names it
+sub rules_file { diag('%#q', File::Spec->canonpath("$_[0]/Makefile.in")); }
 
 sub project
 {
@@ -54,9 +61,9 @@ my $cp = "\tcp \${a}/\${\@:Q} \${b}/\${\@:Q}\n";
 		'html/c' => "c\n",
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
-	is_deeply($p->{node}->{page}->{deps}, [ qw( html/page html/a html/b html/c site/.ok ) ],
+	is_deeply($p->{node}->{page}->{deps}, [ host(qw( html/page html/a html/b html/c )), 'site/.ok' ],
 		'a header: NEED is followed, JUST-NEED is a dep and nothing more') or diag explain $p->{node}->{page}->{deps};
-	ok(!grep({ $_ eq 'html/nope'; } @{ $p->{node}->{page}->{deps} }), 'what a JUST-NEED declares is not followed');
+	ok(!grep({ $_ eq File::Spec->canonpath('html/nope'); } @{ $p->{node}->{page}->{deps} }), 'what a JUST-NEED declares is not followed');
 }
 {
 	my $dir = project(
@@ -64,7 +71,8 @@ my $cp = "\tcp \${a}/\${\@:Q} \${b}/\${\@:Q}\n";
 		'Makefile.in' => "page: \n$cp",
 		'html/page' => "# JUST-NEED: \${a}/missing\n",
 	);
-	like(fold(failure($dir)), qr/NEEDs `html\/missing' \(in header of `html\/page' line 1\), which we don't seem to have/,
+	my ($missing, $page) = host('html/missing', 'html/page');
+	like(fold(failure($dir)), qr/NEEDs `\Q$missing\E' \(in header of `\Q$page\E' line 1\), which we don't seem to have/,
 		'a JUST-NEED that is not there is an error');
 	$dir = project(
 		MANIFEST => "MAKE all\nNEED page\n",
@@ -87,9 +95,9 @@ my $cp = "\tcp \${a}/\${\@:Q} \${b}/\${\@:Q}\n";
 		'needed-by-tool2' => "n\n",
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
-	is_deeply($p->{node}->{x}->{deps}, [ 'html/x', 'tool', 'site/.ok' ], 'JUST: is a dep, and the tool header is not read') or diag explain $p->{node}->{x};
-	is_deeply($p->{node}->{y}->{deps}, [ 'html/y', 'tool', 'site/.ok' ], 'JUST-NEED: is the same');
-	is_deeply($p->{node}->{z}->{deps}, [ 'html/z', 'tool2', 'needed-by-tool2', 'tool', 'site/.ok' ],
+	is_deeply($p->{node}->{x}->{deps}, [ host('html/x'), 'tool', 'site/.ok' ], 'JUST: is a dep, and the tool header is not read') or diag explain $p->{node}->{x};
+	is_deeply($p->{node}->{y}->{deps}, [ host('html/y'), 'tool', 'site/.ok' ], 'JUST-NEED: is the same');
+	is_deeply($p->{node}->{z}->{deps}, [ host('html/z'), 'tool2', 'needed-by-tool2', 'tool', 'site/.ok' ],
 		'JUST-WANT: is a dep that is kept (a tool2 beside it is read)') or diag explain $p->{node}->{z}->{deps};
 	$dir = project('Makefile.in' => "x: JUST-FOO:y\n$cp");
 	like(failure($dir), qr/must start with NEED:, WANT:, JUST:/, 'an unknown prefix is reported');
@@ -131,7 +139,7 @@ for my $order ("NEED x\n\tNEED y\n", "NEED y\n\tNEED x\n") {
 		'html/z' => "z\n",
 	);
 	my $p = eval { plan_of($dir, 'all') } or diag $@;
-	is_deeply($p->{node}->{y}->{deps}, [ 'html/y', 'html/z', 'site/.ok' ], 'a file that is JUST here and not there is read in full')
+	is_deeply($p->{node}->{y}->{deps}, [ host('html/y', 'html/z'), 'site/.ok' ], 'a file that is JUST here and not there is read in full')
 		or diag explain $p->{node}->{y};
 }
 
@@ -146,18 +154,20 @@ for my $order ("NEED x\n\tNEED y\n", "NEED y\n\tNEED x\n") {
 		'html/inc' => "# NEED: \${B}/\${b}/y\n",
 		'tool' => "# NEED: \${B}/\${b}/y\n",
 	);
+	my ($y, $z, $inc, $page) = host(qw( site/y site/z html/inc html/page ));
+	my $R = rules_file($dir);
 	is(failure($dir), <<MSG, 'every plain edge to what we make, after the rest; then what to do');
 E: cannot NEED/WANT a file we make:
-E:  `site/y' (NEEDed in $dir/Makefile.in line 3)
-E:   (made by $dir/Makefile.in line 1),
-E:  `site/z' (WANTed in $dir/Makefile.in line 3)
-E:   (made by $dir/Makefile.in line 1),
-E:  `site/y' (NEEDed in header of `html/inc' line 1)
-E:   (made by $dir/Makefile.in line 1),
-E:  `site/z' (WANTed in header of `html/page' line 2)
-E:   (made by $dir/Makefile.in line 1),
-E:  `site/y' (NEEDed in header of `tool' line 1)
-E:   (made by $dir/Makefile.in line 1).
+E:  `$y' (NEEDed in $R line 3)
+E:   (made by $R line 1),
+E:  `$z' (WANTed in $R line 3)
+E:   (made by $R line 1),
+E:  `$y' (NEEDed in header of `$inc' line 1)
+E:   (made by $R line 1),
+E:  `$z' (WANTed in header of `$page' line 2)
+E:   (made by $R line 1),
+E:  `$y' (NEEDed in header of `tool' line 1)
+E:   (made by $R line 1).
 E: Please use JUST-NEED or JUST-WANT instead.
 E: 5 problems; no Makefile for you.
 MSG
@@ -175,7 +185,7 @@ MSG
 		'Makefile.in' => "y: \n$cp" . "page: JUST:\${B}/\${b}/y \${B}/\${b}/y\n$cp",
 		'html/y' => "y\n", 'html/page' => '',
 	);
-	like(failure($dir), qr/`site\/y' \(NEEDed in \S+ line 3\)/, 'a plain mention beside a JUST: is still one');
+	like(failure($dir), qr/`\Q$y\E' \(NEEDed in \S+ line 3\)/, 'a plain mention beside a JUST: is still one');
 }
 {
 	my $dir = project(
@@ -185,10 +195,10 @@ MSG
 		'html/page' => "# JUST: \${B}/\${b}/z\n# JUST-WANT: \${B}/\${b}/y\n",
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
-	is_deeply($p && $p->{node}->{page}->{deps}, [qw( html/page site/y site/z site/.ok )],
+	is_deeply($p && $p->{node}->{page}->{deps}, [ host(qw( html/page site/y site/z )), 'site/.ok' ],
 		'JUST:, JUST-NEED and JUST-WANT of what we make are fine') or diag explain $p && $p->{node}->{page};
 	is_deeply($p && $p->{node}->{page}->{kids}, [qw( y z )], '... and are edges');
-	is_deeply($p && $p->{node}->{y}->{deps}, [qw( html/y html/dep site/.ok )],
+	is_deeply($p && $p->{node}->{y}->{deps}, [ host(qw( html/y html/dep )), 'site/.ok' ],
 		'... to a file whose own header is read all the same');
 }
 {
@@ -213,15 +223,17 @@ MSG
 		'MY/opt/x' => "# NEED: never\n", 'MY/option.km' => "# NEED: never\n",
 		'MY/MANIFEST' => "# NEED: never\n",
 	);
+	my ($inc, $page) = host(qw( html/inc html/page ));
+	my $R = rules_file($dir);
 	is(failure($dir), <<MSG, 'every plain edge to ${B}/MY/..., by its spelling; none is followed');
 E: cannot NEED/WANT a file I make:
-E:  `\${B}/MY/config.mk' (NEEDed in $dir/Makefile.in line 1),
-E:  `\${A}/\${B}/MY/MANIFEST' (NEEDed in $dir/Makefile.in line 1),
-E:  `\$B/MY/opt/x' (WANTed in $dir/Makefile.in line 1),
-E:  `\$B/MY/var/x' (NEEDed in header of `html/page' line 1),
-E:  `\${B}/MY/config.mk' (NEEDed in header of `html/inc' line 1),
-E:  `\${B}/MY/option.km' (NEEDed in header of `html/inc' line 1),
-E:  `\${A}/\${B}/MY/option.mk' (WANTed in header of `html/page' line 2).
+E:  `\${B}/MY/config.mk' (NEEDed in $R line 1),
+E:  `\${A}/\${B}/MY/MANIFEST' (NEEDed in $R line 1),
+E:  `\$B/MY/opt/x' (WANTed in $R line 1),
+E:  `\$B/MY/var/x' (NEEDed in header of `$page' line 1),
+E:  `\${B}/MY/config.mk' (NEEDed in header of `$inc' line 1),
+E:  `\${B}/MY/option.km' (NEEDed in header of `$inc' line 1),
+E:  `\${A}/\${B}/MY/option.mk' (WANTed in header of `$page' line 2).
 E: Please use JUST-NEED or JUST-WANT instead.
 E: 7 problems; no Makefile for you.
 MSG
@@ -236,7 +248,8 @@ MSG
 	);
 	my $p = eval { plan_of($dir) } or diag $@;
 	is_deeply($p && $p->{node}->{page}->{deps},
-		[qw( html/page MY/config.mk MY/option.mk MY/valentine MY/var/x html/vdep html/odep MY/opt/x site/.ok )],
+		[ host(qw( html/page MY/config.mk MY/option.mk MY/valentine MY/var/x html/vdep html/odep MY/opt/x )),
+			'site/.ok' ],
 		'JUST- of ${B}/MY/... is fine; MY/... and ${B}/MY/valentine are followed')
 		or diag explain $p && $p->{node}->{page};
 }

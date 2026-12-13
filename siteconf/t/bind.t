@@ -10,6 +10,7 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make );
 use RdKw::WwW::SiteConf;
@@ -84,7 +85,7 @@ my $per = "a.html b.html: BIND:my.s=\${\@:R}.md \${A}/\${a}/\${my.s}\n\techo \${
 is($r && rb($r->{'a.html'}->{recipe}), "\techo a.md\n", 'BIND: among the prerequisites knows ${@}')
 	or diag $err;
 is($r && rb($r->{'b.html'}->{recipe}), "\techo b.md\n", '... for each target');
-is_deeply($r && $r->{'b.html'}->{deps}, ['html/b.md'], '... and is for the prerequisites after it');
+is_deeply($r && $r->{'b.html'}->{deps}, [File::Spec->canonpath('html/b.md')], '... and is for the prerequisites after it');
 is(recipe("a.html: \${A}/x BIND:my.x=1\n\techo \${my.x}\na.html: \${A}/y\n", 'a.html'),
 	"\techo 1\n", '... and for the recipe, whatever comes after');
 
@@ -190,7 +191,7 @@ is(recipe($bin . "x.html: \${A}/x BIND:bin.perl BIND:bin=y\n\techo \${bin}\n", '
 
 # Names with parts at the top level, which are for every rule after them
 ($r, $err) = rules("tool.dir = gen\ntool/name = t\nx.html: \${A}/\${tool.dir}/\${tool.name}\n\ttrue\n");
-is_deeply($r && $r->{'x.html'}->{deps}, ['gen/t'], 'a.b = and a/b = at the top level') or diag $err;
+is_deeply($r && $r->{'x.html'}->{deps}, [File::Spec->canonpath('gen/t')], 'a.b = and a/b = at the top level') or diag $err;
 (undef, $err) = rules("tool.dir = gen\ntool = x\n");
 like($err, qr/: cannot define \$\{tool\} while \$\{tool\.dir\} is defined$/m, '... under the same rules');
 (undef, $err) = rules("tool.dir = gen\ntool/dir = x\n");

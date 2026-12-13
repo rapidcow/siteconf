@@ -11,6 +11,7 @@ use E2E qw( capture );
 use TestPaths qw( script_path perl5lib fs_surprise );
 
 use Cwd ();
+use RdKw::WwW::SiteConf::Builder ();
 use File::Temp qw( tempdir );
 
 my $script = script_path();
@@ -68,7 +69,9 @@ like($out, qr/Unknown option: reset/, '--reset is gone');
 mkdir "$tmp/abs" or die "mkdir: $!";
 ($status, $out) = run('configure', "-DB=$tmp/abs");
 is($status, 0, 'an absolute -DB') or diag $out;
-like($out, qr/^To generate build script, run: \S+ -g -B \Q$tmp\E\/abs$/m,
+# The `\' of a Windows path has it quoted, as configure quotes for sh.
+my $abs = RdKw::WwW::SiteConf::Builder::shell_quote("$tmp/abs");
+like($out, qr/^To generate build script, run: \S+ -g -B \Q$abs\E$/m,
 	'... is told to the user as it was given');
 
 ($status, $out) = run('configure', '-q', '--mkpath');

@@ -8,7 +8,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
-use TestPaths qw( script_path perl5lib fs_surprise );
+use TestPaths qw( script_path perl5lib fs_surprise executable );
 
 use Config;
 use Cwd qw(getcwd);
@@ -16,6 +16,7 @@ use Encode ();
 use Encode::Locale ();
 use File::Basename qw(basename);
 use File::Path qw(make_path);
+use File::Spec;
 use File::Temp qw(tempdir);
 use RdKw::WwW::GenGenLib qw( read_make read_deps subs_dep );
 use RdKw::WwW::SiteConf::Builder ();
@@ -25,6 +26,8 @@ my $script = script_path();
 plan tests => 246 + 27 + 17 + 3 + 17 + 9 + 16;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
+# siteconf init reports the renderer by its host path.
+my $render_page = File::Spec->canonpath('project/bin/render-page');
 chdir $tmp or die $!;
 make_path('tools', 'bin', 'project');
 
@@ -50,7 +53,7 @@ unlink 'tools/setup';
 ($status, $out) = invoke('init', '-P', 'web', '-SA=project',
 	'-o', 'configure:tools/setup', '-o', 'render:bin/render-page');
 is($status, 0, 'mapped init succeeds') or diag $out;
-ok(-x 'tools/setup' && -x 'project/bin/render-page', 'both mapped outputs executable');
+ok(executable('tools/setup') && executable('project/bin/render-page'), 'both mapped outputs executable');
 ok(!-e 'bin/render-page', 'render mapping is relative to the project root');
 like(slurp('tools/setup'), qr/^\tA => "project",$/m, 'root is a default like any other');
 my $renderer = slurp('project/bin/render-page');
@@ -64,32 +67,32 @@ close $rh;
 ($status, $out) = invoke('init', '-P', 'web', '-SA=project',
 	'-o', 'configure:/dev/null', '-o', 'render:bin/render-page');
 is($status, 0, 'suppressed configure is not a failure');
-like($out, qr/Not changing project\/bin\/render-page/, 'existing renderer reported');
+like($out, qr/Not changing \Q$render_page\E/, 'existing renderer reported');
 is(slurp('project/bin/render-page'), "custom renderer\n", 'existing renderer preserved');
 ok(!-e 'configure', 'configure suppressed');
 
 my $nullmode = (stat '/dev/null')[2];
 ($status, $out) = invoke('init', '-P', 'web', '-o', 'render:/dev/null');
 is($status, 0, 'renderer suppressed') or diag $out;
-ok(-x 'configure' && !-e 'render', 'only configure written');
+ok(executable('configure') && !-e 'render', 'only configure written');
 is((stat '/dev/null')[2], $nullmode, 'null device permissions untouched');
 
 ($status, $out) = invoke('init', '-P', 'web', '-SA=project', '-o', 'configure:/dev/null');
 is($status, 0, 'renderer can be written alone');
-ok(-x 'project/render', 'default renderer goes in the project root');
+ok(executable('project/render'), 'default renderer goes in the project root');
 my $plain = slurp('project/render');
 like($plain, qr/^# HAVE: render$/m, 'default renderer HAVE');
 like($plain, qr/^# render - /m, 'default renderer name');
 
 ($status, $out) = invoke('init', '-o', 'unused', '-o', 'configure:bin/a:b');
 is($status, 0, 'last mapping wins and destination can contain a colon');
-ok(-x 'bin/a:b' && !-e 'unused', 'correct destination');
+ok(executable('bin/a:b') && !-e 'unused', 'correct destination');
 ($status, $out) = invoke('init', '-o', './literal:colon');
 is($status, 0, 'escaped bare colon filename');
-ok(-x 'literal:colon', 'bare destination written');
+ok(executable('literal:colon'), 'bare destination written');
 ($status, $out) = invoke('init', '-P', 'web', '-o', 'tools/legacy', '-SA=project');
 is($status, 0, 'legacy bare output works');
-ok(-x 'tools/legacy', 'legacy configure destination');
+ok(executable('tools/legacy'), 'legacy configure destination');
 is(slurp('project/render'), $plain, 'existing default renderer unchanged');
 
 # -DA is a default like the others; -SA and -DA are the same thing.
@@ -123,7 +126,7 @@ isnt($status, 0, 'empty -DA is rejected');
 ($status, $out) = invoke('init', '-P', 'web', '-DA=project',
 	'-o', 'configure:/dev/null', '-o', 'render:bin/da-render');
 is($status, 0, '-DA places render like -SA') or diag $out;
-ok(-x 'project/bin/da-render', '... in the project root');
+ok(executable('project/bin/da-render'), '... in the project root');
 
 # Existing outputs are skipped independently, without aborting init.
 my $configure = slurp('configure');
@@ -133,7 +136,7 @@ is($status, 1, 'existing configure gives status 1');
 is(slurp('configure'), $configure, 'configure is not overwritten by default');
 is(slurp('project/bin/render-page'), "custom renderer\n", 'renderer is not overwritten by default');
 like($out, qr/^Not changing configure$/m, 'skipped configure reported');
-like($out, qr/^Not changing project\/bin\/render-page$/m, 'skipped renderer reported');
+like($out, qr/^Not changing \Q$render_page\E$/m, 'skipped renderer reported');
 like($out, qr/You already have configure/, 'missing configure is an error');
 like($out, qr/-f to overwrite/, '... that suggests -f');
 ($status, $out) = invoke('init', '-q', '-P', 'web', '-SA=project', '-o', 'render:bin/render-page');
@@ -142,8 +145,9 @@ is($out, '', 'quiet produces no output');
 
 ($status, $out) = invoke('init', '-P', 'web', '-SA=project', '-o', 'render:bin/new-render');
 is($status, 1, 'skipped configure does not stop renderer creation');
-ok(-x 'project/bin/new-render', 'renderer created after skipping configure');
-like($out, qr/^Wrote project\/bin\/new-render$/m, 'new renderer reported');
+ok(executable('project/bin/new-render'), 'renderer created after skipping configure');
+my $new_render = File::Spec->canonpath('project/bin/new-render');
+like($out, qr/^Wrote \Q$new_render\E$/m, 'new renderer reported');
 
 ($status, $out) = invoke('init', '-P', 'web', '-SA=project', '-o', 'configure:new-configure',
 	'-o', 'render:bin/render-page');
@@ -157,7 +161,7 @@ is($status, 0, 'force overwrites existing outputs');
 isnt(slurp('configure'), $configure, 'configure replaced');
 is(slurp('project/bin/render-page'), $renderer, 'renderer replaced');
 like($out, qr/^Overwrote configure$/m, 'configure overwrite reported');
-like($out, qr/^Overwrote project\/bin\/render-page$/m, 'renderer overwrite reported');
+like($out, qr/^Overwrote \Q$render_page\E$/m, 'renderer overwrite reported');
 ($status, $out) = invoke('init', '-f', '-o', 'brand-new');
 is($status, 0, 'force can create a new output');
 is($out, "Wrote brand-new\n", 'force does not imply an overwrite');

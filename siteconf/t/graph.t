@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 274;
+use Test::More tests => 277;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( lines );
@@ -14,6 +14,7 @@ use TestDiag qw( fold );
 use Cwd ();
 use Encode ();
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::I18N::CodeSets ();
 use RdKw::WwW::GenGenLib qw( write_make escape_dep );
@@ -52,9 +53,30 @@ sub project {
 }
 sub plan_of {
 	my ($dir, $B) = @_;
-	RdKw::WwW::SiteConf->new(B => $B || $dir, quiet => 1, S => { clean => 'clean' })->plan;
+	slashed(RdKw::WwW::SiteConf->new(B => $B || $dir, quiet => 1, S => { clean => 'clean' })->plan);
+}
+
+# The plan, with its host paths written as the expected values here
+# have them: with `/' between directories (see slash_path)
+sub slashed
+{
+	my ($plan) = @_;
+	my $slash = \&RdKw::WwW::SiteConf::Builder::slash_path;
+	foreach my $node (values %{ $plan->{node} }) {
+		defined $node->{$_} and $node->{$_} = $slash->($node->{$_}) foreach qw( apath bpath );
+		$node->{deps} = [ map { $slash->($_) } @{ $node->{deps} } ];
+	}
+	foreach my $dir (@{ $plan->{dirs} }) {
+		$dir->{$_} = $slash->($dir->{$_}) foreach qw( dir marker );
+	}
+	foreach my $rule (@{ $plan->{clean} }) {
+		$rule->{files} = [ map { $slash->($_) } @{ $rule->{files} } ];
+	}
+	$plan;
 }
 my $manifest = "MAKE all\n\tNEED a.html\n";
+# What separates directories in a host path, as a message names it
+my $S = qr{[\\/]};
 
 # --- continued target and dependency lists (including tab indentation)
 {
@@ -71,7 +93,7 @@ my $manifest = "MAKE all\n\tNEED a.html\n";
 	is($rules->{'c.css'}->{line}, 3, 'rule records its first physical line');
 	is(rb($rules->{'a.html'}->{recipe}), "\tcp html/a.html \\\n\t  site/a.html\n",
 		'recipe continuations are preserved');
-	my $plan = $sc->plan;
+	my $plan = slashed($sc->plan);
 	is_deeply($plan->{node}->{'a.html'}->{deps}, [qw(html/a.html x y site/.ok)],
 		'continued rule participates in the build graph');
 
@@ -246,7 +268,7 @@ MK
 		# no html/c.css
 	});
 	ok(!eval { plan_of($dir); 1; }, 'NEED of the unmakeable: dies');
-	like(fold($@), qr/^E: goal `all' NEEDs `a\.html' \(in \S*MANIFEST'? line 2\), but cannot be made:\nE:   NEEDs `site\/c\.css' \(in header of `html\/a\.html' line 2\), but cannot be made:\nE:     source `html\/c\.css' is missing \(rule at \S*Makefile\.in'? line 1\)\.\n/m,
+	like(fold($@), qr/^E: goal `all' NEEDs `a\.html' \(in \S*MANIFEST'? line 2\), but cannot be made:\nE:   NEEDs `site${S}c\.css' \(in header of `html${S}a\.html' line 2\), but cannot be made:\nE:     source `html${S}c\.css' is missing \(rule at \S*Makefile\.in'? line 1\)\.\n/m,
 		'... and why, a cause per line, deeper as it goes');
 
 	$dir = project({
@@ -357,11 +379,11 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 	delete $g{'gen/lib/Mod.pm'};
 	$dir = project(\%g);
 	eval { plan_of($dir); };
-	like(fold($@), qr/NEEDs `gen\/lib\/Mod\.pm' \(in header of `gen\/tool' line 3\), which we don't seem to have/, 'tools: a missing NEED is fatal');
+	like(fold($@), qr/NEEDs `gen${S}lib${S}Mod\.pm' \(in header of `gen${S}tool' line 3\), which we don't seem to have/, 'tools: a missing NEED is fatal');
 
 	$dir = project({ %f, 'gen/tool' => lines( HAVE => [qw[ gen/other ]] ) });
 	eval { plan_of($dir); };
-	like($@, qr/gen\/tool: You HAVE `gen\/other'.*\nE: but I got `gen\/tool' from the rule for `a\.html' \(\S*Makefile\.in'? line 1\)\?/, 'tools: HAVE must agree');
+	like($@, qr/gen\/tool: You HAVE `gen\/other'.*\nE: but I got `gen${S}tool' from the rule for `a\.html' \(\S*Makefile\.in'? line 1\)\?/, 'tools: HAVE must agree');
 
 	$dir = project({ %f, 'gen/tool' => "\x00\x01\x02# NEED: nowhere\n" x 4 });
 	$plan = eval { plan_of($dir) };
@@ -437,6 +459,11 @@ SKIP:	{
 	ok(!defined $dot->_target($_), "b = `.': `$_' is not ours") for '.', '..', '../x', '/x', 'MY/config.mk', 'MY/option.mk';
 	is($sc->('site')->_target('site/x'), 'x', 'b = site: a file');
 	ok(!defined $sc->('site')->_target('x'), 'b = site: outside');
+	# Where `\' separates directories, a host path names a file by its key.
+	local $RdKw::WwW::SiteConf::Builder::BACKSLASH_DIRS = 1;
+	is($sc->('site')->_target('site\\x'), 'x', 'b = site, on MSWin32: a file');
+	is($dot->_target('d\\x'), 'd/x', 'b = `.\', on MSWin32: a file in a directory');
+	ok(!defined $sc->('site')->_target('site2\\x'), 'b = site, on MSWin32: outside');
 }
 
 # --- the first prerequisite, if in ${a}, is the source: nothing is implied
@@ -487,7 +514,7 @@ SKIP:	{
 		'html/s.scss' => lines( HAVE => [qw[ ${A}/${a}/s.css ]] ),
 	});
 	eval { plan_of($dir); };
-	like($@, qr/You HAVE .*s\.css.*but I got `html\/s\.scss'/s, 'a HAVE of another');
+	like($@, qr/You HAVE .*s\.css.*but I got `html${S}s\.scss'/s, 'a HAVE of another');
 
 	# the source is missing
 	$dir = project({
@@ -495,7 +522,7 @@ SKIP:	{
 		'Makefile.in' => "s.css: \${a}/s.scss\n\ttrue\n",
 	});
 	eval { plan_of($dir); };
-	like($@, qr/source `html\/s\.scss' is missing/, 'diagnostic identifies the missing source');
+	like($@, qr/source `html${S}s\.scss' is missing/, 'diagnostic identifies the missing source');
 
 	# ... according to CodeSets names: "quoted" if not ASCII, and with
 	# \x{...} under diag ascii (the files are UTF-8, as are the names)
@@ -511,13 +538,13 @@ SKIP:	{
 		{
 			local $RdKw::I18N::CodeSets::LOCALE = $cs->new(diag => 'unicode');
 			eval { plan_of($dir); };
-			like($@, qr/source "html\/r\x{e9}sum\x{e9}\.scss" is missing/,
+			like($@, qr/source "html${S}r\x{e9}sum\x{e9}\.scss" is missing/,
 				'a name that is not ASCII is "quoted"');
 		}
 		{
 			local $RdKw::I18N::CodeSets::LOCALE = $cs->new(diag => 'ascii');
 			eval { plan_of($dir); };
-			like($@, qr/source "html\/r\\x\{e9\}sum\\x\{e9\}\.scss" is missing/,
+			like($@, qr/source "html${S}r\\x\{e9\}sum\\x\{e9\}\.scss" is missing/,
 				'... and formatted in ASCII under diag ascii');
 			like($@, qr/\A[\x00-\x7f]*\z/, '... as is everything else');
 		}
@@ -555,7 +582,7 @@ SKIP:	{
 		'html/p.html' => '', 'html/q.html' => '',
 	});
 	eval { plan_of($abs); };
-	like($@, qr{NEEDs `/html/q\.html'}, '${A}//${a}/ is not a source');
+	like($@, qr{NEEDs `${S}html${S}q\.html'}, '${A}//${a}/ is not a source');
 
 	# ${A}/ in front: an ordinary prerequisite, and ${a}/${@} is still implied
 	foreach my $form ('${A}/${a}/${@:S/.html$/.md/}', '$A/$a/${@:R}.md') {
@@ -649,8 +676,8 @@ SKIP:	{
 	is_deeply($plan->{goals}->[0]->{files}, ['x.html'], 'only the site is a goal');
 	is_deeply($plan->{clean}->[0]->{files}, ['site/x.html'],
 		'clean leaves the cache alone');
-	$plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1,
-		S => { purge => 'purge' })->plan;
+	$plan = slashed(RdKw::WwW::SiteConf->new(B => $dir, quiet => 1,
+		S => { purge => 'purge' })->plan);
 	is_deeply($plan->{clean}->[0]->{files}, ['cache/deep/x.md.html', 'site/x.html'],
 		'... but -Spurge takes it');
 
@@ -780,8 +807,9 @@ SKIP:	{
 		MANIFEST => $manifest,
 		'html/a.html' => lines( 'JUST-WANT' => [qw[ ${B}/${b}/c.css ]] ),
 	});
+	my ($c_css, $a_html) = map { File::Spec->canonpath($_) } qw( site/c.css html/a.html );
 	is(fold($warn->($dir)), <<MSG, 'a missing WANT in a source header');
-W: target `a.html' WANTs `site/c.css' (in header of `html/a.html' line 2), but it is missing; going on without it.
+W: target `a.html' WANTs `$c_css' (in header of `$a_html' line 2), but it is missing; going on without it.
 MSG
 
 	$dir = project({
@@ -790,8 +818,9 @@ MSG
 		'html/a.html' => '',
 		'tool' => lines( WANT => [qw[ gen/Mod.pm ]] ),
 	});
+	my $mod = File::Spec->canonpath('gen/Mod.pm');
 	is(fold($warn->($dir)), <<MSG, '... and in the header of a tool');
-W: target `a.html' WANTs `gen/Mod.pm' (in header of `tool' line 2), but it is missing; going on without it.
+W: target `a.html' WANTs `$mod' (in header of `tool' line 2), but it is missing; going on without it.
 MSG
 		
 }
@@ -829,7 +858,7 @@ MSG
 		'html/t/z' => lines( NEED => [qw[ ${A}/html/t/gone ]] ),
 	});
 	my $plan = eval { plan_of($dir) };
-	like(fold($@), qr/NEEDs `html\/t\/gone' \(in header of `html\/t\/z' line 2\)/,
+	like(fold($@), qr/NEEDs `html${S}t${S}gone' \(in header of `html${S}t${S}z' line 2\)/,
 		'what a NEED of a NEED NEEDs is missing: that is a failure');
 	is(scalar(() = $@ =~ /NEEDs `html\/t\/gone'/g), 1, '... reported once');
 

@@ -239,6 +239,8 @@ my %v = (
 #   * ENCODING for $apath (input), as well as any fetched
 #     files via INCLUDE / INSERT / PROCESS / WRAPPER.
 #   * binmode for $bpath (output), or the standard output.
+#     :raw drops the :crlf of MSWin32, which would write
+#     each line feed of the page as CR LF.
 #
 # By nature of UTF-8, files should be able to round-trip
 # as opaque octets... but it's nice to have text decoded
@@ -248,7 +250,7 @@ my %v = (
 my @out;
 if (defined $bpath) {
 	@out = ($cs->to_fs($bpath, { prog => 'E' }),
-		{ binmode => ':encoding(UTF-8)' });
+		{ binmode => ':raw:encoding(UTF-8)' });
 } else {
 	binmode STDOUT;
 	binmode STDOUT, ':encoding(UTF-8)';

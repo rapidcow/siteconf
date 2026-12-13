@@ -46,7 +46,7 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 our @EXPORT_OK = qw(
 	$SP $STR
 	_status _die _die_undef _to_fs _un_fs _blame _check_file
-	_to_build _key _unkey _mine );
+	_to_build _under _key _unkey _mine );
 
 # POSIX white space.
 our $SP = '\t\n\cK\f\r ';
@@ -101,11 +101,21 @@ sub _to_build
 			and unshift @root, File::Spec->canonpath($self->{D}->{B});
 		for my $root (@root) {
 			$root eq File::Spec->rootdir and next;
-			index($path, "$root/") == 0 and return substr($path, length($root) + 1);
+			defined(my $rest = _under($root, $path)) or next;
+			return $rest;
 		}
 		return $path;
 	}
 	File::Spec->abs2rel(File::Spec->rel2abs($path, $self->{Rabs}), $self->{Babs});
+}
+
+# What is left of the host path `path' under the directory `dir', which
+# canonpath has made of both; or undef if `path' is not under `dir'.
+sub _under
+{
+	my ($dir, $path) = @_;
+	my $sep = $RdKw::WwW::SiteConf::Builder::BACKSLASH_DIRS ? '[\\\\/]' : '/';
+	($path =~ /\A\Q$dir\E$sep(.*)\z/s) ? $1 : undef;
 }
 
 # What a file we make is called in the graph (its key): its name, if

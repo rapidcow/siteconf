@@ -981,7 +981,7 @@ sub do_list
 		# there; without it, there is nothing to read it with.
 		my %D;
 		my $B = $opt->{B};
-		if (defined $B && $B ne File::Spec->devnull) {
+		if (defined $B && $B ne '/dev/null' && $B ne File::Spec->devnull) {
 			%D = RdKw::WwW::GenGenLib::read_make(
 				File::Spec->catfile($B, 'MY', 'config.mk'), prog => undef);
 			# (A is from B, and F from here; we do not come back)

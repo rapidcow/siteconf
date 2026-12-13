@@ -14,6 +14,7 @@ use TestDiag qw( fold );
 
 use Encode qw( encode_utf8 );
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make );
 
@@ -66,7 +67,10 @@ write_make("$dir/MY/config.mk", {
 my ($status, $out) = run('-g', '-Sclean=clean', '-Sorder=1', '-o', 'Other.mk');
 is($status, 0, 'a WANTed goal that cannot be had is no failure') or diag $out;
 $out =~ s/^(?!W:).*\n//mg;
-is($out, <<'W', 'what cannot be had comes before what goes without it; each reported once with its input location');
+# A header names host paths.
+my $art = File::Spec->canonpath('site/art.gif');
+my $page = File::Spec->canonpath('html/page.html');
+is($out, <<"W", 'what cannot be had comes before what goes without it; each reported once with its input location');
 W: -Sorder=1: unused by generator make
 W: goal `site' WANTs `art.gif'
 W:  (in MANIFEST line 8, via WANTed goal `media'),
@@ -74,15 +78,15 @@ W:   but cannot be made:
 W:   NEEDs `gone.png'
 W:    (prerequisite in Makefile.in line 3),
 W:     which we don't seem to have.
-W: target `page.html' WANTs `site/art.gif'
-W:  (in header of `html/page.html' line 1),
+W: target `page.html' WANTs `$art'
+W:  (in header of `$page' line 1),
 W:   but it is missing; going on without it. :(
 W
-is(fold($out), <<'W', '... a sentence a line, once folded (as the other tests have it)');
+is(fold($out), <<"W", '... a sentence a line, once folded (as the other tests have it)');
 W: -Sorder=1: unused by generator make
 W: goal `site' WANTs `art.gif' (in MANIFEST line 8, via WANTed goal `media'), but cannot be made:
 W:   NEEDs `gone.png' (prerequisite in Makefile.in line 3), which we don't seem to have.
-W: target `page.html' WANTs `site/art.gif' (in header of `html/page.html' line 1), but it is missing; going on without it.
+W: target `page.html' WANTs `$art' (in header of `$page' line 1), but it is missing; going on without it.
 W
 
 my $head = (slurp('Other.mk') =~ /\A((?:#.*\n)*)/)[0];
@@ -180,16 +184,17 @@ like($make, qr/^site\/first\.html:.* project\/another\b/m, 'second AUGMENT adds 
 like(slurp('MY/MANIFEST'), qr/MAKE docs\s+NEED second\.html\s+NEED third\.html/,
 	'current goal follows the fragment back into the parent');
 
+# The paths of included files are host paths.
 put('project/fragments/more', "first.html: absent\n");
 ($status, $out) = run('-g');
 isnt($status, 0, 'a missing augmented prerequisite fails');
-like($out, qr/prerequisite in .*fragments\/more.* line 1/, 'diagnostic names the prerequisite fragment');
+like($out, qr/prerequisite in .*fragments[\\\/]more.* line 1/, 'diagnostic names the prerequisite fragment');
 like($out, qr/in .*fragments\/goals.* line 1/, 'diagnostic names the manifest fragment');
 
 put('project/fragments/more', "first.html: ; echo forbidden\n");
 ($status, $out) = run('-g');
 isnt($status, 0, 'AUGMENT rejects recipes');
-like($out, qr/fragments\/more.* line 1: AUGMENT may only amend dependencies/,
+like($out, qr/fragments[\\\/]more.* line 1: AUGMENT may only amend dependencies/,
 	'augmentation error gives the fragment location');
 
 put('project/fragments/more', "unruled.html: another\n");
@@ -206,7 +211,7 @@ like($out, qr/more rules.* line 3: more than one recipe/, 'the second recipe is 
 put('project/fragments/rules', 'INCLUDE fragments/../fragments/rules' . "\n");
 ($status, $out) = run('-g');
 isnt($status, 0, 'a rule include cycle fails');
-like($out, qr/fragments\/rules.* line 1: include cycle/, 'cycle uses canonical paths');
+like($out, qr/fragments[\\\/]rules.* line 1: include cycle/, 'cycle uses canonical paths');
 
 put('project/fragments/rules', 'first.html: ${a}/original ; cp ${<} ${b}/${@}' . "\n");
 put('project/fragments/more rules', '');

@@ -12,6 +12,7 @@ use E2E qw( capture );
 use TestPaths qw( script_path perl5lib );
 
 use Encode ();
+use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make );
 
@@ -97,7 +98,8 @@ bad(qr/`-t all:need': expected NEED or WANT, not `need'/, 'no such type', '-l', 
 bad(qr/-0400: not a valid ASCII octal rune/, 'too big a separator', '-l', '-0400');
 bad(qr/-0 is not permitted in mode -g \(make\)/, '-0 elsewhere', '-g', '-0');
 bad(qr/-t is not permitted in mode -i \(init\)/, '-t elsewhere', '-i', '-t', 'all');
-bad(qr/\Asiteconf: cannot open file `MY\/config\.mk': /, '-B . is not configured', '-l', '-B', '.');
+my $config = File::Spec->catfile('MY', 'config.mk');
+bad(qr/\Asiteconf: cannot open file `\Q$config\E': /, '-B . is not configured', '-l', '-B', '.');
 bad(qr/\Asiteconf: cannot open file `nope': /, 'no manifest', '-l', '-F', 'nope');
 bad_late(qr/x:y' conflicts with record separator -072/, 'a name with the separator',
 	'index.html:', '-l', '-072', '-t', 'small');

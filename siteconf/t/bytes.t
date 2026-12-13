@@ -87,6 +87,9 @@ is(hex_of($out), hex_of("'\x95\x5c'\\''\x82\xa0' 'a\$\$b\x81\x5b'"),
 my $has_sh = eval { capture({ stderr => 1 }, 'sh', '-c', ':'); $? == 0; };
 SKIP: {
 	skip 'no POSIX sh', 1 unless $has_sh;
+	# Windows hands the command line to sh in UTF-16, from the ANSI code
+	# page: 0x95 arrives as U+2022, which the sh of MSYS2 writes in UTF-8.
+	skip 'the command line of MSWin32 is UTF-16', 1 if $^O eq 'MSWin32';
 	(my $sh = $out) =~ s/\$\$/\$/g;	# (make reads $$ as $)
 	my $got = capture({ raw => 1 }, 'sh', '-c', "printf %s $sh");
 	is(hex_of($got), hex_of("\x95\x5c'\x82\xa0a\$b\x81\x5b"), 'the shell gets the bytes, a trail byte of \\ too');

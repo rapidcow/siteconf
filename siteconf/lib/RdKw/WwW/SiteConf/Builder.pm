@@ -165,6 +165,13 @@ rules, which one asks of a build tool by name.
 
 Quotes I<string> for the shell, unless that is needless.
 
+=item B<slash_path> I<path>
+
+Returns the host path I<path> with C<\> between its directories
+written as C</>.  This changes I<path> only where C<\> separates
+directories, as on MSWin32: a C<\> can be in a file name elsewhere.
+make and sh read C<\> as an escape, and Windows takes C</> as well.
+
 =item B<parse_arg_max> I<opt> [, I<cap> ]
 
 How many bytes of file names a generator puts on one command line (a
@@ -302,6 +309,7 @@ shell.
 
 =cut
 
+use File::Spec ();
 use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_fs to_argv qq_ascii );
 # Use the same gettext domain as SiteConf.pm.
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
@@ -404,6 +412,16 @@ sub generators
 		closedir $dh;
 	}
 	map { [ $_, $found{$_} ] } sort keys %found;
+}
+
+# Whether `\' separates directories in a host path, as on MSWin32
+our $BACKSLASH_DIRS = File::Spec->catdir('a', 'b') eq 'a\\b' ? 1 : 0;
+
+sub slash_path
+{
+	my ($path) = @_;
+	$path =~ tr{\\}{/} if $BACKSLASH_DIRS;
+	$path;
 }
 
 sub shell_quote

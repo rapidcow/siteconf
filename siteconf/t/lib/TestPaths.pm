@@ -6,7 +6,7 @@ use Test::More ();
 
 use Exporter ();
 our @ISA = qw( Exporter );
-our @EXPORT_OK = qw( project_root script_path perl5lib fs_surprise );
+our @EXPORT_OK = qw( project_root script_path perl5lib fs_surprise executable );
 
 use Config;
 use Cwd qw( abs_path );
@@ -52,6 +52,11 @@ sub perl5lib
 {
 	join $Config{path_sep}, map { abs_path($_) } grep { defined && !ref && -d } @INC;
 }
+
+# Whether a file can be run as a script.  MSWin32 has no executable bit:
+# perl's -x is true there only for names such as `.exe', so any plain file
+# counts.
+sub executable { $^O eq 'MSWin32' ? -f $_[0] : -x $_[0]; }
 
 sub pq
 {

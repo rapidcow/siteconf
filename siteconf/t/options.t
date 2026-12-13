@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 52;
+use Test::More tests => 55;
 
 use Config;
 use File::Path qw( make_path );
@@ -87,6 +87,27 @@ like(emit($make, 'cmd.mkdir' => q(sh -c 'mkdir -- "$1"' sh)), qr!\|\| sh -c 'mkd
 	like(emit($make, 'cmd.rm_f' => '@rm', arg_max => 1), qr!^clean:\n\t\@rm site/x/y\n\t\@rm '\$\$z'\n!m,
 		'... on each line');
 }
+# --- a plan with the host paths of MSWin32, which have `\' between
+# directories (the markers are `/.ok' after one): `/' in the build file
+{
+	local $RdKw::WwW::SiteConf::Builder::BACKSLASH_DIRS = 1;
+	my $win = {
+		%$plan,
+		goals => [ { name => 'all', files => [ 'x/y' ] } ],
+		dirs => [
+			{ dir => 'site', marker => 'site/.ok', deps => [] },
+			{ dir => 'site\\x', marker => 'site\\x/.ok', deps => [ 'site/.ok' ] },
+		],
+		order => [ 'x/y' ],
+		node => { 'x/y' => { bpath => 'site\\x\\y', deps => [ 'html\\y', 'site\\x/.ok' ], recipe => [] } },
+	};
+	my $text = sub { my ($class, %opt) = @_; $class->_text({ %$win, opt => \%opt }); };
+	is($text->($make), emit($make), 'MSWin32: make has `/\' between directories');
+	is($text->($make, mkpath => 1), emit($make, mkpath => 1), '... also with -Smkpath=1');
+	is($text->('RdKw::WwW::SiteConf::Builder::Gmake', order => 1),
+		emit('RdKw::WwW::SiteConf::Builder::Gmake', order => 1), '... and so has gmake');
+}
+
 for ([ 'cmd.rm_f' => " \t\n", qr/^E: -Scmd.rm_f: no command to run$/m, 'blanks are no command' ],
 	[ 'cmd.touch' => '@', qr/^E: -Scmd.touch: no command to run$/m, 'nor is a prefix alone' ],
 	[ 'cmd.mkdir' => "mkdir\n--", qr/^E: -Scmd.mkdir: a command is one line, and this one has U\+000A in it$/m, 'a line break' ],

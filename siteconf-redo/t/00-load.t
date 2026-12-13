@@ -22,7 +22,7 @@ diag( describe('redo-ifchange ($REDO_IFCHANGE)', 'redo-ifchange') ) if defined $
 # The #! of a .do: the kernel finds its first word.  Whether it runs
 # checks more than the file location: on Termux, exec finds /usr/bin/env, as
 # termux-exec redirects, but stat does not.
-my $sh = redo_sh() || $Config::Config{sh} || '/bin/sh';
+my $sh = redo_sh();
 my $label = 'sh ($REDO_SH)';
 diag( !sh_runs($sh) ? "$label: $sh: does not run (exec fails)"
 	: defined which($sh) ? describe($label, $sh) . ($sh =~ /\s/ ? ", as in: $sh" : q())

@@ -147,9 +147,12 @@ sub _together
 	$r eq $i || dirname($r) eq dirname($i);
 }
 
-# The value of $REDO_SH (for -Ssh, and the #! of a .do), or undef.  Termux
-# has no /bin/sh: REDO_SH=/data/data/com.termux/files/usr/bin/sh
-sub redo_sh { defined $ENV{REDO_SH} && length $ENV{REDO_SH} ? $ENV{REDO_SH} : undef; }
+# Match the builder's default unless the tests request another interpreter.
+sub redo_sh
+{
+	return $ENV{REDO_SH} if length $ENV{REDO_SH};
+	$Config{sh} || '/bin/sh';
+}
 
 # Whether `#!$sh' runs: as the kernel runs it, the first word is the
 # program, and the rest is one argument; then -c 'exit 0'.  which cannot tell:

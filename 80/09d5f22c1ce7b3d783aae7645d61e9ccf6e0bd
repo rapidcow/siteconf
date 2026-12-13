@@ -1,0 +1,66 @@
+bro why'd you leave out the diagrams gpt ToT
+
+ugh whatever.... i'll still save those >:x
+
+  hold_lock() uses IPC::Open2 to coordinate two processes through
+  two pipes.
+
+   Parent                              Child
+   ──────                              ─────
+   open2() ──────────────────────────► start
+                                       acquire shared lock
+   read <$out> ◄────────────────────── print "1\n"
+                                       read <STDIN>
+   run assertions 57–59                ...
+   close $in ────────────────────────► EOF
+                                       exit, release lock
+   waitpid() ◄──────────────────────── process exits
+   continue to assertion 60
+
+  It's a neat little protocol. The lifetime of the child's lock
+  is controlled by the lifetime of the parent's pipe.
+
+...
+
+  A pipe reader receives EOF when all handles to the writing end have
+  been closed.
+
+  Suppose the child inherits a copy of the writing handle in addition to
+  its intended reading handle.
+
+                     Pipe
+               ┌──────────────┐
+   Parent ────►│ writing end  │
+               │              │
+   Child  ────►│ writing end  │  ← unintended copy
+               │              │
+   Child  ◄────│ reading end  │
+               └──────────────┘
+
+  The parent closes its writing handle. One writing handle remains open.
+
+  The child is waiting for EOF, which cannot arrive until that remaining
+  handle is closed. But the child won't exit and close its handles
+  until it receives EOF.
+
+  Parent waits for child to exit.
+  Child waits for EOF.
+  EOF waits for child to exit.
+
+  That's the suspected mechanism.  I haven't inspected the underlying
+  Windows handle table to establish exactly where the extra handle...
+
+...
+
+  The protocol becomes symmetric. Both synchronization events
+  are explicit messages.
+
+  Parent                         Child
+     │                              │
+     │◄──────── "1\n" ──────────────│ ready
+     │                              │
+     │       test assertions        │
+     │                              │
+     │──────── "release\n" ────────►│
+     │                              │ exit
+     │◄──────── waitpid ────────────│

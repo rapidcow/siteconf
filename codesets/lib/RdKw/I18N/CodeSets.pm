@@ -267,7 +267,7 @@ sub parse_from_env
 	my $prog = _prog_opt(parse_from_env => $self, \@opt);
 	Carp::croak('parse_from_env: undefined environment variable name') unless defined $name;
 	return $self unless exists $ENV{$name};
-	eval { $self->parse($ENV{$name}); 1; } or die "$prog$name: $@";
+	eval { $self->parse($ENV{$name}) } or die "$prog$name: $@";
 	$self;
 }
 
@@ -284,7 +284,7 @@ sub parse_from_argv
 			++$n < @$argv or die _status 0, "$prog-C (argv $n): no codeset after it\n";
 			$spec = $argv->[$n];
 		}
-		eval { $new->parse($spec); 1; } or die "$prog-C (argv @{[ $n + 1 ]}): $@";
+		eval { $new->parse($spec) } or die "$prog-C (argv @{[ $n + 1 ]}): $@";
 		$n++;
 	}
 	splice @$argv, 0, $n;

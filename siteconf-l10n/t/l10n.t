@@ -81,7 +81,7 @@ sub unconfigured_output
 {
 	my ($language) = @_;
 	in($language, sub {
-		eval { RdKw::WwW::SiteConf->new(B => "nope\x{e9}"); 1; } and return;
+		eval { RdKw::WwW::SiteConf->new(B => "nope\x{e9}") } and return;
 		$@;
 	});
 }

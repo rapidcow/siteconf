@@ -36,7 +36,7 @@ is($g[0]->{need}->[1]->{line}, 5, 'line numbers kept');
 
 sub bad {
 	my ($text, $re, $what) = @_;
-	ok(!eval { parse($text); 1; }, "$what: dies");
+	ok(!eval { parse($text) }, "$what: dies");
 	like($@, $re, "$what: reports the reason");
 }
 bad("NEED x\n", qr/NEED before any MAKE/, 'orphan');

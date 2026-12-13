@@ -25,7 +25,7 @@ my $CS = 'RdKw::I18N::CodeSets';
 	is($CS->new(stderr => 'ascii', diag => 'unicode')->diag_mode, 'unicode',
 		'... unless set');
 	is($CS->new(stderr => 'UTF-8', diag => 'ascii')->diag_mode, 'ascii', '... either way');
-	ok(!eval { $CS->new(diag => 'UTF-8'); 1; }, 'diag_mode: unicode or ascii');
+	ok(!eval { $CS->new(diag => 'UTF-8') }, 'diag_mode: unicode or ascii');
 	like($@, qr/\Aunknown diag mode "UTF-8"/, '... reports the error');
 }
 

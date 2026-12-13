@@ -76,7 +76,7 @@ is_deeply([ parse("MAKE all\r\nNEED a\r\n")->needed ], ['a'], 'CRLF');
 
 sub bad {
 	my ($text, $re, $what) = @_;
-	ok(!eval { parse($text); 1; }, "$what: dies");
+	ok(!eval { parse($text) }, "$what: dies");
 	like($@, $re, "$what: reports the reason");
 }
 bad("NEED x\n", qr/\Aread_manifest: MANIFEST line 1: NEED before any MAKE$/, 'orphan');
@@ -160,7 +160,7 @@ bad("MAKE a\nNEED x\${U+0000}\n", qr/has a NUL/, 'NUL');
 	is_deeply([ $mf->needed ], [ 'a b # c', 'd' ], 'a string may have blanks and a #; a comment still ends the line');
 	is_deeply([ $mf->wanted ], ['xy z'], '... next to other characters');
 	is_deeply([ parse("MAKE \${\"all\"}\nNEED a\n")->targets ], ['all'], 'a string as a goal name');
-	ok(!eval { parse("MAKE \${\"a b\"}\nNEED a\n"); 1; }, 'a goal with a blank in it is refused');
-	ok(!eval { parse("MAKE \${\"a\"} b\nNEED a\n"); 1; }, 'so are two words');
-	ok(!eval { parse("MAKE \${\"a#b\"}\nNEED a\n"); 1; }, '... and a # or a $');
+	ok(!eval { parse("MAKE \${\"a b\"}\nNEED a\n") }, 'a goal with a blank in it is refused');
+	ok(!eval { parse("MAKE \${\"a\"} b\nNEED a\n") }, 'so are two words');
+	ok(!eval { parse("MAKE \${\"a#b\"}\nNEED a\n") }, '... and a # or a $');
 }

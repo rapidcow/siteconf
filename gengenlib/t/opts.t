@@ -113,7 +113,7 @@ foreach my $case (
 	my ($O, $Od, $arg) = @$case;
 	my %Ok;
 	my %before = %$O;
-	eval { parse_opts($O, \%Ok, $arg, 'O', $Od); 1; };
+	eval { parse_opts($O, \%Ok, $arg, 'O', $Od); };
 	like($@, qr/conflicts with/, "reject $arg against existing or reserved name");
 	is_deeply($O, \%before, 'rejected assignment preserves values');
 }
@@ -122,7 +122,7 @@ foreach my $case (
 {
 	my (%O, %Ok);
 	my %Od = map { ("www/$_" => undef) } qw( title base_url site_url Z a_b ab );
-	eval { parse_opts(\%O, \%Ok, 'www=y', 'O', \%Od); 1; };
+	eval { parse_opts(\%O, \%Ok, 'www=y', 'O', \%Od); };
 	like($@, qr/`www' conflicts with reserved name `www\/Z'/, 'the first name under it, by code point');
 }
 
@@ -133,10 +133,10 @@ foreach my $case (
 	is_deeply(\%Ok, {'www' => 0}, 'closed map permits namespace policy');
 	parse_opts(\%O, \%Ok, 'www/title=x', 'O', \%Od, undef, closed => 1);
 	is_deeply(\%O, {'www/title' => 'x'}, 'closed map permits reserved leaf');
-	eval { parse_opts(\%O, \%Ok, 'other=x', 'O', \%Od, undef, closed => 1); 1; };
+	eval { parse_opts(\%O, \%Ok, 'other=x', 'O', \%Od, undef, closed => 1); };
 	like($@, qr/illegal name/, 'closed map rejects unknown assignment');
 	foreach ('www//title=x', '.www=x', 'www.=x', 'www@@', 'www-title=x') {
-		eval { parse_opts(\%O, \%Ok, $_, 'O', \%Od); 1; };
+		eval { parse_opts(\%O, \%Ok, $_, 'O', \%Od); };
 		like($@, qr/bad name/, "reject malformed argument $_");
 	}
 }

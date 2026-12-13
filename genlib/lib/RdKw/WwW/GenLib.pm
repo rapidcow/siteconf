@@ -78,9 +78,11 @@ A link from the page at I<base> to I<spec>.  This is the C<locate>
 function of the web preset's renderer (see
 L<RdKw::WwW::SiteConf::Render/WEB PRESET>), which passes the options
 C<www.site_url> and C<www.base_url>, and the page's path as I<base>.
-I<site_url> and I<base_url> are as L</parse_base> leaves them.  An
-undef I<site_url> is the empty string, and an undef I<base_url> is
-C</>.
+I<site_url> and I<base_url> are as L</parse_base> leaves them.  Each
+may be undef if no I<spec> needs it.  A I<spec> that begins with C</>
+needs I<base_url>, and one that begins with C<//> needs I<site_url> as
+well.  Without them, C<locate> dies with C<undefined site_url> or
+C<undefined base_url>, in that order.  The message has no prefix.
 
 I<base> and I<spec> are URI paths, so a character that is not ASCII
 must be escaped (L</file2uri> does this).  I<base> is from the root of
@@ -138,7 +140,9 @@ to the empty string and C<base_url> to C</>), and relative components following 
 or site-relative specification are supported since 0.0203.
 
 Since 0.03_00, I<site_url> and I<base_url> are the first two arguments,
-in place of the options hash.
+in place of the options hash.  An undef I<site_url> or I<base_url> is
+an error where a I<spec> needs it: it is no longer the empty string or
+C</>.
 
 =cut
 
@@ -149,14 +153,17 @@ sub locate
 
 	if ($spec =~ s!\A/(/?)!!) {
 		my $slash = !!$1;
-		defined $base_url or $base_url = '/';
+		!$slash || defined $site_url
+			or die _status 0, tagmsg(undef, __("undefined site_url"));
+		defined $base_url
+			or die _status 0, tagmsg(undef, __("undefined base_url"));
 		(my $burl = $base_url) =~ s/\A\///;
 		my $path = '/' . joinpath($burl, '.')
 			. joinpath(($spec =~ /\A\.\.?(?:\/|\z)/)
 				? ($base, $spec, @spec)
 				: ($spec, @spec));
 		if ($slash) {
-			return (defined $site_url ? $site_url : '') . $path;
+			return $site_url . $path;
 		}
 		return $path;
 	}

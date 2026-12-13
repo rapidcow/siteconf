@@ -226,15 +226,14 @@ my %v = (
 		!!0;
 	},
 	locate => sub {# (SPEC...)
-		my ($spec) = @_;
-		# `/x' is from base_url, and `//x' from site_url as well.
-		if (defined $spec && $spec =~ m!\A/!) {
-			exists $O{$site_url} || $spec !~ m!\A//!
-				or die Template::Exception->new(locate => 'undefined site_url');
-			defined $O{$base_url}
-				or die Template::Exception->new(locate => 'undefined base_url');
+		my $me = 'locate';
+		my $out;
+		eval {
+			$out = locate(@O{$site_url, $base_url}, $path, @_);
+			1;
 		}
-		locate(@O{$site_url, $base_url}, $path, @_);
+			or die Template::Exception->new($me => $@);
+		$out;
 	},
 	escape => sub {# (FILE[, unicode => 1, unicode_space => 1])
 		my $me = 'escape';

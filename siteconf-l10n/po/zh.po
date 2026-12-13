@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 19:20-0600\n"
+"POT-Creation-Date: 2026-12-13 03:47-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -17,21 +17,21 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: ../siteconf/script/siteconf:623 ../siteconf/share/configure.in:202
-#: ../siteconf/share/presets/tem.render:75
-#: ../siteconf/share/presets/web.render:79
+#: ../siteconf/share/presets/tem.render:68
+#: ../siteconf/share/presets/web.render:69
 #, perl-format
 msgid "usage: %s"
 msgstr "用法：%s"
 
 #: ../siteconf/script/siteconf:664
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:897
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:927
 #, perl-format
 msgid "%s: empty name."
 msgstr "%s：名字为空。"
 
 #: ../siteconf/script/siteconf:702 ../siteconf/share/configure.in:225
-#: ../siteconf/share/presets/tem.render:72
-#: ../siteconf/share/presets/web.render:76
+#: ../siteconf/share/presets/tem.render:65
+#: ../siteconf/share/presets/web.render:66
 msgid "too late to -C now."
 msgstr "现在给 -C 已经太晚了。"
 
@@ -70,8 +70,8 @@ msgid "missing soft dependencies and -A was requested."
 msgstr "缺少软依赖，而且指定了 -A。"
 
 #: ../siteconf/script/siteconf:941 ../siteconf/script/siteconf:1106
-#: ../siteconf/share/presets/tem.render:209
-#: ../siteconf/share/presets/web.render:262
+#: ../siteconf/share/presets/tem.render:260
+#: ../siteconf/share/presets/web.render:316
 msgid "cannot write to stdout: %m"
 msgstr "无法写入标准输出：%m"
 
@@ -123,8 +123,8 @@ msgstr "找不到 %q（WwW-SiteConf 安装了吗？）"
 #: ../siteconf/script/siteconf:1129
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:596
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:613
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:865
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:643
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:895
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:182
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:182
 msgid "cannot open file %q: %m"
@@ -133,7 +133,7 @@ msgstr "无法打开文件 %q：%m"
 #: ../siteconf/script/siteconf:1132
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:678
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:616
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:646
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:264
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:198
 msgid "cannot read file %q: %m"
@@ -169,12 +169,12 @@ msgid "%s: no such setting (valid: %s)"
 msgstr "%s：没有这项设置（有效设置为 %s）"
 
 #: ../siteconf/script/siteconf:1332
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:695
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:725
 msgid "%q conflicts with defined name %q"
 msgstr "%q 与已定义的名称 %q 冲突"
 
 #: ../siteconf/script/siteconf:1337
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:700
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:730
 msgid "%q conflicts with reserved name %q"
 msgstr "%q 与保留名称 %q 冲突"
 
@@ -211,60 +211,60 @@ msgstr "%s 需要 web 预设（-P web）。"
 
 #. HEY!  %s is the option, as -MModule=version (here and
 #. in the next four)
-#: ../siteconf/script/siteconf:1458
+#: ../siteconf/script/siteconf:1475
 #, perl-format
 msgid "%s: bad module name"
 msgstr "%s：模块名有误"
 
-#: ../siteconf/script/siteconf:1461
+#: ../siteconf/script/siteconf:1478
 #, perl-format
 msgid "%s: no version for what is dropped"
 msgstr "%s：去掉的模块不能带版本"
 
-#: ../siteconf/script/siteconf:1466
+#: ../siteconf/script/siteconf:1483
 #, perl-format
 msgid "%s: bad version"
 msgstr "%s：版本有误"
 
-#: ../siteconf/script/siteconf:1472
+#: ../siteconf/script/siteconf:1489
 #, perl-format
 msgid "%s: cannot drop core dependencies"
 msgstr "%s：不能去掉核心依赖"
 
-#: ../siteconf/script/siteconf:1481
+#: ../siteconf/script/siteconf:1498
 #, perl-format
 msgid "%s: version %s or later is required"
 msgstr "%s：需要版本 %s 或更高版本"
 
-#: ../siteconf/script/siteconf:1496
+#: ../siteconf/script/siteconf:1513
 msgid "preset does not supply a render output"
 msgstr "该预设不提供 render 输出"
 
-#: ../siteconf/script/siteconf:1565
+#: ../siteconf/script/siteconf:1582
 msgid "Not changing %#q"
 msgstr "不更改 %#q"
 
-#: ../siteconf/script/siteconf:1571
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:964
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:980
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:992
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1009
+#: ../siteconf/script/siteconf:1588
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:996
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1012
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1024
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1041
 msgid "cannot remove %q: %m"
 msgstr "无法删除 %q：%m"
 
-#: ../siteconf/script/siteconf:1584
+#: ../siteconf/script/siteconf:1601
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:394
 msgid "cannot create file %q: %m"
 msgstr "无法创建文件 %q：%m"
 
-#: ../siteconf/script/siteconf:1587
+#: ../siteconf/script/siteconf:1604
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:411
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:413
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:415
 msgid "cannot write file %q: %m"
 msgstr "无法写入文件 %q：%m"
 
-#: ../siteconf/script/siteconf:1590
+#: ../siteconf/script/siteconf:1607
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:408
 msgid "cannot chmod file %q: %m"
 msgstr "无法修改文件 %q 的权限：%m"
@@ -274,7 +274,7 @@ msgstr "无法修改文件 %q 的权限：%m"
 #. the file is simply created.  I don't know why
 #. Claude felt the need to clarify this; this
 #. seems pretty clear to me. :/
-#: ../siteconf/script/siteconf:1600
+#: ../siteconf/script/siteconf:1617
 msgid "Overwrote %#q"
 msgstr "已覆盖 %#q"
 
@@ -285,20 +285,20 @@ msgstr "已覆盖 %#q"
 #. is considered to be our files, so it is
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
-#: ../siteconf/script/siteconf:1600 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1300
+#: ../siteconf/script/siteconf:1617 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1300
 #: ../siteconf/share/configure.in:376
 msgid "Wrote %#q"
 msgstr "已写入 %#q"
 
-#: ../siteconf/script/siteconf:1605
+#: ../siteconf/script/siteconf:1622
 msgid "You already have configure."
 msgstr "你已经有 configure 了。"
 
-#: ../siteconf/script/siteconf:1606
+#: ../siteconf/script/siteconf:1623
 msgid "You already have configure at %q."
 msgstr "你已经在 %q 有 configure 了。"
 
-#: ../siteconf/script/siteconf:1608
+#: ../siteconf/script/siteconf:1625
 msgid ""
 "Pass -o /dev/null if you did mean to not generate configure,\n"
 "or -f to overwrite the existing one."
@@ -640,7 +640,7 @@ msgstr "要构建，请运行：%s"
 
 #. HEY!  %s is the system error message.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1284
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1003
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1035
 msgid "cannot create directory %q: %s"
 msgstr "无法创建目录 %q：%s"
 
@@ -1002,24 +1002,24 @@ msgstr ""
 msgid "make cannot name %q (with inescapable %s)"
 msgstr "make 无法表示 %q（其中有 %s）"
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:205
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:212
 #, perl-format
 msgid "%s: NUL in shell command"
 msgstr "%s：shell 命令中有 NUL"
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:220
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:227
 msgid "%q: doit needs an output name of the form name.py"
 msgstr "%q：doit 需要形如 name.py 的输出名"
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:226
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:236
 msgid "unknown recipe mode %q"
 msgstr "未知的配方模式 %q"
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:233
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:243
 msgid "-Sarg_prefix needs a shell identifier and -Smode=cmdline"
 msgstr "-Sarg_prefix 需要一个 shell 标识符，以及 -Smode=cmdline"
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:270
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:320
 #: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:348
 msgid "%#q: no recipe to make it"
 msgstr "%#q：没有生成它的配方"
@@ -1172,31 +1172,38 @@ msgid_plural "%d modules missing.  Looks like you got some work to do..."
 msgstr[0] "缺少 %d 个模块。看来你有活要干了..."
 
 #: ../siteconf/share/configure.in:140
-msgid "Project root, seen from current directory"
+#, fuzzy
+msgid "Project root, from current directory"
 msgstr "项目根目录，相对于当前目录"
 
 #: ../siteconf/share/configure.in:141
-msgid "Build directory, seen from the source tree"
+#, fuzzy
+msgid "Build directory, from the source tree"
 msgstr "构建目录，相对于源代码树"
 
 #: ../siteconf/share/configure.in:142
-msgid "Source directory, seen from the source tree"
+#, fuzzy
+msgid "Source directory, from the source tree"
 msgstr "源目录，相对于源代码树"
 
 #: ../siteconf/share/configure.in:143
-msgid "Target directory, seen from the build directory"
+#, fuzzy
+msgid "Target directory, from the build directory"
 msgstr "目标目录，相对于构建目录"
 
 #: ../siteconf/share/configure.in:144
-msgid "Cache directory, seen from the build directory"
+#, fuzzy
+msgid "Cache directory, from the build directory"
 msgstr "缓存目录，相对于构建目录"
 
 #: ../siteconf/share/configure.in:145
-msgid "Transformation rules, from current directory"
-msgstr "转换规则，相对于当前目录"
+#, fuzzy
+msgid "Makefile, from the current directory"
+msgstr "清单，相对于当前目录"
 
 #: ../siteconf/share/configure.in:146
-msgid "Manifest, from current directory"
+#, fuzzy
+msgid "Manifest, from the current directory"
 msgstr "清单，相对于当前目录"
 
 #: ../siteconf/share/configure.in:147
@@ -1294,50 +1301,56 @@ msgstr "已删除 %#q"
 msgid "To generate build script, run: %s"
 msgstr "要生成构建脚本，请运行：%s"
 
-#: ../siteconf/share/presets/web.config:26
-msgid "missing %q option"
-msgstr "缺少 %q 选项"
-
 #. HEY!  The usage is `./render apath [bpath]', which is one or two arguments.
-#: ../siteconf/share/presets/tem.render:79
-#: ../siteconf/share/presets/web.render:83
+#: ../siteconf/share/presets/tem.render:72
+#: ../siteconf/share/presets/web.render:73
 msgid "need one or two arguments"
 msgstr "需要一个或两个参数"
 
 #. HEY!  %s is the option, as -v name, and %q a built-in variable.
-#: ../siteconf/share/presets/tem.render:91
-#: ../siteconf/share/presets/web.render:95
+#: ../siteconf/share/presets/tem.render:84
+#: ../siteconf/share/presets/web.render:85
 msgid "%s: cannot set built-in variable %q"
 msgstr "%s：无法设置内置变量 %q"
 
-#: ../siteconf/share/presets/web.render:153
+#: ../siteconf/share/presets/web.render:199
 msgid "cannot infer path for %q"
 msgstr "无法推断 %q 的路径"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:338 ../genlib/lib/RdKw/WwW/GenLib.pm:378
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:157
+#, fuzzy
+msgid "undefined site_url"
+msgstr "未定义的%s %q"
+
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:159
+#, fuzzy
+msgid "undefined base_url"
+msgstr "未定义的%s %q"
+
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:345 ../genlib/lib/RdKw/WwW/GenLib.pm:385
 msgid "absolute path"
 msgstr "绝对路径"
 
 #. HEY! %#q is the operating system.
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:374
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:381
 msgid "%q: URI not representable in %#q"
 msgstr "%q：此 URI 无法表示为 %#q 的文件名"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:420
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:431
 msgid "missing site_url"
 msgstr "缺少 site_url"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:428
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:439
 msgid "site_url has no URI scheme: %q"
 msgstr "site_url 没有 URI 协议：%q"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:441
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:452
 msgid "base_url must begin with a slash"
 msgstr "base_url 必须以斜杠开头"
 
 #. HEY!  the first %q is the path of site_url, and the
 #. second is base_url
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:446
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:457
 msgid ""
 "site_url has a nonempty path (%q), and\n"
 "is inconsistent with base_url (%q)"
@@ -1345,7 +1358,7 @@ msgstr ""
 "site_url 的路径不为空（%q），\n"
 "与 base_url（%q）不一致"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:452
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:463
 msgid ""
 "base_url cannot be inferred from site_url,\n"
 "as the latter has an empty path"
@@ -1353,7 +1366,7 @@ msgstr ""
 "无法从 site_url 推断出 base_url，\n"
 "因为后者的路径为空"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:458
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:469
 msgid "base_url lacks a trailing slash"
 msgstr "base_url 缺少末尾的斜杠"
 
@@ -1371,10 +1384,10 @@ msgstr "%#q 第 %d 行：无效名称：%q"
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:193
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:211
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:262
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:533
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:637
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:899
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:946
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:537
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:667
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:929
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:978
 msgid "bad name: %q"
 msgstr "无效名称：%q"
 
@@ -1386,7 +1399,9 @@ msgid "%q should not have a value, because %q is under it"
 msgstr "%q 不应有值，因为 %q 在它之下"
 
 #. HEY!  %s is the name of an argument: tree.
+#. HEY!  %s is the name of an option of the function: alias.
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:248
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:576
 #, perl-format
 msgid "%s should be a hash reference"
 msgstr "%s 应为哈希引用"
@@ -1417,20 +1432,20 @@ msgstr "变量"
 
 #. HEY!  %s is "variable" or "option", and %q
 #. is its name.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:490
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:494
 msgid "missing %s %q"
 msgstr "缺少%s %q"
 
 #. HEY!  %s is "variable" or "option", and %q
 #. is its name.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:496
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:500
 msgid "undefined %s %q"
 msgstr "未定义的%s %q"
 
 #. HEY!  Keep a winky face in the translation ;)
 #. This message is likely to get seen by newbies,
 #. so we want to keep it fun.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:515
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:519
 msgid ""
 "You have not configured! (no %q)\n"
 "You should ./configure first. ;)"
@@ -1439,61 +1454,61 @@ msgstr ""
 "请先运行 ./configure。(⸝⸝> ᴗ•⸝⸝)"
 
 #. HEY!  %s is the name of an option of the function: pick.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:529
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:533
 #, perl-format
 msgid "%s should be an array reference"
 msgstr "%s 应为数组引用"
 
 #. HEY!  %s is the name of an option of the function:
 #. optional or nullable.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:552
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:556
 #, perl-format
 msgid "%s should be a boolean or an array reference"
 msgstr "%s 应为布尔值或数组引用"
 
 #. HEY!  %s is optional or nullable, and %q a name
 #. that it lists.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:558
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:562
 msgid "%s: %q should be one of the picked names"
 msgstr "%s：%q 应为选中的名称之一"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:645
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:675
 msgid "the empty name should have no value."
 msgstr "空名字不应有值。"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:648
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:885
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:678
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:915
 msgid "the empty name should have no alias."
 msgstr "空名字不应有别名。"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:705
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:735
 msgid "illegal name: %q"
 msgstr "名称不合法：%q"
 
 #. HEY!  %q is a sidecar record such as `1,build_root'.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:805
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:835
 msgid ""
 "sidecar %q should be 0, 1, or empty, optionally followed by a comma and a "
 "name"
 msgstr "附属记录 %q 应为 0、1 或空，后面可跟一个逗号和一个名称"
 
 #. HEY!  The lock may be a reader's or a writer's.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:870
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:900
 msgid "cannot lock file %q: another process holds a lock on it"
 msgstr "无法锁定文件 %q：另一个进程持有它的锁"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:872
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:902
 msgid "cannot lock file %q: %m"
 msgstr "无法锁定文件 %q：%m"
 
 #. HEY!  The first %q is a path, and the others are names.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:911
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:941
 msgid "sidecar %q of %q should not also be that of %q"
 msgstr "附属文件 %q（属于 %q）不应同时属于 %q"
 
 #. HEY!  The %q are a path, its name, another path
 #. that contains the first, and its name.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:923
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:953
 msgid "sidecar %q of %q should not be under sidecar %q of %q"
 msgstr "附属文件 %q（属于 %q）不应位于附属文件 %q（属于 %q）之下"
 
@@ -1668,6 +1683,12 @@ msgstr "不允许相对路径（没有设置 RELATIVE）"
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:474
 msgid "%#q: not a file"
 msgstr "%#q：不是文件"
+
+#~ msgid "Transformation rules, from current directory"
+#~ msgstr "转换规则，相对于当前目录"
+
+#~ msgid "missing %q option"
+#~ msgstr "缺少 %q 选项"
 
 #, perl-format
 #~ msgid "%s: cannot undefine ${%s} while ${%s} is defined"

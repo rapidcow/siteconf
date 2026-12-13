@@ -118,10 +118,10 @@ my %maybe = (
 );
 foreach my $verb (qw( JUST-NEED JUST-WANT )) {
 	foreach (@{ $I{$verb} || [] }) {
-		norm_deps($_)
+		(my $spec = norm_deps($_))
 			=~ m!\A\$\{B\}/MY/(var|opt)/(?=.)!s
 			or next;
-		my ($dir, $file) = ($1, substr($_, $+[0]));
+		my ($dir, $file) = ($1, substr($spec, $+[0]));
 		my $key = exists $names{$dir}->{$file}
 			? $names{$dir}->{$file} : $file;
 		push @{$picks{$dir}}, $key unless grep

@@ -54,7 +54,7 @@ Getopt::Long::Configure(qw( bundling no_ignore_case ));
 my $B = '.';
 # -v name=value sets a template variable.  Name segments are
 # joined by `.' on the command line (as in -v slug.cat='waa'),
-# and transliterated into `/' here (as in 'slug/cat' => 'waa').
+# and transliterated to `/' here (as in 'slug/cat' => 'waa').
 my %varg;
 GetOptions(
 	'B=s' => \$B,

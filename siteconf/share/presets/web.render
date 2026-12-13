@@ -121,7 +121,7 @@ foreach my $field (qw( JUST-NEED JUST-WANT )) {
 		norm_deps($spec)
 			=~ m!\A\$\{B\}/MY/(var|opt)/(?=.)!s
 			or next;
-		my ($dir, $file) = ($1, $');
+		my ($dir, $file) = ($1, substr($_, $+[0]));
 		my $key = exists $names{$dir}->{$file}
 			? $names{$dir}->{$file} : $file;
 		push @{$picks{$dir}}, $key unless grep

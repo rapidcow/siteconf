@@ -16,7 +16,7 @@ use File::Temp qw( tempdir );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 130;
+plan tests => 133;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -284,7 +284,7 @@ sub cof {
 # --- the web preset: no URL by default, and parse_base on what is given
 SKIP: {
 	eval { require Template; require RdKw::WwW::GenLib; 1; }
-		or skip 'the web preset needs Template and RdKw::WwW::GenLib', 9;
+		or skip 'the web preset needs Template and RdKw::WwW::GenLib', 12;
 	my $here = Cwd::getcwd();
 	mkdir 'web' or die; chdir 'web' or die;
 	($status, $out) = run($script, 'init', '-P', 'web', '-o', 'render:/dev/null');
@@ -304,6 +304,10 @@ SKIP: {
 	like(slurp('MY/option.mk'), qr/^www\.site_url=\t$/m, '... is saved empty');
 	($status, $out) = run('configure', '-q', '-Owww.base_url');
 	like($out, qr/cannot be inferred/, 'an empty www.site_url without www.base_url: fails');
+	($status, $out) = run('configure', '-q', '-Owww.site_url', '-Owww.base_url=/~me/');
+	is($status, 0, 'a www.base_url without www.site_url') or diag $out;
+	like(slurp('MY/option.mk'), qr/^www\.base_url=\t\/~me\/$/m, '... is saved');
+	unlike(slurp('MY/option.mk'), qr/^www\.site_url=/m, '... and no www.site_url is');
 	chdir $here or die;
 }
 

@@ -133,18 +133,12 @@ my %D = load_vars($B, pick => \@vars,
 my %O = load_opts($B, pick => \@opts,
 	optional => [ sort keys %{ $optional{opt} } ],
 	nullable => [ $base_url ], prog => $prog);
-# Normalize the URL options that are there, as configure does: a
-# site_url fills in base_url, and a base_url alone is checked alone.
-eval {
-	if (exists $O{$site_url}) {
-		parse_base(@O{$site_url, $base_url}, prog => $prog);
-	} elsif (defined $O{$base_url}) {
-		my $none = '';
-		parse_base($none, $O{$base_url}, prog => $prog);
-	}
-	1;
+# Normalize the URL options as configure does.  A missing site_url
+# stays undef, so that `//x' fails.
+if (exists $O{$site_url} || defined $O{$base_url}) {
+	eval { parse_base(@O{$site_url, $base_url}, prog => $prog); 1; }
+		or die $cs->tagmsg(E => $@);
 }
-	or die $cs->tagmsg(E => $@);
 
 check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 

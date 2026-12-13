@@ -255,11 +255,13 @@ and normalize C<www.site_url> and C<www.base_url>:
     ./configure -Owww.site_url=https://example.org/~me/notes/
     ./configure -Owww.site_url=https://example.org -Owww.base_url=/~me/notes/
     ./configure -Owww.site_url= -Owww.base_url=/~me/notes/
+    ./configure -Owww.base_url=/~me/notes/
 
 Without C<www.base_url>, or with an empty one, it is the path of
 C<www.site_url>.  An empty C<www.site_url> makes links that are
 relative to the origin, whatever it is; C<www.base_url> is then
-required.  They are ordinary saved options, so changing
+required.  A C<www.base_url> alone gives paths that begin with C</>,
+but no URLs: C<locate('//x')> fails.  They are ordinary saved options, so changing
 C<www.site_url> alone does not discard a previously saved
 C<www.base_url>: C<-Owww.base_url> alone resets it.
 

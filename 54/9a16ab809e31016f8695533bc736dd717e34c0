@@ -1,0 +1,33 @@
+prompt (the part following --- is a follow-up prompt):
+
+so what i want is an alias => \I<%aka> in load_mdir as aside effect. what this does is, most notably, if you write
+
+```
+load_vars($B, pick => [], alias => \%aka)
+```
+
+you get an alias map, with no variables loaded (i.e. no config.mk read). the alias map converts in the forward direction: variable to alias. so for a few commits ago in www-inv, it would have been the mapping `%{{ b => 'bunny' }}`.
+
+this is one change.
+
+next, depending on how siteconf -i is configured, namely if any one of -Da -Db -DA -DB -Dc is spilled, at it to the default *.render script as a line of JUST-NEED dependency, like `JUST-NEED: ${B}/MY/var/<alias of that variable>`.  for -Owww.site_url and -Owww.base_url, do the same with `JUST-NEED: ${B}/MY/opt/<alias of the variable>`; though *only* do this if this is the alias of the names configured by `-Sopt.base_url -Sopt.site_url`.
+
+in one special case: if both site_url and base_url happen to be spilled as files, *remove `JUST-NEED: ${B}/MY/option.mk`.*
+
+this is the second change.
+
+and finally, in *.render, right after read_deps and just before load_*, process the JUST-NEED and JUST-WANT lines which start with the symbolic prefix, ${B}/MY/opt/ and ${B}/MY/var/ (optionally spelled as $B/MY/opt/ and $B/MY/var/). for each name that is a NEED, map it from reverse %aka to the variable name, and add it to @vars (this may be a redundant name, so deduplicate.) for each name that is a WANT, do the same *but* also note that it is optional.
+
+in the new version, all variables and even options are mandatory; so optional and nullable are just left as the default (non-optional and non-nullable). so you can list the WANTed variables as optional in ARRAY form.
+
+this is the third and final change. and that's about that. :)
+
+---
+
+site_url and base_url are OPTIONAL. base_url itself is nullable, but both are optional. (so they can be just dropped from car_needs...)
+
+when EITHER one is missing, locate in the `//` form and `/` fails with (undefined site_url (or base_url, whichever is applicable). so pages that need that permalink must define those; but pages that do not do not need to be rebuilt.
+
+so JUST-NEED/WANT in those files effectively become an import statement...
+
+and if a consumer generates two versions of the file, for say, an "offline" mode versus an "online" mode, and wishes to be notified when it comes back, the JUST-WANT is loaded as the optional list, and the absence of the variable becomes a unique state, which it can then branch accordingly; in most cases though, JUST-NEED just forces an online mode.

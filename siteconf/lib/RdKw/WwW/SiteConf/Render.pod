@@ -483,18 +483,17 @@ keeps the F<.html> names:
         $uri;
     }
 
-To use it, call it in the C<locate> entry of C<%v>.  The C<eval>
-turns an error into a C<locate> exception, as before:
+To use it, patch the stock C<locate> as follows:
 
     locate => sub {# (SPEC...)
         my $me = 'locate';
         my $out;
         eval {
-            $out = rewrite(locate(@O{$site_url, $base_url}, $path, @_));
+            $out = locate(@O{$site_url, $base_url}, $path, @_);
             1;
         }
             or die Template::Exception->new($me => $@);
-        $out;
+        rewrite($out);
     },
 
 Templates still name the files that they mean (C<usage.html>), the

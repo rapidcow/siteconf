@@ -99,40 +99,45 @@ for (qw( GIVE PAVE )) {
 		or die $cs->tagmsg($prog => $cs->tagmsg($apath => "$_: $@"));
 }
 
-# A JUST-NEED or JUST-WANT of a file in ${B}/MY/var or ${B}/MY/opt
-# names a variable or an option by its file, which may be an alias.
-# The variables and options so named are loaded too.  One that is only
-# a JUST-WANT may be missing.  The URL options may be missing too,
-# unless a JUST-NEED names them.
-my (%Daka, %Oaka);
-load_vars($B, pick => [], alias => \%Daka, prog => $prog);
-load_opts($B, pick => [], alias => \%Oaka, prog => $prog);
-my %name = (var => { reverse %Daka }, opt => { reverse %Oaka });
-my %pick = (var => \@vars, opt => \@opts);
-my %optional = (var => {}, opt => { $site_url => 1, $base_url => 1 });
+# We treat JUST-NEED or JUST-WANT dependencies prefixed with
+# `${B}/MY/var/' or `${B}/MY/opt/' as a request to augment
+# the existing %D/%O by an explicit (possibly aliased) name.
+# WANT dependencies correspond to optional variables.
+my %names = do {
+	my %alias = (var => {}, opt => {});
+	load_vars($B, pick => [], alias => $alias{var}, prog => $prog);
+	load_opts($B, pick => [], alias => $alias{opt}, prog => $prog);
+	map { $_ => { reverse %{$alias{$_}} } } keys %alias;
+};
+my %picks = (var => \@vars, opt => \@opts);
+my %maybe = (var => {}, opt => {});
 foreach my $field (qw( JUST-NEED JUST-WANT )) {
 	foreach my $spec (@{ $I{$field} || [] }) {
-		my ($dir, $file) = (norm_deps($spec) =~ m!\A\$\{B\}/MY/(var|opt)/(.+)\z!s)
+		norm_deps($spec)
+			=~ m!\A\$\{B\}/MY/(var|opt)/!
 			or next;
-		my $key = exists $name{$dir}->{$file} ? $name{$dir}->{$file} : $file;
-		my $picked = grep { $_ eq $key } @{ $pick{$dir} };
-		push @{ $pick{$dir} }, $key unless $picked;
+		my ($dir, $file) = ($1, $');
+		my $key = exists $names{$dir}->{$file}
+			? $names{$dir}->{$file} : $file;
+		push @{$picks{$dir}}, $key unless grep
+			{ $_ eq $key } @{$picks{$dir}};
 		if ($field eq 'JUST-NEED') {
-			delete $optional{$dir}->{$key};
-		} elsif (!$picked) {
-			$optional{$dir}->{$key} = 1;
+			$maybe{$dir}->{$key} = 0;
+		} else {
+			exists $maybe{$dir}->{$key} or
+			$maybe{$dir}->{$key} = 1;
 		}
 	}
 }
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, pick => \@vars, prog => $prog,
-	optional => [ sort keys %{ $optional{var} } ]);
+my %D = load_vars($B, prog => $prog, pick => \@vars,
+	optional => [ sort grep { $maybe{var}->{$_} } keys %{$maybe{var}} ]);
 # A missing URL option is undef.  parse_base takes an undef base_url
 # from site_url; with both undef, locate makes only relative paths.
-my %O = load_opts($B, pick => \@opts, prog => $prog,
-	optional => [ sort keys %{ $optional{opt} } ],
+my %O = load_opts($B, prog => $prog, pick => \@opts,
+	optional => [ sort grep { $maybe{opt}->{$_} } keys %{$maybe{opt}} ],
 	nullable => [ $site_url, $base_url ]);
 if (defined $O{$site_url} || defined $O{$base_url}) {
 	eval { parse_base(@O{$site_url, $base_url}, prog => $prog); 1; }

@@ -24,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 54 + 3 + 20;
+plan tests => 54 + 3 + 22;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -363,9 +363,19 @@ SKIP: {
 		or diag "(exit $status)";
 	unlink 'B/MY/option.km', 'B/MY/opt/www/base_url';
 
-	write_make('B/MY/option.mk', { 'www/site_url' => undef, 'www/base_url' => '/' },
+	write_make('B/MY/option.mk', { 'www/site_url' => undef, 'www/base_url' => '/sub/' },
 		prog => 'test');
-	($status, $got) = $page->('', '');
-	isnt($status, 0, 'site_url may not be undefined');
-	like($got, qr/undefined option `www\/site_url'/, '... and reports the error');
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	is($got, "/sub/y.html\n", 'site_url may be undefined in option.mk')
+		or diag "(exit $status)";
+	($status, $got) = $page->('', "[% locate('//y.html') %]");
+	like($got, qr/locate error - undefined site_url/, '... and then // fails');
+
+	write_make('B/MY/option.mk', { 'www/site_url' => undef, 'www/base_url' => undef },
+		prog => 'test');
+	($status, $got) = $page->('', "[% locate('y.html') %]");
+	is($got, "y.html\n", 'both may be undefined, for relative paths')
+		or diag "(exit $status)";
+	($status, $got) = $page->('', "[% locate('/y.html') %]");
+	like($got, qr/locate error - undefined base_url/, '... and then / fails');
 }

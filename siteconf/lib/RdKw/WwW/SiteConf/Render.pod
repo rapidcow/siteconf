@@ -67,8 +67,9 @@ renderer reads must exist and have a value, except a name that only a
 C<JUST-WANT> names, which may be missing.
 
 The web renderer's URL options may be missing too, unless a
-C<JUST-NEED> names them.  The base URL may also be undefined: it is
-then the path of the site URL.  A page that locates C</x> or C<//x>
+C<JUST-NEED> names them.  Either may also be undefined, which is the
+same as missing.  An undefined base URL is the path of the site URL, if
+there is one.  A page that locates C</x> or C<//x>
 should C<JUST-NEED> the URL options that it uses (see
 L</Links with locate>).  A page that C<JUST-WANT>s them can test
 whether they exist, as in C<[% IF O.www.site_url.defined %]>.

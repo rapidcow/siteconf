@@ -127,15 +127,14 @@ foreach my $field (qw( JUST-NEED JUST-WANT )) {
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, pick => \@vars,
-	optional => [ sort keys %{ $optional{var} } ], prog => $prog);
-# base_url may be undef: parse_base then takes the path of site_url.
-my %O = load_opts($B, pick => \@opts,
+my %D = load_vars($B, pick => \@vars, prog => $prog,
+	optional => [ sort keys %{ $optional{var} } ]);
+# A missing URL option is undef.  parse_base takes an undef base_url
+# from site_url; with both undef, locate makes only relative paths.
+my %O = load_opts($B, pick => \@opts, prog => $prog,
 	optional => [ sort keys %{ $optional{opt} } ],
-	nullable => [ $base_url ], prog => $prog);
-# Normalize the URL options as configure does.  A missing site_url
-# stays undef, so that `//x' fails.
-if (exists $O{$site_url} || defined $O{$base_url}) {
+	nullable => [ $site_url, $base_url ]);
+if (defined $O{$site_url} || defined $O{$base_url}) {
 	eval { parse_base(@O{$site_url, $base_url}, prog => $prog); 1; }
 		or die $cs->tagmsg(E => $@);
 }

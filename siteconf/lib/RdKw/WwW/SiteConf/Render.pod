@@ -42,7 +42,7 @@ C<[% O.www.site_url %]>.  The renderer reads only the names that it
 lists near its top, in C<@vars> and C<@opts>:
 
     my @vars = qw( A a B b c );
-    my @opts = my ($site_url, $base_url) = qw( www/site_url www/base_url );
+    my @opts = (my ($site_url, $base_url) = qw( www/site_url www/base_url ));
 
 The web renderer lists the options that C<siteconf -i -Sopt.site_url>
 and C<-Sopt.base_url> name, which are these by default.  The tem
@@ -62,12 +62,13 @@ L<RdKw::WwW::GenGenLib/load_mdir>):
     -%]
 
 With C<-Dd@{debug}>, this page reads the variable C<d>, as
-C<[% D.d %]>, and the option C<www/title>.  Every name that the
-renderer reads must exist and have a value, except a name that only a
-C<JUST-WANT> names, which may be missing.
+C<[% D.d %]>, and the option C<www/title>.  Every variable that the
+renderer reads must exist and have a value, except one that only a
+C<JUST-WANT> names, which may be missing.  An option may be missing,
+whether C<@opts> or a C<JUST-WANT> names it, unless a C<JUST-NEED>
+names it.
 
-The web renderer's URL options may be missing too, unless a
-C<JUST-NEED> names them.  Either may also be undefined, which is the
+The web renderer's URL options may also be undefined, which is the
 same as missing.  An undefined base URL is the path of the site URL, if
 there is one.  A page that locates C</x> or C<//x>
 should C<JUST-NEED> the URL options that it uses (see

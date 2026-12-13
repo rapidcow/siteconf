@@ -265,7 +265,7 @@ SKIP: {
 		'-Sopt.site_url=site.url', '-Sopt/base_url=site.base');
 	is($?, 0, 'init with -Sopt.site_url and -Sopt.base_url') or diag $out;
 	like(slurp('project/bin/render-named'),
-		qr/^my \@opts = my \(\$site_url, \$base_url\) = qw\( site\/url site\/base \);$/m,
+		qr/^my \@opts = \(my \(\$site_url, \$base_url\) = qw\( site\/url site\/base \)\);$/m,
 		'... which the render reads');
 	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test',
 		'www/base_url' => '/', 'site/url' => 'https://named.test',

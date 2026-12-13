@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 24 + 10 + 584 + 4 + 7 + 2 + 1;
+use Test::More tests => 49 + 8 + 16 + 12 + 12 + 10 + 12 + 24 + 10 + 584 + 4 + 7 + 2 + 1 + 9;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -434,6 +434,46 @@ my $dir = tempdir(CLEANUP => 1);
 		{}, 'optional: a missing name need not be nullable too');
 	dies(sub { load_opts($dir, pick => [ qw( gone lost ) ], optional => [ 'gone' ]); },
 		qr/missing option .lost./, 'optional => [...]: relaxes only what it lists');
+}
+
+# --- alias: the aliases of the sidecar map, from each name to its alias
+{
+	my $adir = "$dir/alias";
+	put("$adir/MY/config.mk", "read_make dies on a line without an equals sign\n");
+	write_make("$adir/MY/config.km",
+		{ b => '1,bunny', d => '1,debug', 'bin/perl' => 1, c => ',x.cache' },
+		prog => 't');
+	my %aka = ( stale => 'gone' );
+	is_deeply([ load_vars($adir, pick => [], alias => \%aka) ], [],
+		'alias: pick => [] reads no variable, and not config.mk');
+	is_deeply(\%aka, { b => 'bunny', d => 'debug', c => 'x/cache' },
+		'alias: each name with an alias, a dotted alias as a path, and nothing else');
+
+	write_make("$adir/MY/config.mk", { b => 'site' }, prog => 't');
+	%aka = ();
+	is_deeply(+{ load_vars($adir, alias => \%aka) }, { b => 'site' },
+		'alias: without pick, every variable of config.mk');
+	is_deeply(\%aka, { b => 'bunny', d => 'debug', c => 'x/cache' },
+		'alias: without pick, the aliases of config.km');
+
+	write_make("$adir/MY/option.mk", {}, prog => 't');
+	write_make("$adir/MY/option.km", { 'www/site_url' => '1,site_url' }, prog => 't');
+	load_opts($adir, pick => [], alias => \%aka);
+	is_deeply(\%aka, { 'www/site_url' => 'site_url' },
+		'alias: load_opts reads option.km, and not config.km');
+
+	unlink "$adir/MY/option.km" or die $!;
+	%aka = ( stale => 'gone' );
+	load_opts($adir, pick => [], alias => \%aka);
+	is_deeply(\%aka, {}, 'alias: without option.km, no alias');
+
+	%aka = ( stale => 'gone' );
+	load_mdir("$adir/MY/var", undef, pick => [], alias => \%aka);
+	is_deeply(\%aka, {}, 'alias: an undefined mf has no sidecar map, and no alias');
+
+	dies(sub { load_vars($adir, pick => [], alias => [ 'b' ]); },
+		qr/\Aload_vars: alias should be a hash reference\n\z/,
+		'alias: an array reference');
 }
 
 # --- the arguments of pick, optional and nullable

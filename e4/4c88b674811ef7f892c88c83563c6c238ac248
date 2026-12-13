@@ -1,0 +1,23 @@
+actually it is so much worse than that
+
+[rapidcow@RCs-T480s siteconf]$ sh -c 'printf "%s\n" "$0"' -- -b/mo
+--
+
+rapidcow@RCs-T480:~/my/project/siteconf $ sh -c 'printf "%s\n" "$0"' -- -b/mo
+-b/mo
+
+it's actually much worse if you do try invoking with -:
+
+rapidcow@RCs-T480:~/my/project/siteconf $ perl -e 'exec { "/bin/sh" } "-b/po", "-c", q[printf "%s\n" "$0"]'
+Want to list all files of an installed package? Enter
+"pkg info -l packagename".
+
+		-- Lars Engels <lme@FreeBSD.org>
+-b/po
+
+namely the FreeBSD skel ~/.profile (which i didn't modify
+much) gets run; and now my stdout is completely polluted!
+
+the tricky part is that (per POSIX) -c isn't an option that
+takes an argument, but rather a boolean flag.  so the first
+non-option would have already taken it out of option parsing...

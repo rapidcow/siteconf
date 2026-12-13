@@ -1442,6 +1442,23 @@ EOF
 				"%s needs the web preset (-P web)."), "-S$opt_k"));
 		}
 	}
+	# The render reads the variables A, B, a, b and c, and the web
+	# preset's URL options.  Each that has a file of its own in
+	# ${B}/MY/var or ${B}/MY/opt is a JUST-NEED of the render.  When
+	# both URL options do, the render needs nothing of MY/option.mk.
+	{
+		my @var = grep { defined } map { sidecar_path(\%DK, $_) } qw( A B a b c );
+		my @opt;
+		if (defined $opt->{url_opts}) {
+			@opt = map { scalar sidecar_path(\%OK, $_) } split ' ', $opt->{url_opts};
+		}
+		my $all_opt = @opt && !grep { !defined } @opt;
+		$opt->{car_needs} = [
+			($all_opt ? () : '${B}/MY/option.mk'),
+			map({ "\${B}/MY/var/$_" } @var),
+			map({ "\${B}/MY/opt/$_" } grep { defined } @opt),
+		];
+	}
 	# configure must find these: requirements declared by the preset (in `# USE:
 	# module[=version]' lines), then -Mmodule or -Mmodule=version.  Keyed
 	# by module, so that a later one replaces the earlier.  -M-module
@@ -1613,6 +1630,32 @@ out:	while (my ($name, $dest) = each %out) {
 	return 0;
 }
 
+# The path of `name' under MY/var or MY/opt, if the sidecar map `K'
+# gives it a file of its own; else undef.  This follows load_mdir: the
+# nearest flag of the name or of a parent turns the file on or off,
+# and the alias of the name itself is the path.
+sub sidecar_path
+{
+	my ($K, $name) = @_;
+	my @up = ($name);
+	my $parent = $name;
+	push @up, $parent while $parent =~ s{/[^/]*\z}{};
+	push @up, '';
+	my $car = 0;
+	foreach my $key (@up) {
+		defined $K->{$key} or next;
+		my ($flag) = ($K->{$key} =~ /\A([01]?)/);
+		length $flag or next;
+		$car = $flag;
+		last;
+	}
+	$car or return;
+	my ($aka) = defined $K->{$name} ? ($K->{$name} =~ /,(.+)\z/s) : ();
+	defined $aka or return $name;
+	$aka =~ tr|.|/|;
+	$aka;
+}
+
 sub version_ge
 {
 	my ($have, $want) = @_;
@@ -1643,6 +1686,9 @@ sub render_text
 		NAME => $name,
 		# The options of -Sopt.site_url and -Sopt.base_url
 		URL_OPTS => defined $opt->{url_opts} ? $opt->{url_opts} : '',
+		# Header lines, each with its line feed
+		CAR_NEEDS => join('', map { "# JUST-NEED: $_\n" }
+			@{ $opt->{car_needs} || [ '${B}/MY/option.mk' ] }),
 		# Template opens the files itself: by the names
 		# the file system knows them by.
 		# (the provider names files itself)

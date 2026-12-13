@@ -56,9 +56,15 @@ L</TEM PRESET>), nor be under one, except as those sections say.
 
 The renderer's own header declares C<JUST-NEED: ${B}/MY/option.mk>.  Every rule
 with the renderer as a prerequisite inherits that, so pages are made
-again when an option changes.  A change to F<MY/config.mk> alone does
-not make them again: definitions specify file locations, and moving a
-build directory is not a change to the pages (see
+again when an option changes.  C<siteconf -i> adds a C<JUST-NEED> of
+the file in F<${B}/MY/var> of each of C<A>, C<B>, C<a>, C<b> and C<c>
+that has one (as with C<-Db@>), and for the web preset, the file in
+F<${B}/MY/opt> of each URL option that has one.  If both URL options
+have files, the header does not declare F<${B}/MY/option.mk>.
+
+A change to F<MY/config.mk> alone does not make pages again:
+definitions specify file locations, and moving a build directory is
+not a change to the pages (see
 L<RdKw::WwW::SiteConf::Configure/RATIONALE>).
 
 The rule runs the renderer from the project root (C<cd -- ${A:Q}>).

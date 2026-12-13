@@ -22,7 +22,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 246 + 27 + 17 + 3 + 17 + 9;
+plan tests => 246 + 27 + 17 + 3 + 17 + 9 + 14;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -494,6 +494,41 @@ for my $case (
 			'-o', 'render:/dev/null', @{ $case->[0] });
 		isnt($status, 0, "reject @{ $case->[0] }");
 		like($out, $case->[1], '... and say why');
+	}
+}
+
+# The render JUST-NEEDs the files in MY/var of A, B, a, b and c, and
+# those in MY/opt of the URL options; MY/option.mk unless both of the
+# URL options have files.
+{
+	foreach my $case (
+		[ [qw( -P web )], [ '${B}/MY/option.mk' ],
+			'web, without files: MY/option.mk alone' ],
+		[ [qw( -P web -DA@ -Db@{bunny} -Dd@ )],
+			[ '${B}/MY/option.mk', '${B}/MY/var/A', '${B}/MY/var/bunny' ],
+			'A, and b by its alias; d is no variable that the render reads' ],
+		[ [qw( -P web -Owww.site_url@ )],
+			[ '${B}/MY/option.mk', '${B}/MY/opt/www/site_url' ],
+			'one URL option with a file: MY/option.mk stays' ],
+		[ [qw( -P web -Owww.site_url@{site} -Owww.base_url@ )],
+			[ '${B}/MY/opt/site', '${B}/MY/opt/www/base_url' ],
+			'both URL options with files: no MY/option.mk' ],
+		[ [qw( -P web -Owww@ )],
+			[ '${B}/MY/opt/www/site_url', '${B}/MY/opt/www/base_url' ],
+			'... and so with the flag of their parent' ],
+		[ [qw( -P web -Sopt.site_url=u.site -Ou.site@ -Owww.site_url@ )],
+			[ '${B}/MY/option.mk', '${B}/MY/opt/u/site' ],
+			'the option that -Sopt.site_url names, and no other' ],
+		[ [qw( -P tem -D@ -Ox@ )],
+			[ '${B}/MY/option.mk', map { "\${B}/MY/var/$_" } qw( A B a b c ) ],
+			'tem: each variable, and no option' ],
+	) {
+		my ($args, $want, $name) = @$case;
+		my ($status, $out) = invoke('init', '-q', '-f', @$args,
+			'-o', 'configure:/dev/null', '-o', 'render:car-render');
+		is($status, 0, "init @$args") or diag $out;
+		my %I = read_deps('car-render');
+		is_deeply($I{'JUST-NEED'}, $want, $name);
 	}
 }
 chdir $root or die $!;

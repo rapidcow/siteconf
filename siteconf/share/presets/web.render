@@ -1,8 +1,7 @@
 #!/usr/bin/env perl
 #
 # HAVE: @PATH@
-# JUST-NEED: ${B}/MY/option.mk
-#
+@CAR_NEEDS@#
 # @NAME@ - Template Toolkit web page renderer
 #
 # To invoke this, add to your Makefile.in:

@@ -155,7 +155,7 @@ like("$err", qr/absent: not found/, '... and not found, used');
 	my $tt = Template->new({ LOAD_TEMPLATES => [ provider(SOURCE => 'site/entry',
 		INCLUDE_PATH => [ '.' ], CHECK_DEPS => 1) ] });
 	$tt->process('site/entry', {}, \my $o);
-	like($tt->error, qr/file error - \Q$inc_secret\E: undeclared dependency: `\Q$inc_secret\E'\z/, 'just what is wrong');
+	like($tt->error, qr/file error - include\/secret: undeclared dependency: `\Q$inc_secret\E'\z/, 'just what is wrong');
 }
 
 # PREFIXES: what a file is also known as, using header path syntax

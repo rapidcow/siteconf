@@ -954,17 +954,17 @@ sub save_mdir
 				$path, $owner{$path}, $parent, $owner{$parent}));
 		}
 	}
-	# The sidecar map on disk may name files that `ok' does not, as when
-	# the caller reset it: an alias that is no longer in use goes too.
-	# A map that cannot be read, which a reset may be meant to replace,
-	# names nothing.
+	# The maps on disk may give files that `o' and `ok' do not, as when
+	# the caller reset the sidecar map: each name that the old make file
+	# defines and the old sidecar map turns on, through its own flag or a
+	# parent's, had a file, under its alias if it had one.  Maps that
+	# cannot be read, which a reset may be meant to replace, give nothing.
 	my @old = eval {
 		my %mk = read_make("$mf.mk", prog => $prog, forgive_missing => 1);
 		my %km = read_make("$mf.km", prog => $prog, forgive_missing => 1);
 		my @path;
-		foreach my $key (keys %km) {
-			length $key && exists $mk{$key} or next;
-			_o_car($key, $prog, \%km) or next;
+		foreach my $key (keys %mk) {
+			length $key && _o_car($key, $prog, \%km) or next;
 			my $path = _o_aka($key, $prog, \%km);
 			$path =~ $NAME or die "bad name\n";
 			push @path, $path;

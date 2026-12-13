@@ -5,7 +5,7 @@
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 21 + 4 + 8 + 6 + 9 + 8 + 2;
+use Test::More tests => 21 + 4 + 8 + 6 + 11 + 8 + 2;
 use Config ();
 use File::Spec ();
 use File::Temp qw( tempdir );
@@ -169,6 +169,14 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 	is_deeply(\@report, [ [ 'bunny', -1 ], [ 'n', 2 ] ],
 		'the file of an alias in the old sidecar map is removed');
 	is(-e "$dir/bunny" ? 1 : 0, 0, '... and is gone');
+	# A file that only the root flag of the old sidecar map turned on.
+	@report = ();
+	save_mdir($dir, $mf, {}, {}, { n => 'new', 'w/x' => 1 }, { '' => 1 });
+	save_mdir($dir, $mf, {}, {}, { n => 'new', 'w/x' => 1 }, { n => 1 },
+		report => sub { push @report, [ @_ ]; });
+	is_deeply(\@report, [ [ 'w/x', -1 ], [ 'w/', -1 ], [ 'n', 0 ] ],
+		'a file that a parent flag in the old sidecar map turned on is removed');
+	is(-e "$dir/w" ? 1 : 0, 0, '... and so is its directory');
 	# B has no file.  Its path stands in for b on a file system that
 	# ignores case, where removing it would remove the file of b.
 	my %O = ( b => 'y', B => 'z' );

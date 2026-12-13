@@ -364,8 +364,8 @@ my $dir = tempdir(CLEANUP => 1);
 	@report = ();
 	save_mdir("$dir/MY/opt", $stem, { 'x/title' => 'bye' }, { '' => 1 }, {},
 		{ '' => 1 }, report => sub { push @report, [ @_ ]; });
-	is_deeply(\@report, [ [ 'x/title', -1 ], [ 'x/', -1 ] ],
-		'report: each directory once, by its own name');
+	is_deeply(\@report, [ [ 'x/title', -1 ], [ 'x/', -1 ], [ '/', -1 ] ],
+		'report: each directory once, by its own name, and MY/opt as /');
 	save_mdir("$dir/MY/opt", $stem, {}, {}, \%O, { '' => 1 });
 	unlink "$dir/MY/opt/x/title" or die $!;
 	write_make("$dir/MY/option.mk", { 'x/title' => 'from mk' }, prog => 't');

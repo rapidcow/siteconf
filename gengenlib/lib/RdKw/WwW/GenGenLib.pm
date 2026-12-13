@@ -480,10 +480,11 @@ absent before and after.
 
 C<save_mdir> writes or removes the files that I<ok> turns on for I<o>,
 those that I<Ok> turns on for I<O>, and those that the journal names.
-It also removes obsolete files for names that the old F<I<mf>.km>
-lists and turns on for values in the old F<I<mf>.mk>.  This lets it
-remove an old alias after a reset of the sidecar map.  If either saved
-map cannot be read, the pair contributes no paths.
+It also removes the obsolete file of each name that the old
+F<I<mf>.mk> defines and the old F<I<mf>.km> turns on, by the flag of
+the name or of a parent.  This lets it remove an old alias, or a file
+that a parent's flag turned on, after a reset of the sidecar map.  If
+either saved map cannot be read, the pair contributes no paths.
 
 A flag alone does not authorize removal.  For example, if F<I<mf>.km>
 turns on C<B> but F<I<mf>.mk> has no C<B>, the file F<b> of C<b>

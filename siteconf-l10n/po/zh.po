@@ -1172,37 +1172,30 @@ msgid_plural "%d modules missing.  Looks like you got some work to do..."
 msgstr[0] "缺少 %d 个模块。看来你有活要干了..."
 
 #: ../siteconf/share/configure.in:140
-#, fuzzy
 msgid "Project root, from current directory"
 msgstr "项目根目录，相对于当前目录"
 
 #: ../siteconf/share/configure.in:141
-#, fuzzy
 msgid "Build directory, from the source tree"
 msgstr "构建目录，相对于源代码树"
 
 #: ../siteconf/share/configure.in:142
-#, fuzzy
 msgid "Source directory, from the source tree"
 msgstr "源目录，相对于源代码树"
 
 #: ../siteconf/share/configure.in:143
-#, fuzzy
 msgid "Target directory, from the build directory"
 msgstr "目标目录，相对于构建目录"
 
 #: ../siteconf/share/configure.in:144
-#, fuzzy
 msgid "Cache directory, from the build directory"
 msgstr "缓存目录，相对于构建目录"
 
 #: ../siteconf/share/configure.in:145
-#, fuzzy
 msgid "Makefile, from the current directory"
-msgstr "清单，相对于当前目录"
+msgstr "转换规则，相对于当前目录"
 
 #: ../siteconf/share/configure.in:146
-#, fuzzy
 msgid "Manifest, from the current directory"
 msgstr "清单，相对于当前目录"
 
@@ -1318,14 +1311,12 @@ msgid "cannot infer path for %q"
 msgstr "无法推断 %q 的路径"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:157
-#, fuzzy
 msgid "undefined site_url"
-msgstr "未定义的%s %q"
+msgstr "未定义的 site_url"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:159
-#, fuzzy
 msgid "undefined base_url"
-msgstr "未定义的%s %q"
+msgstr "未定义的 base_url"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:345 ../genlib/lib/RdKw/WwW/GenLib.pm:385
 msgid "absolute path"

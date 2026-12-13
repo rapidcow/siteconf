@@ -1179,39 +1179,32 @@ msgstr[0] "%d module missing.  Looks like you got some work to do..."
 msgstr[1] "%d modules missing.  Looks like you got some work to do..."
 
 #: ../siteconf/share/configure.in:140
-#, fuzzy
 msgid "Project root, from current directory"
-msgstr "Project root, seen from current directory"
+msgstr "Project root, from current directory"
 
 #: ../siteconf/share/configure.in:141
-#, fuzzy
 msgid "Build directory, from the source tree"
-msgstr "Build directory, seen from the source tree"
+msgstr "Build directory, from the source tree"
 
 #: ../siteconf/share/configure.in:142
-#, fuzzy
 msgid "Source directory, from the source tree"
-msgstr "Source directory, seen from the source tree"
+msgstr "Source directory, from the source tree"
 
 #: ../siteconf/share/configure.in:143
-#, fuzzy
 msgid "Target directory, from the build directory"
-msgstr "Target directory, seen from the build directory"
+msgstr "Target directory, from the build directory"
 
 #: ../siteconf/share/configure.in:144
-#, fuzzy
 msgid "Cache directory, from the build directory"
-msgstr "Cache directory, seen from the build directory"
+msgstr "Cache directory, from the build directory"
 
 #: ../siteconf/share/configure.in:145
-#, fuzzy
 msgid "Makefile, from the current directory"
-msgstr "Manifest, from current directory"
+msgstr "Makefile, from the current directory"
 
 #: ../siteconf/share/configure.in:146
-#, fuzzy
 msgid "Manifest, from the current directory"
-msgstr "Manifest, from current directory"
+msgstr "Manifest, from the current directory"
 
 #: ../siteconf/share/configure.in:147
 msgid "Directory marker"
@@ -1325,14 +1318,12 @@ msgid "cannot infer path for %q"
 msgstr "cannot infer path for %q"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:157
-#, fuzzy
 msgid "undefined site_url"
-msgstr "undefined %s %q"
+msgstr "undefined site_url"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:159
-#, fuzzy
 msgid "undefined base_url"
-msgstr "undefined %s %q"
+msgstr "undefined base_url"
 
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:345 ../genlib/lib/RdKw/WwW/GenLib.pm:385
 msgid "absolute path"

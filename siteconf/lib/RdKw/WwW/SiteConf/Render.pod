@@ -64,7 +64,8 @@ L<RdKw::WwW::GenGenLib/load_mdir>):
 With C<-Dd@{debug}>, this page reads the variable C<d>, as
 C<[% D.d %]>, and the option C<www/title>.  Every name that the
 renderer reads must exist and have a value, except a name that only a
-C<JUST-WANT> names, which may be missing.
+C<JUST-WANT> names, which may be missing.  The web renderer's base URL
+may be undefined: it is then the path of the site URL.
 
 C<-v name=value> sets the template variable I<name>.  Its parts are
 joined by C<.>, as in C<-v slug.cat=x>, which is C<[% slug.cat %]>.  A

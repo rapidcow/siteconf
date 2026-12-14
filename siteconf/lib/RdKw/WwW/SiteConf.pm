@@ -1124,7 +1124,7 @@ sub _parents
 	my @parent;
 	while ((my $up = dirname($path)) ne '.') {
 		length $up < length $path
-			or die "_parents: dirname(`$path') = `$up', which does not shrink\n";
+			or die diag("_parents: .. loop: dirname(%q) = %q\n", $path, $up);
 		push @parent, $path = $up;
 	}
 	@parent;

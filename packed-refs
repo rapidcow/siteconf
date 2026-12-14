@@ -1,8 +1,4 @@
 # pack-refs with: peeled fully-peeled sorted 
-3627945d67fe697b4ca7af43ef9a6c97bf8ec7ba refs/heads/claude/just-closure
-56ad46d9afcd6f0f548168f3b1380ee4a10a9eed refs/heads/claude/nullable-picked
-5609ecc1888866445b4e80ef6ac5d616910be3da refs/heads/claude/windows-more
-87ec7528ed12b293f102ee1eb49d089830e6e12f refs/heads/claude/windows-paths
 0bb01c03fa097736d662b6689855b75be60a3fdf refs/heads/master
 ^e1895692f1c674def5c4f2183bc99df47f9d9012
 ^e1895692f1c674def5c4f2183bc99df47f9d9012

@@ -315,6 +315,7 @@ if (defined $bpath) {
 $tt->process(@APATH_FS@, \%v, @out)
 	or die status 0, "[TT] ", $tt->error(), "\n";
 defined $bpath or close STDOUT
-	or die status 0, $cs->tagmsg($prog => $cs->diag(__("cannot write to stdout: %m")));
+	or die status 0, $cs->tagmsg($prog =>
+	$cs->diag(__("cannot write to stdout: %m")));
 
 exit 0;  # goodbye!

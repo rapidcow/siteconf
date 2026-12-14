@@ -289,7 +289,9 @@ for my $c (
 	write_make("$dir/MY/config.mk", { A => '.', B => '.', a => 'html', b => 'site', c => 'site',
 		R => "$dir/Makefile.in", F => "$dir/MANIFEST", e => '.ok' }, prog => 'test');
 	my $plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
-	is_deeply($plan->{node}->{'blog/b.md.html'}->{deps}, ['html/blog/b.md', 'site/blog/.ok'], 'a first prerequisite written with ${@:R} is the source')
+	# The source is a host path; a marker is `/.ok' after one.
+	my @want = (File::Spec->canonpath('html/blog/b.md'), File::Spec->canonpath('site/blog') . '/.ok');
+	is_deeply($plan->{node}->{'blog/b.md.html'}->{deps}, \@want, 'a first prerequisite written with ${@:R} is the source')
 		or diag explain $plan->{node}->{'blog/b.md.html'}->{deps};
 	like(rb($plan->{node}->{'blog/a.md.html'}->{recipe}), qr!conv html/blog/a\.md -o site/blog/a\.md\.html!, 'recipe for the first');
 	like(rb($plan->{node}->{'blog/b.md.html'}->{recipe}), qr!conv html/blog/b\.md -o site/blog/b\.md\.html!, 'recipe for the second');
@@ -406,13 +408,14 @@ sub rb
 	close $fh or die;
 	write_make("$dir/MY/config.mk", { A => '.', B => '.', a => 'html', b => 'site', c => 'site',
 		R => "$dir/Makefile.in", F => "$dir/MANIFEST", e => '.ok',
-		'bin/perl' => $Config{sh} }, prog => 'test');
+		'bin/perl' => RdKw::WwW::SiteConf::Builder::slash_path($^X) }, prog => 'test');
 	my $plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
-	# A dependency is a host path: `cmd /x /c' of MSWin32 has `\' there.
-	my $sh_dep = File::Spec->canonpath($Config{sh});
+	# ${bin.perl} names a file that is there: perl, with `/', which a header
+	# reads as it is.  A dependency is a host path.
+	my $perl_dep = File::Spec->canonpath($^X);
 	is(rb($plan->{node}->{a}->{recipe}), "\tx unset- dflt\n",
 		'an assignment of one undefined expression is undefined');
-	is(scalar(grep { $_ eq $sh_dep } @{ $plan->{node}->{a}->{deps} }), 1,
+	is(scalar(grep { $_ eq $perl_dep } @{ $plan->{node}->{a}->{deps} }), 1,
 		'a header takes a dotted name') or diag explain $plan->{node}->{a}->{deps};
 	open $fh, '>', "$dir/html/a" or die;
 	print $fh "# NEED: \${.SHELL}\n";
@@ -423,7 +426,7 @@ sub rb
 	print $fh "# NEED: \${bin/perl}\n";
 	close $fh or die;
 	$plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
-	is(scalar(grep { $_ eq $sh_dep } @{ $plan->{node}->{a}->{deps} }), 1,
+	is(scalar(grep { $_ eq $perl_dep } @{ $plan->{node}->{a}->{deps} }), 1,
 		'... and the same name with a slash') or diag explain $plan->{node}->{a}->{deps};
 	open $fh, '>', "$dir/html/a" or die;
 	close $fh or die;

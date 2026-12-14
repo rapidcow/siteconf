@@ -77,6 +77,8 @@ sub slashed
 my $manifest = "MAKE all\n\tNEED a.html\n";
 # What separates directories in a host path, as a message names it
 my $S = qr{[\\/]};
+# ... and as a "quoted" name has it, in which `\' is `\\'
+my $QS = qr{(?:/|\\\\)};
 
 # --- continued target and dependency lists (including tab indentation)
 {
@@ -287,8 +289,8 @@ sub bad {
 	ok(!eval { plan_of($dir); 1; }, "$what: dies");
 	like($@, $re, "$what: reports the reason");
 }
-bad(lines( HAVE => [qw[ a.html ]] ), qr/^.+: You HAVE `a\.html'.*\n^.+: but I got `html\/a\.html'/m, 'HAVE is the path from the root');
-bad(lines( HAVE => [qw[ ${A}/${a}/b.html ]] ), qr/but I got `html\/a\.html'/, 'HAVE of another file');
+bad(lines( HAVE => [qw[ a.html ]] ), qr/^.+: You HAVE `a\.html'.*\n^.+: but I got `html${S}a\.html'/m, 'HAVE is the path from the root');
+bad(lines( HAVE => [qw[ ${A}/${a}/b.html ]] ), qr/but I got `html${S}a\.html'/, 'HAVE of another file');
 bad(lines( NEED => [qw[ ${b}/b.css ]] ), qr/\$\{b\} is relative to \$\{B\}/, 'bare ${b}');
 bad(lines( NEED => [qw[ $b/b.css ]] ), qr/\$\{b\} is relative to \$\{B\}/, 'bare $b');
 bad(lines( NEED => [qw[ ${z}/b.css ]] ), qr/no such variable \$\{z\}/, 'no such variable');
@@ -383,7 +385,7 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 
 	$dir = project({ %f, 'gen/tool' => lines( HAVE => [qw[ gen/other ]] ) });
 	eval { plan_of($dir); };
-	like($@, qr/gen\/tool: You HAVE `gen\/other'.*\nE: but I got `gen${S}tool' from the rule for `a\.html' \(\S*Makefile\.in'? line 1\)\?/, 'tools: HAVE must agree');
+	like($@, qr/gen${S}tool: You HAVE `gen\/other'.*\nE: but I got `gen${S}tool' from the rule for `a\.html' \(\S*Makefile\.in'? line 1\)\?/, 'tools: HAVE must agree');
 
 	$dir = project({ %f, 'gen/tool' => "\x00\x01\x02# NEED: nowhere\n" x 4 });
 	$plan = eval { plan_of($dir) };
@@ -445,7 +447,8 @@ SKIP:	{
 	my $dir = project({ MANIFEST => $manifest, 'Makefile.in' => "a.html:\n\tcp\n" }, a => $src);
 	my $plan = eval { plan_of($dir) };
 	ok($plan, 'absolute a: HAVE with or without ${A}') or diag $@;
-	ok($plan && grep({ $_ eq "$src/b.css"; } @{ $plan->{node}->{'a.html'}->{deps} }),
+	my $b_css = RdKw::WwW::SiteConf::Builder::slash_path("$src/b.css");
+	ok($plan && grep({ $_ eq $b_css; } @{ $plan->{node}->{'a.html'}->{deps} }),
 		'absolute a: ${A}/${a}/x NEEDs the right file') or diag explain $plan->{node}->{'a.html'}->{deps};
 }
 
@@ -538,13 +541,13 @@ SKIP:	{
 		{
 			local $RdKw::I18N::CodeSets::LOCALE = $cs->new(diag => 'unicode');
 			eval { plan_of($dir); };
-			like($@, qr/source "html${S}r\x{e9}sum\x{e9}\.scss" is missing/,
+			like($@, qr/source "html${QS}r\x{e9}sum\x{e9}\.scss" is missing/,
 				'a name that is not ASCII is "quoted"');
 		}
 		{
 			local $RdKw::I18N::CodeSets::LOCALE = $cs->new(diag => 'ascii');
 			eval { plan_of($dir); };
-			like($@, qr/source "html${S}r\\x\{e9\}sum\\x\{e9\}\.scss" is missing/,
+			like($@, qr/source "html${QS}r\\x\{e9\}sum\\x\{e9\}\.scss" is missing/,
 				'... and formatted in ASCII under diag ascii');
 			like($@, qr/\A[\x00-\x7f]*\z/, '... as is everything else');
 		}
@@ -860,7 +863,7 @@ MSG
 	my $plan = eval { plan_of($dir) };
 	like(fold($@), qr/NEEDs `html${S}t${S}gone' \(in header of `html${S}t${S}z' line 2\)/,
 		'what a NEED of a NEED NEEDs is missing: that is a failure');
-	is(scalar(() = $@ =~ /NEEDs `html\/t\/gone'/g), 1, '... reported once');
+	is(scalar(() = $@ =~ /NEEDs `html${S}t${S}gone'/g), 1, '... reported once');
 
 	# all of it soft stays soft
 	$dir = project({
@@ -899,9 +902,13 @@ MSG
 	like(fold($err), qr/NEEDs `gone' \(prerequisite in \S*Makefile\.in'? line 1\), which we don't seem to have/,
 		'NEED: is as firm as no prefix at all');
 
-	($p, $err) = $rule->('NEED:NEED:', 'NEED:' => '');
-	is_deeply($p && $p->{node}->{'a.html'}->{deps}, [ 'html/a.html', 'NEED:', 'site/.ok' ],
-		'NEED:NEED: is the file NEED:') or diag $err;
+	SKIP: {
+		my $why = fs_surprise('NEED:', tempdir(CLEANUP => 1));
+		skip "the file system: $why", 1 if defined $why;
+		($p, $err) = $rule->('NEED:NEED:', 'NEED:' => '');
+		is_deeply($p && $p->{node}->{'a.html'}->{deps}, [ 'html/a.html', 'NEED:', 'site/.ok' ],
+			'NEED:NEED: is the file NEED:') or diag $err;
+	}
 
 	($p, $err) = $rule->('NEED:${a}/y.txt', 'html/y.txt' => '');
 	is_deeply($p && $p->{node}->{'a.html'}->{deps}, [qw( html/y.txt site/.ok )],

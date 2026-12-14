@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 16:39-0600\n"
+"POT-Creation-Date: 2026-12-14 17:00-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -95,11 +95,10 @@ msgid "%q: %q conflicts with record separator %s"
 msgstr "%q：%q 中有记录分隔符（%s）"
 
 #. HEY!  %Q is the value of -Suse, such as D=,O, and %q
-#. one item of its list.  Leave D, O, = and {...} alone.
+#. is the first faulty import statement of this list.
 #: ../siteconf/script/siteconf:1051
-#, perl-brace-format
-msgid "-Suse=%Q: %q should be D or O, then =prefix, {names}, or both"
-msgstr "-Suse=%Q：%q 应为 D 或 O，后接 =prefix、{names} 或两者"
+msgid "-Suse=%Q: bad import statement %q"
+msgstr "-Suse=%Q：无效导入语句 %q"
 
 #. HEY!  %Q is the value of -Suse, %q one name in it, and
 #. the last %s a name that it could be.
@@ -1687,6 +1686,10 @@ msgstr "处理 %#q 时："
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:484
 msgid "%#q: not a file"
 msgstr "%#q：不是文件"
+
+#, perl-brace-format
+#~ msgid "-Suse=%Q: %q should be D or O, then =prefix, {names}, or both"
+#~ msgstr "-Suse=%Q：%q 应为 D 或 O，后接 =prefix、{names} 或两者"
 
 #, perl-format
 #~ msgid ""

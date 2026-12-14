@@ -1047,8 +1047,8 @@ sub do_expand
 		my ($map, $eq, $prefix, $names) = ($item =~ /\A([DO])(?:(=)($name)?)?(?:\{([^{}]*)\})?\z/)
 			or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 			# HEY!  %Q is the value of -Suse, such as D=,O, and %q
-			# one item of its list.  Leave D, O, = and {...} alone.
-			"-Suse=%Q: %q should be D or O, then =prefix, {names}, or both"),
+			# is the first faulty import statement of this list.
+			"-Suse=%Q: bad import statement %q"),
 			$use, $item));
 		$prefix = $eq ? '' : $map unless defined $prefix;
 		$prefix =~ tr|.|/|;

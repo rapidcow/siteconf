@@ -1,0 +1,21 @@
+i brain jumble with brace expansion
+
+$ ~/tree/utils/diff-range rpi/master 2 master
+ORIG = 2f17ee4bc1107dd138ce2c06c1f28890890b9f87 (rpi/master)
+HEAD = 87ec7528ed12b293f102ee1eb49d089830e6e12f (master)
+ 0: 2f17ee4b =  0: 87ec7528 Merge branch `claude/windows-paths'
+ 1: 3676ba03 =  1: 056bff78 siteconf: host paths on MSWin32, with `/' in build files
+ 2: 50b8b97f !  2: 723bd269 parameterize "undefined {site_|base}url"
+--- a/50b8b97f417b36f0d6cf332a9e3f8231a9bacc97	2026-12-13 20:37:33
++++ b/723bd2694ab3300f32c64f360171454c614c5c09	2026-12-13 20:37:33
+@@ -2,9 +2,9 @@
+ parent cc8eabe7ca5fe1c09b24eb5455b88f2b5c4da885
+ author Kimi K3 <kimi@moonshot.cn> 1797194031 -0600
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1797194253 -0600
+ 
+-parameterize "undefined {site_|base}url"
++parameterize "undefined {site|base}_url"
+ 
+ thanks kimi!  this is something we can work with. :)
+ 
+ (actually maybe not; since locate is *explicitly*

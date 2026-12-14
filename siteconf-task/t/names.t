@@ -9,7 +9,7 @@ use warnings;
 use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/lib";
-use Tools qw( task_cmd task_check );
+use Tools qw( task_cmd task_check fs_surprise );
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use Cwd qw( getcwd );
@@ -24,6 +24,18 @@ RdKw::I18N::CodeSets->locale->parse_from_env('T_CODESETS', prog => 't');
 
 my @name = ('a b', '$HOME', 'x*', '{{y}}', 'NULL', "caf\x{e9}", q(q'u"o\\te), 'p[1]?', '~t',
 	'(&;|<>`)', "t\tab", '!bang', '#hash', 'd e/f', 'a.b', 'a-b', ']', '-n', '!', '=');
+# Test only the names that the file system keeps as given.  Windows
+# refuses `*', `"', a tab and a few more characters in a name.
+{
+	my $tmp = tempdir(CLEANUP => 1);
+	@name = grep {
+		my $bytes = $_;
+		utf8::encode($bytes);
+		my @why = grep { defined } map { fs_surprise($_, $tmp) } split m{/}, $bytes;
+		note "not tested: @why" if @why;
+		!@why;
+	} @name;
+}
 my $i = 0;
 my (%node, @order);
 for my $src (@name) {

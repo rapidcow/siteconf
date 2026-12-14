@@ -1,7 +1,7 @@
 # pack-refs with: peeled fully-peeled sorted 
 5609ecc1888866445b4e80ef6ac5d616910be3da refs/heads/claude/windows-more
 87ec7528ed12b293f102ee1eb49d089830e6e12f refs/heads/claude/windows-paths
-79e0495d329a28703ae37020c607f33abfd06c62 refs/heads/master
+a2e5aa2d5c5f4d2700307b2472706c8b70b48faa refs/heads/master
 ^e1895692f1c674def5c4f2183bc99df47f9d9012
 ^e1895692f1c674def5c4f2183bc99df47f9d9012
 ^e1895692f1c674def5c4f2183bc99df47f9d9012

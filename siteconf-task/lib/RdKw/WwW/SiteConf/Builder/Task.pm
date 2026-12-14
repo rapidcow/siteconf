@@ -67,10 +67,10 @@ C<mkdir -p --> I<dir>.
 Recipes are written as for L<make(1)>, and this undoes make's reading of
 them: each line is a command of its own, a backslash joins lines,
 a leading C<@> is dropped, and a leading C<-> is C<ignore_error: true>.
-Each line is a command C</bin/sh -c '>I<line>C<'>, which Task echoes
+Each line is a command C<sh -c '>I<line>C<'> (see C<sh> under L</OPTIONS>), which Task echoes
 and runs, so each line runs in a new shell, as in make.  Task's own
 shell interpreter (from L<mvdan.cc/sh|https://github.com/mvdan/sh>)
-runs only that C</bin/sh>, the C<mkdir>, C<touch> and C<rm>, and the
+runs only that shell, the C<mkdir>, C<touch> and C<rm>, and the
 C<[>: it does not
 take C<cd -->, which siteconf's recipes use.  Task reads C<{{> as the
 start of a Go template, so C<{{> in a command is written C<{{"{{"}}>.
@@ -88,7 +88,7 @@ encoded with the file system encoding (L<RdKw::I18N::CodeSets/filesys>),
 and a goal as an argument is (L<RdKw::I18N::CodeSets/argv>).  Either
 byte representation must be valid UTF-8, or it is an error.  A line
 terminator that an expansion brings into a recipe is kept, escaped in
-the YAML string: each command runs in its own C</bin/sh -c>.
+the YAML string: each command runs in its own C<sh -c>.
 
 =head1 OPTIONS
 
@@ -137,6 +137,13 @@ by default.
 The command that makes a directory marker, in the task of the marker:
 C<touch --> by default.
 
+=item C<sh>
+
+The shell that runs each line of a recipe, as I<sh> C<-c '>I<line>C<'>:
+by default C<$Config{sh}>, or F</bin/sh> if that is empty, and C<sh>
+on MSWin32 (see L<RdKw::WwW::SiteConf::Builder/default_sh>).  Task's own
+shell reads it as words, so C<-Ssh='/usr/bin/env sh'> is two.
+
 =back
 
 A command (C<-Scmd_>I<name>) is run by Task's own shell, as it is: a
@@ -182,7 +189,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 sub _status { $! = 0; $? = shift; @_; }
 
-sub options { qw( clean purge arg_max mkpath cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch ); }
+sub options { qw( clean purge arg_max mkpath cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch sh ); }
 
 sub default_output { 'Taskfile.yml'; }
 
@@ -293,6 +300,7 @@ sub _text
 		mkdir_p => _cmd($opt, 'cmd.mkdir_p' => q(mkdir -p --)),
 		rm => _cmd($opt, 'cmd.rm_f' => q(rm -f --)),
 		touch => _cmd($opt, 'cmd.touch' => q(touch --)),
+		sh => _cmd($opt, sh => RdKw::WwW::SiteConf::Builder::default_sh()),
 	);
 
 	my $out = "#\n# Taskfile.yml!\n" . RdKw::WwW::SiteConf::Builder::header_comment($plan) . "#\n";
@@ -342,7 +350,7 @@ sub _text
 		my @need = grep { !$marker{$_} } @{ $node->{deps} };
 		# (a marker has only to be there: it is a dep, and never newer)
 		my @mark = grep { $marker{$_} && $made{$_} } @{ $node->{deps} };
-		# Each command runs in /bin/sh -c, and _qq_yaml escapes a line
+		# Each command runs in sh -c, and _qq_yaml escapes a line
 		# terminator that an expansion brings into it.
 		my @cmd = RdKw::WwW::SiteConf::Builder::recipe_to_shell($node->{recipe});
 		@cmd or die _status 0, tagmsg(E => diag(__("%#q: no recipe to make it"), $file));
@@ -365,7 +373,7 @@ sub _text
 				. " Taskfile.yml is UTF-8"),
 				$file));
 			# (Task's own shell does not take `cd --')
-			$text = _qq_yaml(_template("/bin/sh -c " . _quote($text)));
+			$text = _qq_yaml(_template("$cmd{sh} -c " . _quote($text)));
 			$tasks .= ($prefix =~ /-/) ? <<IGN : "      - $text\n";
       - cmd: $text
         ignore_error: true

@@ -165,6 +165,13 @@ rules, which one asks of a build tool by name.
 
 Quotes I<string> for the shell, unless that is needless.
 
+=item B<default_sh>
+
+The POSIX shell that a generator runs recipes with if C<-Ssh> does not
+name one: C<$Config{sh}>, or F</bin/sh> if that is empty.  On MSWin32,
+C<$Config{sh}> is C<cmd /x /c>, so it is C<sh>, which the system
+finds in C<PATH>.
+
 =item B<slash_path> I<path>
 
 Returns the host path I<path> with C<\> between its directories
@@ -309,6 +316,7 @@ shell.
 
 =cut
 
+use Config ();
 use File::Spec ();
 use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_fs to_argv qq_ascii );
 # Use the same gettext domain as SiteConf.pm.
@@ -416,6 +424,12 @@ sub generators
 
 # Whether `\' separates directories in a host path, as on MSWin32
 our $BACKSLASH_DIRS = File::Spec->catdir('a', 'b') eq 'a\\b' ? 1 : 0;
+
+sub default_sh
+{
+	$^O eq 'MSWin32' and return 'sh';
+	$Config::Config{sh} || '/bin/sh';
+}
 
 sub slash_path
 {

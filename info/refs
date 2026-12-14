@@ -1,4 +1,4 @@
-e81ace96ebd689dfe80bc56542b404600f0f119d	refs/heads/master
+988cd61e8dd836299e2052ad92eef08bfd828298	refs/heads/master
 99ad382043a82ca19de9d41845d7f3a5741259c3	refs/notes/amends
 7b6f5253cc0ee0e3762a5f9cc6700ff860ebee19	refs/notes/commits
 3ed737399e1ed496c31a0e4c85ba0164adf2e2e5	refs/tags/codesets/v0.00_00
@@ -59,8 +59,8 @@ d0a7d789eab58757a810df2deb3d9430473a760f	refs/tags/siteconf-ninja/v0.03_00
 9392c2eda792fa4aff276f0f0634521e75585e10	refs/tags/siteconf-redo/v0.03_00^{}
 1ca261a9e425ff2da6b9eabb94603b16175756c7	refs/tags/siteconf-task/v0.03_00
 9392c2eda792fa4aff276f0f0634521e75585e10	refs/tags/siteconf-task/v0.03_00^{}
-f38afccf3b14c50769e8cbcccaa68214806550e7	refs/tags/siteconf/v0.03_00
-e81ace96ebd689dfe80bc56542b404600f0f119d	refs/tags/siteconf/v0.03_00^{}
+7b9c3ffdf54837eb4d7339138dbd08faadcc5ce7	refs/tags/siteconf/v0.03_00
+988cd61e8dd836299e2052ad92eef08bfd828298	refs/tags/siteconf/v0.03_00^{}
 d0e54e7770713f6e8c5c30f6a4e4ed87ba19b1bf	refs/tags/template-provider/v0.00_00
 202188cd39f8055eb77bf1ed46a9087daa94c01f	refs/tags/template-provider/v0.00_00^{}
 6bd6251326176c3756a3e9fbfef44eacf416effe	refs/tags/textdomain/v0.00_00

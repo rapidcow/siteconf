@@ -77,6 +77,8 @@ sub pq
 # hands such a name to the file system.
 sub fs_surprise
 {
+	# A name may hold a newline on purpose; its failed stat is expected.
+	no warnings q(newline);
 	my ($name, $dir) = @_;
 	defined $dir or $dir = '.';
 	my $path = File::Spec->catfile($dir, $name);

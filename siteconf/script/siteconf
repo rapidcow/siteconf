@@ -1507,7 +1507,7 @@ EOF
 		# provider is true only when -M asks for it: no preset does.
 		$opt->{provider} = $user{$PROVIDER} && exists $mods{$PROVIDER};
 	}
-	$mods = join "", map { "\t\t[ " . pq($_) .  ", " . pq($mods{$_}) . " ],\n"; } sort keys %mods;
+	$mods = join "\n", map { "\t\t[ " . pq($_) .  ", " . pq($mods{$_}) . " ],"; } sort keys %mods;
 	exists $opt->{output}->{render} && !defined $render
 		and die _status 0, $cs->tagmsg($prog => __(
 			"preset does not supply a render output"));

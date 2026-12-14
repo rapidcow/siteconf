@@ -461,7 +461,6 @@ OUTER
 ABSENT
 	spew("${pdir}/html/maybe.html", <<\PAGE);
 [%# HAVE: ${a}/maybe.html :-%]
-[%# NEED: ${A}/tem/permalink.html :-%]
 [%# WANT: ${A}/tem/absent.html :-%]
 [% INCLUDE "tem/absent.html" %]
 PAGE

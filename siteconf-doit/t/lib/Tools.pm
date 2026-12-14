@@ -15,7 +15,7 @@ use Test::Builder;
 
 use Exporter ();
 our @ISA = qw( Exporter );
-our @EXPORT_OK = qw( which describe doit_cmd fs_surprise );
+our @EXPORT_OK = qw( which describe doit_cmd fs_bytes fs_surprise );
 
 # Where a command (its first word) is: there, if it has a `/'; or else
 # the first in $PATH.  undef if it is nowhere.
@@ -71,6 +71,27 @@ sub pq
 {
 	my ($s) = @_;
 	Data::Dumper->new([$s])->Terse(1)->Indent(0)->Useqq(1)->Dump();
+}
+
+# The bytes that Perl hands the file system for the name `name', a string
+# of characters: its UTF-8, except on MSWin32.  There, Perl calls the
+# ANSI functions of Windows, which read a name in the ANSI code page,
+# while sh, Python, and Go name files in UTF-16.  undef if the code page
+# cannot represent the name.
+sub fs_bytes
+{
+	my ($name) = @_;
+	if ($^O eq 'MSWin32') {
+		require Encode;
+		require Win32;
+		my $cp = Win32::GetACP();
+		return eval {
+			Encode::encode($cp == 65001 ? 'UTF-8' : "cp$cp", $name,
+				Encode::FB_CROAK() | Encode::LEAVE_SRC())
+		};
+	}
+	utf8::encode($name);
+	$name;
 }
 
 # Does the file system (of a directory; the current one if not given)

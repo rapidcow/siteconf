@@ -132,11 +132,11 @@ like($err, qr/:Q \(shell quote\) is not valid in an expression/, ':Q is an error
 like($err, qr/unterminated/, 'an unterminated expression is an error');
 ($out, $err, $ok) = expand('-Suse=D=,X', '-e', 'x');
 is($ok, '', '-Suse with an unknown map is an error');
-like($err, qr/-Suse=D=,X: .X. should be D or O, then =prefix/, '... which names it');
+like($err, qr/-Suse="D=,X": .X. should be D or O, then =prefix/, '... which names it');
 ($out, $err, $ok) = expand('-Suse=D,', '-e', 'x');
 like($err, qr/.. should be D or O, then =prefix/, '... and an empty one');
 ($out, $err, $ok) = expand('-Suse=D={a, b}', '-e', 'x');
-like($err, qr/-Suse=D=\{a, b\}: . b. should be a name/, 'a space is not a name');
+like($err, qr/-Suse="D=\{a, b\}": . b. should be a name/, 'a space is not a name');
 ($out, $err, $ok) = expand('-Suse=D=a=b', '-e', 'x');
 like($err, qr/.D=a=b. should be D or O, then =prefix/, 'nor is a prefix with =');
 

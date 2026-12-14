@@ -1046,11 +1046,10 @@ sub do_expand
 	foreach my $item (length $use ? split(/,(?![^{]*\})/, $use, -1) : ()) {
 		my ($map, $eq, $prefix, $names) = ($item =~ /\A([DO])(?:(=)($name)?)?(?:\{([^{}]*)\})?\z/)
 			or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-			# HEY!  The first %s is the option, as -Suse=D=,O,
-			# and %q one item of its list.  Leave D, O, = and
-			# {...} alone.
-			"%s: %q should be D or O, then =prefix, {names}, or both"),
-			"-Suse=$use", $item));
+			# HEY!  %Q is the value of -Suse, such as D=,O, and %q
+			# one item of its list.  Leave D, O, = and {...} alone.
+			"-Suse=%Q: %q should be D or O, then =prefix, {names}, or both"),
+			$use, $item));
 		$prefix = $eq ? '' : $map unless defined $prefix;
 		$prefix =~ tr|.|/|;
 		my @pick;
@@ -1059,8 +1058,10 @@ sub do_expand
 			foreach my $n (split /,/, $names, -1) {
 				$n =~ /\A$name\z/ or die _status 0,
 					$cs->tagmsg($prog => $cs->diag(__(
-					"%s: %q should be a name, as %s"),
-					"-Suse=$use", $n, 'www.site_url'));
+					# HEY!  %Q is the value of -Suse, %q one name in it, and
+					# the last %s a name that it could be.
+					"-Suse=%Q: %q should be a name, such as %s"),
+					$use, $n, 'www.site_url'));
 				(my $k = $n) =~ tr|.|/|;
 				push @pick, $k;
 			}
@@ -1304,9 +1305,10 @@ EOF
 				%Ss = ( '' => [ undef, '', undef ] );
 			} elsif (!exists $Dd{$k} && !$in->(\%Svd) && !$in->(\%Sod)) {
 				die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-				# HEY!  %s is the option (-Sx), and then what it may be
-				"%s: no such setting (valid: %s)"),
-				"-S$opt_k", 'ABabcRFe, var.perl, var.perlpath, var.sh, opt.site_url, opt.base_url'));
+				# HEY!  The first %s is the name of the option, such as
+				# x, and the second %s the names that it may be.
+				"-S%s: no such setting (valid: %s)"),
+				$opt_k, 'ABabcRFe, var.perl, var.perlpath, var.sh, opt.site_url, opt.base_url'));
 			} elsif ($in->(\%Svd)) {
 				parse_opts(\%Svx, {}, $arg, 'S', \%Svd, undef,
 					closed => 1, spec => \%Ss, prog => $prog);
@@ -1354,28 +1356,31 @@ EOF
 	foreach my $k (sort keys %Dd) {
 		defined $Dx{$k} && length $Dx{$k} or die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
-			# HEY!  %s is an option, as -Sa (and likewise in the next few)
-			"%s may not be empty."), "-S$k"));
+			# HEY!  %s is the name of an option, such as a.
+			# The next message is the same.
+			"-S%s may not be empty."), $k));
 	}
 	foreach my $k (qw( b c )) {
 		File::Spec->file_name_is_absolute($Dx{$k})
 			and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-				"%s must be a relative path."), "-S$k"));
+				"-S%s must be a relative path."), $k));
 	}
 	# The names of -Svar.perl and -Svar.sh, as read_make reads them.
 	my (%said);
 	foreach my $k (sort keys %Svd) {
 		my $v = $Svx{$k};
 		defined $v && length $v or next;
-		(my $opt = "-S$k=$v") =~ s!/!.!;
+		(my $opt_k = $k) =~ tr|/|.|;
 		my ($name, $car, $aka, $val) = eval { split_opts($v, prog => $prog) };
 		defined $name && length $name && !defined $car && !defined $aka
 			&& !defined $val or die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
-			# HEY!  %s is the option, as -Svar.perl=bin.perl, %q its
-			# value, and the last %s a name that it could be.
-			"%s: %q should be a name, as %s"), $opt, $v, 'bin.perl'));
-		$opt = "-S" . format_opts($k, undef, "", format_opts($name));
+			# HEY!  %s is the name of the option, such as var.perl,
+			# %Q and %q its value, and the last %s a name that it
+			# could be.
+			"-S%s=%Q: %q should be a name, such as %s"),
+			$opt_k, $v, $v, 'bin.perl'));
+		my $opt = "-S" . format_opts($k, undef, "", format_opts($name));
 		my $other = exists $Dd{$name} ? "-S$name" : $said{$name};
 		defined $other and die _status 0,
 			$cs->tagmsg($prog => $cs->diag(__(
@@ -1417,13 +1422,14 @@ EOF
 	if (defined $opt->{P} && $opt->{P} eq 'web') {
 		foreach my $k (sort keys %Sod) {
 			my $v = $Sox{$k};
-			(my $opt = "-S$k=$v") =~ s!/!.!;
+			(my $opt_k = $k) =~ tr|/|.|;
 			my ($name, $car, $aka, $val) = eval { split_opts($v, prog => $prog) };
 			defined $name && length $name && !defined $car && !defined $aka
 				&& !defined $val or die _status 0,
 				$cs->tagmsg($prog => $cs->diag(__(
-				"%s: %q should be a name, as %s"), $opt, $v, $Sod{$k}));
-			$opt = "-S" . format_opts($k, undef, "", format_opts($name));
+				"-S%s=%Q: %q should be a name, such as %s"),
+				$opt_k, $v, $v, $Sod{$k}));
+			my $opt = "-S" . format_opts($k, undef, "", format_opts($name));
 			exists $O{$name} and die _status 0,
 				$cs->tagmsg($prog => $cs->diag(__(
 				"conflicting options: %s and %s"), $opt,
@@ -1438,8 +1444,9 @@ EOF
 			exists $Ss{$k} or next;
 			(my $opt_k = $k) =~ tr|/|.|;
 			die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-				# HEY!  %s is the option, as -Sopt.site_url.
-				"%s needs the web preset (-P web)."), "-S$opt_k"));
+				# HEY!  %s is the name of the option, such as
+				# opt.site_url.
+				"-S%s needs the web preset (-P web)."), $opt_k));
 		}
 	}
 	# The render reads the variables A, B, a, b and c.  Each that has a

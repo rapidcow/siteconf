@@ -453,7 +453,7 @@ for my $case (
 			qr/conflicting options: -Svar\.perlpath=x and -Svar\.perl=x/ ],
 		[ [ '-Svar.perl=x', '-Svar.sh=x' ],
 			qr/conflicting options: -Svar\.sh=x and -Svar\.perl=x/ ],
-		[ [ '-Svar.perl=x=1' ], qr/-Svar\.perl=x=1: .x=1. should be a name/ ],
+		[ [ '-Svar.perl=x=1' ], qr/-Svar\.perl="x=1": .x=1. should be a name/ ],
 		[ [ '-Svar.bogus=1' ], qr/-Svar\.bogus: no such setting/ ],
 	) {
 		($status, $out) = invoke('init', '-o', 'var-bad', @{ $case->[0] });
@@ -491,9 +491,9 @@ for my $case (
 		'... is the default again');
 	foreach my $case (
 		[ [ '-P', 'web', '-Sopt.site_url=' ],
-			qr/-Sopt\.site_url=: `' should be a name, as www\.site_url/ ],
+			qr/-Sopt\.site_url="": `' should be a name, such as www\.site_url/ ],
 		[ [ '-P', 'web', '-Sopt.base_url=a=1' ],
-			qr/-Sopt\.base_url=a=1: `a=1' should be a name/ ],
+			qr/-Sopt\.base_url="a=1": `a=1' should be a name/ ],
 		[ [ '-P', 'web', '-Sopt.base_url=www.site_url' ],
 			qr/conflicting options: -Sopt\.site_url=www\.site_url and -Sopt\.base_url=www\.site_url/ ],
 		[ [ '-Sopt.site_url=x' ], qr/-Sopt\.site_url needs the web preset/ ],

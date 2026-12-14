@@ -71,7 +71,7 @@ $out =~ s/^(?!W:).*\n//mg;
 my $art = File::Spec->canonpath('site/art.gif');
 my $page = File::Spec->canonpath('html/page.html');
 is($out, <<"W", 'what cannot be had comes before what goes without it; each reported once with its input location');
-W: -Sorder=1: unused by generator make
+W: -Sorder="1": unused by generator make
 W: goal `site' WANTs `art.gif'
 W:  (in MANIFEST line 8, via WANTed goal `media'),
 W:   but cannot be made:
@@ -83,7 +83,7 @@ W:  (in header of `$page' line 1),
 W:   but it is missing; going on without it. :(
 W
 is(fold($out), <<"W", '... a sentence a line, once folded (as the other tests have it)');
-W: -Sorder=1: unused by generator make
+W: -Sorder="1": unused by generator make
 W: goal `site' WANTs `art.gif' (in MANIFEST line 8, via WANTed goal `media'), but cannot be made:
 W:   NEEDs `gone.png' (prerequisite in Makefile.in line 3), which we don't seem to have.
 W: target `page.html' WANTs `$art' (in header of `$page' line 1), but it is missing; going on without it.
@@ -126,7 +126,7 @@ like($out, qr/^siteconf: -S: `mkpath\/kid' conflicts with reserved name `mkpath'
 like($out, qr/`order\/kid' conflicts with reserved name `order'/,
 	'... and the options are those of the generator that -G names') or diag $out;
 ($status, $out) = run('-g', '-Sorder.kid=1', '-o', '/dev/null');
-like($out, qr/^W: -Sorder\.kid=1: unused by generator make$/m, '... so make has no order') or diag $out;
+like($out, qr/^W: -Sorder\.kid="1": unused by generator make$/m, '... so make has no order') or diag $out;
 ($status, $out) = run('-g', '-Sa=1', '-Sa.b=2', '-o', '/dev/null');
 like($out, qr/conflicts with defined name `a'/, '-Sa=1 -Sa.b=2 fails') or diag $out;
 ($status, $out) = run('-g', '-Sclean@', '-o', '/dev/null');

@@ -139,10 +139,10 @@ sub generate_stderr
 	}
 	$err;
 }
-like(generate_stderr(q(make), S => { order => 1 }), qr/-Sorder=1: unused by generator make/, q(make does not know order));
+like(generate_stderr(q(make), S => { order => 1 }), qr/-Sorder="1": unused by generator make/, q(make does not know order));
 unlike(generate_stderr(q(make), S => { order => undef }), qr/unused/, q(but an option without a value produces no warning));
 unlike(generate_stderr(q(make), S => { order => 1 }, quiet => 1), qr/unused/, q(-q silences it));
-like(generate_stderr('make', S => { frob => 1 }), qr/-Sfrob=1: unused by generator make/, 'nobody knows frob');
+like(generate_stderr('make', S => { frob => 1 }), qr/-Sfrob="1": unused by generator make/, 'nobody knows frob');
 unlike(generate_stderr('make', S => { clean => 'purge' }), qr/unused/, 'make knows clean');
 unlike(generate_stderr('make', S => { cmd => undef }), qr/unused|cmd/, 'cmd without a value: no warning');
 

@@ -137,7 +137,7 @@ sub makefile { $_[0]->{prog} = "test"; RdKw::WwW::SiteConf::Builder::Make->_text
 	is_deeply($plan->{clean}->[0]->{files}, [ host('site/a.css', 'site/big.css') ], '-Spurge=: and what is on the way');
 	is_deeply(plan_of($dir, clean => 'clean-&', purge => 'purge-&')->{clean}->[0]->{files}, [ host('site/big.css') ], 'and -Sclean is as shallow as before');
 	is(join(' ', map { $_->{name} } @{ plan_of($dir, clean => 'clean-&', purge => 'purge-&')->{clean} }), 'clean-all clean-small clean-both purge-all purge-small purge-both', 'both at once');
-	ok(!eval { plan_of($dir, clean => 'x', purge => 'x'); 1; } && $@ =~ /-Spurge=x: `x' is also the name of a goal or another rule/, 'they cannot share a name');
+	ok(!eval { plan_of($dir, clean => 'x', purge => 'x'); 1; } && $@ =~ /-Spurge="x": `x' is also the name of a goal or another rule/, 'they cannot share a name');
 	is(join(' ', map { $_->{name} } @{ plan_of($dir, purge => undef)->{clean} }), '', '-Spurge alone: none');
 }
 
@@ -175,6 +175,6 @@ sub makefile { $_[0]->{prog} = "test"; RdKw::WwW::SiteConf::Builder::Make->_text
 	my $auto = RdKw::WwW::SiteConf::Builder::parse_arg_max({ arg_max => 'auto' }, 131062);
 	ok($auto > 0 && $auto <= 131062, "-Sarg_max=auto: $auto, within what Linux takes of one argument");
 	is(RdKw::WwW::SiteConf::Builder::parse_arg_max({ arg_max => '007' }), 7, '-Sarg_max=007: 7');
-	ok(!eval { $rm->(arg_max => '-1'); 1; } && $@ =~ /-Sarg_max=-1: expected a number of bytes, or auto/,
+	ok(!eval { $rm->(arg_max => '-1'); 1; } && $@ =~ /-Sarg_max="-1": expected a number of bytes, or auto/,
 		'-Sarg_max=-1: an error');
 }

@@ -101,7 +101,7 @@ EOF
 	for my $bad ('lots', '-1', 'auto') {
 		$plan->{opt} = { dir_len => $bad };
 		eval { files($plan); 1; };
-		like($@, qr/-Sdir_len=\Q$bad\E: expected a number of bytes$/m, "-Sdir_len=$bad: an error");
+		like($@, qr/-Sdir_len="\Q$bad\E": expected a number of bytes$/m, "-Sdir_len=$bad: an error");
 	}
 }
 
@@ -277,7 +277,7 @@ SKIP: {
 	for my $bad ('1x', 'a-b', 'a b') {
 		$plan->{opt} = { arg_prefix => $bad };
 		eval { files($plan); 1; };
-		like($@, qr/-Sarg_prefix=\Q$bad\E: a prefix should /,
+		like($@, qr/-Sarg_prefix="\Q$bad\E": bad POSIX shell variable name/,
 			"-Sarg_prefix=$bad: an error");
 	}
 }
@@ -323,7 +323,7 @@ EOF
 		'... which is one line');
 	$plan->{opt} = { arg_max => 'lots' };
 	eval { files($plan); 1; };
-	like($@, qr/-Sarg_max=lots: expected a number of bytes, or auto/,
+	like($@, qr/-Sarg_max="lots": expected a number of bytes, or auto/,
 		'-Sarg_max=lots: an error');
 	$plan->{opt} = {};
 	for my $bad ([ 'all', qr/redo cannot name cleaning rule `all': all\.do is the default goal's/, "the default goal's .do" ],

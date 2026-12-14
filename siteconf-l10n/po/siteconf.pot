@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 16:22-0600\n"
+"POT-Creation-Date: 2026-12-14 16:39-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -71,7 +71,7 @@ msgstr ""
 msgid "missing soft dependencies and -A was requested."
 msgstr ""
 
-#: ../siteconf/script/siteconf:941 ../siteconf/script/siteconf:1106
+#: ../siteconf/script/siteconf:941 ../siteconf/script/siteconf:1107
 #: ../siteconf/share/presets/tem.render:283
 #: ../siteconf/share/presets/web.render:342
 msgid "cannot write to stdout: %m"
@@ -82,7 +82,7 @@ msgid "%#q: not a valid ASCII octal rune"
 msgstr ""
 
 #: ../siteconf/script/siteconf:995 ../siteconf/lib/RdKw/WwW/SiteConf.pm:147
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:116
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:119
 msgid "cannot find the source tree %q: %m"
 msgstr ""
 
@@ -96,33 +96,31 @@ msgstr ""
 msgid "%q: %q conflicts with record separator %s"
 msgstr ""
 
-#. HEY!  The first %s is the option, as -Suse=D=,O,
-#. and %q one item of its list.  Leave D, O, = and
-#. {...} alone.
-#: ../siteconf/script/siteconf:1052
+#. HEY!  %Q is the value of -Suse, such as D=,O, and %q
+#. one item of its list.  Leave D, O, = and {...} alone.
+#: ../siteconf/script/siteconf:1051
 #, perl-brace-format
-msgid "%s: %q should be D or O, then =prefix, {names}, or both"
+msgid "-Suse=%Q: %q should be D or O, then =prefix, {names}, or both"
 msgstr ""
 
-#. HEY!  %s is the option, as -Svar.perl=bin.perl, %q its
-#. value, and the last %s a name that it could be.
-#: ../siteconf/script/siteconf:1062 ../siteconf/script/siteconf:1377
-#: ../siteconf/script/siteconf:1425
-msgid "%s: %q should be a name, as %s"
+#. HEY!  %Q is the value of -Suse, %q one name in it, and
+#. the last %s a name that it could be.
+#: ../siteconf/script/siteconf:1063
+msgid "-Suse=%Q: %q should be a name, such as %s"
 msgstr ""
 
 #. HEY!  The first %s is where, as -e `${x}', and the
 #. second the encoding of the standard output.
-#: ../siteconf/script/siteconf:1100
+#: ../siteconf/script/siteconf:1101
 #, perl-format
 msgid "%s: the value should be representable in %s (stdout)"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1119
+#: ../siteconf/script/siteconf:1120
 msgid "cannot find %q (is WwW-SiteConf installed?)"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1129
+#: ../siteconf/script/siteconf:1130
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:597
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:643
@@ -132,7 +130,7 @@ msgstr ""
 msgid "cannot open file %q: %m"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1132
+#: ../siteconf/script/siteconf:1133
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:679
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:646
@@ -141,109 +139,119 @@ msgstr ""
 msgid "cannot read file %q: %m"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1249
+#: ../siteconf/script/siteconf:1250
 msgid "Perl interpreter"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1250
+#: ../siteconf/script/siteconf:1251
 msgid "Configured Perl interpreter"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1270
+#: ../siteconf/script/siteconf:1271
 msgid "Bourne shell"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1278
+#: ../siteconf/script/siteconf:1279
 msgid "Absolute base URL"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1279
+#: ../siteconf/script/siteconf:1280
 msgid "Host-relative base URL"
 msgstr ""
 
-#. HEY!  %s is the option (-Sx), and then what it may be
-#: ../siteconf/script/siteconf:1308
+#. HEY!  The first %s is the name of the option, such as
+#. x, and the second %s the names that it may be.
+#: ../siteconf/script/siteconf:1310
 #, perl-format
-msgid "%s: no such setting (valid: %s)"
+msgid "-S%s: no such setting (valid: %s)"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1332
+#: ../siteconf/script/siteconf:1334
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:725
 msgid "%q conflicts with defined name %q"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1337
+#: ../siteconf/script/siteconf:1339
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:730
 msgid "%q conflicts with reserved name %q"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1351 ../siteconf/script/siteconf:1382
-#: ../siteconf/script/siteconf:1392 ../siteconf/script/siteconf:1429
+#: ../siteconf/script/siteconf:1353 ../siteconf/script/siteconf:1387
+#: ../siteconf/script/siteconf:1397 ../siteconf/script/siteconf:1435
 #, perl-format
 msgid "conflicting options: %s and %s"
 msgstr ""
 
-#. HEY!  %s is an option, as -Sa (and likewise in the next few)
-#: ../siteconf/script/siteconf:1358
+#. HEY!  %s is the name of an option, such as a.
+#. The next message is the same.
+#: ../siteconf/script/siteconf:1361
 #, perl-format
-msgid "%s may not be empty."
+msgid "-S%s may not be empty."
 msgstr ""
 
-#: ../siteconf/script/siteconf:1363
+#: ../siteconf/script/siteconf:1366
 #, perl-format
-msgid "%s must be a relative path."
+msgid "-S%s must be a relative path."
 msgstr ""
 
-#: ../siteconf/script/siteconf:1406
+#. HEY!  %s is the name of the option, such as var.perl,
+#. %Q and %q its value, and the last %s a name that it
+#. could be.
+#: ../siteconf/script/siteconf:1381 ../siteconf/script/siteconf:1430
+msgid "-S%s=%Q: %q should be a name, such as %s"
+msgstr ""
+
+#: ../siteconf/script/siteconf:1411
 msgid "bad preset name: %q"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1409
+#: ../siteconf/script/siteconf:1414
 msgid "no such preset: %q"
 msgstr ""
 
-#. HEY!  %s is the option, as -Sopt.site_url.
-#: ../siteconf/script/siteconf:1442
+#. HEY!  %s is the name of the option, such as
+#. opt.site_url.
+#: ../siteconf/script/siteconf:1449
 #, perl-format
-msgid "%s needs the web preset (-P web)."
+msgid "-S%s needs the web preset (-P web)."
 msgstr ""
 
 #. HEY!  %s is the option, as -MModule=version (here and
 #. in the next four)
-#: ../siteconf/script/siteconf:1475
+#: ../siteconf/script/siteconf:1482
 #, perl-format
 msgid "%s: bad module name"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1478
+#: ../siteconf/script/siteconf:1485
 #, perl-format
 msgid "%s: no version for what is dropped"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1483
+#: ../siteconf/script/siteconf:1490
 #, perl-format
 msgid "%s: bad version"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1489
+#: ../siteconf/script/siteconf:1496
 #, perl-format
 msgid "%s: cannot drop core dependencies"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1498
+#: ../siteconf/script/siteconf:1505
 #, perl-format
 msgid "%s: version %s or later is required"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1513
+#: ../siteconf/script/siteconf:1520
 msgid "preset does not supply a render output"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1582
+#: ../siteconf/script/siteconf:1589
 msgid "Not changing %#q"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1588
+#: ../siteconf/script/siteconf:1595
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:996
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1012
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1024
@@ -251,19 +259,19 @@ msgstr ""
 msgid "cannot remove %q: %m"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1601
+#: ../siteconf/script/siteconf:1608
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:394
 msgid "cannot create file %q: %m"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1604
+#: ../siteconf/script/siteconf:1611
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:411
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:413
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:415
 msgid "cannot write file %q: %m"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1607
+#: ../siteconf/script/siteconf:1614
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:408
 msgid "cannot chmod file %q: %m"
 msgstr ""
@@ -273,7 +281,7 @@ msgstr ""
 #. the file is simply created.  I don't know why
 #. Claude felt the need to clarify this; this
 #. seems pretty clear to me. :/
-#: ../siteconf/script/siteconf:1617
+#: ../siteconf/script/siteconf:1624
 msgid "Overwrote %#q"
 msgstr ""
 
@@ -284,20 +292,20 @@ msgstr ""
 #. is considered to be our files, so it is
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
-#: ../siteconf/script/siteconf:1617 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1307
+#: ../siteconf/script/siteconf:1624 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1310
 #: ../siteconf/share/configure.in:376
 msgid "Wrote %#q"
 msgstr ""
 
-#: ../siteconf/script/siteconf:1622
+#: ../siteconf/script/siteconf:1629
 msgid "You already have configure."
 msgstr ""
 
-#: ../siteconf/script/siteconf:1623
+#: ../siteconf/script/siteconf:1630
 msgid "You already have configure at %q."
 msgstr ""
 
-#: ../siteconf/script/siteconf:1625
+#: ../siteconf/script/siteconf:1632
 msgid ""
 "Pass -o /dev/null if you did mean to not generate configure,\n"
 "or -f to overwrite the existing one."
@@ -331,7 +339,7 @@ msgid "%q (directory marker) may not contain a slash."
 msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:144
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:121
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:124
 msgid "cannot find the build directory %q: %m"
 msgstr ""
 
@@ -572,45 +580,47 @@ msgstr ""
 msgid "%#q: missing goal %q"
 msgstr ""
 
-#. HEY!  %s is the option, as in -Sclean=clean-& (or -Sclean)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1110
-msgid "%s: %q is also the name of a goal or another rule"
+#. HEY!  The first %s is the name of the option, such as
+#. clean, %Q its value, such as clean-&, and %q the name of
+#. the rule.
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1112
+msgid "-S%s=%Q: %q is also the name of a goal or another rule"
 msgstr ""
 
 #. HEY!  The first %s is the generator, and the
 #. second the name it was asked to write (with -o).
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1193
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1195
 msgid "generator %s writes a file for each target, and cannot name them %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1202
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1204
 msgid "bad output name %q: stay in the build directory please"
 msgstr ""
 
-#. HEY!  The first %s is an option (e.g., -Sclean=x), and the
-#. second %s is the generator (e.g., ninja).
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1219
-#, perl-format
-msgid "%s: unused by generator %s"
+#. HEY!  The first %s is the name of an option, such as
+#. clean, %Q its value, such as x, and the last %s the
+#. generator, such as ninja.
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1222
+msgid "-S%s=%Q: unused by generator %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1273 ../siteconf/share/configure.in:401
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1276 ../siteconf/share/configure.in:401
 msgid "Done!"
 msgstr ""
 
 #. HEY!  %s is a command line in Bourne shell syntax.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1275
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1278
 #, perl-format
 msgid "To build, run: %s"
 msgstr ""
 
 #. HEY!  %s is the system error message.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1291
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1294
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1035
 msgid "cannot create directory %q: %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1308 ../siteconf/share/configure.in:377
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1311 ../siteconf/share/configure.in:377
 msgid "Updated %#q"
 msgstr ""
 
@@ -633,17 +643,16 @@ msgstr ""
 msgid "unknown generator: %q (is %s installed?)"
 msgstr ""
 
-#. HEY!  %s is the option, as -Sarg_max=lots
+#. HEY!  %Q is the value of -Sarg_max, such as lots.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:463
-#, perl-format
-msgid "%s: expected a number of bytes, or auto"
+msgid "-Sarg_max=%Q: expected a number of bytes, or auto"
 msgstr ""
 
-#. HEY!  %s is the option, as -Scmd.rm_f
+#. HEY!  %s is the name of the option, such as cmd.rm_f.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:480
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:319
 #, perl-format
-msgid "%s: no command to run"
+msgid "-S%s: no command to run"
 msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:143
@@ -838,25 +847,27 @@ msgid ""
 "or JUST-WANT:, not %q"
 msgstr ""
 
-#. HEY!  %s is the option, as -Sclean=a,,b
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:85
-#, perl-format
-msgid "%s: a name of a rule may not be empty"
+#. HEY!  %s is the name of the option, such as clean,
+#. and %Q its value, such as a,,b.
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:86
+msgid "-S%s=%Q: a name of a rule may not be empty"
 msgstr ""
 
-#. HEY!  the second %s is the name, as in -Sclean=a:b
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:89
-msgid "%s: %q cannot be the name of a rule"
+#. HEY!  %s is the name of the option, such as clean,
+#. %Q its value, such as a:b, and %q one name in the
+#. value.
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:92
+msgid "-S%s=%Q: %q cannot be the name of a rule"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:135
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:138
 msgid "%s: %q is a reserved goal name"
 msgstr ""
 
 #. HEY!  the second %s is a chain of
 #. goals which ends in the beginning
 #. node; e.g. `a -> b -> a'.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:163
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:166
 #, perl-format
 msgid "%s: cyclic goal: %s"
 msgstr ""
@@ -947,13 +958,13 @@ msgstr ""
 msgid "%s: make cannot represent a line terminator in %q (it ends a command)"
 msgstr ""
 
-#. HEY!  the first %s is the option (-Scmd.rm_f), the second
-#. a character (U+000A).
+#. HEY!  The first %s is the name of the option, such as
+#. cmd.rm_f, and the second a character, such as U+000A.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:324
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:206
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:491
 #, perl-format
-msgid "%s: a command is one line, and this one has %s in it"
+msgid "-S%s: a command is one line, and this one has %s in it"
 msgstr ""
 
 #. HEY!  the %s is a character, as `$' or U+0020.
@@ -1052,44 +1063,39 @@ msgstr ""
 msgid "redo cannot write %q: another file has that name"
 msgstr ""
 
-#. HEY!  %s is the option, as -Ssh.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:511
-#, perl-format
-msgid "%s: no interpreter to run"
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:510
+msgid "-Ssh: no interpreter to run"
 msgstr ""
 
-#. HEY!  %s is the option, as -Ssh; #! is the first line of a script.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:515
-#, perl-format
-msgid "%s: the line of #! cannot contain a line terminator"
+#. HEY!  #! is the first line of a script.
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:514
+msgid "-Ssh: the line of #! cannot contain a line terminator"
 msgstr ""
 
 #. HEY!  %s is the name of a target, or a goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:580
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:578
 msgid "redo cannot name %q: it is not in the build directory"
 msgstr ""
 
-#. HEY!  %s is the option, as -Sdir_len=lots
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:710
-#, perl-format
-msgid "%s: expected a number of bytes"
+#. HEY!  %Q is the value of -Sdir_len, such as lots.
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:708
+msgid "-Sdir_len=%Q: expected a number of bytes"
 msgstr ""
 
-#. HEY!  %s is the option, as -Sarg_prefix=1x.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:728
-#, perl-format
-msgid "%s: bad POSIX shell variable name"
+#. HEY!  %Q is the value of -Sarg_prefix, such as 1x.
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:726
+msgid "-Sarg_prefix=%Q: bad POSIX shell variable name"
 msgstr ""
 
 #. HEY!  %s is a target name.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:755
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:753
 msgid "redo cannot encode %q: argument encoding cannot represent it"
 msgstr ""
 
 #. HEY!  %s is a target name.  The encoding of arguments
 #. and the encoding of file names give it different bytes.
 #. Arguments are what is typed after redo.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:763
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:761
 msgid ""
 "redo cannot encode %q: argument and file name encodings disagree on "
 "representation"
@@ -1101,12 +1107,12 @@ msgid ""
 "Taskfile.yml is UTF-8"
 msgstr ""
 
-#. HEY!  %s is the option, as -Scmd.rm_f.
+#. HEY!  %s is the name of the option, such as cmd.rm_f.
 #: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:278
 #, perl-format
 msgid ""
-"%s: task cannot run it: it is not UTF-8 in the encoding of this locale, and "
-"Taskfile.yml is UTF-8"
+"-S%s: task cannot run it: it is not UTF-8 in the encoding of this locale, "
+"and Taskfile.yml is UTF-8"
 msgstr ""
 
 #: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:372

@@ -81,12 +81,15 @@ sub _clean_pattern
 	foreach my $name (split /,/, $c, -1) {
 		length $name
 			or _die(__(
-				# HEY!  %s is the option, as -Sclean=a,,b
-				"%s: a name of a rule may not be empty"), "-S$key=$c");
+				# HEY!  %s is the name of the option, such as clean,
+				# and %Q its value, such as a,,b.
+				"-S%s=%Q: a name of a rule may not be empty"), $key, $c);
 		$name =~ $RULE_NAME
 			or _die(__(
-				# HEY!  the second %s is the name, as in -Sclean=a:b
-				"%s: %q cannot be the name of a rule"), "-S$key=$c", $name);
+				# HEY!  %s is the name of the option, such as clean,
+				# %Q its value, such as a:b, and %q one name in the
+				# value.
+				"-S%s=%Q: %q cannot be the name of a rule"), $key, $c, $name);
 		push @pat, $name unless $name eq '&';
 	}
 	@pat;

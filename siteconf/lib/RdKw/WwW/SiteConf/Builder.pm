@@ -459,8 +459,8 @@ sub parse_arg_max
 	$v =~ /\A[0-9]+\z/ and return 0 + $v;
 	$v eq 'auto'
 		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  %s is the option, as -Sarg_max=lots
-			"%s: expected a number of bytes, or auto"), "-Sarg_max=$v"));
+			# HEY!  %Q is the value of -Sarg_max, such as lots.
+			"-Sarg_max=%Q: expected a number of bytes, or auto"), $v));
 	require POSIX;
 	my $n = eval { POSIX::sysconf(POSIX::_SC_ARG_MAX()) };
 	$n = defined $n && $n > 0 ? int($n / 8) : $ARG_MAX;
@@ -476,8 +476,8 @@ sub parse_cmd_option
 	$s =~ s/[$SP]+\z//;
 	length $s
 		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  %s is the option, as -Scmd.rm_f
-			"%s: no command to run"), "-S$name"));
+			# HEY!  %s is the name of the option, such as cmd.rm_f.
+			"-S%s: no command to run"), $name));
 	fs_text($s, "-S$name");
 }
 

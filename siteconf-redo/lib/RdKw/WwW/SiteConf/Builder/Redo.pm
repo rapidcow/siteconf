@@ -486,10 +486,10 @@ sub _cmd
 	my $b = RdKw::WwW::SiteConf::Builder::parse_cmd_option($opt, $name, $default);
 	$b =~ /([\n\cK\f\r])/
 		and die _status 0, tagmsg(E => diag(__(
-			# HEY!  the first %s is the option (-Scmd.rm_f), the second
-			# a character (U+000A).
-			"%s: a command is one line, and this one has %s in it"),
-			"-S$name", sprintf('U+%04X', ord $1)));
+			# HEY!  The first %s is the name of the option, such as
+			# cmd.rm_f, and the second a character, such as U+000A.
+			"-S%s: a command is one line, and this one has %s in it"),
+			$name, sprintf('U+%04X', ord $1)));
 	$b;
 }
 
@@ -507,13 +507,11 @@ sub _sh
 	$s =~ s/[\t\n\cK\f\r ]+\z//;
 	length $s
 		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  %s is the option, as -Ssh.
-			"%s: no interpreter to run"), "-Ssh"));
+			"-Ssh: no interpreter to run")));
 	$s =~ /\n/
 		and die _status 0, tagmsg(E => diag(__(
-			# HEY!  %s is the option, as -Ssh; #! is the first line of a script.
-			"%s: the line of #! cannot contain a line terminator"),
-			"-Ssh"));
+			# HEY!  #! is the first line of a script.
+			"-Ssh: the line of #! cannot contain a line terminator")));
 	RdKw::WwW::SiteConf::Builder::fs_text($s, "-Ssh");
 }
 
@@ -706,8 +704,8 @@ sub _dir_len
 	defined $v && length $v or return 0;
 	$v =~ /\A[0-9]+\z/
 		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  %s is the option, as -Sdir_len=lots
-			"%s: expected a number of bytes"), "-Sdir_len=$v"));
+			# HEY!  %Q is the value of -Sdir_len, such as lots.
+			"-Sdir_len=%Q: expected a number of bytes"), $v));
 	0 + $v;
 }
 
@@ -724,9 +722,9 @@ sub _vars
 	$p = '' unless defined $p;
 	$p =~ /\A(?:[A-Za-z_][A-Za-z0-9_]*)?\z/
 		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  %s is the option, as -Sarg_prefix=1x.
-			"%s: bad POSIX shell variable name"),
-			"-Sarg_prefix=$p"));
+			# HEY!  %Q is the value of -Sarg_prefix, such as 1x.
+			"-Sarg_prefix=%Q: bad POSIX shell variable name"),
+			$p));
 	+{ d => "${p}d", o => "${p}o", O => "${p}O" };
 }
 

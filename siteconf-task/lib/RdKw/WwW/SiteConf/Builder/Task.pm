@@ -274,10 +274,10 @@ sub _cmd
 	my ($opt, $name, $default) = @_;
 	my $c = _decode_utf8(RdKw::WwW::SiteConf::Builder::parse_cmd_option($opt, $name, $default));
 	defined $c or die _status 0, tagmsg(E => diag(__(
-		# HEY!  %s is the option, as -Scmd.rm_f.
-		"%s: task cannot run it: it is not UTF-8 in the encoding of this"
+		# HEY!  %s is the name of the option, such as cmd.rm_f.
+		"-S%s: task cannot run it: it is not UTF-8 in the encoding of this"
 		. " locale, and Taskfile.yml is UTF-8"),
-		"-S$name"));
+		$name));
 	$c;
 }
 

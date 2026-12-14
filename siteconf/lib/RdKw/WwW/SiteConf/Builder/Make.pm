@@ -316,13 +316,13 @@ sub _command
 	my ($prefix, $cmd) = RdKw::WwW::SiteConf::Builder::parse_cmd_option(
 		$opt, $name, $default) =~ /\A((?:[\@+-][ \t]*)*)(.*)\z/s;
 	length $cmd
-		or die _status 0, tagmsg(E => diag(__("%s: no command to run"), "-S$name"));
+		or die _status 0, tagmsg(E => diag(__("-S%s: no command to run"), $name));
 	$cmd =~ /([\n\cK\f\r])/
 		and die _status 0, tagmsg(E => diag(__(
-			# HEY!  the first %s is the option (-Scmd.rm_f), the second
-			# a character (U+000A).
-			"%s: a command is one line, and this one has %s in it"),
-			"-S$name", sprintf('U+%04X', ord $1)));
+			# HEY!  The first %s is the name of the option, such as
+			# cmd.rm_f, and the second a character, such as U+000A.
+			"-S%s: a command is one line, and this one has %s in it"),
+			$name, sprintf('U+%04X', ord $1)));
 	$prefix =~ s/[ \t]//g;
 	$cmd =~ s/\$/\$\$/g;
 	($prefix, $cmd);

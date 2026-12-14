@@ -1106,10 +1106,12 @@ sub _clean_rules
 	foreach my $rule (@rule) {
 		my $name = $rule->{name};
 		my $key = delete $rule->{opt};
-		# HEY!  %s is the option, as in -Sclean=clean-& (or -Sclean)
-		$taken{$name}++ and _die(__("%s: %q is"
+		# HEY!  The first %s is the name of the option, such as
+		# clean, %Q its value, such as clean-&, and %q the name of
+		# the rule.
+		$taken{$name}++ and _die(__("-S%s=%Q: %q is"
 			. " also the name of a goal or another rule"),
-			defined $self->{S}->{$key} ? "-S$key=$self->{S}->{$key}" : "-S$key", $name);
+			$key, $self->{S}->{$key}, $name);
 	}
 	@rule;
 }
@@ -1214,10 +1216,11 @@ sub generate
 		$known{$k} and next;
 		delete $S{$k};
 		defined $self->{S}->{$k} or next;
-		# HEY!  The first %s is an option (e.g., -Sclean=x), and the
-		# second %s is the generator (e.g., ninja).
-		$self->_warn(tagmsg(W => diag(__("%s: unused by generator %s"),
-			"-S$k=$self->{S}->{$k}", $G)));
+		# HEY!  The first %s is the name of an option, such as
+		# clean, %Q its value, such as x, and the last %s the
+		# generator, such as ninja.
+		$self->_warn(tagmsg(W => diag(__("-S%s=%Q: unused by generator %s"),
+			$k, $self->{S}->{$k}, $G)));
 	}
 	local $self->{S} = \%S;
 	# Ask the backend whether ${@} and ${@:Q} in a recipe become

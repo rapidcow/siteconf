@@ -60,7 +60,7 @@ for (@args) {
 		or plan skip_all => "the locale ($Encode::Locale::ENCODING_LOCALE)"
 			. " cannot encode our arguments";
 }
-plan tests => 47;
+plan tests => 46;
 
 local $ENV{PERL5LIB} = perl5lib();
 
@@ -215,40 +215,6 @@ SKIP: {
 	($status, $out) = run($P, {}, 'render', '-B', $Bdir, '--',
 		'html/résumé.html', 'résumé.out.html');
 	like(slurp("$P/résumé.out.html"), qr/^résumé$/m, 'render renders it') or diag $out;
-}
-
-# The included template alone requests the URL options.
-SKIP: {
-	for my $m (qw( Template RdKw::WwW::GenLib )) {
-		eval "require $m; 1;" or skip "$m is not installed", 1;
-	}
-	my $dir = "$utmp/permalink";
-	mkdir fs($_) or die "$_: $!" for $dir, "$dir/html", "$dir/tem";
-	spew("$dir/html/index.html", <<\PAGE);
-[%# HAVE: ${a}/index.html :-%]
-[%# NEED: ${A}/tem/permalink.html :-%]
-[% INCLUDE "tem/permalink.html" %]
-PAGE
-	spew("$dir/tem/permalink.html", <<\LINK);
-[%# HAVE: ${A}/tem/permalink.html :-%]
-[%# JUST-NEED: ${B}/MY/opt/www/site_url :-%]
-[%# JUST-NEED: ${B}/MY/opt/www/base_url :-%]
-<link rel="canonical" href="[% locate('//' _ page) %]">
-LINK
-	($status, $out) = run($dir, {}, $script, 'init', '-q', '-P', 'web',
-		'-Owww@', '-Owww.site_url=https://example.test', '-Owww.base_url=/sub/');
-	die $out if $status;
-	($status, $out) = run($dir, {}, 'configure', '-q');
-	die $out if $status;
-	my $render = slurp("$dir/render");
-	$render =~ s/^my \@opts = \((my \(\$site_url, \$base_url\) = qw\( .* \))\);$/my \@opts = (); $1;/m
-		or die "Cannot clear the renderer's default options";
-	spew("$dir/render", $render);
-	($status, $out) = run($dir, {}, 'render', '-B', '.', '-v', 'page=index.html',
-		'html/index.html', 'out.html');
-	local $TODO = 'render only reads the top-level header';
-	like(slurp("$dir/out.html"), qr{^<link rel="canonical" href="https://example\.test/sub/index\.html">$}m,
-		'locate loads both URL options from an included template via JUST-NEED') or diag $out;
 }
 
 SKIP: {

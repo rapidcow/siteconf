@@ -390,8 +390,8 @@ sub access
 		my $declared = $self->{DECLARED}->{$dep};
 		if ($self->{CHECK_DEPS} && !$declared) {
 			my $why = $self->{REFUSED}->{$dep};
-			# The entry header and its dependencies determine what is declared.
-			$$tag = $self->{SOURCE_PATH} if defined $tag && !defined $why;
+			# These diagnostics already name the resolved dependency.
+			$$tag = undef if defined $tag;
 			return (undef, !defined $why
 				# HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 				# represents it; the second is an option name, unchanged
@@ -422,6 +422,9 @@ As in L<Template::Provider>, according to the options (C<INSERT> goes
 through B<load>, the rest through B<fetch>).  A name we do not find
 is declined, for the next provider.
 
+Access errors name the entry template being processed.  An included
+template may have made the request.
+
 =cut
 
 sub _check_access
@@ -430,7 +433,10 @@ sub _check_access
 	my $tag = $name;
 	my ($path, $error) = $self->access($name, \$tag);
 	if (defined $error) {
-		chomp(my $msg = tagmsg($tag => $error));
+		my $source = $self->{SOURCE_PATH};
+		$source = $self->{SOURCE} unless defined $source;
+		chomp(my $msg = tagmsg($source => tagmsg($tag => $error),
+			fmt => __("while processing %#q: ")));
 		return (undef, $msg, STATUS_ERROR);
 	}
 	defined $path or return (undef, undef, STATUS_DECLINED);

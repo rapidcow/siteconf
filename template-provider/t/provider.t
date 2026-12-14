@@ -101,7 +101,7 @@ ok(!eval { $P->new({ SOURCE => 'site/entry', DEFINITION => \%D }) },
 is($out, 'secret', 'without CHECK_DEPS, what is not declared is loaded') or diag $err;
 spew("$top/out/public/gen.html", 'made');
 ($ok, $out, $err) = render('', '[% INCLUDE "$top/out/public/gen.html" %]', { top => $top });
-like("$err", qr/absolute paths are not allowed \(ABSOLUTE is unset\)/,
+like("$err", qr/while processing \Q$entry\E: .*gen\.html.*: absolute paths are not allowed \(ABSOLUTE is unset\)/,
 	'... as Template::Provider would (ABSOLUTE)');
 ($ok, $out, $err) = render('', '[% INCLUDE "$top/out/public/gen.html" %]', { top => $top }, ABSOLUTE => 1);
 is($out, 'made', '... and does, with ABSOLUTE') or diag $err;
@@ -117,7 +117,7 @@ is($out, 'made', '... and does, with ABSOLUTE') or diag $err;
 }
 spew('../up/secret', 'up');
 ($ok, $out, $err) = render('', q{[% INCLUDE '../up/secret' %]});
-like("$err", qr/relative paths are not allowed \(RELATIVE is unset\)/, '... nor RELATIVE');
+like("$err", qr/while processing \Q$entry\E: \.\.\/up\/secret: relative paths are not allowed \(RELATIVE is unset\)/, '... nor RELATIVE');
 
 # --- CHECK_DEPS: only what is declared, through any equivalent path
 ($ok, $out, $err) = render("# NEED: \${inc}/allowed\n", '[% INCLUDE allowed %]', @strict);
@@ -156,7 +156,7 @@ like("$err", qr/absent: not found/, '... and not found, used');
 	my $tt = Template->new({ LOAD_TEMPLATES => [ provider(SOURCE => 'site/entry',
 		INCLUDE_PATH => [ '.' ], CHECK_DEPS => 1) ] });
 	$tt->process('site/entry', {}, \my $o);
-	like($tt->error, qr/file error - \Q$entry\E: undeclared dependency: `\Q$inc_secret\E'\z/, 'names the source whose header lacks the dependency');
+	like($tt->error, qr/file error - while processing \Q$entry\E: undeclared dependency: `\Q$inc_secret\E'\z/, 'names the entry template being processed');
 }
 
 # PREFIXES: what a file is also known as, using header path syntax
@@ -193,7 +193,8 @@ spew('include/outer', "[%# NEED: \${inc}/secret -%]\n[% INCLUDE secret %]");
 is($out, 'secret', 'what an INCLUDE declares, it may INCLUDE') or diag $err;
 spew('include/outer', '[% INCLUDE secret %]');
 ($ok, $out, $err) = render("# NEED: \${inc}/outer\n", '[% INCLUDE outer %]', @strict);
-like("$err", qr/undeclared dependency: `\Q$inc_secret\E'/, '... but nothing else');
+like("$err", qr/while processing \Q$entry\E: undeclared dependency: `\Q$inc_secret\E'/,
+	'a nested request identifies the entry template as context');
 ($ok, $out, $err) = render("# NEED: \${inc}/outer \${inc}/secret\n", '[% INCLUDE outer %]', @strict);
 is($out, 'secret', 'the source may declare it for it');
 
@@ -344,12 +345,12 @@ my $src_allowed = File::Spec->canonpath('site/allowed');
 $p = provider(CHECK_DEPS => 1);
 ($data, $status) = $p->fetch('allowed');
 is($status, STATUS_ERROR(), 'an undeclared namesake earlier in the path is not skipped');
-like($data, qr/\A\Q$entry\E: undeclared dependency: `\Q$src_allowed\E' \(aka `\$\{a\}\/allowed'\)\z/,
+like($data, qr/\Awhile processing \Q$entry\E: undeclared dependency: `\Q$src_allowed\E' \(aka `\$\{a\}\/allowed'\)\z/,
 	'... and formatted using header path syntax');
 spew('site/a b$', 'x');
 my $src_gibberish = File::Spec->canonpath('site/a b$');
 ($data, $status) = $p->fetch('a b$');
-like($data, qr/\A\Q$entry\E: undeclared dependency: `\Q$src_gibberish\E' \(aka `\$\{a\}\/a\$\{U\+0020\}b\$\{\$\}'\)\z/, '... escaped, so that it is one name there');
+like($data, qr/\Awhile processing \Q$entry\E: undeclared dependency: `\Q$src_gibberish\E' \(aka `\$\{a\}\/a\$\{U\+0020\}b\$\{\$\}'\)\z/, '... escaped, so that it is one name there');
 unlink File::Spec->canonpath('site/a b$');
 unlink File::Spec->canonpath('site/allowed');
 

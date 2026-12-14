@@ -1669,6 +1669,10 @@ msgstr "不允许绝对路径（没有设置 ABSOLUTE）"
 msgid "relative paths are not allowed (RELATIVE is unset)"
 msgstr "不允许相对路径（没有设置 RELATIVE）"
 
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:439
+msgid "while processing %#q: "
+msgstr "处理 %#q 时："
+
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:474
 msgid "%#q: not a file"
 msgstr "%#q：不是文件"

@@ -19,7 +19,7 @@ eval {
 	require Template::Constants;
 	1;
 } or plan skip_all => 'Template is not installed';
-plan tests => 91;
+plan tests => 94;
 require RdKw::WwW::GenGenLib::Template::Provider;
 Template::Constants->import(qw( STATUS_ERROR STATUS_DECLINED ));
 my $P = 'RdKw::WwW::GenGenLib::Template::Provider';
@@ -193,9 +193,25 @@ spew('include/outer', "[%# NEED: \${inc}/secret -%]\n[% INCLUDE secret %]");
 is($out, 'secret', 'what an INCLUDE declares, it may INCLUDE') or diag $err;
 spew('include/outer', '[% INCLUDE secret %]');
 ($ok, $out, $err) = render("# NEED: \${inc}/outer\n", '[% INCLUDE outer %]', @strict);
-like("$err", qr/undeclared dependency: `\Q$inc_secret\E'/, '... but nothing else');
+my $outer = File::Spec->canonpath('include/outer');
+like("$err", qr/\Q$outer\E: undeclared dependency: `\Q$inc_secret\E'/,
+	'the template that requested the undeclared file is named');
 ($ok, $out, $err) = render("# NEED: \${inc}/outer \${inc}/secret\n", '[% INCLUDE outer %]', @strict);
 is($out, 'secret', 'the source may declare it for it');
+
+spew('include/outer', '[% INCLUDE "../up/secret" %]');
+($ok, $out, $err) = render('', '[% INCLUDE outer %]');
+like("$err", qr/\Q$outer\E: \.\.\/up\/secret: relative paths are not allowed/,
+	'a relative path error names the importer and the requested path');
+spew('include/outer', '[% BLOCK nested %][% INSERT $file %][% END %][% INCLUDE nested %]');
+my $file = "$top/out/public/gen.html";
+($ok, $out, $err) = render('', '[% INCLUDE outer %]', { file => $file });
+like("$err", qr/\Q$outer\E: \Q$file\E: absolute paths are not allowed/,
+	'an absolute path error names the file defining the block');
+spew('include/outer', 'done');
+($ok, $out, $err) = render('', '[% INCLUDE outer %][% INCLUDE "../up/secret" %]');
+like("$err", qr/\Q$entry\E: \.\.\/up\/secret: relative paths are not allowed/,
+	'the caller is active again after an include');
 
 # what is built is declared, but not followed
 mkdir File::Spec->canonpath('B/public/gen') or die;

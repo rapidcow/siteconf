@@ -201,6 +201,7 @@ sub new
 	$self->{TT_ABSOLUTE} = $args->{ABSOLUTE};
 	$self->{TT_RELATIVE} = $args->{RELATIVE};
 	$self->{SOURCE} = $args->{SOURCE};
+	$self->{ACTIVE} = {};
 	$self->{DEFINITION} = { %{ $args->{DEFINITION} || {} }, A => '.' };
 	$self->{PREFIXES} = [ @{ $args->{PREFIXES} || [ '${a}', '${B}/${b}', '${B}/${c}' ] } ];
 	if ($args->{ALLOW_PREFIXES}) {
@@ -377,7 +378,7 @@ is no such file.
 
 sub access
 {
-	my ($self, $name, $tag) = @_;
+	my ($self, $name, $info) = @_;
 	my $path;
 	if ($name eq $self->{SOURCE}) {
 		$path = $self->_entry;
@@ -390,8 +391,7 @@ sub access
 		my $declared = $self->{DECLARED}->{$dep};
 		if ($self->{CHECK_DEPS} && !$declared) {
 			my $why = $self->{REFUSED}->{$dep};
-			# The entry header and its dependencies determine what is declared.
-			$$tag = $self->{SOURCE_PATH} if defined $tag && !defined $why;
+			$info->{named} = 1 if defined $info;
 			return (undef, !defined $why
 				# HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 				# represents it; the second is an option name, unchanged
@@ -409,6 +409,7 @@ sub access
 		}
 		-f $self->_to_fs($path) or return;
 	}
+	$info->{path} = File::Spec->canonpath($path) if defined $info;
 	my $abs = Cwd::abs_path($self->_to_fs($path));
 	defined $abs or return (undef, diag('%q: %m', $path));
 	($self->_un_fs($abs), undef);
@@ -422,27 +423,60 @@ As in L<Template::Provider>, according to the options (C<INSERT> goes
 through B<load>, the rest through B<fetch>).  A name we do not find
 is declined, for the next provider.
 
+When a template requests a file that the provider refuses, the error
+names the template that made the request.  For a named C<BLOCK>, this
+is the file that defines the block.
+
 =cut
+
+# TT passes only the requested name to fetch and load.  Keep the defining
+# file active for the duration of each block, even on a cache hit.  Share
+# just the active frame so cached blocks do not keep the provider alive.
+sub _compile
+{
+	my ($self, @args) = @_;
+	my @result = $self->SUPER::_compile(@args);
+	my $source = $self->{COMPILING};
+	return @result if $result[1] || !defined $source;
+
+	my $active = $self->{ACTIVE};
+	my $doc = $result[0]->{data};
+	for my $slot ($doc->{_BLOCK}, values %{ $doc->{_DEFBLOCKS} }) {
+		my $block = $slot;
+		$slot = sub {
+			local $active->{source} = $source;
+			$block->(@_);
+		};
+	}
+	@result;
+}
 
 sub _check_access
 {
 	my ($self, $name) = @_;
-	my $tag = $name;
-	my ($path, $error) = $self->access($name, \$tag);
+	my %info;
+	my ($path, $error) = $self->access($name, \%info);
 	if (defined $error) {
-		chomp(my $msg = tagmsg($tag => $error));
+		my $source = $self->{ACTIVE}->{source};
+		$source = $self->{SOURCE_PATH} unless defined $source;
+		# Dependency diagnostics already name the resolved file.
+		$error = tagmsg($name => $error) unless $info{named};
+		$error = tagmsg($source => $error) if defined $source;
+		chomp(my $msg = $error);
 		return (undef, $msg, STATUS_ERROR);
 	}
 	defined $path or return (undef, undef, STATUS_DECLINED);
-	($path);
+	($path, undef, undef, $info{path});
 }
 
 sub fetch
 {
 	my ($self, $name, @rest) = @_;
+	local $self->{COMPILING};
 	ref $name and return $self->SUPER::fetch($name, @rest);
-	my ($path, $msg, $status) = $self->_check_access($name);
+	my ($path, $msg, $status, $source) = $self->_check_access($name);
 	defined $path or return ($msg, $status);
+	$self->{COMPILING} = $source;
 	$self->SUPER::fetch($path, @rest);
 }
 

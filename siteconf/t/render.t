@@ -24,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 54 + 3 + 24;
+plan tests => 54 + 3 + 29;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -44,6 +44,14 @@ sub spew {
 	open my $fh, '>', $name or die "$name: $!";
 	print $fh $text;
 	close $fh or die;
+}
+
+# run from unicode.t without locale encoding
+sub run
+{
+	my ($dir, $env, @argv) = @_;
+	my $out = capture({ dir => $dir, env => $env, stderr => 1 }, $^X, @argv);
+	($? >> 8, $out);
 }
 
 # Write the renderer the way anybody gets one
@@ -396,4 +404,75 @@ SKIP: {
 		or diag "(exit $status)";
 	($status, $got) = $page->('', "[% locate('/y.html') %]");
 	like($got, qr/locate error - undefined base_url/, '... and then / fails');
+
+	my $pdir = "permalink";
+	foreach ([], ["html"], ["tem"]) {
+		mkdir File::Spec->catdir($pdir, @$_)
+		or die "mkdir ${pdir}/$_: $!";
+	}
+	spew("${pdir}/html/index.html", <<\PAGE);
+[%# HAVE: ${a}/index.html :-%]
+[%# NEED: ${A}/tem/permalink.html :-%]
+[% INCLUDE "tem/permalink.html" %]
+PAGE
+	spew("$pdir/tem/permalink.html", <<\LINK);
+[%# HAVE: ${A}/tem/permalink.html :-%]
+[%# JUST-NEED: ${B}/MY/opt/www/site_url :-%]
+[%# JUST-NEED: ${B}/MY/opt/www/base_url :-%]
+<link rel="canonical" href="[% locate('//' _ path) %]">
+LINK
+	($status, $got) = run($pdir, {}, $script, 'init', '-q', '-P', 'web',
+		'-Owww@', '-Owww.site_url=https://example.test', '-Owww.base_url=/~me/');
+	die $got if $status;
+	($status, $got) = run($pdir, {}, 'configure', '-q');
+	die $got if $status;
+	my $render = slurp("${pdir}/render");
+	$render =~ s/^my \@opts = \((my \(\$site_url, \$base_url\) = qw\( .* \))\);$/my \@opts = (); $1;/m
+		or die "Cannot clear the renderer's default options";
+	spew("${pdir}/render", $render);
+	($status, $got) = run($pdir, {}, 'render', '-B', '.',
+		'html/index.html', 'out.html');
+	like(eval { slurp("${pdir}/out.html") },
+		qr{^<link rel="canonical" href="https://example\.test/~me/index\.html">$}m,
+		'locate loads both URL options from an included template via JUST-NEED') or diag $got;
+
+	# ... and from a template that an included template NEEDs
+	spew("${pdir}/html/nest.html", <<\PAGE);
+[%# HAVE: ${a}/nest.html :-%]
+[%# NEED: ${A}/tem/outer.html :-%]
+[% INCLUDE "tem/outer.html" %]
+PAGE
+	spew("${pdir}/tem/outer.html", <<\OUTER);
+[%# HAVE: ${A}/tem/outer.html :-%]
+[%# NEED: ${A}/tem/permalink.html :-%]
+[% INCLUDE "tem/permalink.html" %]
+OUTER
+	($status, $got) = run($pdir, {}, 'render', '-B', '.',
+		'html/nest.html', 'nest.out');
+	like(eval { slurp("${pdir}/nest.out") },
+		qr{^<link rel="canonical" href="https://example\.test/~me/nest\.html">$}m,
+		'... and through a NEED of a NEED') or diag $got;
+
+	# A JUST-NEED that only a WANT leads to is only wanted.
+	spew("${pdir}/tem/absent.html", <<\ABSENT);
+[%# HAVE: ${A}/tem/absent.html :-%]
+[%# JUST-NEED: ${B}/MY/opt/www/absent :-%]
+[% O.www.absent.defined ? 'had' : 'none' %]
+ABSENT
+	spew("${pdir}/html/maybe.html", <<\PAGE);
+[%# HAVE: ${a}/maybe.html :-%]
+[%# NEED: ${A}/tem/permalink.html :-%]
+[%# WANT: ${A}/tem/absent.html :-%]
+[% INCLUDE "tem/absent.html" %]
+PAGE
+	($status, $got) = run($pdir, {}, 'render', '-B', '.',
+		'html/maybe.html', 'maybe.out');
+	is($status, 0, 'a JUST-NEED under a WANT is optional') or diag $got;
+	(my $need = slurp("${pdir}/html/maybe.html")) =~ s/WANT:/NEED:/
+		or die "Cannot turn the WANT into a NEED";
+	spew("${pdir}/html/maybe.html", $need);
+	($status, $got) = run($pdir, {}, 'render', '-B', '.',
+		'html/maybe.html', 'maybe.out');
+	isnt($status, 0, '... and under a NEED, it is not');
+	like($got, qr/missing option `www\/absent'/, '... which it says');
 }

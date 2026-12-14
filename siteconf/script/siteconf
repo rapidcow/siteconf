@@ -1455,8 +1455,8 @@ EOF
 		}
 		my $all_opt = @opt && !grep { !defined } @opt;
 		$opt->{car_needs} = [
-			($all_opt ? () : '${B}/MY/option.mk'),
-			map({ "\${B}/MY/var/$_" } @var),
+			($all_opt ? (map { "\${B}/MY/opt/$_" } @opt) : '${B}/MY/option.mk'),
+			(map { "\${B}/MY/var/$_" } @var),
 		];
 	}
 	# configure must find these: requirements declared by the preset (in `# USE:

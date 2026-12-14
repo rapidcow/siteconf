@@ -68,6 +68,12 @@ C<JUST-WANT> names, which may be missing.  An option may be missing,
 whether C<@opts> or a C<JUST-WANT> names it, unless a C<JUST-NEED>
 names it.
 
+The renderer reads these names from the header of the page, and from
+the header of each file that it C<NEED>s or C<WANT>s, and so on (see
+L<RdKw::WwW::GenGenLib/walk_deps>).  So a template that the page
+C<INCLUDE>s may name the options that it uses.  A C<JUST-NEED> that only
+a C<WANT> leads to is read as a C<JUST-WANT>.
+
 The web renderer's URL options may also be undefined, which is the
 same as missing.  An undefined base URL is the path of the site URL, if
 there is one.  A page that locates C</x> or C<//x>

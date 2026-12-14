@@ -60,7 +60,7 @@ for (@args) {
 		or plan skip_all => "the locale ($Encode::Locale::ENCODING_LOCALE)"
 			. " cannot encode our arguments";
 }
-plan tests => 45;
+plan tests => 46;
 
 local $ENV{PERL5LIB} = perl5lib();
 
@@ -215,6 +215,29 @@ SKIP: {
 	($status, $out) = run($P, {}, 'render', '-B', $Bdir, '--',
 		'html/résumé.html', 'résumé.out.html');
 	like(slurp("$P/résumé.out.html"), qr/^résumé$/m, 'render renders it') or diag $out;
+}
+
+SKIP: {
+	my $dir = "$utmp/urls";
+	mkdir fs($dir) or die "$dir: $!";
+	foreach my $name (qw( 万维网 站址 基址 )) {
+		eval { encode_strict(locale => $name); fs($name); 1; }
+			or skip 'the argument or file system encoding cannot represent the URL option names', 1;
+		my $why = fs_surprise(fs($name), fs($dir));
+		skip "file system: $why", 1 if defined $why;
+	}
+	($status, $out) = run($dir, {}, $script, 'init', '-q', '-P', 'web',
+		'-Sopt.site_url=万维网.站址', '-Sopt.base_url=万维网.基址',
+		'-O万维网.站址@=https://xn--fsqu00a.test',
+		'-O万维网.基址@=/~%F0%9F%8F%83%F0%9F%90%AE');
+	die $out if $status;
+	my %I = read_deps("$dir/render");
+	my $prefix = '${B}/MY/opt/${U+4E07}${U+7EF4}${U+7F51}/';
+	local $TODO = 'init writes the URL option names literally';
+	is_deeply($I{'JUST-NEED'}, [
+		$prefix . '${U+7AD9}${U+5740}',
+		$prefix . '${U+57FA}${U+5740}',
+	], 'the render header escapes both URL option file names in ASCII');
 }
 
 # --- path is a URI path (UTF-8 escapes), and file is the file name

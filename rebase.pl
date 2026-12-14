@@ -234,6 +234,18 @@ my $i = 1; foreach (@walk) {
 	}
 	replace_header($tempfh, \$mem, @$_) foreach @edits;
 
+	if ($this eq '50b8b97f417b36f0d6cf332a9e3f8231a9bacc97') {
+		replace_content($tempfh, \$mem, <<\BODY);
+parameterize "undefined {site|base}_url"
+
+thanks kimi!  this is something we can work with. :)
+
+(actually maybe not; since locate is *explicitly*
+a TT2 implementation, it's probably okay to keep it
+this way...)
+BODY
+	}
+
 	my $content = get_all_content($tempfh);
 	# Most contents remain untouched, so probably
 	# do the check first to avoid pipe overhead...

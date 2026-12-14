@@ -66,7 +66,7 @@ is($ok ? $out : $err, "$Config{sh}\n" . (File::Spec->splitpath(
 is($ok ? $out : $err, Encode::encode('UTF-8', "é\n"), 'the stdout encoding');
 ($out, $err, $ok) = expand('-C', 'stdout:ascii', '-e', '${uni}');
 is($out, '', 'a value the stdout encoding cannot represent prints nothing');
-like($err, qr/-e .\$\{uni\}.: the value should be representable in .*stdout/,
+like($err, qr/-e `\$\{uni\}': the value should be representable in .*stdout/,
 	'... and is an error');
 
 # -Suse
@@ -106,7 +106,7 @@ is($ok ? $out : $err, "html\n", '-B');
 # Errors print nothing.
 ($out, $err, $ok) = expand('-e', '${a}', '-e', '${nope}');
 is($out, '', 'an error prints nothing');
-like($err, qr/\AE: -e .\$\{nope\}.: undefined variable: \$\{nope\}$/m,
+like($err, qr/\AE: -e `\$\{nope\}': undefined variable: \$\{nope\}$/m,
 	'... and says where it is');
 ($out, $err, $ok) = expand('-e', '${nul}');
 like($err, qr/undefined variable: \$\{nul\}/, 'an undefined value is an error alone');

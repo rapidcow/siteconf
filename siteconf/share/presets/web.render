@@ -178,9 +178,12 @@ my %D = load_vars($B, prog => $prog, lock => $locks{var}, pick => \@vars,
 	optional => [ sort grep { $maybe{var}->{$_} } keys %{$maybe{var}} ]);
 # A missing URL option is undef.  parse_base takes an undef base_url
 # from site_url; with both undef, locate makes only relative paths.
+# Only a picked option can be undef: without the URL options in @opts,
+# they are read only if a JUST-NEED or JUST-WANT names them.
+my %picked = map { $_ => 1 } @opts;
 my %O = load_opts($B, prog => $prog, lock => $locks{opt}, pick => \@opts,
 	optional => [ sort grep { $maybe{opt}->{$_} } keys %{$maybe{opt}} ],
-	nullable => [ $site_url, $base_url ]);
+	nullable => [ grep { $picked{$_} } $site_url, $base_url ]);
 
 # Read is complete; release the locks.
 undef %locks;

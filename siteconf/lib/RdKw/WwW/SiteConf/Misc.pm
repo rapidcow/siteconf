@@ -142,7 +142,12 @@ sub _unkey
 # empty name and a NUL are refused for every backend: the selected
 # backend must escape or reject any other character.  A name is also
 # refused if the file system encoding represents a character with an ASCII
-# byte that is special (fs_text).
+# byte that is special (fs_text).  Where `\' separates directories, as
+# on MSWin32, it counts as a `/' here.  On MSWin32, a name that starts
+# with a drive letter and a `:' is on that drive, and so it is not
+# relative.  Any other `:' is refused there too: File::Basename takes a
+# `:' for the end of a drive, and Windows takes one after the first for
+# a stream.
 sub _check_file
 {
 	my ($file, $where) = @_;
@@ -152,10 +157,15 @@ sub _check_file
 			# in this message and in those that follow it
 			"%s: bad file name %q"), $where, $file);
 	RdKw::WwW::SiteConf::Builder::fs_text($file, $where);
-	$file =~ m!\A/!
+	my $sep = $RdKw::WwW::SiteConf::Builder::BACKSLASH_DIRS ? qr![\\/]! : qr!/!;
+	($file =~ /\A$sep/ || $^O eq 'MSWin32' && $file =~ /\A[A-Za-z]:/)
 		and _die(__(
 			"%s: file name %q must be relative"), $where, $file);
-	grep { $_ eq '..' } split m!/!, $file
+	$^O eq 'MSWin32' && $file =~ /:/
+		and _die(__(
+			# HEY!  %s is the name of the system, as MSWin32.
+			"%s: file name %q must not contain `:' on %s"), $where, $file, $^O);
+	grep { $_ eq '..' } split $sep, $file
 		and _die(__(
 			"%s: file name %q is out of tree"), $where, $file);
 	1;

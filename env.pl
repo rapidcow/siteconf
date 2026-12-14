@@ -43,6 +43,13 @@ GetOptions("s=s" => \$shell) or die $usage;
 if (@ARGV) {
 	my %env = prepend_path( PERL5LIB => get_inc() );
 	$ENV{$_} = join($sep, @{ $env{$_} }) for keys %env;
+	# On MSWin32, exec starts the program and exits at once, so the caller
+	# would lose the exit status and could run ahead of the program.
+	if ($^O eq 'MSWin32') {
+		system @ARGV;
+		$? == -1 and die "$Me: $ARGV[0]: $!\n";
+		exit($? >> 8);
+	}
 	exec { $ARGV[0] } @ARGV;
 	exit $!;
 }

@@ -1116,7 +1116,7 @@ msgstr "%s：应为字节数"
 #. HEY!  %s is the option, as -Sarg_prefix=1x.
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:729
 #, perl-format
-msgid "%s: a prefix should a letter or `_' followed by letters, digits, or `_'"
+msgid "%s: a prefix should be a letter or `_' followed by letters, digits, or `_'"
 msgstr "%s：前缀应以字母或 `_' 开头，后接字母、数字或 `_'"
 
 #. HEY!  %s is a target name.

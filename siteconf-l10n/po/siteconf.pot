@@ -1078,7 +1078,7 @@ msgstr ""
 #. HEY!  %s is the option, as -Sarg_prefix=1x.
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:729
 #, perl-format
-msgid "%s: a prefix should a letter or `_' followed by letters, digits, or `_'"
+msgid "%s: a prefix should be a letter or `_' followed by letters, digits, or `_'"
 msgstr ""
 
 #. HEY!  %s is a target name.

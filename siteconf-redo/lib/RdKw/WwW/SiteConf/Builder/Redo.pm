@@ -724,9 +724,8 @@ sub _vars
 	$p = '' unless defined $p;
 	$p =~ /\A(?:[A-Za-z_][A-Za-z0-9_]*)?\z/
 		or die _status 0, tagmsg(E => diag(__(
-			# XXX: "should a letter" is missing "be".
 			# HEY!  %s is the option, as -Sarg_prefix=1x.
-			"%s: a prefix should a letter or `_' "
+			"%s: a prefix should be a letter or `_' "
 			. "followed by letters, digits, or `_'"),
 			"-Sarg_prefix=$p"));
 	+{ d => "${p}d", o => "${p}o", O => "${p}O" };

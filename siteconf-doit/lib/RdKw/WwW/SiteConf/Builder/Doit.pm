@@ -171,9 +171,11 @@ sub _action
 			my $dir = _word_value($token, $word);
 			last if !length($dir) || $dir eq '-' || (!$dash && $dir =~ /^-/);
 			my $kind = ($flags =~ /P[ \t]*\z/) ? 'P' : 'L';
-			# A single cwd suffices unless a logical parent needs the
-			# earlier directory changes, or an absolute path would discard them.
-			$resolve = 1 if $kind eq 'L' && $dir =~ m{(?:^|/)\.\.(?:/|$)};
+			# A single cwd suffices unless a parent needs the earlier
+			# directory changes, or an absolute path would discard them.
+			# A physical parent needs them too: Windows drops `name/..'
+			# from a path before it looks at name.
+			$resolve = 1 if $dir =~ m{(?:^|/)\.\.(?:/|$)};
 			$resolve = 1 if @parts && $dir =~ m{^/};
 			push @parts, "('$kind', " . _literal($dir) . ")";
 			$cwd = defined $cwd ? "$cwd/$dir" : $dir;
@@ -276,11 +278,6 @@ class WorkingDirectory:
     def __fspath__(self):
         path = os.getcwd()
         for mode, directory in self.parts:
-            if mode == 'P':
-                path = os.path.join(path, directory)
-                os.stat(os.path.join(path, '.'))
-                path = os.path.realpath(path)
-                continue
             if os.path.isabs(directory):
                 path = '/'
             for part in directory.split('/'):
@@ -288,10 +285,17 @@ class WorkingDirectory:
                     # Check the directory before dropping its name. Merely
                     # normalizing missing/.. would let the command run.
                     os.stat(os.path.join(path, '.'))
+                    # With -P, .. is the parent of where the symlinks lead.
+                    # Resolve them first: Windows drops name\.. from a path
+                    # before it looks at name.
+                    if mode == 'P':
+                        path = os.path.realpath(path)
                     path = os.path.dirname(path)
                 elif part not in ('', '.'):
                     path = os.path.join(path, part)
             os.stat(os.path.join(path, '.'))
+            if mode == 'P':
+                path = os.path.realpath(path)
         return path
 
 

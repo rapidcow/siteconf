@@ -14,7 +14,7 @@ use RdKw::WwW::SiteConf::Builder::Doit;
 
 use FindBin;
 use lib "$FindBin::Bin/lib";
-use Tools qw( doit_cmd fs_surprise );
+use Tools qw( doit_cmd fs_bytes fs_surprise );
 
 my $backend = 'RdKw::WwW::SiteConf::Builder::Doit';
 my $doit = doit_cmd();
@@ -54,8 +54,8 @@ foreach my $case (@run) {
 	my ($what, $leaf) = @$case;
 	SKIP: {
 		$have_doit or skip 'no doit', 4;
-		my $bytes = $leaf;
-		utf8::encode($bytes);
+		my $bytes = fs_bytes($leaf);
+		skip "$what: the ANSI code page cannot represent the name", 4 unless defined $bytes;
 		my $why = fs_surprise($bytes, tempdir(CLEANUP => 1));
 		skip "$what: the file system: $why", 4 if defined $why;
 		my ($dodo) = $backend->emit(plan_for("out/$leaf"), 'dodo.py');

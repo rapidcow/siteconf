@@ -87,7 +87,7 @@ for my $case (
 	[ 'cd a || exit $$? ; cp x y', qr/\['cp', 'x', 'y'\], 'a'/ ],
 	[ 'cd a || exit ; cd b || exit', qr/'-c', ':', 'sh'\], 'a\/b'/ ],
 	[ 'cd a && cd b || exit; cp x y', qr/\['cp', 'x', 'y'\], 'a\/b'/ ],
-	[ 'cd -L -- a && cd -P b/.. || exit; cp x y', qr/\['cp', 'x', 'y'\], 'a\/b\/\.\.'/ ],
+	[ 'cd -L -- a && cd -P b/.. || exit; cp x y', qr/\['cp', 'x', 'y'\], \[\('L', 'a'\), \('P', 'b\/\.\.'\)\]/ ],
 	[ 'cd link && cd .. || exit; cp x y', qr/\['cp', 'x', 'y'\], \[\('L', 'link'\), \('L', '\.\.'\)\]/ ],
 	[ 'cd link && cd -L .. || exit; cp x y', qr/\['cp', 'x', 'y'\], \[\('L', 'link'\), \('L', '\.\.'\)\]/ ],
 	[ 'cd a || exit 0; cp x y', qr/'-c', 'cd a \|\| exit 0; cp x y', 'sh'\], None/ ],

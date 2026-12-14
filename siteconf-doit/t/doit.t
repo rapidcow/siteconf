@@ -14,7 +14,7 @@ use RdKw::WwW::SiteConf::Builder::Doit;
 
 use FindBin;
 use lib "$FindBin::Bin/lib";
-use Tools qw( doit_cmd );
+use Tools qw( doit_cmd fs_surprise );
 
 my $backend = 'RdKw::WwW::SiteConf::Builder::Doit';
 my $doit = doit_cmd();
@@ -45,6 +45,13 @@ for my $case (
 }
 SKIP: {
 	system("$doit --version >" . File::Spec->devnull . " 2>&1") == 0 or skip 'no doit', 4;
+	(my $leaf = $name) =~ s{\A.*/}{}s;
+	utf8::encode($leaf);
+	my $why = fs_surprise($leaf, tempdir(CLEANUP => 1));
+	skip "the file system: $why", 4 if defined $why;
+	# doit prints the task name, which Python on Windows writes in the
+	# ANSI code page unless in UTF-8 mode.
+	local $ENV{PYTHONUTF8} = 1;
 	my $cwd = getcwd();
 	chdir tempdir(CLEANUP => 1) or die $!;
 	open my $py, '>', 'dodo.py' or die $!;

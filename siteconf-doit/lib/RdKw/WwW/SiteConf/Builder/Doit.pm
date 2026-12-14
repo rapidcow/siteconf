@@ -26,7 +26,7 @@ The module is ASCII. Python string literals escape non-ASCII characters
 with Unicode escapes. When backend options are supplied, the module ends
 with an C<options> string containing their normalized C<-S> arguments.
 Python uses its filesystem encoding for file names
-and for the arguments to F</bin/sh>. By default each recipe line runs in a fresh shell.
+and for the arguments to the shell. By default each recipe line runs in a fresh shell.
 
 =head1 METHODS
 
@@ -35,6 +35,11 @@ and for the arguments to F</bin/sh>. By default each recipe line runs in a fresh
 =item B<options>
 
 By default recipes use C<sh -c> with textual shell quoting.
+C<-Ssh> names that shell: by default C<$Config{sh}>, or F</bin/sh> if
+that is empty, and C<sh> on MSWin32 (see
+L<RdKw::WwW::SiteConf::Builder/default_sh>).  It is split into words at
+blanks, so C<-Ssh='/usr/bin/env sh'> is the program F</usr/bin/env>
+with the argument C<sh>.
 C<-Smode=cmdline> passes each C<:Q> expansion as a shell argument.
 Use C<:Q> at an unquoted shell word position in this mode. A simple command uses
 positional parameters directly. For any command outside the exec parser's
@@ -90,7 +95,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 sub _status { $! = 0; $? = shift; @_; }
 
-sub options { qw(mode arg_prefix no_chdir clean purge); }
+sub options { qw(mode arg_prefix no_chdir clean purge sh); }
 sub default_output { 'dodo.py'; }
 
 my %short_escape = (
@@ -154,7 +159,7 @@ sub _exec
 
 sub _action
 {
-	my ($ignore, $line, $word, $mode, $prefix, $no_chdir) = @_;
+	my ($ignore, $line, $word, $mode, $prefix, $no_chdir, $sh) = @_;
 	my ($argv, $cwd);
 	unless ($no_chdir) {
 		my (@parts, $resolve);
@@ -195,7 +200,7 @@ sub _action
 		} else {
 			$line =~ s/\0([0-9]+)\0/RdKw::WwW::SiteConf::Builder::shell_quote($word->[$1])/ge;
 		}
-		$argv = ['/bin/sh', '-c', $line, 'sh', @args];
+		$argv = [@$sh, '-c', $line, 'sh', @args];
 	}
 	'[' . ($ignore ? 'True' : 'False') . ', ' . _list(@$argv) . ', '
 		. (defined $cwd ? $cwd : 'None') . ']';
@@ -203,7 +208,7 @@ sub _action
 
 sub _commands
 {
-	my ($recipe, $mode, $prefix, $no_chdir) = @_;
+	my ($recipe, $mode, $prefix, $no_chdir, $sh) = @_;
 	my @word;
 	# The text stays characters: the module is ASCII, with escapes.
 	my $text = sub {
@@ -217,7 +222,7 @@ sub _commands
 	my @cmd = RdKw::WwW::SiteConf::Builder::recipe_to_shell($recipe,
 		encode => $text,
 		word => sub { push @word, $text->(@_); "\0$#word\0"; });
-	map { _action(($_->[0] =~ /-/) ? 1 : 0, $_->[1], \@word, $mode, $prefix, $no_chdir) } @cmd;
+	map { _action(($_->[0] =~ /-/) ? 1 : 0, $_->[1], \@word, $mode, $prefix, $no_chdir, $sh) } @cmd;
 }
 
 sub emit
@@ -237,6 +242,11 @@ PY
 		unless $mode =~ /\A(?:cmdline|exec|shell)\z/;
 	my $no_chdir = exists $opt->{no_chdir} && (!defined $opt->{no_chdir} || $opt->{no_chdir} ne '0');
 	my $prefix = $opt->{arg_prefix};
+	# The shell, as words: parse_cmd_option rejects blanks alone and what the
+	# file system encoding cannot represent.
+	my $default_sh = RdKw::WwW::SiteConf::Builder::default_sh();
+	RdKw::WwW::SiteConf::Builder::parse_cmd_option($opt, sh => $default_sh);
+	my @sh = split ' ', defined $opt->{sh} ? $opt->{sh} : $default_sh;
 	if (defined $prefix && length $prefix) {
 		$prefix =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ && $mode eq 'cmdline'
 			or die _status 0, tagmsg(E => diag(__(
@@ -316,7 +326,7 @@ PY
 	for my $f (@{ $plan->{order} }) {
 		my $node = $plan->{node}->{$f};
 		my $target = $node->{bpath};
-		my @cmd = _commands($node->{recipe}, $mode, $prefix, $no_chdir);
+		my @cmd = _commands($node->{recipe}, $mode, $prefix, $no_chdir, \@sh);
 		die _status 0, tagmsg(E => diag(__("%#q: no recipe to make it"), $target)) unless @cmd;
 		my @deps = grep { !$marker{$_} } @{ $node->{deps} };
 		$out .= '    yield file(' . _literal(_task_name('file', $target)) . ', '

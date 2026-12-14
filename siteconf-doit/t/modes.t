@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 43;
+use Test::More tests => 45;
 
 use Cwd qw( getcwd );
 use File::Spec;
@@ -64,7 +64,15 @@ SKIP: {
 @recipe = ([ text => 'cat ' ], [ word => 'input file' ], [ text => ' > target' ]);
 $plan->{opt} = { mode => 'exec' };
 my ($fallback) = $backend->emit($plan, 'dodo.py');
-like($fallback->[1], qr{\['/bin/sh', '-c', .* > target', 'sh'\]}, 'exec fallback keeps textual quoting');
+my $sh = RdKw::WwW::SiteConf::Builder::default_sh();
+like($fallback->[1], qr{\['\Q$sh\E', '-c', .* > target', 'sh'\]}, 'exec fallback keeps textual quoting');
+$plan->{opt} = { mode => 'exec', sh => " /usr/bin/env sh\t" };
+like(($backend->emit($plan, 'dodo.py'))[0]->[1], qr{\['/usr/bin/env', 'sh', '-c', .* > target', 'sh'\]},
+	'-Ssh: the shell, as words');
+$plan->{opt} = { sh => ' ' };
+like(eval { $backend->emit($plan, 'dodo.py'); '' } || $@, qr/^E: -Ssh: no command to run$/m,
+	'... and not blanks alone');
+$plan->{opt} = { mode => 'exec' };
 @recipe = ([ text => 'cd -- ' ], [ word => 'space dir' ], [ text => '/sub && cat input > target' ]);
 for my $mode (qw( shell exec cmdline )) {
 	$plan->{opt} = { mode => $mode };

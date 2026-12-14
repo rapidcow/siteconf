@@ -56,6 +56,8 @@ is($ok ? $out : $err, "$Config{sh}\n" . (File::Spec->splitpath(
 	my $perl = $^X . (length $exe && $^X !~ /\Q$exe\E\z/i ? $exe : '');
 	my $perlpath = $Config{perlpath} . (length $exe && $Config{perlpath} !~ /\Q$exe\E\z/i ? $exe : '');
 	($out, $err, $ok) = expand('-Suse=', '-e', '${^X}', '-e', '${.PERL}', '-e', '${.PERLPATH}');
+	# They have `/' between directories, as make reads them.
+	($perl, $perlpath) = map { RdKw::WwW::SiteConf::Builder::slash_path($_) } $perl, $perlpath;
 	is($ok ? $out : $err, "$perl\n$perl\n$perlpath\n",
 		'${^X}, ${.PERL} and ${.PERLPATH} with -Suse=');
 }

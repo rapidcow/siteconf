@@ -173,8 +173,9 @@ with at least one redo implementation; see L</COMPATIBILITY>.
 
 =item C<sh>
 
-The interpreter on the C<#!> line of every F<.do>: F</bin/sh> without
-it, or with no value.  A redo may run a F<.do> as a program, and
+The interpreter on the C<#!> line of every F<.do>.  Without it, or with
+no value, it is C<$Config{sh}>, or F</bin/sh> if that is empty, and C<sh>
+on MSWin32 (see L<RdKw::WwW::SiteConf::Builder/default_sh>).  A redo may run a F<.do> as a program, and
 a system may not have F</bin/sh> (Termux on Android has its shell in
 F</data/data/com.termux/files/usr/bin/sh>), so
 C<-Ssh=/data/data/com.termux/files/usr/bin/sh> names it.  It may be
@@ -499,11 +500,9 @@ sub _sh
 {
 	my ($opt) = @_;
 	my $v = $opt ? $opt->{sh} : undef;
-	unless (defined $v) {
-		# If this Perl has a better idea of where
-		# sh(1) lives, we steal that instead.
-		return $Config::Config{sh} || '/bin/sh';
-	}
+	# If this Perl has a better idea of where sh(1) lives, we steal
+	# that instead (but not cmd /x /c of MSWin32: see default_sh).
+	defined $v or return RdKw::WwW::SiteConf::Builder::default_sh();
 	(my $s = $v) =~ s/\A[\t\n\cK\f\r ]+//;
 	$s =~ s/[\t\n\cK\f\r ]+\z//;
 	length $s

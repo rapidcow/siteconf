@@ -9,10 +9,11 @@ use warnings;
 
 use Exporter ();
 our @ISA = qw( Exporter );
-our @EXPORT_OK = qw( which describe task_check task_cmd task_works );
+our @EXPORT_OK = qw( which describe task_check task_cmd task_works fs_surprise );
 
 use Config;
 use Cwd qw( abs_path getcwd );
+use Data::Dumper ();
 use File::Spec;
 use File::Temp qw( tempdir );
 use Test::Builder;
@@ -110,5 +111,51 @@ sub task_check
 	my $itried = $cmd eq 'task' ? "" : " (tried: $cmd)";
 	$tb->plan(skip_all => ($? == 0 ? "no task" : "wrong task") . $itried);
 }
+
+# A string as Perl writes it, "quoted"
+sub pq
+{
+	my ($s) = @_;
+	Data::Dumper->new([$s])->Terse(1)->Indent(0)->Useqq(1)->Dump();
+}
+
+# Does the file system (of a directory; the current one if not given)
+# take these bytes for a name as they are, as we expect of it?  That
+# is: a directory under a missing one of that name is ENOENT (and not
+# EILSEQ, EINVAL, or another encoding error for the path); one
+# of that name can be made, is listed under those very bytes (not
+# normalized, nor folded), and can be removed again.  Returns what was
+# surprising, or undef if nothing was; leaves nothing behind.
+#
+# This is about the file system, not the locale: pin filesys:UTF-8
+# (or whatever the bytes are in), and ask this before a test that
+# hands such a name to the file system.
+sub fs_surprise
+{
+	my ($name, $dir) = @_;
+	defined $dir or $dir = '.';
+	my $path = File::Spec->catfile($dir, $name);
+	return "@{[pq($name)]}: the name is already taken" if -e $path || -l $path;
+	my $pathx = File::Spec->catfile($path, "x");
+	if (mkdir $pathx) {
+		rmdir $pathx; rmdir $path;
+		return "@{[pq($name)]}: mkdir under a missing directory worked";
+	}
+	return "@{[pq($name)]}: mkdir under a missing directory: $! (expected ENOENT)"
+		unless $!{ENOENT};
+	return "@{[pq($name)]}: a failed mkdir made something" if -e $path || -l $path;
+	mkdir $path or return "@{[pq($name)]}: mkdir: $!";
+	my @found;
+	if (opendir my $dh, $dir) {
+		@found = grep { $_ eq $name } readdir $dh;
+		closedir $dh;
+	}
+	Test::Builder->new->note(pq(\@found), " => ", pq($dir), " ", pq($name));
+	rmdir $path or return "@{[pq($name)]}: rmdir: $!";
+	return "@{[pq($name)]}: the name is not listed as it was given" unless @found == 1;
+	return "@{[pq($name)]}: rmdir left something" if -e $path || -l $path;
+	undef;
+}
+
 
 1;

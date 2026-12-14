@@ -222,7 +222,9 @@ PM
 	my $vv = capture({ stderr => 1 }, $^X, "-MLocal::Patch=$lib", $script, '-VV');
 	like($vv, qr/^generator broken many needs-dep tmp$/m, '-VV: the generators');
 	like($vv, qr/^argv:\S* env:\S* filesys:/m, '... and the codesets');
+	# -VVV writes the path "quoted", in which `\' is `\\'.
+	(my $quoted = $lib) =~ s/\\/\\\\/g;
 	like(capture({ stderr => 1 }, $^X, "-MLocal::Patch=$lib", $script, '-VVV'),
-		qr/^generator many "\Q$lib\E\/RdKw\/WwW\/SiteConf\/Builder\/Many\.pm"$/m,
+		qr/^generator many "\Q$quoted\E\/RdKw\/WwW\/SiteConf\/Builder\/Many\.pm"$/m,
 		'-VVV: where each generator is');
 }

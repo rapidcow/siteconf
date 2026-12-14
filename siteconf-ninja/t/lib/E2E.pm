@@ -9,6 +9,7 @@ use strict;
 use warnings;
 use Test::More;
 
+use Config;
 use Cwd qw( abs_path getcwd );
 use File::Basename qw( dirname );
 use File::Copy qw( copy );
@@ -49,7 +50,7 @@ sub setup
 	defined $root && -f $script && -d $fixture
 		or plan skip_all => "no built siteconf next to us (set SITECONF_DIR)";
 	# Whatever lets us load our modules lets the children do so
-	$ENV{PERL5LIB} = join ':', map { abs_path($_) } grep { defined && !ref && -d } @INC;
+	$ENV{PERL5LIB} = join $Config{path_sep}, map { abs_path($_) } grep { defined && !ref && -d } @INC;
 
 	$dir = tempdir(CLEANUP => 1);
 	find({ no_chdir => 1, wanted => sub {

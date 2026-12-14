@@ -20,6 +20,10 @@ use RdKw::WwW::GenGenLib qw( write_make );
 
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
+# The cp of MSYS2 expands wildcards in its Windows command line, which the
+# gmake of MSWin32 writes without the quotes of the recipe: [year] would
+# match the decoys.  `noglob' turns that off.
+$ENV{MSYS} = join ' ', grep { defined && length } $ENV{MSYS}, 'noglob' if $^O eq 'MSWin32';
 
 my $gmake = gmake_since(0, 0);
 plan tests => 10;

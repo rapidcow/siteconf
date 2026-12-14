@@ -106,11 +106,15 @@ for my $case (
 {
 	my ($status, $err) = render('src', 'other/x.html', 'src/x.html');
 	isnt($status, 0, 'HAVE is another file: fails');
-	like($err, qr/You HAVE `other\/x\.html',\n.*but I got `src\/x\.html'/, '... and reports the error');
+	# The renderer names the host path of each file, and what HAVE
+	# resolves to if that is spelled otherwise.
+	my $src_x = File::Spec->canonpath('src/x.html');
+	like($err, qr/You HAVE `other\/x\.html'[^\n]*,\n.*but I got `\Q$src_x\E'/, '... and reports the error');
 
 	($status, $err) = render('src', '${b}/x.html', 'src/x.html');
 	isnt($status, 0, 'HAVE in another variable: fails');
-	like($err, qr/You HAVE `\$\{b\}\/x\.html' \(aka `public\/x\.html'\)/, '... and reports the error');
+	my $public_x = File::Spec->canonpath('public/x.html');
+	like($err, qr/You HAVE `\$\{b\}\/x\.html' \(aka `\Q$public_x\E'\)/, '... and reports the error');
 
 	($status, $err) = render('src', '${a}/x.html', 'src/x.html', a => 'src');
 	is($status, 0, 'sanity: a good one still works');
@@ -252,7 +256,8 @@ SKIP: {
 	is($status ? $out : slurp('project/out.html'), "included\n", 'a declared INCLUDE is loaded');
 	spew('project/src/x.html', "[%#\n# HAVE: \${a}/x.html\n-%]\n[% INCLUDE inc.html %]\n");
 	($status, $out) = $run->('bin/render-checked', '-B', "$tmp/B", 'src/x.html', 'out.html');
-	like($out, qr/undeclared dependency: `src\/inc\.html'/,
+	my $inc_src = File::Spec->canonpath('src/inc.html');
+	like($out, qr/undeclared dependency: `\Q$inc_src\E'/,
 		'... and by default, an undeclared one is refused (CHECK_DEPS)');
 }
 
@@ -291,7 +296,11 @@ SKIP: {
 	};
 	render('src', '${a}/x.html', 'src/x.html');	# config.mk, for a = src
 	write_make('B/MY/config.km', { flavor => '1,flav' }, prog => 'test');
-	spew('B/MY/var/flav', "sweet\n");
+	# Write LF alone: a CR before it would be part of the value.
+	make_path('B/MY/var');
+	open my $fh, '>:raw', 'B/MY/var/flav' or die "B/MY/var/flav: $!";
+	print $fh "sweet\n";
+	close $fh or die;
 	write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test',
 		'www/base_url' => '/', greeting => 'hi' }, prog => 'test');
 

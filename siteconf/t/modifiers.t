@@ -11,6 +11,7 @@ use E2E qw( capture );
 
 use Config;
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
@@ -217,21 +218,25 @@ sub sh_args
 	my ($line, @cmd) = @_;
 	$line =~ s/\$\$/\$/g;	# (make reads $$ as $)
 	my $fns = join '', map { "$_() { printf '$_\\0'; printf '%s\\0' \"\$@\"; }; " } @cmd;
-	my $out = capture({ raw => 1 }, '/bin/sh', '-c', $fns . $line);
+	my $out = capture({ raw => 1 }, 'sh', '-c', $fns . $line);
 	my @w = split /\0/, $out, -1;
 	pop @w;	# pop NULL terminator
 	\@w;
 }
-for my $k (sort keys %Q) {
-	my $q = s_("\${Q_$k:Q}");
-	is_deeply(sh_args("args $q", 'args'), [ 'args', $Q{$k} ], "the shell reads :Q of $k as it was: $q");
-}
-{
-	local @D{qw( A a B b )} = ('my site', "ht\tml", 'build|x', 'pub:lic');
-	my $line = s_('cd -- ${A:Q} && cp ${a:Q}/${<:Q} ${B:Q}/${b:Q}/${@:Q}', "o u|t.html", "i n;\tput.html");
-	is_deeply(sh_args($line, qw( cd cp )),
-		[ 'cd', '--', 'my site', 'cp', "ht\tml/i n;\tput.html", "build|x/pub:lic/o u|t.html" ],
-		'a whole recipe, as the shell reads it') or diag $line;
+my $has_sh = eval { capture({ stderr => 1 }, 'sh', '-c', ':'); $? == 0; };
+SKIP: {
+	skip 'no POSIX sh', keys(%Q) + 1 unless $has_sh;
+	for my $k (sort keys %Q) {
+		my $q = s_("\${Q_$k:Q}");
+		is_deeply(sh_args("args $q", 'args'), [ 'args', $Q{$k} ], "the shell reads :Q of $k as it was: $q");
+	}
+	{
+		local @D{qw( A a B b )} = ('my site', "ht\tml", 'build|x', 'pub:lic');
+		my $line = s_('cd -- ${A:Q} && cp ${a:Q}/${<:Q} ${B:Q}/${b:Q}/${@:Q}', "o u|t.html", "i n;\tput.html");
+		is_deeply(sh_args($line, qw( cd cp )),
+			[ 'cd', '--', 'my site', 'cp', "ht\tml/i n;\tput.html", "build|x/pub:lic/o u|t.html" ],
+			'a whole recipe, as the shell reads it') or diag $line;
+	}
 }
 
 eval { $sc->_subst_name('${W:Q}', undef, 'test'); };
@@ -403,9 +408,11 @@ sub rb
 		R => "$dir/Makefile.in", F => "$dir/MANIFEST", e => '.ok',
 		'bin/perl' => $Config{sh} }, prog => 'test');
 	my $plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
+	# A dependency is a host path: `cmd /x /c' of MSWin32 has `\' there.
+	my $sh_dep = File::Spec->canonpath($Config{sh});
 	is(rb($plan->{node}->{a}->{recipe}), "\tx unset- dflt\n",
 		'an assignment of one undefined expression is undefined');
-	is(scalar(grep { $_ eq $Config{sh} } @{ $plan->{node}->{a}->{deps} }), 1,
+	is(scalar(grep { $_ eq $sh_dep } @{ $plan->{node}->{a}->{deps} }), 1,
 		'a header takes a dotted name') or diag explain $plan->{node}->{a}->{deps};
 	open $fh, '>', "$dir/html/a" or die;
 	print $fh "# NEED: \${.SHELL}\n";
@@ -416,7 +423,7 @@ sub rb
 	print $fh "# NEED: \${bin/perl}\n";
 	close $fh or die;
 	$plan = RdKw::WwW::SiteConf->new(B => $dir, quiet => 1)->plan;
-	is(scalar(grep { $_ eq $Config{sh} } @{ $plan->{node}->{a}->{deps} }), 1,
+	is(scalar(grep { $_ eq $sh_dep } @{ $plan->{node}->{a}->{deps} }), 1,
 		'... and the same name with a slash') or diag explain $plan->{node}->{a}->{deps};
 	open $fh, '>', "$dir/html/a" or die;
 	close $fh or die;

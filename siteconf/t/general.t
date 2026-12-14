@@ -127,7 +127,9 @@ like($out, qr/html\/d\.txt.*missing HAVE/, '... and reports the error');
 spew('html/d.txt', "[%# HAVE: other/d.txt: -%]\n");
 ($status, $out) = run('render', '-B', 'build', '--', 'html/d.txt', 'out.txt');
 isnt($status, 0, 'a HAVE that is not the source: fails');
-like($out, qr/You HAVE `other\/d\.txt',\n.*but I got `html\/d\.txt'/, '... and reports the error');
+my $d_txt = File::Spec->canonpath('html/d.txt');
+like($out, qr/You HAVE `other\/d\.txt'[^\n]*,\n.*but I got `\Q$d_txt\E'/,
+	'... and reports the error');
 
 # Out of the tree: the output has an absolute path, which Template
 # would not have (ABSOLUTE)
@@ -135,7 +137,9 @@ mkdir "$tmp/out" or die "mkdir: $!";
 ($status, $out) = run('configure', '-q', "-DB=$tmp/out", '-Ogreeting=hello');
 is($status, 0, 'configure, out of the tree') or diag $out;
 spew("$tmp/out/gen.txt", "made\n");
-spew('html/c.txt', "[%# HAVE: \${a}/c.txt: -%]\n[%# NEED: \${B}/gen.txt: -%]\n[% INCLUDE \"$tmp/out/gen.txt\" %]");
+# A template string reads `\' as an escape.
+(my $gen = "$tmp/out/gen.txt") =~ tr{\\}{/};
+spew('html/c.txt', "[%# HAVE: \${a}/c.txt: -%]\n[%# NEED: \${B}/gen.txt: -%]\n[% INCLUDE \"$gen\" %]");
 ($status, $out) = run('render', '-B', "$tmp/out", '--', 'html/c.txt', 'out.txt');
 like($out, qr/absolute paths are not allowed/, 'by its absolute name, not even what is declared');
 
@@ -147,12 +151,14 @@ SKIP: {
 	is($status, 0, 'init -P tem, with the provider') or diag $out;
 	($status, $out) = run('render', '-B', "$tmp/out", '--', 'html/c.txt', 'out.txt');
 	is($status ? $out : slurp('out.txt'), "made\n", 'what is declared is loaded, by any name');
-	spew('html/c.txt', "[%# HAVE: \${a}/c.txt: -%]\n[% INCLUDE \"$tmp/out/gen.txt\" %]");
+	spew('html/c.txt', "[%# HAVE: \${a}/c.txt: -%]\n[% INCLUDE \"$gen\" %]");
 	($status, $out) = run('render', '-B', "$tmp/out", '--', 'html/c.txt', 'out.txt');
-	like($out, qr/undeclared dependency: .*out\/gen\.txt/,
+	like($out, qr/undeclared dependency: .*out[\\\/]gen\.txt/,
 		'... and what is not, is refused (CHECK_DEPS)');
 	($status, $out) = run('render', '-B', "$tmp/out", '--', 'html/b.txt', 'out.txt');
-	like($out, qr/undeclared dependency: `html\/inc\.txt'/, '... even by a relative name');
+	my $inc_txt = File::Spec->canonpath('html/inc.txt');
+	like($out, qr/undeclared dependency: `\Q$inc_txt\E'/,
+		'... even by a relative name');
 }
 
 chdir '/';

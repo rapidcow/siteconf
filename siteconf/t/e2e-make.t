@@ -10,6 +10,7 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( run slurp lines capture );
 use TestDiag qw( fold );
+use TestPaths qw( executable );
 
 use Config;
 use Cwd ();
@@ -25,7 +26,7 @@ plan tests => 69;
 
 run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build
 	-MRdKw::WwW::GenLib=0 ));
-ok(-x 'configure', 'configure is executable');
+ok(executable('configure'), 'configure is executable');
 my $text = slurp('configure');
 my $again = do { run('siteconf -i again', $^X, $script,
 	qw( -i -P web -Owww.site_url=https://example.test/ -SB=build
@@ -173,7 +174,9 @@ run('siteconf -g', $^X, $script, qw( -g -q -G make -B ../sites-available ));
 like(slurp("$A/sites-available/MY/config.mk"), qr/^b=\t\.$/m, 'b is the build dir');
 my @my;
 find({ wanted => sub { push @my, $File::Find::name if -d && m{/MY\z} }, no_chdir => 1 }, $top);
-is_deeply(\@my, ["$A/sites-available/MY"], 'MY is made in the build dir and nowhere else');
+# File::Find on MSWin32 writes `/' where $top has `\'.
+is_deeply([ map { File::Spec->canonpath($_) } @my ],
+	[ File::Spec->canonpath("$A/sites-available/MY") ], 'MY is made in the build dir and nowhere else');
 ok(!-e "$A/MY" && !-e "$top/etc/MY" && !-e "$A/sites-maker/MY", '... not above it, not here');
 
 run('make', $make, '-C', "$A/sites-available");

@@ -54,7 +54,7 @@ use RdKw::WwW::SiteConf::Manifest qw( %reserved_goal _clean_pattern );
 use RdKw::WwW::SiteConf::Misc qw(
 	$SP $STR
 	_status _die _to_fs _un_fs _blame
-	_to_build _key _unkey _mine );
+	_to_build _under _key _unkey _mine );
 
 # I18N
 use RdKw::I18N::CodeSets qw( MAX_RUNE );
@@ -305,10 +305,10 @@ sub _target
 	for my $tree (qw( b c )) {
 		defined $self->{D}->{$tree} or next;
 		my $dir = File::Spec->canonpath($self->{D}->{$tree});
-		my $name = $dir eq '.' ? $path
-			: index($path, "$dir/") == 0
-			? substr($path, length($dir) + 1) : next;
-		my $key = $self->_key($tree, $name);
+		my $name = $dir eq '.' ? $path : _under($dir, $path);
+		defined $name or next;
+		# A key has `/' between directories, as Makefile.in has it.
+		my $key = $self->_key($tree, RdKw::WwW::SiteConf::Builder::slash_path($name));
 		return $key if $self->{rules} && $self->{rules}->{$key};
 	}
 	undef;
@@ -955,8 +955,10 @@ sub _finish
 		}
 		foreach my $file (map({ $_->{bpath}; } @{ $self->{node} }{@order}),
 				map { $_->{marker} } @dir) {
-			my $b = eval { _to_fs($file) };
-			my $clash = $rule{$file} ? $file : defined $b ? $rule_arg{$b} : undef;
+			# A goal names a file with `/' between directories.
+			my $name = RdKw::WwW::SiteConf::Builder::slash_path($file);
+			my $b = eval { _to_fs($name) };
+			my $clash = $rule{$name} ? $name : defined $b ? $rule_arg{$b} : undef;
 			defined $clash and _die(__(
 				# HEY!  the first %s is a name that is of a goal (or a
 				# cleaning rule), and the second the file (it may be written

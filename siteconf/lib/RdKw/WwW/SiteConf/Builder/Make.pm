@@ -180,8 +180,11 @@ sub _text
 	my ($class, $plan) = @_;
 	# _name takes the position of a file name, for GNU Make: a `target',
 	# an `order'-only prerequisite, or another prerequisite.
-	my $name = sub { $class->_name(@_) };
-	my $fs = sub { $class->_fs(@_) };
+	# The plan has host paths, which make reads with `/' between
+	# directories (see slash_path).
+	my $slash = \&RdKw::WwW::SiteConf::Builder::slash_path;
+	my $name = sub { $class->_name($slash->($_[0]), $_[1]) };
+	my $fs = sub { $class->_fs($slash->($_[0])) };
 	# The name of a goal or a cleaning rule is typed after `make', so it
 	# is encoded with the argument encoding.
 	my $arg = sub { RdKw::WwW::SiteConf::Builder::argv_text($_[0]) };
@@ -252,7 +255,7 @@ sub _text
 		# of each, and a line feed after each.
 		my $recipe = join '', map { "\t" . join("\n\t", @$_) . "\n" }
 			RdKw::WwW::SiteConf::Builder::recipe_to_make($node->{recipe});
-		my ($dir) = $node->{bpath} =~ m{\A(.*)/};
+		my ($dir) = ($slash->($node->{bpath}) =~ m{\A(.*)/});
 		$recipe = "\t$mkdir_p_at$mkdir_p " . _quote($fs->($dir)) . "\n$recipe"
 			if $mkpath and defined $dir;
 		$out .= $name->($node->{bpath}, 'target') . ": " . $deps->(@{ $node->{deps} }) . "\n" . $recipe;

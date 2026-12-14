@@ -20,7 +20,8 @@ like those of L<make(1)>, with C<${A}>, C<${B}>, C<${a}>, C<${b}>
 C<${.TARGET}> for the file being made (in prerequisites too, each
 target of a rule having its own), C<${^X}> (or C<${.PERL}>) for our
 perl, C<${.PERLPATH}> for C<$Config{perlpath}> (with C<$Config{_exe}>
-appended on non-VMS systems if absent, as for C<${^X}>), C<${.SHELL}>
+appended on non-VMS systems if absent, as for C<${^X}>; both have C</>
+between directories on MSWin32), C<${.SHELL}>
 for the shell of perl's L<Config> (C<$Config{sh}>), C<${U+>I<hex>C<}>
 for the character of that code point (as in a header), and the
 modifiers C<:Q> to shell-quote (C<${A:Q}>; only last, and only in a

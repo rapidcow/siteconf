@@ -13,6 +13,7 @@ use lib "$FindBin::Bin/lib";
 
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use File::Path qw( make_path );
+use File::Spec;
 use File::Temp qw( tempdir );
 use TestPaths qw( script_path perl5lib );
 use RdKw::WwW::GenGenLib qw( write_make );
@@ -113,7 +114,9 @@ M
 }
 {
 	my $dir = project('Makefile.in' => "v=1\nv=2\n");
-	like(failure($dir), qr/Makefile\.in line 2: \$\{v\} is already defined/, 'twice is an error');
+	# A message quotes the name of a file if it has a `\', as a Windows
+	# temporary directory does.
+	like(failure($dir), qr/Makefile\.in'? line 2: \$\{v\} is already defined/, 'twice is an error');
 	$dir = project('Makefile.in' => "a=1\n");
 	like(failure($dir), qr/line 1: \$\{a\} is already defined/, 'what is configured, too');
 	$dir = project('Makefile.in' => "v=\${w}\n");
@@ -135,7 +138,7 @@ for my $tool (qw( Gmake )) {
 	my $p = plan_of($dir);
 	$p->{prog} = 'test';
 	ok(!eval { $class->_text($p); 1; }, "$tool: a line terminator cannot be represented");
-	like($@, qr/Makefile\.in line 2: \w+ cannot represent a line terminator in "a\\nb"/, '... it reports the error');
+	like($@, qr/Makefile\.in'? line 2: \w+ cannot represent a line terminator in "a\\nb"/, '... it reports the error');
 	$dir = project('Makefile.in' => "x: \${a}/x\n\techo \${\"Icon\\r\":Q}\n");
 	$p = plan_of($dir);
 	$p->{prog} = 'test';
@@ -164,7 +167,7 @@ for my $tool (qw( Gmake )) {
 }
 {
 	my $dir = project(MANIFEST => "MAKE a\nNEED b\nMAKE b\nNEED c\nMAKE c\nNEED a\n");
-	like(failure($dir), qr/MANIFEST line 6: cyclic goal: a -> b -> c -> a/, 'a cycle');
+	like(failure($dir), qr/MANIFEST'? line 6: cyclic goal: a -> b -> c -> a/, 'a cycle');
 	$dir = project(MANIFEST => "MAKE a\nNEED x\nMAKE b\nNEED c\nMAKE c\nNEED b\n");
 	like(failure($dir), qr/line 6: cyclic goal: b -> c -> b/, 'a cycle, not through the first');
 	$dir = project(MANIFEST => "MAKE a\nWANT a\n");
@@ -173,7 +176,8 @@ for my $tool (qw( Gmake )) {
 {
 	# a rule is a file as well: the goal `site/x' and the target site/x
 	my $dir = project(MANIFEST => "MAKE site/x\nNEED x\nMAKE other\nNEED x\n");
-	like(failure($dir), qr/`site\/x' is the name of a rule, and a file \(`site\/x'\) is as well/, 'a goal that is a file');
+	my $x = File::Spec->canonpath('site/x');
+	like(failure($dir), qr/`site\/x' is the name of a rule, and a file \(`\Q$x\E'\) is as well/, 'a goal that is a file');
 	is(failure($dir, 'other'), '', '... but a goal that is not selected is not a rule');
 	$dir = project(MANIFEST => "MAKE clean-x\nNEED x\n");
 	is(failure($dir), '', 'a goal with a dash and a letter is fine');
@@ -191,7 +195,8 @@ for my $tool (qw( Gmake )) {
 	);
 	is(failure($dir), '', 'a header NEED: ${"..."} is the file with a blank in it');
 	unlink "$dir/html/dep file" or die $!;
-	like(failure($dir), qr/NEEDs `html\/dep file'/, '... and is not found when it is gone');
+	my $dep = File::Spec->canonpath('html/dep file');
+	like(failure($dir), qr/NEEDs `\Q$dep\E'/, '... and is not found when it is gone');
 }
 
 done_testing;

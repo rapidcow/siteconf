@@ -215,7 +215,8 @@ sub _exe_path
 		my $exe = $Config{_exe};
 		$bin .= $exe if defined $exe && length $exe && $bin !~ /\Q$exe\E\z/i;
 	}
-	_un_fs($bin);
+	# A recipe runs it, and modifiers such as :T read `/'.
+	RdKw::WwW::SiteConf::Builder::slash_path(_un_fs($bin));
 }
 
 # Makefile.in with the `${...}'s (and `$x's) in `line' replaced.  The

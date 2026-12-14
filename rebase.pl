@@ -56,14 +56,12 @@ foreach my $this (`git rev-list --all`) {
 }
 
 # Commits whose author and committer must be replaced; the timestamps stay.
-my %AUTHOR = my %COMMITTER = (
-	'35d750913d7cb6f407678905f1288c2edcb54f9c' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
-	'283cd1419e9cb37e529d8543da868a1650c4175b' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
-	'4c5b89d119c9dc63dd67fea95f8f91716c40aa2a' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
-);
+my %AUTHOR = my %COMMITTER = ();
 
 my %refs = map { chomp; split } split /^/, <<MAP;
-6330143bb56044a228b9e325aa2cb04837f7e183 refs/heads/master
+2f17ee4bc1107dd138ce2c06c1f28890890b9f87 refs/heads/master
+3cf814bef798a2cc79885681047364aab57cc8c8 refs/tags/genlib/v0.03_00
+32001fcc840c4fa6343d7ffabf9c6ce4b5aa5771 refs/tags/siteconf-l10n/v0.03_00
 MAP
 # Annotated tags are their own object (tagger/message/etc.) pointing
 # at a commit via an "object" header, unlike branches and lightweight

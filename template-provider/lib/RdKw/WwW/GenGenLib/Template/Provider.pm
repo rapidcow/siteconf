@@ -250,7 +250,8 @@ sub new
 		});
 	# A JUST-NEED or JUST-WANT is declared as well, but is not read.
 	push @all, norm_deps(@{ $I{'JUST-NEED'} || [] }, @{ $I{'JUST-WANT'} || [] });
-	$self->{DECLARED}->{ File::Spec->canonpath($source) } = 1;
+	$self->{SOURCE_PATH} = File::Spec->canonpath($source);
+	$self->{DECLARED}->{ $self->{SOURCE_PATH} } = 1;
 	for my $spec (@all) {
 		my $path = $self->_norm($spec);
 		if (defined(my $why = $self->_unreasonable($spec))) {
@@ -376,7 +377,7 @@ is no such file.
 
 sub access
 {
-	my ($self, $name) = @_;
+	my ($self, $name, $tag) = @_;
 	my $path;
 	if ($name eq $self->{SOURCE}) {
 		$path = $self->_entry;
@@ -389,6 +390,8 @@ sub access
 		my $declared = $self->{DECLARED}->{$dep};
 		if ($self->{CHECK_DEPS} && !$declared) {
 			my $why = $self->{REFUSED}->{$dep};
+			# The entry header and its dependencies determine what is declared.
+			$$tag = $self->{SOURCE_PATH} if defined $tag && !defined $why;
 			return (undef, !defined $why
 				# HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 				# represents it; the second is an option name, unchanged
@@ -424,9 +427,10 @@ is declined, for the next provider.
 sub _check_access
 {
 	my ($self, $name) = @_;
-	my ($path, $error) = $self->access($name);
+	my $tag = $name;
+	my ($path, $error) = $self->access($name, \$tag);
 	if (defined $error) {
-		chomp(my $msg = tagmsg($name => $error));
+		chomp(my $msg = tagmsg($tag => $error));
 		return (undef, $msg, STATUS_ERROR);
 	}
 	defined $path or return (undef, undef, STATUS_DECLINED);

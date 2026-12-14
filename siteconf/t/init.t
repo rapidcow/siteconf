@@ -469,16 +469,20 @@ for my $case (
 	is($status, 0, '-Sopt.site_url=site.url -Sopt/base_url=site.base') or diag $out;
 	like(slurp('opt-named'), qr/^# options: -P web -Sopt\.site_url=site\.url -Sopt\.base_url=site\.base$/m,
 		'... in the options comment');
-	($status, $out) = invoke_configure('opt-named', '-q', '-DB=opt-state');
-	is($status, 0, '... configure runs without that site URL, which is optional') or diag $out;
-	unlike(slurp('opt-state/MY/option.mk'), qr/^site\.url=/m, '... and records none');
-	is(system($^X, 'opt-named', '-q', '-DB=opt-state',
-		'-Osite.url=https://example.test/x/'), 0, '... and runs with it');
-	my %O = read_make('opt-state/MY/option.mk');
-	is_deeply([ @O{qw( site/url site/base )} ], [ 'https://example.test', '/x/' ],
-		'... which parse_base splits into the other');
-	($status, $out) = invoke_configure('opt-named', '--help');
-	like($out, qr/-Osite\.url +Absolute base URL/, '... and its help names them');
+	SKIP: {
+		eval { require Template; require RdKw::WwW::GenLib; 1; }
+			or skip 'the web preset needs Template and RdKw::WwW::GenLib', 5;
+		($status, $out) = invoke_configure('opt-named', '-q', '-DB=opt-state');
+		is($status, 0, '... configure runs without that site URL, which is optional') or diag $out;
+		unlike(slurp('opt-state/MY/option.mk'), qr/^site\.url=/m, '... and records none');
+		is(system($^X, 'opt-named', '-q', '-DB=opt-state',
+			'-Osite.url=https://example.test/x/'), 0, '... and runs with it');
+		my %O = read_make('opt-state/MY/option.mk');
+		is_deeply([ @O{qw( site/url site/base )} ], [ 'https://example.test', '/x/' ],
+			'... which parse_base splits into the other');
+		($status, $out) = invoke_configure('opt-named', '--help');
+		like($out, qr/-Osite\.url +Absolute base URL/, '... and its help names them');
+	}
 
 	($status, $out) = invoke('init', '-P', 'web', '-o', 'configure:opt-default',
 		'-o', 'render:/dev/null', '-Sopt.site_url=x', '-Sopt.site_url');

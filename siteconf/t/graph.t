@@ -974,8 +974,9 @@ MSG
 }
 
 # --- a `:' in a name, as in man/3/File::Spec.html: GNU Make escapes
-# it, and make cannot
-{
+# it, and make cannot.  MSWin32 refuses the name (see t/manifest.t).
+SKIP: {
+	skip "a `:' cannot be in a name on MSWin32", 3 if $^O eq 'MSWin32';
 	my $dir = project({
 		MANIFEST => "MAKE all\n\tNEED man/3/\${\"File::Spec\"}.html\n",
 		'Makefile.in' => "\${c}/man/3/\${\"File::Spec\"}.pod: \${a}/lib/File/Spec.pm\n\ttrue\n"

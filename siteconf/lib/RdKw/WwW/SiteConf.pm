@@ -1115,11 +1115,16 @@ sub _clean_rules
 }
 
 # parents('a/b/c') => ('a/b', 'a')
+#
+# _check_file has refused every name on which dirname stops short of `.':
+# `/x' ends at `/', and on MSWin32, `\x' ends at `\' and `a:b' at `a:.'.
 sub _parents
 {
 	my ($path) = @_;
 	my @parent;
 	while ((my $up = dirname($path)) ne '.') {
+		length $up < length $path
+			or die diag("_parents: .. loop: dirname(%q) = %q\n", $path, $up);
 		push @parent, $path = $up;
 	}
 	@parent;

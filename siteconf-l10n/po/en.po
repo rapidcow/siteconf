@@ -1679,6 +1679,10 @@ msgstr "absolute paths are not allowed (ABSOLUTE is unset)"
 msgid "relative paths are not allowed (RELATIVE is unset)"
 msgstr "relative paths are not allowed (RELATIVE is unset)"
 
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:439
+msgid "while processing %#q: "
+msgstr "while processing %#q: "
+
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:474
 msgid "%#q: not a file"
 msgstr "%#q: not a file"

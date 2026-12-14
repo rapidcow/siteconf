@@ -248,7 +248,8 @@ Then a template can load only what its header (or the header of
 something it declares) names.  Without the C<NEED> for
 F<${a}/inc/nav.html>, the C<INCLUDE> above fails:
 
-    [TT] file error - inc/nav.html: undeclared dependency:
+    [TT] file error - while processing html/blog/post.html:
+    undeclared dependency:
     `html/inc/nav.html' (aka `${a}/inc/nav.html')
 
 Add C<CHECK_DEPS =E<gt> 0> to its options to load what is not

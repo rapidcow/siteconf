@@ -68,7 +68,7 @@ is($out, 'résumé', 'a source and an INCLUDE of any name') or diag $err;
 	no warnings 'once';
 	local $RdKw::I18N::CodeSets::LOCALE = RdKw::I18N::CodeSets->locale->new(stderr => 'UTF-8', diag => 'unicode');
 	($ok, $out, $err) = run('秘密');
-	like("$err", qr/\A\S+ error - 秘密: undeclared dependency: "サイト\/秘密" \(aka "\\\$\{a\}\/秘密"\)/,
+	like("$err", qr/\A\S+ error - while processing サイト\/入口: undeclared dependency: "サイト\/秘密" \(aka "\\\$\{a\}\/秘密"\)/,
 		'and undeclared, of any name');
 }
 {
@@ -76,7 +76,7 @@ is($out, 'résumé', 'a source and an INCLUDE of any name') or diag $err;
 	no warnings 'once';
 	local $RdKw::I18N::CodeSets::LOCALE = RdKw::I18N::CodeSets->locale->new(diag => 'ascii');
 	($ok, $out, $err) = run('秘密');
-	like("$err", qr/"\\x\{79d8\}\\x\{5bc6\}": undeclared dependency: "\\x\{30b5\}\\x\{30a4\}\\x\{30c8\}\/\\x\{79d8\}\\x\{5bc6\}" \(aka "\\\$\{a\}\/\\x\{79d8\}\\x\{5bc6\}"\)/,
+	like("$err", qr/while processing "\\x\{30b5\}\\x\{30a4\}\\x\{30c8\}\/\\x\{5165\}\\x\{53e3\}": undeclared dependency: "\\x\{30b5\}\\x\{30a4\}\\x\{30c8\}\/\\x\{79d8\}\\x\{5bc6\}" \(aka "\\\$\{a\}\/\\x\{79d8\}\\x\{5bc6\}"\)/,
 		'... and formatted in ASCII when diag selects it');
 }
 ($ok, $out, $err) = run('秘密', CHECK_DEPS => 0);

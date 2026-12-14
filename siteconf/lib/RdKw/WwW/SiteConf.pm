@@ -1115,12 +1115,15 @@ sub _clean_rules
 }
 
 # parents('a/b/c') => ('a/b', 'a')
+# dirname on MSWin32 takes a `:' for a drive, and in `a/F::b' it never
+# gets to `.', so strip the last name by hand.
 sub _parents
 {
 	my ($path) = @_;
+	my $sep = $RdKw::WwW::SiteConf::Builder::BACKSLASH_DIRS ? qr{[/\\]} : qr{/};
 	my @parent;
-	while ((my $up = dirname($path)) ne '.') {
-		push @parent, $path = $up;
+	while ($path =~ s{$sep+(?:(?!$sep).)*\z}{}s && length $path) {
+		push @parent, $path;
 	}
 	@parent;
 }

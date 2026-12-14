@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 04:30-0600\n"
+"POT-Creation-Date: 2026-12-14 16:22-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -1117,20 +1117,18 @@ msgstr "%s: expected a number of bytes"
 #. HEY!  %s is the option, as -Sarg_prefix=1x.
 #: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:728
 #, perl-format
-msgid ""
-"%s: a prefix should be a letter or `_' followed by letters, digits, or `_'"
-msgstr ""
-"%s: a prefix should be a letter or `_' followed by letters, digits, or `_'"
+msgid "%s: bad POSIX shell variable name"
+msgstr "%s: bad POSIX shell variable name"
 
 #. HEY!  %s is a target name.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:756
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:755
 msgid "redo cannot encode %q: argument encoding cannot represent it"
 msgstr "redo cannot encode %q: argument encoding cannot represent it"
 
 #. HEY!  %s is a target name.  The encoding of arguments
 #. and the encoding of file names give it different bytes.
 #. Arguments are what is typed after redo.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:764
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:763
 msgid ""
 "redo cannot encode %q: argument and file name encodings disagree on "
 "representation"
@@ -1692,6 +1690,12 @@ msgstr "while processing %#q: "
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:484
 msgid "%#q: not a file"
 msgstr "%#q: not a file"
+
+#, perl-format
+#~ msgid ""
+#~ "%s: a prefix should be a letter or `_' followed by letters, digits, or `_'"
+#~ msgstr ""
+#~ "%s: a prefix should be a letter or `_' followed by letters, digits, or `_'"
 
 #~ msgid "undefined site_url"
 #~ msgstr "undefined site_url"

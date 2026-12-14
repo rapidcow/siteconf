@@ -27,7 +27,7 @@ use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
 use Getopt::Long qw( GetOptions );
 use RdKw::WwW::GenGenLib 0.01_00 qw( read_deps load_vars load_opts lock_mdir
-	norm_deps subs_deps uproot check_have escape_deps fancify_vars );
+	norm_deps subs_deps uproot check_have escape_deps fancify_vars walk_deps );
 use RdKw::WwW::GenLib 0.03_00 qw( parse_base locate file2uri uri2file );
 use Template;
 @USE_PROVIDER@
@@ -130,8 +130,28 @@ my %maybe = (
 	opt => { map { $_ => 1 } @opts },
 );
 
+# The JUST-NEEDs and JUST-WANTs of what this page NEEDs or WANTs, as of
+# a template that it INCLUDEs, are its own too.  What only a WANT leads
+# to is only wanted, so a JUST-NEED there counts as a JUST-WANT.
+my %just = map { $_ => [ @{ $I{$_} || [] } ] } qw( JUST-NEED JUST-WANT );
+{
+	my %base = load_vars($B, prog => $prog, lock => $locks{var},
+		pick => \@vars);
+	my %G;
+	walk_deps(\%base, @{ $I{NEED} || [] },
+		{ prog => $prog, graph => \%G, essential => 1 });
+	my %firm = map { defined $G{$_} ? ($_ => 1) : () } keys %G;
+	walk_deps(\%base, @{ $I{NEED} || [] }, @{ $I{WANT} || [] },
+		{ prog => $prog, graph => \%G });
+	foreach my $spec (sort keys %G) {
+		my $header = $G{$spec} or next;
+		push @{ $just{$firm{$spec} ? 'JUST-NEED' : 'JUST-WANT'} },
+			@{ $header->{'JUST-NEED'} || [] };
+		push @{ $just{'JUST-WANT'} }, @{ $header->{'JUST-WANT'} || [] };
+	}
+}
 foreach my $verb (qw( JUST-NEED JUST-WANT )) {
-	foreach (@{ $I{$verb} || [] }) {
+	foreach (@{ $just{$verb} }) {
 		(my $spec = norm_deps($_))
 			=~ m!\A\$\{B\}/MY/(var|opt)/!
 			or next;

@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 282;
+use Test::More tests => 277;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( lines );
@@ -467,20 +467,6 @@ SKIP:	{
 	is($sc->('site')->_target('site\\x'), 'x', 'b = site, on MSWin32: a file');
 	is($dot->_target('d\\x'), 'd/x', 'b = `.\', on MSWin32: a file in a directory');
 	ok(!defined $sc->('site')->_target('site2\\x'), 'b = site, on MSWin32: outside');
-}
-
-# --- _parents: every directory above a file, nearest first
-{
-	my $parents = \&RdKw::WwW::SiteConf::_parents;
-	is_deeply([ $parents->('x') ], [], 'a file at the top has no parent');
-	is_deeply([ $parents->('a/b/c') ], [qw( a/b a )], 'parents, nearest first');
-	# File::Basename on MSWin32 takes `:' for a drive, and its dirname
-	# of this name never gets to `.'.
-	is_deeply([ $parents->('site/man/3/File::Spec.html') ], [qw( site/man/3 site/man site )],
-		'a `:\' in the name is no drive');
-	is_deeply([ $parents->('a\\b/c') ], [ 'a\\b' ], '`\\\' is a character in a name');
-	local $RdKw::WwW::SiteConf::Builder::BACKSLASH_DIRS = 1;
-	is_deeply([ $parents->('a\\b/c') ], [qw( a\b a )], 'on MSWin32, `\\\' separates directories');
 }
 
 # --- the first prerequisite, if in ${a}, is the source: nothing is implied

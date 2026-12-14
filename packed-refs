@@ -1,6 +1,6 @@
 # pack-refs with: peeled fully-peeled sorted 
 87ec7528ed12b293f102ee1eb49d089830e6e12f refs/heads/claude/windows-keep-going
-dc83c3215619fe8d59d114167eedef1cd268ea80 refs/heads/claude/windows-more
+6fe104971c3634ae6d774535df69e5fb571d6b92 refs/heads/claude/windows-more
 6618a0787dbe5c8d908fa2ebf4236baa903606d0 refs/heads/claude/windows-paths
 974a17398b6f5840d5ed9d3bf0fb3ee8e8e1aa2a refs/heads/master
 ^e1895692f1c674def5c4f2183bc99df47f9d9012

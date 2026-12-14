@@ -79,10 +79,13 @@ sub bmake_cmd { $ENV{BSD_MAKE} || 'bmake'; }
 
 # The first GNU make at least as new as major.minor:
 # the value of $GNU_MAKE, `gmake', or `make'.  undef
-# if GNU make cannot be located.
+# if GNU make cannot be located.  On MSWin32, GNU make
+# runs recipes with cmd.exe unless sh is in $PATH, and
+# the tests need a POSIX sh, so it is also undef there.
 sub gmake_since
 {
 	my ($major, $minor) = @_;
+	$^O eq 'MSWin32' && !defined which('sh') and return undef;
 	my $null = File::Spec->devnull;
 	# (...)[0] is a slice a test due to lack of a $ sigil.
 	scalar +(grep {

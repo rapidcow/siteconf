@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 17:00-0600\n"
+"POT-Creation-Date: 2026-12-15 03:04-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -1478,13 +1478,13 @@ msgid "%s: %q should be one of the picked names"
 msgstr "%s: %q should be one of the picked names"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:675
-msgid "the empty name should have no value."
-msgstr "the empty name should have no value."
+msgid "cannot assign value to the root name"
+msgstr "cannot assign value to the root name"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:678
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:915
-msgid "the empty name should have no alias."
-msgstr "the empty name should have no alias."
+msgid "cannot assign alias to the root name"
+msgstr "cannot assign alias to the root name"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:735
 msgid "illegal name: %q"
@@ -1695,6 +1695,12 @@ msgstr "while processing %#q: "
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:484
 msgid "%#q: not a file"
 msgstr "%#q: not a file"
+
+#~ msgid "the empty name should have no alias."
+#~ msgstr "the empty name should have no alias."
+
+#~ msgid "the empty name should have no value."
+#~ msgstr "the empty name should have no value."
 
 #, perl-brace-format
 #~ msgid "-Suse=%Q: %q should be D or O, then =prefix, {names}, or both"

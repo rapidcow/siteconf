@@ -131,9 +131,9 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 	my %O = ( a => 1, b => 2, c => 3 );
 	save_mdir($dir, $mf, {}, {}, \%O, { '' => 1 });
 	foreach my $case (
-		[ { '' => 1, a => ',b' }, qr/sidecar .b. of .a. should not also be that of .b./ ],
-		[ { '' => 1, a => ',b/x' }, qr/sidecar .b\/x. of .a. should not be under sidecar .b. of .b./ ],
-		[ { '' => '1,x' }, qr/the empty name should have no alias/ ],
+		[ { '' => 1, a => ',b' }, qr/sidecar `b' of `a' should not also be that of `b'/ ],
+		[ { '' => 1, a => ',b/x' }, qr/sidecar `b\/x' of `a' should not be under sidecar `b' of `b'/ ],
+		[ { '' => '1,x' }, qr/cannot assign alias to the root name/ ],
 	) {
 		my ($Ok, $re) = @$case;
 		my $ok = eval { save_mdir($dir, $mf, \%O, { '' => 1 }, \%O,
@@ -195,7 +195,7 @@ is(content("$dir/final") . (-e $journal ? 'journal' : ''), $before,
 {
 	my $ok = eval { save_mdir($dir, $mf, {}, {}, { a => 1 },
 		{ a => '1,' }, prog => 'test'); 1; };
-	like($ok ? '' : $@, qr/\Atest: sidecar .1,. should be 0, 1, or empty/,
+	like($ok ? '' : $@, qr/\Atest: sidecar `1,' should be 0, 1, or empty/,
 		'a record with an empty alias is refused');
 	ok(-f "$dir.lck", 'the lock file is next to the directory');
 	my $lock = lock_mdir($dir);

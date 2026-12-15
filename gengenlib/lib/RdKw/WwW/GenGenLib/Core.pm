@@ -672,10 +672,10 @@ sub split_opts
 	if ($key eq '') {
 		defined $val and die _status 0, tagmsg($prog =>
 			tagmsg($me => __(
-			"the empty name should have no value.")));
+			"cannot assign value to the root name")));
 		defined $aka && length $aka and die _status 0, tagmsg($prog =>
 			tagmsg($me => __(
-			"the empty name should have no alias.")));
+			"cannot assign alias to the root name")));
 	}
 	my $car = $mod eq '@' ? 1
 		: $mod eq '!' ? 0
@@ -912,7 +912,7 @@ sub save_mdir
 	foreach my $key (sort keys %$Ok) {
 		my (undef, $aka) = _o_rec($Ok->{$key}, $prog);
 		length $key || !defined $aka or die _status 0, tagmsg($prog => __(
-			"the empty name should have no alias."));
+			"cannot assign alias to the root name"));
 	}
 
 	# The journal holds every path that this call or an interrupted

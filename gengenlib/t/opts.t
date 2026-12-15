@@ -245,8 +245,8 @@ foreach my $case (
 				my ($braces, $aka, $suffix, $val) = @$tail;
 				my $arg = "$name$mod$braces$suffix";
 				if ($key eq '' && (defined $val || defined $aka && length $aka)) {
-					my $re = defined $val ? qr/should have no value/
-						: qr/should have no alias/;
+					my $re = defined $val ? qr/cannot assign value to/
+						: qr/cannot assign alias to/;
 					dies(sub { split_opts($arg); }, $re, "split_opts '$arg'");
 					dies(sub { parse_opts({}, {}, $arg, 'O', {}); }, $re,
 						"parse_opts '$arg'");

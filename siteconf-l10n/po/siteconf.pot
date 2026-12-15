@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 17:00-0600\n"
+"POT-Creation-Date: 2026-12-15 03:04-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1424,12 +1424,12 @@ msgid "%s: %q should be one of the picked names"
 msgstr ""
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:675
-msgid "the empty name should have no value."
+msgid "cannot assign value to the root name"
 msgstr ""
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:678
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:915
-msgid "the empty name should have no alias."
+msgid "cannot assign alias to the root name"
 msgstr ""
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:735

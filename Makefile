@@ -13,7 +13,15 @@ MODS=	codesets textdomain gengenlib genlib template-provider \
 SKIP=
 LINGUAS=	en zh
 
-make-all: make all
+make-all:
+	for m in ${MODS}; do \
+		case " ${SKIP} " in *" $$m "*) continue;; esac; \
+		case $$m in \
+		siteconf-l10n) set -- LINGUAS="${LINGUAS}";; \
+		*) set --;; \
+		esac; \
+		(cd $$m && ${PERL} ../env.pl ${PERL} Makefile.PL "$$@" && ${MAKE}) || exit; \
+	done
 
 make:
 	for m in ${MODS}; do \

@@ -1261,13 +1261,13 @@ do {
 			if defined \$exe && length \$exe
 			&& \$perl !~ /\\Q\$exe\\E\\z/i;
 	}
-	\$cs->un_fs(\$perl);
+	un_fs(\$perl);
 }
 EOF
 		$Dm{$k} = $msg;
 	}
 	for ('var/sh') {
-		$De{$_} = 'do { require Config; $cs->un_fs($Config::Config{sh}); }';
+		$De{$_} = 'do { require Config; un_fs($Config::Config{sh}); }';
 		$Dm{$_} = N__('Bourne shell');
 	}
 	# The options that the web preset reads as its site URL and base

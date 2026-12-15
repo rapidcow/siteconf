@@ -1,5 +1,5 @@
 # pack-refs with: peeled fully-peeled sorted 
-43974c2cdafe3a2a5f6984cf05e6be532211172f refs/heads/master
+fb2fc39cddc01f4d4916ba3b9654761ac98c4ff0 refs/heads/master
 99ad382043a82ca19de9d41845d7f3a5741259c3 refs/notes/amends
 7b6f5253cc0ee0e3762a5f9cc6700ff860ebee19 refs/notes/commits
 cadbd94012a02aba1d02e70f4061eec4e2d47533 refs/tags/codesets/v0.00_00
@@ -52,16 +52,16 @@ b35e4f60326ca5e4674e5f184ad555b52d0e33f0 refs/tags/siteconf-doit/v0.03_00
 ^3a98fb6d21863aae9af8cf9f411d6a1996e38457
 4d752d91470a1f38149f246b3cbce23e30973a5f refs/tags/siteconf-l10n/v0.00_00
 ^57c0f70c4d5993bf62a44f4f382a66d8aa11e514
-2e6e8fc7ed4c05054182cd10903b1431fe36c3f9 refs/tags/siteconf-l10n/v0.03_00
-^4c9cad4f316258dd49d120e28bb54c83dd578e74
+3d07cb5e2e3347daf17f4d1cb21cf086e01a2621 refs/tags/siteconf-l10n/v0.03_00
+^fb2fc39cddc01f4d4916ba3b9654761ac98c4ff0
 d0a7d789eab58757a810df2deb3d9430473a760f refs/tags/siteconf-ninja/v0.03_00
 ^9392c2eda792fa4aff276f0f0634521e75585e10
 2c39eef570de1fcb986fcee69aed74537af2c663 refs/tags/siteconf-redo/v0.03_00
 ^9392c2eda792fa4aff276f0f0634521e75585e10
 1ca261a9e425ff2da6b9eabb94603b16175756c7 refs/tags/siteconf-task/v0.03_00
 ^9392c2eda792fa4aff276f0f0634521e75585e10
-625bef0e1bf83a53532968d83a7a5ce7aaa4ad1f refs/tags/siteconf/v0.03_00
-^e745dc73baa595244181fbe8318bc7500777a37a
+b7f8de82fe33e43e2762baffc759f504d19ff9dd refs/tags/siteconf/v0.03_00
+^bfe1ca13040d8b1da017ddee27c8ec7576f378f3
 d0e54e7770713f6e8c5c30f6a4e4ed87ba19b1bf refs/tags/template-provider/v0.00_00
 ^202188cd39f8055eb77bf1ed46a9087daa94c01f
 6bd6251326176c3756a3e9fbfef44eacf416effe refs/tags/textdomain/v0.00_00

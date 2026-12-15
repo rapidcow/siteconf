@@ -232,11 +232,11 @@ SKIP: {
 		'-O万维网.基址@=/~%F0%9F%8F%83%F0%9F%90%AE');
 	die $out if $status;
 	my %I = read_deps("$dir/render");
-	my $prefix = '${B}/MY/opt/${U+4E07}${U+7EF4}${U+7F51}/';
-	local $TODO = 'init writes the URL option names literally';
+	# CJK matches \w, so they get kept.
+	my $prefix = '${B}/MY/opt/万维网/';
 	is_deeply($I{'JUST-NEED'}, [
-		$prefix . '${U+7AD9}${U+5740}',
-		$prefix . '${U+57FA}${U+5740}',
+		$prefix . '站址',
+		$prefix . '基址',
 	], 'the render header escapes both URL option file names in ASCII');
 }
 

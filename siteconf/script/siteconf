@@ -592,7 +592,7 @@ use IO::Handle ();  # for $fh->flush() prior to 5.014
 
 use RdKw::I18N::CodeSets ();
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
-use RdKw::WwW::GenGenLib 0.01 qw( escape_dep format_opts parse_opts read_manifest split_opts );
+use RdKw::WwW::GenGenLib 0.01 qw( escape_deps format_opts parse_opts read_manifest split_opts );
 use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder ();
 use RdKw::WwW::SiteConf::Makefile ();
@@ -1455,14 +1455,18 @@ EOF
 	# JUST-NEEDs them itself.  When both have files, the render needs
 	# nothing of MY/option.mk.
 	{
-		my @var = grep { defined } map { sidecar_path(\%DK, $_) } qw( A B a b c );
+		my @var = grep { defined } map { sidecar_path(\%DK, $_) }
+			qw( A B a b c );
 		my @opt;
 		if (defined $opt->{url_opts}) {
-			@opt = map { scalar sidecar_path(\%OK, $_) } split ' ', $opt->{url_opts};
+			@opt = map { scalar sidecar_path(\%OK, $_) }
+				split ' ', $opt->{url_opts};
 		}
 		my $all_opt = @opt && !grep { !defined } @opt;
 		$opt->{car_needs} = [
-			($all_opt ? (map { "\${B}/MY/opt/$_" } @opt) : '${B}/MY/option.mk'),
+			($all_opt ? (map { "\${B}/MY/opt/"
+				. escape_deps($_, { unicode => 1 })
+			} @opt) : '${B}/MY/option.mk'),
 			(map { "\${B}/MY/var/$_" } @var),
 		];
 	}
@@ -1688,14 +1692,14 @@ sub render_text
 	my $provider = $opt->{provider};
 	my %sub = (
 		# PATH is a spec, in its HAVE and in Makefile.in: a $ is a $.
-		PATH => escape_dep($path, unicode => 1),
+		PATH => escape_deps($path, { unicode => 1 }),
 		PATH_Q => $path_q,
 		NAME => $name,
 		# The options of -Sopt.site_url and -Sopt.base_url
 		URL_OPTS => defined $opt->{url_opts} ? $opt->{url_opts} : '',
 		# Header lines, each with its line feed
 		CAR_NEEDS => join('', map { "# JUST-NEED: $_\n" }
-			@{ $opt->{car_needs} || [ '${B}/MY/option.mk' ] }),
+			@{$opt->{car_needs}}),
 		# Template opens the files itself: by the names
 		# the file system knows them by.
 		# (the provider names files itself)

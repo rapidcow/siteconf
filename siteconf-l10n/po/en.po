@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 03:04-0600\n"
+"POT-Creation-Date: 2026-12-15 17:41-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -215,40 +215,40 @@ msgstr "-S%s needs the web preset (-P web)."
 
 #. HEY!  %s is the option, as -MModule=version (here and
 #. in the next four)
-#: ../siteconf/script/siteconf:1482
+#: ../siteconf/script/siteconf:1486
 #, perl-format
 msgid "%s: bad module name"
 msgstr "%s: bad module name"
 
-#: ../siteconf/script/siteconf:1485
+#: ../siteconf/script/siteconf:1489
 #, perl-format
 msgid "%s: no version for what is dropped"
 msgstr "%s: no version for what is dropped"
 
-#: ../siteconf/script/siteconf:1490
+#: ../siteconf/script/siteconf:1494
 #, perl-format
 msgid "%s: bad version"
 msgstr "%s: bad version"
 
-#: ../siteconf/script/siteconf:1496
+#: ../siteconf/script/siteconf:1500
 #, perl-format
 msgid "%s: cannot drop core dependencies"
 msgstr "%s: cannot drop core dependencies"
 
-#: ../siteconf/script/siteconf:1505
+#: ../siteconf/script/siteconf:1509
 #, perl-format
 msgid "%s: version %s or later is required"
 msgstr "%s: version %s or later is required"
 
-#: ../siteconf/script/siteconf:1520
+#: ../siteconf/script/siteconf:1524
 msgid "preset does not supply a render output"
 msgstr "preset does not supply a render output"
 
-#: ../siteconf/script/siteconf:1589
+#: ../siteconf/script/siteconf:1593
 msgid "Not changing %#q"
 msgstr "Not changing %#q"
 
-#: ../siteconf/script/siteconf:1595
+#: ../siteconf/script/siteconf:1599
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:996
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1012
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1024
@@ -256,19 +256,19 @@ msgstr "Not changing %#q"
 msgid "cannot remove %q: %m"
 msgstr "cannot remove %q: %m"
 
-#: ../siteconf/script/siteconf:1608
+#: ../siteconf/script/siteconf:1612
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:394
 msgid "cannot create file %q: %m"
 msgstr "cannot create file %q: %m"
 
-#: ../siteconf/script/siteconf:1611
+#: ../siteconf/script/siteconf:1615
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:411
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:413
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:415
 msgid "cannot write file %q: %m"
 msgstr "cannot write file %q: %m"
 
-#: ../siteconf/script/siteconf:1614
+#: ../siteconf/script/siteconf:1618
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:408
 msgid "cannot chmod file %q: %m"
 msgstr "cannot chmod file %q: %m"
@@ -278,7 +278,7 @@ msgstr "cannot chmod file %q: %m"
 #. the file is simply created.  I don't know why
 #. Claude felt the need to clarify this; this
 #. seems pretty clear to me. :/
-#: ../siteconf/script/siteconf:1624
+#: ../siteconf/script/siteconf:1628
 msgid "Overwrote %#q"
 msgstr "Overwrote %#q"
 
@@ -289,20 +289,20 @@ msgstr "Overwrote %#q"
 #. is considered to be our files, so it is
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
-#: ../siteconf/script/siteconf:1624 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1310
+#: ../siteconf/script/siteconf:1628 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1310
 #: ../siteconf/share/configure.in:376
 msgid "Wrote %#q"
 msgstr "Wrote %#q"
 
-#: ../siteconf/script/siteconf:1629
+#: ../siteconf/script/siteconf:1633
 msgid "You already have configure."
 msgstr "You already have configure."
 
-#: ../siteconf/script/siteconf:1630
+#: ../siteconf/script/siteconf:1634
 msgid "You already have configure at %q."
 msgstr "You already have configure at %q."
 
-#: ../siteconf/script/siteconf:1632
+#: ../siteconf/script/siteconf:1636
 msgid ""
 "Pass -o /dev/null if you did mean to not generate configure,\n"
 "or -f to overwrite the existing one."
@@ -1165,22 +1165,22 @@ msgid ""
 msgstr ""
 "%#q: task cannot run its recipe: it is not UTF-8, and Taskfile.yml is UTF-8"
 
-#: ../siteconf/share/configure.in:87
+#: ../siteconf/share/configure.in:90
 #, perl-format
 msgid "missing module %s"
 msgstr "missing module %s"
 
-#: ../siteconf/share/configure.in:88
+#: ../siteconf/share/configure.in:91
 #, perl-format
 msgid "failed to load %s: %s"
 msgstr "failed to load %s: %s"
 
-#: ../siteconf/share/configure.in:94
+#: ../siteconf/share/configure.in:97
 #, perl-format
 msgid "%s: version %s required (this is %s)"
 msgstr "%s: version %s required (this is %s)"
 
-#: ../siteconf/share/configure.in:103
+#: ../siteconf/share/configure.in:106
 #, perl-format
 msgid "%d module missing.  Looks like you got some work to do..."
 msgid_plural "%d modules missing.  Looks like you got some work to do..."

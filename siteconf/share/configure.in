@@ -66,6 +66,9 @@ BEGIN {
 
 my $prog = basename($cs->un_argv($0, { check => Encode::FB_PERLQQ() }));
 
+sub to_fs { $cs->to_fs(@_, { prog => $prog }); }
+sub un_fs { $cs->un_fs(@_, { prog => $prog }); }
+
 # Exit status.
 my $estat = 0;
 
@@ -105,9 +108,6 @@ BEGIN {
 			$count), $count));
 	}
 }
-
-sub to_fs { $cs->to_fs(@_, { prog => $prog }); }
-sub un_fs { $cs->un_fs(@_, { prog => $prog }); }
 
 # Quotes for POSIX shell (/bin/sh).
 # Ported from SiteConf.pm.

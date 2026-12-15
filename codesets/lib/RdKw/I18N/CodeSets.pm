@@ -539,8 +539,8 @@ sub diag_mode
 		if (defined $mode) {
 			$mode eq 'unicode' || $mode eq 'ascii'
 				or die _status 0, "unknown diag mode "
-					. "@{[ qq_ascii($mode) ]};"
-					. " use `unicode' or `ascii'\n";
+				. "@{[ qq_ascii($mode) ]};"
+				. " use `unicode' or `ascii'\n";
 			$self->{diag} = $mode;
 		}
 		else {
@@ -603,12 +603,12 @@ sub _initstd
 		# Decoding needs STOP_AT_PARTIAL for characters that span two
 		# reads.  0.30 makes both changes itself.
 		local $PerlIO::encoding::fallback = ($fallback{$name}
-				& ~Encode::LEAVE_SRC()) | Encode::STOP_AT_PARTIAL()
+			& ~Encode::LEAVE_SRC()) | Encode::STOP_AT_PARTIAL()
 			if defined $fallback{$name};
 		binmode $STD{$name}, ":raw:encoding($enc)"
 			or die $prog . $self->diag(
-				"cannot configure %s to use the %s "
-				. "encoding: %m", $name, $enc) . "\n";
+			"cannot configure %s to use the %s "
+			. "encoding: %m", $name, $enc) . "\n";
 	}
 	return;
 }
@@ -665,7 +665,8 @@ sub _fs
 	foreach my $name (@names) {
 		my ($new, $err) = _code($code, $enc, $name, $opt->{check});
 		defined $new or die _status 0, $who
-			. "cannot $what file name @{[ qq_ascii($name) ]}"
+			. "cannot $what file name "
+			. (defined $name ? qq_ascii($name) : '<undef>')
 			. " in @{[ $self->_say_encoding('filesys') ]}: $err\n";
 		push @new, $new;
 	}
@@ -878,7 +879,8 @@ sub _code_env
 	foreach my $name (@args) {
 		my ($new, $err) = _code($code, $enc, $name, $kwds->{check});
 		defined $new or die _status 0, $prog
-			. "cannot $verb environment value @{[ qq_ascii($name) ]}"
+			. "cannot $verb environment value "
+			. (defined $name ? qq_ascii($name) : '<undef>')
 			. " in @{[ $self->_say_encoding('env') ]}: $err\n";
 		push @new, $new;
 	}
@@ -896,9 +898,10 @@ sub getenv
 		my $value = $ENV{ $self->_env_key($enc, $name, $who) };
 		if (defined $value) {
 			(my $new, my $err) = _code(\&Encode::decode, $enc, $value, $opt->{check});
-			defined $new or die _status 0, $who . "cannot decode environment variable"
-				. " @{[ qq_ascii($name) ]} "
-				. "in @{[ $self->_say_encoding('env') ]}: $err\n";
+			defined $new or die _status 0, $who
+				. "cannot decode environment variable "
+				. (defined $name ? qq_ascii($name) : '<undef>')
+				. " in @{[ $self->_say_encoding('env') ]}: $err\n";
 			$value = $new;
 		}
 		push @values, $value;
@@ -918,8 +921,9 @@ sub setenv
 		my $key = $self->_env_key($enc, $name, $who);
 		if (defined $value) {
 			my ($bytes, $err) = _code(\&Encode::encode, $enc, $value, $opt->{check});
-			defined $bytes or die _status 0, $who . "cannot encode the value of"
-				. " environment variable @{[ qq_ascii($name) ]}"
+			defined $bytes or die _status 0, $who
+				. "cannot encode the value of environment variable "
+				. (defined $name ? qq_ascii($name) : '<undef>')
 				. " in @{[ $self->_say_encoding('env') ]}: $err\n";
 			$value = $bytes;
 		}
@@ -945,8 +949,10 @@ sub _env_key
 	my ($self, $enc, $name, $who) = @_;
 	Carp::croak('undefined environment variable name') unless defined $name;
 	my ($key, $err) = _code(\&Encode::encode, $enc, $name);
-	defined $key or die _status 0, $who . "cannot encode environment variable name"
-		. " @{[ qq_ascii($name) ]} in @{[ $self->_say_encoding('env') ]}: $err\n";
+	defined $key or die _status 0, $who
+		. "cannot encode environment variable name "
+		. (defined $name ? qq_ascii($name) : '<undef>')
+		. " in @{[ $self->_say_encoding('env') ]}: $err\n";
 	$key;
 }
 

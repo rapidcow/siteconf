@@ -200,7 +200,7 @@ sub cof {
 	like($out, qr/^Updated `?MY\/option\.km'?$/m, '... which is reported');
 	($status, $out) = run('configure', '-q', '-O{x}');
 	isnt($status, 0, 'the root has no alias');
-	like($out, qr/the empty name should have no alias/, '... and says so');
+	like($out, qr/cannot assign alias to the root name/, '... and says so');
 
 	# A root value reset does not read the old values.  A saved map is
 	# reported only if its text changes, and a file that no one knew

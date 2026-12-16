@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:18-0600\n"
+"POT-Creation-Date: 2026-12-15 19:29-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -292,7 +292,7 @@ msgstr "已覆盖 %#q"
 #. is considered to be our files, so it is
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
-#: ../siteconf/script/siteconf:1628 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1313
+#: ../siteconf/script/siteconf:1628 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1315
 #: ../siteconf/share/configure.in:376
 msgid "Wrote %#q"
 msgstr "已写入 %#q"
@@ -626,35 +626,35 @@ msgstr "-S%s=%Q：%q 也是某个目标或另一条规则的名字"
 msgid "generator %s writes a file for each target, and cannot name them %q"
 msgstr "生成器 %s 为每个目标各写一个文件，无法把它们命名为 %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1206
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1210
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1205
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1211
 msgid "bad -o file name %q"
 msgstr "-o 文件名有误：%q"
 
 #. HEY!  The first %s is the name of an option, such as
 #. clean, %Q its value, such as x, and the last %s the
 #. generator, such as ninja.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1225
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1227
 msgid "-S%s=%Q: unused by generator %s"
 msgstr "-S%s=%Q：生成器 %s 用不到它"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1279 ../siteconf/share/configure.in:401
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1281 ../siteconf/share/configure.in:401
 msgid "Done!"
 msgstr "完成！"
 
 #. HEY!  %s is a command line in Bourne shell syntax.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1281
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1283
 #, perl-format
 msgid "To build, run: %s"
 msgstr "要构建，请运行：%s"
 
 #. HEY!  %s is the system error message.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1297
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1299
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1035
 msgid "cannot create directory %q: %s"
 msgstr "无法创建目录 %q：%s"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1314 ../siteconf/share/configure.in:377
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1316 ../siteconf/share/configure.in:377
 msgid "Updated %#q"
 msgstr "已更新 %#q"
 

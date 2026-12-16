@@ -1200,14 +1200,16 @@ sub generate
 		$outfile = undef;
 		$has_output_path = 0;
 	} elsif ($has_output_path) {
-		$outfile = File::Spec->canonpath($out);
-		!($outfile =~ /\0/
-			|| File::Spec->file_name_is_absolute($outfile))
+		!($out =~ /\0/
+			|| File::Spec->file_name_is_absolute($out))
 			or _die(__("bad -o file name %q"), $out);
-		my (undef, $dir, $file) = File::Spec->splitpath($outfile);
-		!(grep { $_ eq File::Spec->updir }
+		my (undef, $dir, $file) = File::Spec->splitpath($out);
+		!(!length($file)
+			|| $file eq File::Spec->curdir
+			|| grep { $_ eq File::Spec->updir }
 			File::Spec->splitdir($dir), $file)
 			or _die(__("bad -o file name %q"), $out);
+		$outfile = $out;
 	}
 
 	# Warn about unused backend options that have values and omit them

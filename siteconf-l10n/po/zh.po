@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:29-0600\n"
+"POT-Creation-Date: 2026-12-16 03:11+0000\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -16,41 +16,37 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: ../siteconf/script/siteconf:623 ../siteconf/share/configure.in:202
+#: ../siteconf/script/siteconf:624 ../siteconf/share/configure.in:202
 #: ../siteconf/share/presets/tem.render:68
 #: ../siteconf/share/presets/web.render:69
 #, perl-format
 msgid "usage: %s"
 msgstr "用法：%s"
 
-#: ../siteconf/script/siteconf:664
+#: ../siteconf/script/siteconf:665
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:927
 #, perl-format
 msgid "%s: empty name."
 msgstr "%s：名字为空。"
 
-#: ../siteconf/script/siteconf:702 ../siteconf/share/configure.in:225
+#: ../siteconf/script/siteconf:703 ../siteconf/share/configure.in:225
 #: ../siteconf/share/presets/tem.render:65
 #: ../siteconf/share/presets/web.render:66
 msgid "too late to -C now."
 msgstr "现在给 -C 已经太晚了。"
 
-#: ../siteconf/script/siteconf:713
+#: ../siteconf/script/siteconf:714
 msgid "modifiers are not allowed in -S."
 msgstr "-S 中不允许使用修饰符。"
 
-#: ../siteconf/script/siteconf:825
+#: ../siteconf/script/siteconf:826
 #, perl-format
 msgid "conflicting modes: %s and %s"
 msgstr "模式冲突：%s 和 %s"
 
-#: ../siteconf/script/siteconf:829 ../siteconf/share/configure.in:227
+#: ../siteconf/script/siteconf:830 ../siteconf/share/configure.in:227
 msgid "too many arguments"
 msgstr "参数太多"
-
-#: ../siteconf/script/siteconf:837
-msgid "output mappings are only for init"
-msgstr "命名的输出只适用于 init"
 
 #: ../siteconf/script/siteconf:839
 msgid "unknown output name: %q"
@@ -1687,6 +1683,9 @@ msgstr "处理 %#q 时："
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:484
 msgid "%#q: not a file"
 msgstr "%#q：不是文件"
+
+#~ msgid "output mappings are only for init"
+#~ msgstr "命名的输出只适用于 init"
 
 #~ msgid "bad output name %q: stay in the build directory please"
 #~ msgstr "输出名 %q 有误：请留在构建目录里"

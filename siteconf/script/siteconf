@@ -358,7 +358,8 @@ For example:
     siteconf init -P web -o configure:tools/configure \
         -o render:bin/render-page
 
-Output mappings are only for C<-i>.
+Output mappings are only for C<-i>.  With C<-g>, the whole argument
+is the file name, colons included.
 
 Support for C<-g> was added in 0.0101; explicit output mappings for C<-i>
 were added in 0.0200.
@@ -831,10 +832,9 @@ defined $opt{mode} or die _status 0, $usage;
 # Keep output routing separate from the defaults written into configure.
 for my $output (@{ $opt{outputs} }) {
 	my ($name, $path) = ('configure', $output);
-	if ($output =~ m!\A([^/:]+):(.*)\z!s) {
+	# Only init maps names to paths; other modes take the whole argument.
+	if ($opt{mode} eq 'init' and $output =~ m!\A([^/:]+):(.*)\z!s) {
 		($name, $path) = ($1, $2);
-		$opt{mode} eq 'init'
-			or die _status 0, $cs->tagmsg($prog => __("output mappings are only for init"));
 		$name eq 'configure' || $name eq 'render'
 			or die _status 0, $cs->tagmsg($prog => $cs->diag(__("unknown output name: %q"), $name));
 	}

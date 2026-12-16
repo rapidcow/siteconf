@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 99;
+use Test::More tests => 101;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
@@ -174,6 +174,14 @@ foreach my $o (qw( sub/Deep.mk ./x.mk a/./b.mk site/present )) {
 	is($status, 0, "-o $o") or diag $out;
 	like(slurp($o), qr/^small:/m, "... writes \${B}/$o");
 	like($out, qr/^To build, run: make -f \Q$o\E small$/m, '... and names it in the build command');
+}
+
+# Outside init, a colon is part of the file name.
+SKIP: {
+	skip 'Windows file names cannot contain a colon', 2 if $^O eq 'MSWin32';
+	($status, $out) = run('-g', '-o', 'render:x.mk', '-t', 'small');
+	is($status, 0, '-o render:x.mk') or diag $out;
+	like(slurp('render:x.mk'), qr/^small:/m, '... writes ${B}/render:x.mk');
 }
 
 # -o must stay inside ${B} and name a file.

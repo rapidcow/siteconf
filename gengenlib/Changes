@@ -1,7 +1,7 @@
 Revision history of WwW-GenGenLib
 
 
-0.01_00  2026-12-12  RC
+0.01_00  2026-12-16  RC
     *** Perl 5.008 is required.
     *** I18N::CodeSets is required.
     *** L10N::TextDomain is required.

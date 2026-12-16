@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:08-0600\n"
+"POT-Creation-Date: 2026-12-15 19:18-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -289,7 +289,7 @@ msgstr "Overwrote %#q"
 #. is considered to be our files, so it is
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
-#: ../siteconf/script/siteconf:1628 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1311
+#: ../siteconf/script/siteconf:1628 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1313
 #: ../siteconf/share/configure.in:376
 msgid "Wrote %#q"
 msgstr "Wrote %#q"
@@ -624,34 +624,35 @@ msgstr "-S%s=%Q: %q is also the name of a goal or another rule"
 msgid "generator %s writes a file for each target, and cannot name them %q"
 msgstr "generator %s writes a file for each target, and cannot name them %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1208
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1206
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1210
 msgid "bad -o file name %q"
 msgstr "bad -o file name %q"
 
 #. HEY!  The first %s is the name of an option, such as
 #. clean, %Q its value, such as x, and the last %s the
 #. generator, such as ninja.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1223
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1225
 msgid "-S%s=%Q: unused by generator %s"
 msgstr "-S%s=%Q: unused by generator %s"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1277 ../siteconf/share/configure.in:401
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1279 ../siteconf/share/configure.in:401
 msgid "Done!"
 msgstr "Done!"
 
 #. HEY!  %s is a command line in Bourne shell syntax.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1279
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1281
 #, perl-format
 msgid "To build, run: %s"
 msgstr "To build, run: %s"
 
 #. HEY!  %s is the system error message.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1295
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1297
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1035
 msgid "cannot create directory %q: %s"
 msgstr "cannot create directory %q: %s"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1312 ../siteconf/share/configure.in:377
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1314 ../siteconf/share/configure.in:377
 msgid "Updated %#q"
 msgstr "Updated %#q"
 

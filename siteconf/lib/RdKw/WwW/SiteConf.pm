@@ -1201,10 +1201,12 @@ sub generate
 		$has_output_path = 0;
 	} elsif ($has_output_path) {
 		$outfile = File::Spec->canonpath($out);
-		my ($volume, $dir, $file) = File::Spec->splitpath($outfile);
-		my $up = File::Spec->updir;
-		$outfile !~ /\0/ && !grep { $_ eq $up }
-			File::Spec->splitdir($dir), $file
+		!($outfile =~ /\0/
+			|| File::Spec->file_name_is_absolute($outfile))
+			or _die(__("bad -o file name %q"), $out);
+		my (undef, $dir, $file) = File::Spec->splitpath($outfile);
+		!(grep { $_ eq File::Spec->updir }
+			File::Spec->splitdir($dir), $file)
 			or _die(__("bad -o file name %q"), $out);
 	}
 

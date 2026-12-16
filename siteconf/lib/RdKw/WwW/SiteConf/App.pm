@@ -33,31 +33,30 @@ L<RdKw::I18N::CodeSets>), decodes its arguments, and calls L</run>.
 
 =over
 
-=item B<run> I<args> [, I<options> ]
+=item B<run> I<args> [, I<options>... ]
 
 Runs siteconf with the arguments in the array reference I<args>, which
 are decoded text, without C<-C>.  Returns the exit status.  An error
 dies with its message, and with C<$!> and C<$?> set for the exit status
 that perl gives a C<die> at the top level.  Getopt::Long is configured
-only while the options are read.  The I<options> are:
+only while the options are read.  The valid I<options> include:
 
 =over
 
-=item C<codesets>
+=item B<codesets>
 
 The L<RdKw::I18N::CodeSets> that encodes file names and messages.  The
 default is C<< RdKw::I18N::CodeSets->locale >>.
 
-=item C<prog>
+=item B<prog>
 
-The name of the program in messages.  The default is C<siteconf>.
+The name of the program in messages.  The default is C<"siteconf">.
 
 =back
 
 =back
 
 =cut
-
 
 use Cwd ();
 use Data::Dumper ();

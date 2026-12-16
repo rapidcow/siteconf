@@ -1200,11 +1200,12 @@ sub generate
 		$outfile = undef;
 		$has_output_path = 0;
 	} elsif ($has_output_path) {
-		$out =~ m!\A[^/\0]+\z! and $out !~ /\A\.\.?\z/
-			or _die(__("bad output name %q: "
-				. "stay in the build directory please"),
-				$out);
-		$outfile = $out;
+		$outfile = File::Spec->canonpath($out);
+		my ($volume, $dir, $file) = File::Spec->splitpath($outfile);
+		my $up = File::Spec->updir;
+		$outfile !~ /\0/ && !grep { $_ eq $up }
+			File::Spec->splitdir($dir), $file
+			or _die(__("bad -o file name %q"), $out);
 	}
 
 	# Warn about unused backend options that have values and omit them

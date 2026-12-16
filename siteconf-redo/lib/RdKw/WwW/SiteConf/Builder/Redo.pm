@@ -27,7 +27,11 @@ F<demo/index.do> for C<demo/index>).  The default goal (C<-t ,>, C<-t
 alone makes it, and is I<goal>F<.do> too only if it is a goal of its own as
 well; so if there is a default goal, no goal of its own may be called
 C<all>.  C<-o> I<name>F<.do> names that file instead (and then a goal may be
-called C<all>), and C<-o /dev/null> writes none.  A file of any of those
+called C<all>), and C<-o /dev/null> writes none.  Without a default goal,
+C<-o> names nothing, and siteconf warns.  An alias of C<-t> names the
+F<.do> file of its goal: C<-t =top> writes F<top.do> for the default
+goal in place of F<all.do>, and C<-t site=site/all> writes F<site/all.do>
+for the goal C<site>.  A file of any of those
 names that is already there is overwritten.  So the output tree holds the
 F<.do> files too.
 
@@ -207,6 +211,11 @@ L</literal_target>.
 
 F<all.do>: the file of the default goal, which C<-o> may name.
 
+=item B<warnings> I<plan>
+
+A warning if C<-o> was given and there is no default goal for it to
+name.
+
 =item B<emit> I<plan>, I<file>
 
 The F<.do> files, as C<[ >I<name>C<, >I<bytes>C< ]>; I<file> is that of
@@ -217,8 +226,9 @@ the default goal, or C<undef> for none.
 C<( cd >I<builddir>C< && redo >I<name>C< )>, run from the build
 directory as C<make -C> would be (and so with the database of redo
 there); C<redo> I<name> if I<builddir> is C<.>.  I<name> is that of the
-default goal's F<.do> (C<all>, or I<name> for C<-o> I<name>F<.do>), or if
-there is none, the first goal of its own; or there is no I<name>.  An
+default goal's F<.do> (C<all>, or I<name> for C<-o> I<name>F<.do> or
+C<-t =>I<name>), or if there is none, the first goal of its own, by its
+alias if it has one; or there is no I<name>.  An
 C<-o> that names no F<.do> file (C<-o /dev/null>, or C<-o x.mk> without a
 default goal) gives no command.
 
@@ -295,6 +305,15 @@ sub _target
 
 sub default_output { 'all.do'; }
 
+# -o names the .do of the default goal, so it does nothing without one.
+sub warnings
+{
+	my ($class, $plan) = @_;
+	$plan->{o} && !grep { defined $_->{default} } @{ $plan->{goals} }
+		or return;
+	tagmsg(W => __("-G redo: -o supplied but default goal was not requested."));
+}
+
 sub emit
 {
 	my ($class, $plan, $default) = @_;
@@ -369,12 +388,27 @@ sub emit
 	}
 
 	# The default goal's .do is all.do, which a bare redo makes, or the
-	# path given with -o.  -o /dev/null writes none.  The name must end
-	# in .do, and must not be the name of a file or of another goal.
-	# Alias only works for a default goal; -t goal selects no default.
-	undef $default unless grep { defined $_->{default} } @{ $plan->{goals} };
+	# path given with -o, or its alias of -t (-t =alias) with .do.
+	# -o /dev/null writes none.  The name must end in .do, and must not
+	# be the name of a file or of another goal.  -o names nothing
+	# without a default goal: -t goal selects no default.
+	my ($first) = grep { defined $_->{default} } @{ $plan->{goals} };
+	undef $default unless $first;
 	my $alias;
-	if (defined $default) {
+	if ($first && defined $first->{default_alias}) {
+		$alias = $first->{default_alias};
+		$plan->{o}
+			and die _status 0, tagmsg(E => diag(__(
+				# HEY!  %q is the alias of the default goal
+				# (-t =alias), which names its .do file.
+				"-G redo: -o should not be given with alias %q"
+				. " of the default goal"),
+				$alias));
+		$taken{$alias}
+			and die _status 0, tagmsg(E => diag(__(
+				"redo cannot name the default goal %q: a file has that name"),
+				$alias));
+	} elsif (defined $default) {
 		($alias = $default) =~ s/\.do\z//
 			or die _status 0, tagmsg(E => diag(__(
 				# HEY!  %s is the name given with -o, for the default goal.
@@ -391,7 +425,8 @@ sub emit
 	# (-t , or -t ,goal) is the alias, and is not goal.do unless
 	# it is a goal of its own too (-t ,goal,goal)
 	foreach my $goal (@{ $plan->{goals} }) {
-		my $name = $goal->{name};
+		my $name = defined $goal->{select_alias}
+			? $goal->{select_alias} : $goal->{name};
 		my @files = map { $plan->{node}->{$_}->{bpath} } @{ $goal->{files} };
 		my @do;
 		if (defined $goal->{select}) {
@@ -471,13 +506,18 @@ sub build_command
 	# goal) leaves no command to suggest.
 	return if $plan && !defined $plan->{output};
 	return if defined $file && $file !~ /\.do\z/;
-	# The default goal, by its alias (all, unless -o overrides it), or
-	# else the first goal of its own
+	# The default goal, by its .do (all, unless -o or an alias of -t
+	# names it), or else the first goal of its own, by its alias or name
 	my ($first) = $plan ? @{ $plan->{goals} } : ();
+	my ($own) = $plan ? grep { defined $_->{select} } @{ $plan->{goals} } : ();
 	my $name = !$first ? $goal
+		: defined $first->{default} && defined $first->{default_alias}
+		? $first->{default_alias}
 		: defined $first->{default} && defined $plan->{output}
 		? ($plan->{output} =~ /\A(.*)\.do\z/s)[0]
-		: (map { $_->{name} } grep { defined $_->{select} } @{ $plan->{goals} })[0];
+		: !$own ? undef
+		: defined $own->{select_alias} ? $own->{select_alias}
+		: $own->{name};
 	my @redo = ($prog, defined $name ? $q->($name) : ());
 	# cd in a subshell, so that the shell stays where it is.
 	$B eq '.' ? @redo : ('(', 'cd', ($B =~ /\A-/ ? '--' : ()),

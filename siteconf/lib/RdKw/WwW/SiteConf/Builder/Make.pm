@@ -189,7 +189,8 @@ sub _text
 	# is encoded with the argument encoding.
 	my $arg = sub { RdKw::WwW::SiteConf::Builder::argv_text($_[0]) };
 	my $D = $plan->{D};
-	my @goal = @{ $plan->{goals} };
+	# One rule for each name of a selected goal (see goal_rules).
+	my @goal = RdKw::WwW::SiteConf::Builder::goal_rules($plan);
 	# Validate every target before its prerequisite references: the goal lines name them as
 	# prerequisites, and an error there would describe what GNU Make can do
 	# with a prerequisite (for example, a tab), which is not what it can do with

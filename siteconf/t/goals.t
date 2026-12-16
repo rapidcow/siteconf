@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 101;
+use Test::More tests => 122;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
@@ -118,6 +118,33 @@ for my $case (
 	like($@, $case->[1], "bad selector: $case->[0]");
 }
 
+# =alias: the name of the goal's rule, recorded with the selector
+sub aliases { [ map { [ $_->{name}, $_->{default_alias}, $_->{select_alias} ] } @{ $_[0]->{goals} } ]; }
+is_deeply(how(plan_of('small=site/all')), [ [ 'small', undef, 'small=site/all' ] ], '-t small=site/all: a goal of its own');
+is_deeply(aliases(plan_of('small=site/all')), [ [ 'small', undef, 'site/all' ] ], '... aliased site/all');
+eval { plan_of('=top'); };
+like($@, qr/goal `broken' NEEDs `missing'/, '-t =top: the default goal, the first of the manifest');
+is_deeply(how(plan_of('WANT:=top')), [ [ 'broken', 'WANT:=top', undef ] ], '-t WANT:=top: so is WANT:=top');
+is_deeply(aliases(plan_of('WANT:=top')), [ [ 'broken', 'top', undef ] ], '... aliased top');
+is_deeply(how(plan_of(',small=top,small')), [ [ 'small', ',small=top', 'small' ] ], '-t ,small=top,small');
+is_deeply(aliases(plan_of(',small=top,small')), [ [ 'small', 'top', undef ] ], '... aliases only the default');
+is_deeply(aliases(plan_of('small=a', 'small')), [ [ 'small', undef, undef ] ], 'the last alias given for a goal wins');
+is_deeply([ map { $_->{name} } RdKw::WwW::SiteConf::Builder::goal_rules(plan_of(',small=top,small=top', 'other=o')) ],
+	[qw( top o )], 'goal_rules: one rule for each name');
+for my $case (
+	['small=', qr/alias `' should be a goal name/],
+	['small=-x', qr/alias `-x' should be a goal name/],
+	['small=a:b', qr/alias `a:b' should be a goal name/],
+	['small=MY', qr/alias `MY' should not be a reserved goal name/],
+	['small=x other=x', qr/rule `x' should name one goal only/],
+	['small=other other', qr/rule `other' should name one goal only/],
+	['small=site/present', qr/`site\/present' is the name of a rule, and a file/],
+	['small=clean-small', qr/`clean-small' is also the name of a goal or another rule/],
+) {
+	eval { plan_of($case->[0]); };
+	like($@, $case->[1], "bad alias: -t $case->[0]");
+}
+
 my ($status, $out) = run('-g', '-t', 'WANT:broken', '-t', 'small');
 is($status, 0, 'CLI accepts -g -t') or diag $out;
 like($out, qr/goal `broken' WANTs `missing'/, 'demoted NEED is reported as WANT');
@@ -133,6 +160,14 @@ unlike(slurp('MY/MANIFEST'), qr/^MAKE small/m, 'the resolved manifest has the se
 ($status, $out) = run('-g', '-t', 'NEED:broken');
 isnt($status, 0, 'CLI NEED still fails on missing requirements');
 like($out, qr/goal `broken' NEEDs `missing'/, 'CLI reports the reason');
+
+# The rules of a Makefile take the aliases, and so does the build command.
+($status, $out) = run('-g', '-t', ',small=top', '-t', 'other=site/all');
+is($status, 0, '-t ,small=top -t other=site/all') or diag $out;
+like(slurp('Makefile'), qr/^\.PHONY: top site\/all\ntop: site\/present\nsite\/all: site\/other\.html$/m,
+	'... makes the rules top and site/all');
+like(slurp('Makefile'), qr/^# options: -t ,small=top -t other=site\/all$/m, '... and records the aliases');
+like($out, qr/^To build, run: make top$/m, '... and names the default goal top');
 
 # -t , (as selected by -t "${DEFAULT:-,}" when DEFAULT is empty) is the first goal,
 # whatever the generator

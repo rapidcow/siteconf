@@ -117,7 +117,8 @@ sub build_command
 sub _text
 {
 	my ($class, $plan) = @_;
-	my @goal = @{ $plan->{goals} };
+	# One rule for each name of a selected goal (see goal_rules).
+	my @goal = RdKw::WwW::SiteConf::Builder::goal_rules($plan);
 	# (with -Smkpath=1, each command makes its directory, and there are no
 	# markers to make)
 	my $mkpath = $plan->{opt} && $plan->{opt}->{mkpath} ? 1 : 0;

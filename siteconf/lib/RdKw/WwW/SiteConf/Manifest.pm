@@ -55,7 +55,7 @@ use RdKw::I18N::CodeSets::Functions qw( diag tagmsg );
 # Use the same gettext domain as SiteConf.pm.
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
-our @EXPORT_OK = qw( %reserved_goal _clean_pattern _is_clean );
+our @EXPORT_OK = qw( %reserved_goal $RULE_NAME _clean_pattern _is_clean );
 
 # Goals of the manifest cannot take these names; `Makefile' because
 # we write it, and `MY' is a directory.  (`clean', or whatever -Sclean
@@ -63,7 +63,7 @@ our @EXPORT_OK = qw( %reserved_goal _clean_pattern _is_clean );
 our %reserved_goal = map { $_ => 1 } qw( Makefile MY );
 
 # What a goal may be called (as in GenGenLib::Manifest), and so a rule
-my $RULE_NAME = qr/\A(?!-)[^\s\p{Cc}\p{Cf}:#%\$\\]+\z/;
+our $RULE_NAME = qr/\A(?!-)[^\s\p{Cc}\p{Cf}:#%\$\\]+\z/;
 
 # What -Sclean (or -Spurge: `key') specifies as cleaning rule names:
 # a comma-separated list of names, in each of which `&' is the name of a

@@ -23,7 +23,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 246 + 27 + 17 + 3 + 17 + 9 + 16;
+plan tests => 244 + 27 + 17 + 3 + 17 + 9 + 16;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 # siteconf init reports the renderer by its host path.
@@ -210,7 +210,6 @@ for my $case (
 	[ ['init', '-o', 'unknown:foo'], qr/unknown output name/ ],
 	[ ['init', '-o', 'render:'], qr/empty output path/ ],
 	[ ['init', '-o', 'render:foo'], qr/preset does not supply/ ],
-	[ ['make', '-o', 'render:foo'], qr/only for init/ ],
 	[ ['make', '-f'], qr/-f is not permitted in mode -g \(make\)/ ],
 ) {
 	($status, $out) = invoke(@{ $case->[0] });

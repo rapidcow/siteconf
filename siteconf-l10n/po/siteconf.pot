@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:34-0600\n"
+"POT-Creation-Date: 2026-12-16 03:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,40 +18,36 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: ../siteconf/script/siteconf:623 ../siteconf/share/configure.in:202
+#: ../siteconf/script/siteconf:624 ../siteconf/share/configure.in:202
 #: ../siteconf/share/presets/tem.render:68
 #: ../siteconf/share/presets/web.render:69
 #, perl-format
 msgid "usage: %s"
 msgstr ""
 
-#: ../siteconf/script/siteconf:664
+#: ../siteconf/script/siteconf:665
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:927
 #, perl-format
 msgid "%s: empty name."
 msgstr ""
 
-#: ../siteconf/script/siteconf:702 ../siteconf/share/configure.in:225
+#: ../siteconf/script/siteconf:703 ../siteconf/share/configure.in:225
 #: ../siteconf/share/presets/tem.render:65
 #: ../siteconf/share/presets/web.render:66
 msgid "too late to -C now."
 msgstr ""
 
-#: ../siteconf/script/siteconf:713
+#: ../siteconf/script/siteconf:714
 msgid "modifiers are not allowed in -S."
 msgstr ""
 
-#: ../siteconf/script/siteconf:825
+#: ../siteconf/script/siteconf:826
 #, perl-format
 msgid "conflicting modes: %s and %s"
 msgstr ""
 
-#: ../siteconf/script/siteconf:829 ../siteconf/share/configure.in:227
+#: ../siteconf/script/siteconf:830 ../siteconf/share/configure.in:227
 msgid "too many arguments"
-msgstr ""
-
-#: ../siteconf/script/siteconf:837
-msgid "output mappings are only for init"
 msgstr ""
 
 #: ../siteconf/script/siteconf:839

@@ -50,7 +50,7 @@ use RdKw::WwW::GenGenLib 0.01_00 qw(
 	read_make read_deps write_file escape_dep norm_dep );
 use RdKw::WwW::SiteConf::Builder ();
 use RdKw::WwW::SiteConf::Makefile ();
-use RdKw::WwW::SiteConf::Manifest qw( %reserved_goal _clean_pattern );
+use RdKw::WwW::SiteConf::Manifest qw( %reserved_goal $RULE_NAME _clean_pattern );
 use RdKw::WwW::SiteConf::Misc qw(
 	$SP $STR
 	_status _die _to_fs _un_fs _blame
@@ -755,10 +755,13 @@ Reads everything, resolves what is C<WANT>ed, and returns the build
 as a hash reference.  Dies, listing every one of them, if anything
 that is C<NEED>ed cannot be had.
 
-  goals   [ { name, default, select, files => [ FILE ... ], dropped => [ [FILE, WHY] ] } ]
+  goals   [ { name, default, select, default_alias, select_alias,
+              files => [ FILE ... ], dropped => [ [FILE, WHY] ] } ]
             (the -t representation: default, if it is the default goal, as `,goal',
-            `,' or `WANT:'; select, if it is a goal of its own, as `goal'
-            or `WANT:goal'.  The default goal, if any, is the first.)
+            `,', `WANT:' or `=alias'; select, if it is a goal of its own, as `goal'
+            or `WANT:goal'; either with `=alias' if it has one.  default_alias and
+            select_alias are those aliases, or undef.  The default goal, if any,
+            is the first.)
   node    { FILE => { file, apath, nosrc, bpath, deps,
                       recipe => [ [ [ KIND, TEXT, WHERE ] ... ] ... ],
                       recipe_target } }
@@ -868,6 +871,7 @@ sub _goals
 			}
 		}
 		push @goal, { name => $spec->{name}, select => $spec->{select}, default => $spec->{default},
+			select_alias => $spec->{select_alias}, default_alias => $spec->{default_alias},
 			files => \@files, dropped => \@dropped, just => \%just };
 	}
 	# (what cannot be had comes before what it breaks: a file is done
@@ -940,6 +944,20 @@ sub _finish
 		}
 	}
 
+	# Each name of a selected goal (its own, or its alias of -t) is a
+	# rule; no two rules may have one name, nor take a reserved one.
+	my @rule = RdKw::WwW::SiteConf::Builder::goal_rules({ goals => \@goal });
+	{
+		my %seen;
+		foreach my $name (map { $_->{name} } @rule) {
+			$reserved_goal{$name}
+				and _die(__("-t: alias %q should not be a reserved goal name"),
+					$name);
+			$seen{$name}++
+				and _die(__("-t: rule %q should name one goal only"), $name);
+		}
+	}
+
 	my @clean = $self->_clean_rules(\@goal, \@order, \@dir);
 
 	# A rule (of a goal that we make, or to clean) is not a file.  (A
@@ -947,7 +965,7 @@ sub _finish
 	# by that name, only by the name of its marker, and a rule called
 	# `site' is the usual name of the goal for the directory `site'.)
 	{
-		my %rule = map { $_->{name} => 1 } @goal, @clean;
+		my %rule = map { $_->{name} => 1 } @goal, @rule, @clean;
 		my %rule_arg;
 		foreach (keys %rule) {
 			my $b = eval { to_argv($_, { prog => 'E' }) };
@@ -1003,10 +1021,10 @@ sub _select_goals
 				next;
 			}
 			foreach my $sel (grep { length } split /[$SP]+/, $field[$i]) {
-				my ($mode, $name) = _selector($sel);
-				# (WANT: and NEED: alone are the first of the manifest)
+				my (undef, $name) = _selector($sel);
+				# (WANT:, NEED: and =alias alone are the first of the manifest)
 				if (!length $name) {
-					$default ||= { arg => $sel, mode => $mode };
+					$default ||= { arg => $sel };
 					next;
 				}
 				push @own, $sel;
@@ -1021,27 +1039,30 @@ sub _select_goals
 		@spec ? $spec[0]->{name} : _die(__(
 			"%q: expected a goal name"), "-t $_[0]");
 	};
-	my (%mode, %how, @order);
+	my (%mode, %how, %alias, @order);
 	my $add = sub {
-		my ($sel, $mode, $name, $how, $as) = @_;
+		my ($sel, $mode, $name, $how, $as, $alias) = @_;
 		exists $goal{$name} or _die(__("%#q: missing goal %q"), $self->{D}->{F}, $name);
 		push @order, $name unless exists $mode{$name};
 		$mode{$name} = $mode;
 		$how{$name}->{$how} = $as;
+		$alias{$name}->{$how} = $alias;
 	};
-	# (Each records how it was selected, using -t syntax: the default as
-	# `,goal' if explicitly selected by name, `,' or `WANT:' if the first of the manifest; and
-	# another as `goal' or `WANT:goal', NEED being no prefix)
+	# Each records how it was selected, using -t syntax: the default as
+	# `,goal' if explicitly selected by name, and as `,', `WANT:' or
+	# `=alias' if it is the first of the manifest; and another as `goal'
+	# or `WANT:goal'.  NEED has no prefix, and an alias follows `='.
 	if ($default) {
-		my ($mode, $name) = $default->{explicit} ? _selector($default->{arg})
-			: ($default->{mode} || 'NEED', '');
-		my $as = $default->{explicit} ? ',' . ($mode eq 'WANT' ? "WANT:$name" : $name)
-			: $mode eq 'WANT' ? 'WANT:' : ',';
-		$add->($default->{arg}, $mode, length $name ? $name : $first->($default->{arg}), default => $as);
+		my ($mode, $name, $alias) = _selector($default->{arg});
+		my $as = $default->{explicit} ? ',' . _selection($mode, $name, $alias)
+			: length _selection($mode, '', $alias) ? _selection($mode, '', $alias)
+			: ',';
+		$add->($default->{arg}, $mode, length $name ? $name : $first->($default->{arg}),
+			default => $as, $alias);
 	}
 	foreach my $sel (@own) {
-		my ($mode, $name) = _selector($sel);
-		$add->($sel, $mode, $name, own => $mode eq 'WANT' ? "WANT:$name" : $name);
+		my ($mode, $name, $alias) = _selector($sel);
+		$add->($sel, $mode, $name, own => _selection($mode, $name, $alias), $alias);
 	}
 	# Generate the header options: nothing, without -t; else the default first
 	$self->{select_args} = $implied ? []
@@ -1049,7 +1070,9 @@ sub _select_goals
 			(map { $how{$_}->{default} } @order), (map { $how{$_}->{own} } @order) ];
 	map {
 		my $goal = $goal{$_};
-		my %how = (default => $how{$_}->{default}, select => $how{$_}->{own});
+		my %how = (default => $how{$_}->{default}, select => $how{$_}->{own},
+			default_alias => $alias{$_}->{default},
+			select_alias => $alias{$_}->{own});
 		$mode{$_} eq 'WANT'
 			? { %$goal, %how, need => [], want => [ sort { $a->{order} <=> $b->{order} }
 				@{ $goal->{need} }, @{ $goal->{want} } ] }
@@ -1057,15 +1080,30 @@ sub _select_goals
 	} @order;
 }
 
-# A selector of -t: its mode (NEED, unless it starts with WANT:) and its name
+# A selector of -t: its mode (NEED, unless it starts with WANT:), its
+# name, and the alias after the first `=', or undef without one
 sub _selector
 {
 	my ($sel) = @_;
-	my ($mode, $name) = index($sel, ':') < 0 ? ('NEED', $sel) : split(/:/, $sel, 2);
+	my ($goal, $alias) = ($sel, undef);
+	($goal, $alias) = ($1, $2) if $sel =~ /\A([^=]*)=(.*)\z/s;
+	my ($mode, $name) = index($goal, ':') < 0 ? ('NEED', $goal) : split(/:/, $goal, 2);
 	$mode eq 'NEED' || $mode eq 'WANT'
 		or _die(__("%q: expected NEED or WANT, not %q"),
 			"-t $sel", $mode);
-	($mode, $name);
+	!defined $alias || $alias =~ $RULE_NAME
+		or _die(__("%q: alias %q should be a goal name"),
+			"-t $sel", $alias);
+	($mode, $name, $alias);
+}
+
+# How a selection is written in -t syntax: `WANT:' for WANT, nothing
+# for NEED, then the name, then `=alias' if there is an alias
+sub _selection
+{
+	my ($mode, $name, $alias) = @_;
+	($mode eq 'WANT' ? 'WANT:' : '') . $name
+		. (defined $alias ? "=$alias" : '');
 }
 
 # The cleaning rules, as { name, files => [ BPATH ] } (see
@@ -1102,7 +1140,8 @@ sub _clean_rules
 			}
 		}
 	}
-	my %taken = (%reserved_goal, map { $_->{name} => 1 } @$goal);
+	my %taken = (%reserved_goal, map { $_->{name} => 1 } @$goal,
+		RdKw::WwW::SiteConf::Builder::goal_rules({ goals => $goal }));
 	foreach my $rule (@rule) {
 		my $name = $rule->{name};
 		my $key = delete $rule->{opt};
@@ -1261,6 +1300,8 @@ sub generate
 	# system encoding.  A file with an undefined name, as for
 	# -o /dev/null, is not written.
 	$plan->{output} = $outfile;
+	$plan->{o} = defined $out && length $out;
+	$self->_warn($builder->warnings($plan)) if $builder->can('warnings');
 	my @file = grep { defined $_->[0] } $builder->emit($plan, $outfile);
 	foreach my $file (@file) {
 		my ($name, $text, $exec) = @$file;
@@ -1273,14 +1314,16 @@ sub generate
 			($exec ? (mode => 0777) : ())));
 	}
 
-	# Hint to build the default goal or the first goal.
+	# Hint to build the default goal or the first goal, by its rule.
+	my ($rule) = RdKw::WwW::SiteConf::Builder::goal_rules($plan);
 	my @cmd = $builder->build_command($G, $self->{B},
 		$has_output_path ? $outfile : undef,
-		@{ $plan->{goals} } ? $plan->{goals}->[0]->{name} : undef, $plan);
+		$rule ? $rule->{name} : undef, $plan);
 	unless ($self->failed()) {
 		$self->_warn(__("Done!") . "\n");
 		# HEY!  %s is a command line in Bourne shell syntax.
-		$self->_warn(diag(__("To build, run: %s"), "@cmd") . "\n") if @file;
+		$self->_warn(diag(__("To build, run: %s"), "@cmd") . "\n")
+			if @file && @cmd;
 	}
 	$plan;
 }

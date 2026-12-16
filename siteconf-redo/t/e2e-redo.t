@@ -53,7 +53,7 @@ probe
 	defined $line && $line eq "ok\n" ? undef : "$why: probe is not ok";
 }
 if (defined(my $why = redo_builds())) { plan skip_all => $why; }
-plan tests => 50;
+plan tests => 56;
 
 run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
@@ -104,8 +104,17 @@ $out = run(q(siteconf -g -G redo -t ,basic -o top.do), $^X, $script, qw( -g -G r
 like($out, qr{^Wrote top\.do$}m, '-t ,basic -o top.do: the default goal is top.do');
 like($out, qr{To build, run: \( cd build && redo top \)$}m, '... which is what to run');
 run('redo top', $redo, 'build/top');
+
+# -t: an alias names a goal's .do
+$out = run(q(siteconf -g -G redo -t =first -t basic=sub/basic), $^X, $script,
+	qw( -g -G redo -B build -t =first -t basic=sub/basic ), @Ssh);
+like($out, qr{^Wrote first\.do$}m, '-t =first: the default goal is first.do');
+like($out, qr{^Wrote sub/basic\.do$}m, '-t basic=sub/basic: the goal basic is sub/basic.do');
+like($out, qr{To build, run: \( cd build && redo first \)$}m, '... and redo first is what to run');
+run('redo sub/basic', $redo, 'build/sub/basic');
 $out = run(q(siteconf -g -G redo -o /dev/null), $^X, $script, qw( -g -G redo -B build -t ), ',', qw( -o /dev/null ), @Ssh);
 unlike($out, qr{\.do}, q(-t , -o /dev/null: no .do at all, as the targets' are as they were)) or diag $out;
+unlike($out, qr{To build}, '... and no command to run');
 
 # -Sclean: clean.do removes what all makes, and redo makes it again
 # (-Sarg_prefix: the .do files work by other names too)

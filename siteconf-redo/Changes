@@ -26,3 +26,11 @@ Revision history of WwW-SiteConf-Redo
       files of a cleaning rule and move a target to $3 (rm -f -- and
       mv -f --).  -Ssh sets the #! of every .do (/bin/sh), for a
       system with no /bin/sh, as Termux on Android.
+    * An alias of -t names the .do of its goal: -t =top writes top.do
+      for the default goal in place of all.do (as -o top.do does, but
+      checked as a rule name, and not with -o), and -t site=site/all
+      writes site/all.do for the goal site.
+    * -o without a default goal names nothing, and siteconf warns:
+      `W: -G redo: -o supplied but default goal was not requested.'
+    * No build command is suggested for an -o that names no .do
+      (-o /dev/null, or -o x.mk without a default goal).

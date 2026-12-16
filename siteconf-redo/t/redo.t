@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 101;
+use Test::More tests => 112;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use File::Spec;
@@ -226,6 +226,42 @@ SKIP: {
 		'... and no other goal may be it');
 }
 {
+	# An alias of -t names a goal's .do: -t =top for the default goal,
+	# -t main=sub/main for a goal of its own
+	local $plan->{goals} = [ { %{ dflt('main', '=top', ['x']) }, default_alias => 'top' },
+		{ %{ own('small') }, select => 'small=sub/small', select_alias => 'sub/small' } ];
+	is_deeply([ sort keys %{ files($plan) } ], [ qw( site/x.do sub/small.do top.do ) ],
+		'-t =top -t small=sub/small: top.do and sub/small.do');
+	like(files($plan)->{'top.do'}, qr/^# options: -t =top$/m, '... each recording its selector');
+	is_deeply([ $class->build_command('redo', '.', undef, 'top', { %$plan, output => 'all.do' }) ],
+		[ qw( redo top ) ], '... and redo top builds the default goal');
+	{
+		local $plan->{o} = 1;
+		eval { files($plan, 'x.do'); 1; };
+		like($@, qr/-G redo: -o should not be given with alias `top' of the default goal/,
+			'-o and an alias of the default goal');
+	}
+	local $plan->{goals}->[0]->{default_alias} = 'site/x';
+	eval { files($plan); 1; };
+	like($@, qr/redo cannot name the default goal `site\/x': a file has that name/,
+		'an alias of the default goal is not a file');
+	local $plan->{goals} = [ { %{ own('small') }, select_alias => 'sub/small' } ];
+	is_deeply([ $class->build_command('redo', '.', undef, 'sub/small', { %$plan, output => 'all.do' }) ],
+		[ qw( redo sub/small ) ], 'without a default goal, the first goal of its own by its alias');
+}
+{
+	# -o names the default goal's .do, so without one it is a warning
+	local $plan->{goals} = [ own('small') ];
+	local $plan->{o} = 1;
+	like(join('', $class->warnings($plan)), qr/^W: -G redo: -o supplied but default goal was not requested\.$/m,
+		'-o without a default goal: a warning');
+	local $plan->{goals} = [ dflt('main', ',', ['x']) ];
+	is_deeply([ $class->warnings($plan) ], [], '... and none with one');
+	local $plan->{goals} = [ own('small') ];
+	local $plan->{o} = 0;
+	is_deeply([ $class->warnings($plan) ], [], '... nor without -o');
+}
+{
 	local $plan->{node}->{x}->{bpath} = '../out/x';
 	eval { files($plan); 1; };
 	like($@, qr/redo cannot name `\.\.\/out\/x': it is not in the build directory/,
@@ -377,6 +413,11 @@ is_deeply([ $class->build_command('redo', 'build', undef, undef) ], [ qw[ ( cd b
 	$p->{output} = 'top.do';
 	is_deeply([ $class->build_command('redo', '.', undef, 'main', $p) ], [ qw( redo top ) ], '... as set by -o');
 	$p->{output} = undef;
-	is_deeply([ $class->build_command('redo', '.', undef, 'main', $p) ], [ qw( redo other ) ],
-		'... or with none (-o /dev/null), the first goal of its own');
+	is_deeply([ $class->build_command('redo', '.', undef, 'main', $p) ], [],
+		'... or with none (-o /dev/null), no command');
+	$p = { goals => [ own('other') ], output => 'all.do' };
+	is_deeply([ $class->build_command('redo', '.', undef, 'other', $p) ], [ qw( redo other ) ],
+		'without a default goal, the first goal of its own');
+	is_deeply([ $class->build_command('redo', '.', 'x.mk', 'other', $p) ], [],
+		'... but no command for an -o that names no .do');
 }

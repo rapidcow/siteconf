@@ -435,7 +435,7 @@ needs, and C<-t all -t small> the files from both goals.
 
 Added in 0.0300.
 
-=item B<-t> [B<NEED:>|B<WANT:>][I<goal>]
+=item B<-t> [B<NEED:>|B<WANT:>][I<goal>][B<=>I<alias>]
 
 With C<-g>, generate only the selected goals, in the order requested.
 C<-t goal> and C<-t NEED:goal> keep the manifest's C<NEED> and
@@ -459,8 +459,20 @@ records no C<-t>.  So C<-t "${GOAL:-,}"> is C<GOAL>, or the default goal
 if C<GOAL> is empty; and C<-t "$GOAL"> is C<GOAL>, or with an empty
 C<GOAL> what siteconf would choose without it.
 
+A selector may end in C<=>I<alias>, which names the rule of that goal
+in the build file instead of I<goal>: C<-t site=site/all> makes the goal
+C<site> by C<make site/all> (or C<redo site/all>, which runs
+F<site/all.do>).  A goal name has no C<=>, so the first C<=> starts the
+alias.  An alias must be a valid goal name, and the name of no file, goal, cleaning rule, or reserved name.
+With the name left out (C<-t =top>, C<-t WANT:=top>), the selector
+selects the first goal of the manifest as the default goal, as C<-t ,>
+and C<-t WANT:> do, and names it I<alias>.  For C<redo>, the alias of
+the default goal names its F<.do> file (C<-t =top> writes F<top.do>),
+as C<-o top.do> does; but unlike C<-o>, it is checked like any other
+rule name.  C<-o> and such an alias cannot be given together.
+
 A goal of its own appears once, at its first position, with the last
-prefix given for it.  The default goal, if there is one, is the first
+prefix and alias given for it.  The default goal, if there is one, is the first
 (what a bare L<make(1)> makes), and is only the default: with C<redo>,
 it is F<all.do>, and not I<goal>F<.do> unless it is a goal of its own as
 well (C<-t ,goal,goal>).  Without a default goal, the first goal of its
@@ -470,7 +482,8 @@ others, which are then generated too.
 The header of the build file records the goals as they were selected: the
 default goal first, as C<-t ,goal> if explicitly selected by name and as C<-t ,> (or
 C<-t WANT:>) if it is the first of the manifest; then a C<-t goal> (or
-C<-t WANT:goal>) for each other, in that order.
+C<-t WANT:goal>) for each other, in that order.  Each has its C<=>I<alias>,
+if it has one.
 
 Added in 0.0300.
 

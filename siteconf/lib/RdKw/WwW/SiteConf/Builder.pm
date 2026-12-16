@@ -116,7 +116,14 @@ written.
 The words of what to type to build I<goal> (or the default, if
 C<undef>), quoted for the shell.  I<file> is C<undef> unless
 supplied explicitly.  I<plan> is that of C<emit>, with C<output>:
-the I<file> that C<emit> was given.
+the I<file> that C<emit> was given.  An empty list means that there is
+nothing to suggest.
+
+=item C<warnings> I<plan>
+
+Optional.  Warnings about I<plan> to print before the files are
+written, each a line with its line feed.  I<plan> is that of C<emit>,
+with C<o>: true if C<-o> was given, F</dev/null> included.
 
 =back
 
@@ -178,6 +185,16 @@ Returns the host path I<path> with C<\> between its directories
 written as C</>.  This changes I<path> only where C<\> separates
 directories, as on MSWin32: a C<\> can be in a file name elsewhere.
 make and sh read C<\> as an escape, and Windows takes C</> as well.
+
+=item B<goal_rules> I<plan>
+
+The rules of the goals that I<plan> selects, for a generator that makes
+a goal by the name of a rule: a list of C<{ name, goal, files }>, where
+I<goal> is the goal of the plan and I<files> its files.  The default
+goal comes first, named by its alias (C<-t ,goal=alias>) or by its own
+name; a goal of its own is named by its alias (C<-t goal=alias>) or by
+its own name.  A goal that is both has one rule for each name, or one
+rule if both names are the same.
 
 =item B<parse_arg_max> I<opt> [, I<cap> ]
 
@@ -429,6 +446,24 @@ sub default_sh
 {
 	$^O eq 'MSWin32' and return 'sh';
 	$Config::Config{sh} || '/bin/sh';
+}
+
+sub goal_rules
+{
+	my ($plan) = @_;
+	my @rule;
+	foreach my $goal (@{ $plan->{goals} }) {
+		my @name;
+		push @name, defined $goal->{default_alias}
+			? $goal->{default_alias} : $goal->{name}
+			if defined $goal->{default};
+		push @name, defined $goal->{select_alias}
+			? $goal->{select_alias} : $goal->{name}
+			if defined $goal->{select} || !@name;
+		@name = ($name[0]) if @name > 1 && $name[0] eq $name[1];
+		push @rule, map { +{ name => $_, goal => $goal, files => $goal->{files} } } @name;
+	}
+	@rule;
 }
 
 sub slash_path

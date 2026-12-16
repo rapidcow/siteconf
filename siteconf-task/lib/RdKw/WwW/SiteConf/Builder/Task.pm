@@ -286,7 +286,8 @@ sub _list { '[' . join(', ', map { _qq_yaml($_) } @_) . ']'; }
 sub _text
 {
 	my ($class, $plan) = @_;
-	my @goal = @{ $plan->{goals} };
+	# One rule for each name of a selected goal (see goal_rules).
+	my @goal = RdKw::WwW::SiteConf::Builder::goal_rules($plan);
 	my $opt = $plan->{opt};
 	my %marker = map { $_->{marker} => 1 } @{ $plan->{dirs} };
 	# (with -Smkpath=1, each task makes its directory, and there are no

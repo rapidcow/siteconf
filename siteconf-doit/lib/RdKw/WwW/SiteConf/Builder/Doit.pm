@@ -255,7 +255,8 @@ PY
 				"-Sarg_prefix needs a shell identifier and -Smode=cmdline")));
 	}
 	$prefix = 'arg' unless defined $prefix;
-	my @goal = @{ $plan->{goals} };
+	# One rule for each name of a selected goal (see goal_rules).
+	my @goal = RdKw::WwW::SiteConf::Builder::goal_rules($plan);
 	my @default = @goal ? _goal($goal[0]->{name}) : ();
 	$out .= <<'PY';
 

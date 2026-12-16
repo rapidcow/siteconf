@@ -74,8 +74,9 @@ none may include itself.
 C<MAKE> takes the name of a goal (a string, C<${"...">C<}>, stands for its
 characters, which must be a goal name as well): any characters but white space
 (of any script, a no-break space too), controls, format characters
-(for example, a zero-width joiner), and C<:>, C<#>, C<%>, C<$> and C<\>, not
-beginning with a hyphen.  So it may have a slash, and letters of any
+(for example, a zero-width joiner), and C<:>, C<#>, C<%>, C<$>, C<\>, C<,>
+and C<=>, not beginning with a hyphen.  (siteconf's C<-t> splits a
+selection at C<,> and an alias at C<=>.)  So it may have a slash, and letters of any
 script.  There is nothing to escape.  A goal is only made once.
 
 C<NEED> and C<WANT> take any number of names, which belong to the last
@@ -121,7 +122,7 @@ my $STRING = qr/\$\{"(?:[^"\\]|\\.)*"\}/s;
 # What a goal may be called: anything that is a name to make and ninja
 # alike, that is no white space (of any script), control or format
 # character, and none of `: # % $ \'; and no hyphen to begin with
-my $GOAL = qr/\A(?!-)[^\s\p{Cc}\p{Cf}:#%\$\\]+\z/;
+my $GOAL = qr/\A(?!-)[^\s\p{Cc}\p{Cf}:#%\$\\,=]+\z/;
 
 =item B<read> I<\%D>, I<file>[, { B<prog> => 'read_manifest' }]
 

@@ -1,0 +1,28 @@
+it's just simple
+
+ORIG = 8741baa9baf38f280e4dcc551beed78a7e174cef (rpi/master)
+HEAD = 7f59284b50d616bdf181821cb4e8c005fa3ce6d9 (master)
+ 0: 8741baa9 =  0: 7f59284b Merge branch `claude/kind-ride-1nqdnh'
+ 1: 517374a8 !  1: a9f24522 -o: parse name: mappings only in init mode
+--- a/517374a8adc139dc191e8c49cb80be1ca68c8d76	2026-12-16 03:30:03.000000000 +0000
++++ b/a9f245228f117f7184697d4b002e18c5c62f5ae4	2026-12-16 03:30:03.000000000 +0000
+@@ -1,7 +1,7 @@
+ tree f12d991b79d3d4171922196f9efc7172ebaa996e
+ parent [2]
+-author Claude Opus 5.5 claude@anthropic.com <claude@anthropic.com> 1797390799 -0000
++author Claude Opus 5.5 (Cloud) <claude@anthropic.com> 1797390799 -0000
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1797391803 -0600
+
+ -o: parse name: mappings only in init mode
+
+ 2: f5d5ca8a =  2: 1fb1ee77 add tests for -g -o
+ 3: 1d2ab3b9 !  3: 2615edee simply logic
+--- a/1d2ab3b989522c726f6980cff308ad9f3d6185d0	2026-12-16 01:34:18.000000000 +0000
++++ b/2615edee0da835f3800d0b6369ecf0842033d62d	2026-12-16 01:34:18.000000000 +0000
+@@ -2,5 +2,5 @@
+ parent 4c7a6e7754b87424b493959c8302a9e642d0426d
+ author Ethan Meng <rapidcow@RCs-T480.local> 1797384845 -0600
+ committer Ethan Meng <rapidcow@RCs-T480.local> 1797384858 -0600
+
+-simply logic
++simplify logic

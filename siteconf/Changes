@@ -305,6 +305,9 @@ Revision history of WwW-SiteConf
       The header records -t goal=alias.
     * -g -o takes the whole argument as the file name; only -i reads
       a name: prefix.  So -g -o render:x writes `render:x'.
+    * RdKw::WwW::SiteConf::App implements siteconf: App->run takes the
+      decoded arguments and returns the exit status.  The script sets
+      up the encodings (SITECONF_CODESETS, -C) and calls it.
 
     * siteconf -i: the options comment of configure leaves out what a
       later argument replaces, and keeps the rest in the order given:

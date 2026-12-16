@@ -3,6 +3,7 @@ Changes
 Makefile.PL
 README
 lib/RdKw/WwW/SiteConf.pm
+lib/RdKw/WwW/SiteConf/App.pm
 lib/RdKw/WwW/SiteConf/Configure.pod
 lib/RdKw/WwW/SiteConf/Render.pod
 lib/RdKw/WwW/SiteConf/Builder.pm

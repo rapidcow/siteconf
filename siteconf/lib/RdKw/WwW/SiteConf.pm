@@ -1204,10 +1204,10 @@ sub generate
 			|| File::Spec->file_name_is_absolute($out))
 			or _die(__("bad -o file name %q"), $out);
 		my (undef, $dir, $file) = File::Spec->splitpath($out);
-		!(!length($file)
-			|| $file eq File::Spec->curdir
-			|| grep { $_ eq File::Spec->updir }
-			File::Spec->splitdir($dir), $file)
+		length($file)
+			&& $file ne File::Spec->curdir
+			&& ! grep { $_ eq File::Spec->updir }
+				(File::Spec->splitdir($dir), $file)
 			or _die(__("bad -o file name %q"), $out);
 		$outfile = $out;
 	}

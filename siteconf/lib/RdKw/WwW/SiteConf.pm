@@ -1280,7 +1280,8 @@ sub generate
 	unless ($self->failed()) {
 		$self->_warn(__("Done!") . "\n");
 		# HEY!  %s is a command line in Bourne shell syntax.
-		$self->_warn(diag(__("To build, run: %s"), "@cmd") . "\n") if @file;
+		$self->_warn(diag(__("To build, run: %s"), "@cmd") . "\n")
+			if @file && @cmd;
 	}
 	$plan;
 }

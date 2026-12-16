@@ -116,7 +116,8 @@ written.
 The words of what to type to build I<goal> (or the default, if
 C<undef>), quoted for the shell.  I<file> is C<undef> unless
 supplied explicitly.  I<plan> is that of C<emit>, with C<output>:
-the I<file> that C<emit> was given.
+the I<file> that C<emit> was given.  An empty list means that there is
+nothing to suggest.
 
 =back
 

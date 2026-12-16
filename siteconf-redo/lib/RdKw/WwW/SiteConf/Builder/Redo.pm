@@ -217,8 +217,10 @@ the default goal, or C<undef> for none.
 C<( cd >I<builddir>C< && redo >I<name>C< )>, run from the build
 directory as C<make -C> would be (and so with the database of redo
 there); C<redo> I<name> if I<builddir> is C<.>.  I<name> is that of the
-default goal's F<.do> (C<all>, or set by C<-o>), or if there is none,
-the first goal of its own; or there is no I<name>.
+default goal's F<.do> (C<all>, or I<name> for C<-o> I<name>F<.do>), or if
+there is none, the first goal of its own; or there is no I<name>.  An
+C<-o> that names no F<.do> file (C<-o /dev/null>, or C<-o x.mk> without a
+default goal) gives no command.
 
 =back
 
@@ -465,6 +467,10 @@ sub build_command
 {
 	my ($class, $prog, $B, $file, $goal, $plan) = @_;
 	my $q = \&RdKw::WwW::SiteConf::Builder::shell_quote;
+	# An -o that names no .do file (/dev/null, or x.mk without a default
+	# goal) leaves no command to suggest.
+	return if $plan && !defined $plan->{output};
+	return if defined $file && $file !~ /\.do\z/;
 	# The default goal, by its alias (all, unless -o overrides it), or
 	# else the first goal of its own
 	my ($first) = $plan ? @{ $plan->{goals} } : ();

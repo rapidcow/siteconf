@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 101;
+use Test::More tests => 103;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use File::Spec;
@@ -377,6 +377,11 @@ is_deeply([ $class->build_command('redo', 'build', undef, undef) ], [ qw[ ( cd b
 	$p->{output} = 'top.do';
 	is_deeply([ $class->build_command('redo', '.', undef, 'main', $p) ], [ qw( redo top ) ], '... as set by -o');
 	$p->{output} = undef;
-	is_deeply([ $class->build_command('redo', '.', undef, 'main', $p) ], [ qw( redo other ) ],
-		'... or with none (-o /dev/null), the first goal of its own');
+	is_deeply([ $class->build_command('redo', '.', undef, 'main', $p) ], [],
+		'... or with none (-o /dev/null), no command');
+	$p = { goals => [ own('other') ], output => 'all.do' };
+	is_deeply([ $class->build_command('redo', '.', undef, 'other', $p) ], [ qw( redo other ) ],
+		'without a default goal, the first goal of its own');
+	is_deeply([ $class->build_command('redo', '.', 'x.mk', 'other', $p) ], [],
+		'... but no command for an -o that names no .do');
 }

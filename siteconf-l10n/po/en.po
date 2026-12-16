@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 03:11+0000\n"
+"POT-Creation-Date: 2026-12-16 05:06+0000\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -285,7 +285,7 @@ msgstr "Overwrote %#q"
 #. is considered to be our files, so it is
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
-#: ../siteconf/script/siteconf:1628 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1315
+#: ../siteconf/script/siteconf:1628 ../siteconf/lib/RdKw/WwW/SiteConf.pm:1316
 #: ../siteconf/share/configure.in:376
 msgid "Wrote %#q"
 msgstr "Wrote %#q"
@@ -643,18 +643,18 @@ msgid "To build, run: %s"
 msgstr "To build, run: %s"
 
 #. HEY!  %s is the system error message.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1299
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1300
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1035
 msgid "cannot create directory %q: %s"
 msgstr "cannot create directory %q: %s"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1316 ../siteconf/share/configure.in:377
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1317 ../siteconf/share/configure.in:377
 msgid "Updated %#q"
 msgstr "Updated %#q"
 
 #. HEY!  The first %s is where (as in the messages above), %s
 #. the character (U+0041) and %s its byte representation (0x5C).
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:352
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:353
 #, perl-format
 msgid ""
 "%s: %s is encoded as %s in file system encoding%s, which contains ASCII "
@@ -663,23 +663,23 @@ msgstr ""
 "%s: %s is encoded as %s in file system encoding%s, which contains ASCII "
 "metacharacters"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:387
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:388
 msgid "invalid generator name: %q"
 msgstr "invalid generator name: %q"
 
 #. HEY!  %q is the name of the non-core generator
 #. (like redo), and %s is its module identifier.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:399
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:400
 msgid "unknown generator: %q (is %s installed?)"
 msgstr "unknown generator: %q (is %s installed?)"
 
 #. HEY!  %Q is the value of -Sarg_max, such as lots.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:463
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:464
 msgid "-Sarg_max=%Q: expected a number of bytes, or auto"
 msgstr "-Sarg_max=%Q: expected a number of bytes, or auto"
 
 #. HEY!  %s is the name of the option, such as cmd.rm_f.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:480
+#: ../siteconf/lib/RdKw/WwW/SiteConf/Builder.pm:481
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:319
 #, perl-format
 msgid "-S%s: no command to run"
@@ -994,7 +994,7 @@ msgstr "%s: make cannot represent a line terminator in %q (it ends a command)"
 #. cmd.rm_f, and the second a character, such as U+000A.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:324
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:206
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:491
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:497
 #, perl-format
 msgid "-S%s: a command is one line, and this one has %s in it"
 msgstr "-S%s: a command is one line, and this one has %s in it"
@@ -1049,88 +1049,88 @@ msgstr "%#q: vertical space in recipe"
 msgid "ninja cannot represent %q (with inescapable %s)"
 msgstr "ninja cannot represent %q (with inescapable %s)"
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:344
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:346
 msgid "%#q: no recipe to make it (and redo has no way to make nothing)"
 msgstr "%#q: no recipe to make it (and redo has no way to make nothing)"
 
 #. HEY!  %s is the name given with -o, for the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:379
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:381
 msgid "redo cannot find %q: the name of a .do file ends in .do"
 msgstr "redo cannot find %q: the name of a .do file ends in .do"
 
 #. HEY!  %s is the name given with -o (e.g. default.do)
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:384
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:386
 msgid "redo cannot name the default goal %q: a file has that name"
 msgstr "redo cannot name the default goal %q: a file has that name"
 
 #. HEY!  the second %s is the .do file of the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:399
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:401
 msgid "redo cannot name goal %q: %s is the default goal's"
 msgstr "redo cannot name goal %q: %s is the default goal's"
 
 #. HEY!  %s is the name of a goal, which a .do file
 #. takes its name from.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:405
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:407
 msgid "redo cannot name goal %q: a file has that name"
 msgstr "redo cannot name goal %q: a file has that name"
 
 #. HEY!  the second %s is the .do file of the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:427
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:429
 msgid "redo cannot name cleaning rule %q: %s is the default goal's"
 msgstr "redo cannot name cleaning rule %q: %s is the default goal's"
 
 #. HEY!  %s is the name of a cleaning rule (-Sclean),
 #. which a .do file takes its name from
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:433
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:435
 msgid "redo cannot name cleaning rule %q: a file has that name"
 msgstr "redo cannot name cleaning rule %q: a file has that name"
 
 #. HEY!  %s is the name of a cleaning rule; default.do is what
 #. redo runs for a name that has no .do of its own.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:441
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:443
 msgid ""
 "redo cannot name cleaning rule %q: redo would run its .do for other names"
 msgstr ""
 "redo cannot name cleaning rule %q: redo would run its .do for other names"
 
 #. HEY!  %s is the name of a .do file to be written.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:458
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:460
 msgid "redo cannot write %q: another file has that name"
 msgstr "redo cannot write %q: another file has that name"
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:510
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:516
 msgid "-Ssh: no interpreter to run"
 msgstr "-Ssh: no interpreter to run"
 
 #. HEY!  #! is the first line of a script.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:514
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:520
 msgid "-Ssh: the line of #! cannot contain a line terminator"
 msgstr "-Ssh: the line of #! cannot contain a line terminator"
 
 #. HEY!  %s is the name of a target, or a goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:578
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:584
 msgid "redo cannot name %q: it is not in the build directory"
 msgstr "redo cannot name %q: it is not in the build directory"
 
 #. HEY!  %Q is the value of -Sdir_len, such as lots.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:708
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:714
 msgid "-Sdir_len=%Q: expected a number of bytes"
 msgstr "-Sdir_len=%Q: expected a number of bytes"
 
 #. HEY!  %Q is the value of -Sarg_prefix, such as 1x.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:726
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:732
 msgid "-Sarg_prefix=%Q: bad POSIX shell variable name"
 msgstr "-Sarg_prefix=%Q: bad POSIX shell variable name"
 
 #. HEY!  %s is a target name.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:753
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:759
 msgid "redo cannot encode %q: argument encoding cannot represent it"
 msgstr "redo cannot encode %q: argument encoding cannot represent it"
 
 #. HEY!  %s is a target name.  The encoding of arguments
 #. and the encoding of file names give it different bytes.
 #. Arguments are what is typed after redo.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:761
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:767
 msgid ""
 "redo cannot encode %q: argument and file name encodings disagree on "
 "representation"

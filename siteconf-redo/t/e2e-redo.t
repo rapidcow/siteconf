@@ -53,7 +53,7 @@ probe
 	defined $line && $line eq "ok\n" ? undef : "$why: probe is not ok";
 }
 if (defined(my $why = redo_builds())) { plan skip_all => $why; }
-plan tests => 50;
+plan tests => 51;
 
 run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
@@ -106,6 +106,7 @@ like($out, qr{To build, run: \( cd build && redo top \)$}m, '... which is what t
 run('redo top', $redo, 'build/top');
 $out = run(q(siteconf -g -G redo -o /dev/null), $^X, $script, qw( -g -G redo -B build -t ), ',', qw( -o /dev/null ), @Ssh);
 unlike($out, qr{\.do}, q(-t , -o /dev/null: no .do at all, as the targets' are as they were)) or diag $out;
+unlike($out, qr{To build}, '... and no command to run');
 
 # -Sclean: clean.do removes what all makes, and redo makes it again
 # (-Sarg_prefix: the .do files work by other names too)

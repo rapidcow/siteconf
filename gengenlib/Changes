@@ -56,7 +56,7 @@ Revision history of WwW-GenGenLib
         WANT:); NEED and WANT take any number of names at a time
         (it was exactly one); a goal name is any characters but
         white space of any script, controls, format characters
-        and `:#%$\', not beginning with a hyphen (it was a letter
+        and `:#%$\,=', not beginning with a hyphen (it was a letter
         or digit, then [-\w.+]).
     *** read_deps actually requires the space after the colon.
         (This has been actually been just a bug though, so that

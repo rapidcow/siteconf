@@ -6,7 +6,7 @@ use utf8;
 use 5.008;
 use strict;
 use warnings;
-use Test::More tests => 100;
+use Test::More tests => 104;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use TestConsole;
@@ -86,7 +86,7 @@ bad("MAKE a b\n", qr/exactly one goal/, 'two goals');
 bad("MAKE a\nMAKE a\n", qr/line 2: goal `a' is already made/, 'duplicate goal');
 bad("MAKE\n", qr/exactly one goal/, 'nameless goal');
 bad("MAKE a\${U+0020}b\n", qr/bad goal name/, 'goal names are not unescaped');
-for my $g ("a\x{a0}b", "a\x{200d}b", "a:b", "a#b", "a%b", 'a$b', 'a\\b', '-a', "a\x{7f}b") {
+for my $g ("a\x{a0}b", "a\x{200d}b", "a:b", "a#b", "a%b", 'a$b', 'a\\b', '-a', "a\x{7f}b", 'a,b', 'a=b') {
 	bad("MAKE $g\n", qr/bad goal name/, "goal name " . join '', map { sprintf '\x{%x}', ord } split //, $g);
 }
 bad("FROB x\n", qr/expected MAKE, NEED, WANT, JUST-NEED or JUST-WANT, not `FROB'/, 'unknown keyword');

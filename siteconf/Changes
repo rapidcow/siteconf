@@ -189,7 +189,7 @@ Revision history of WwW-SiteConf
       Only what follows sees it, and a header does not.
     + MANIFEST: a keyword may have a colon (MAKE: x, NEED: y); NEED
       and WANT take many names; a goal name may be anything but white
-      space, controls, format characters and `:#%$\', or a hyphen
+      space, controls, format characters and `:#%$\,=', or a hyphen
       first (it was a letter or digit, then [-\w.+]).  A NEED or WANT
       of the name of a goal is what that goal needs; a cycle is an
       error.  The name of a rule (a selected goal, a cleaning rule)
@@ -301,9 +301,8 @@ Revision history of WwW-SiteConf
       named alias in the build file.  -t site=site/all makes the goal site
       by `make site/all'.  With no goal (-t =top), it is the default
       goal, the first of the manifest, named top.  An alias must be
-      a goal name, and no file, goal, cleaning rule or reserved name;
-      the first = starts it, so -t no longer selects a goal whose
-      name has a =.  The header records -t goal=alias.
+      a goal name, and no file, goal, cleaning rule or reserved name.
+      The header records -t goal=alias.
     * -g -o takes the whole argument as the file name; only -i reads
       a name: prefix.  So -g -o render:x writes `render:x'.
 

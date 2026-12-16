@@ -462,9 +462,8 @@ C<GOAL> what siteconf would choose without it.
 A selector may end in C<=>I<alias>, which names the rule of that goal
 in the build file instead of I<goal>: C<-t site=site/all> makes the goal
 C<site> by C<make site/all> (or C<redo site/all>, which runs
-F<site/all.do>).  The first C<=> starts the alias, so C<-t> cannot
-select a goal whose name has a C<=>.  An alias must be a valid goal
-name, and the name of no file, goal, cleaning rule, or reserved name.
+F<site/all.do>).  A goal name has no C<=>, so the first C<=> starts the
+alias.  An alias must be a valid goal name, and the name of no file, goal, cleaning rule, or reserved name.
 With the name left out (C<-t =top>, C<-t WANT:=top>), the selector
 selects the first goal of the manifest as the default goal, as C<-t ,>
 and C<-t WANT:> do, and names it I<alias>.  For C<redo>, the alias of

@@ -63,7 +63,7 @@ our @EXPORT_OK = qw( %reserved_goal $RULE_NAME _clean_pattern _is_clean );
 our %reserved_goal = map { $_ => 1 } qw( Makefile MY );
 
 # What a goal may be called (as in GenGenLib::Manifest), and so a rule
-our $RULE_NAME = qr/\A(?!-)[^\s\p{Cc}\p{Cf}:#%\$\\]+\z/;
+our $RULE_NAME = qr/\A(?!-)[^\s\p{Cc}\p{Cf}:#%\$\\,=]+\z/;
 
 # What -Sclean (or -Spurge: `key') specifies as cleaning rule names:
 # a comma-separated list of names, in each of which `&' is the name of a

@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 122;
+use Test::More tests => 123;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
@@ -135,6 +135,7 @@ for my $case (
 	['small=', qr/alias `' should be a goal name/],
 	['small=-x', qr/alias `-x' should be a goal name/],
 	['small=a:b', qr/alias `a:b' should be a goal name/],
+	['small=a=b', qr/alias `a=b' should be a goal name/],
 	['small=MY', qr/alias `MY' should not be a reserved goal name/],
 	['small=x other=x', qr/rule `x' should name one goal only/],
 	['small=other other', qr/rule `other' should name one goal only/],

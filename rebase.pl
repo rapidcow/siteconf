@@ -56,12 +56,14 @@ foreach my $this (`git rev-list --all`) {
 }
 
 # Commits whose author and committer must be replaced; the timestamps stay.
-my %AUTHOR = my %COMMITTER = ();
+my (%AUTHOR, %COMMITTER) = (
+	'517374a8adc139dc191e8c49cb80be1ca68c8d76' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
+);
 
 my %refs = map { chomp; split } split /^/, <<MAP;
-2f17ee4bc1107dd138ce2c06c1f28890890b9f87 refs/heads/master
-3cf814bef798a2cc79885681047364aab57cc8c8 refs/tags/genlib/v0.03_00
-32001fcc840c4fa6343d7ffabf9c6ce4b5aa5771 refs/tags/siteconf-l10n/v0.03_00
+8741baa9baf38f280e4dcc551beed78a7e174cef refs/heads/master
+d7af76e6f901785b02e00ebeb8e6b55f83f909a5 refs/tags/siteconf/v0.03_00
+bdc65bba741450ec9c5019b768c4761a5b457b3f refs/tags/siteconf-l10n/v0.03_00
 MAP
 # Annotated tags are their own object (tagger/message/etc.) pointing
 # at a commit via an "object" header, unlike branches and lightweight
@@ -234,15 +236,9 @@ my $i = 1; foreach (@walk) {
 	}
 	replace_header($tempfh, \$mem, @$_) foreach @edits;
 
-	if ($this eq '50b8b97f417b36f0d6cf332a9e3f8231a9bacc97') {
+	if ($this eq '1d2ab3b989522c726f6980cff308ad9f3d6185d0') {
 		replace_content($tempfh, \$mem, <<\BODY);
-parameterize "undefined {site|base}_url"
-
-thanks kimi!  this is something we can work with. :)
-
-(actually maybe not; since locate is *explicitly*
-a TT2 implementation, it's probably okay to keep it
-this way...)
+simplify logic
 BODY
 	}
 

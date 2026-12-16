@@ -95,8 +95,8 @@ sub _width
 }
 
 
-# -S, -D and -O for -i, in order: do_init gives them to parse_opts.
-sub def_recorder
+# -S, -D and -O for -i, in order: _do_init gives them to parse_opts.
+sub _def_recorder
 {
 	my ($kind) = @_;
 	sub {
@@ -113,7 +113,7 @@ sub def_recorder
 
 # The name and the value of `arg', an argument of -S, which may have
 # no modifier or alias in any mode.
-sub split_S
+sub _split_S
 {
 	my ($arg) = @_;
 	my ($key, $car, $aka, $val) = split_opts($arg, prog => $prog, flag => '-S');
@@ -130,7 +130,7 @@ sub split_S
 # -Scmd= or -Smkpath.kid=1.  Returns the values, with the defaults, and
 # the names as the arguments set them, without; both with the parts
 # joined by `.' again.
-sub settings
+sub _settings
 {
 	my (%known) = @_;
 	my %Sd = map { (my $name = $_) =~ tr|.|/|; ($name => $known{$_}); } keys %known;
@@ -138,7 +138,7 @@ sub settings
 	my %spec;
 	foreach my $def (grep { $_->[0] eq 'S' } @{ $opt{defs} }) {
 		my $arg = $def->[1];
-		split_S($arg);
+		_split_S($arg);
 		parse_opts(\%S, {}, $arg, 'S', \%Sd, undef, spec => \%spec, prog => $prog);
 	}
 	my $dots = sub { map { (my $name = $_) =~ tr|/|.|; ($name => $_[0]->{$_}); } keys %{ $_[0] }; };
@@ -209,10 +209,10 @@ sub run
 		},
 		'B=s'      => \$opt{B},
 		'G=s'      => \$opt{G},
-		# -i, -g and -e each give -S to parse_opts; see settings for the last two.
-		'S:s'      => def_recorder('S'),
-		'D:s'      => def_recorder('D'),
-		'O:s'      => def_recorder('O'),
+		# -i, -g and -e each give -S to parse_opts; see _settings for the last two.
+		'S:s'      => _def_recorder('S'),
+		'D:s'      => _def_recorder('D'),
+		'O:s'      => _def_recorder('O'),
 		'F=s'      => \$opt{F},
 		'R=s'      => \$opt{R},
 		't=s'      => $opt{t},
@@ -270,7 +270,7 @@ sub run
 			my $name = $fren eq 'RdKw::WwW::SiteConf' ?
 				$cs->diag("%#Q", $prog) : $fren;
 			$name =~ s/^RdKw:://;
-			my $where = $vee > 2 ? " " . pq($INC{$path}) : "";
+			my $where = $vee > 2 ? " " . _pq($INC{$path}) : "";
 			# Obtain version without using symbolic ref :x
 			my $ver = $fren->VERSION();
 			print "$name$where " . (defined $ver ? $ver : '(none)') . "\n";
@@ -282,7 +282,7 @@ sub run
 		if ($vee > 2) {
 			foreach (@gen) {
 				my ($G, $file) = @$_;
-				print "generator $G " . pq($file) . "\n";
+				print "generator $G " . _pq($file) . "\n";
 			}
 		} else {
 			my @G = map { $_->[0] } @gen;
@@ -302,15 +302,15 @@ sub run
 		print "@cats\n";
 		return 0 unless $vee > 2;
 
-		# Perl-ish quotes, as pq() makes them; these are bytes, in the system encoding
+		# Perl-ish quotes, as _pq() makes them; these are bytes, in the system encoding
 		my $l10n = $INC{'RdKw/WwW/SiteConf/L10N.pm'};
 		if ($l10n) {
 			no warnings 'once';
-			print "L10N domain " . pq($RdKw::WwW::SiteConf::L10N::DOMAIN) . "\n";
-			print "L10N locale directory " . pq($RdKw::WwW::SiteConf::L10N::LOCALEDIR) . "\n";
+			print "L10N domain " . _pq($RdKw::WwW::SiteConf::L10N::DOMAIN) . "\n";
+			print "L10N locale directory " . _pq($RdKw::WwW::SiteConf::L10N::LOCALEDIR) . "\n";
 		}
 		my $dist = eval { File::ShareDir::dist_dir('WwW-SiteConf') };
-		print "share directory " . (defined $dist ? pq($dist) : '(none)') . "\n";
+		print "share directory " . (defined $dist ? _pq($dist) : '(none)') . "\n";
 		return 0;
 	}
 
@@ -347,7 +347,7 @@ sub run
 		foreach (qw( t )) {
 			@{ $opt{$_} } and _not_for_us("-$_", '-i (init)');
 		}
-		return do_init(\%opt);
+		return _do_init(\%opt);
 	} elsif ($opt{mode} eq 'list') {
 		foreach (qw( A P f G R o )) {
 			defined $opt{$_} and _not_for_us("-$_", '-l (list)');
@@ -359,7 +359,7 @@ sub run
 			%{ $opt{$_} } and _not_for_us("-$_", '-l (list)');
 		}
 		grep { $_->[0] eq 'S' } @{ $opt{defs} } and _not_for_us('-S', '-l (list)');
-		return do_list(\%opt);
+		return _do_list(\%opt);
 	} elsif ($opt{mode} eq 'expand') {
 		foreach (qw( 0 A P f G R F o s )) {
 			defined $opt{$_} and _not_for_us("-$_", '-e');
@@ -372,11 +372,11 @@ sub run
 		}
 		# -Suse alone is -Suse=D=.
 		my $args;
-		($opt{S}, $args) = settings(use => 'D=');
+		($opt{S}, $args) = _settings(use => 'D=');
 		foreach (sort keys %$args) {
 			$_ eq 'use' or _not_for_us("-S$_", '-e');
 		}
-		return do_expand(\%opt);
+		return _do_expand(\%opt);
 	} else {
 		# Just as a side remark, I don't think `siteconf make'
 		# makes a lot of sense sense.  it stands for generate, but
@@ -391,7 +391,7 @@ sub run
 			%{ $opt{$_} } and _not_for_us("-$_", '-g (make)');
 		}
 		# The generator's own options are reserved names for -S.
-		my (undef, $S) = settings(map { ($_ => undef) } RdKw::WwW::SiteConf::Builder->new(
+		my (undef, $S) = _settings(map { ($_ => undef) } RdKw::WwW::SiteConf::Builder->new(
 			defined $opt{G} && length $opt{G} ? $opt{G} : 'make')->options);
 		my %Doverrides;
 		foreach my $Dk (qw( F R )) {
@@ -451,7 +451,7 @@ sub _by_segments
 # `siteconf -l': the names, for other programs (tar -T, xargs -0), so
 # they are encoded with the file system encoding -- and not as a message is,
 # with \x{...} for what cannot be: an unencodable name is an error.
-sub do_list
+sub _do_list
 {
 	# aw, Why not leave it to PerlIO? :(
 	binmode STDOUT, ':raw';
@@ -526,7 +526,7 @@ sub do_list
 
 # `siteconf -e': the values of the expressions, with the maps that
 # -Suse selects, from MY/config.mk and MY/option.mk.
-sub do_expand
+sub _do_expand
 {
 	my ($opt) = @_;
 	my $use = $opt->{S}->{use};
@@ -602,7 +602,7 @@ sub do_expand
 # `share' lives where File::ShareDir finds it: alongside the modules
 # we were loaded from (so under blib/ in a built checkout), and nowhere
 # else.  No environment variable, no path relative to us.
-sub share_file
+sub _share_file
 {
 	my ($file) = @_;
 	my $path = eval { File::ShareDir::dist_file('WwW-SiteConf', $file) };
@@ -613,7 +613,7 @@ sub share_file
 	$cs->un_fs($path, { prog => $prog });
 }
 
-sub slurp
+sub _slurp
 {
 	my ($file) = @_;
 	open my $fh, '<:encoding(UTF-8)', $cs->to_fs($file, { prog => $prog })
@@ -626,22 +626,22 @@ sub slurp
 }
 
 # A Perl string literal
-sub pq
+sub _pq
 {
 	my ($s) = @_;
 	Data::Dumper->new([$s])->Terse(1)->Indent(0)->Useqq(1)->Dump();
 }
 
 # Perl key preceding a fat comma
-sub pK
+sub _pK
 {
 	my ($K) = @_;
 	# Perl reads an identifier or a run of digits as a bare key; the
 	# empty name and a name like `1x' are syntax errors unless quoted.
-	($K =~ /\A(?:[A-Z_a-z][0-9A-Z_a-z]*|[0-9]+)\z/) ? $K : pq($K);
+	($K =~ /\A(?:[A-Z_a-z][0-9A-Z_a-z]*|[0-9]+)\z/) ? $K : _pq($K);
 }
 
-sub hash_lines
+sub _hash_lines
 {
 	no locale;
 	my ($H, $Hauto) = @_;
@@ -650,19 +650,19 @@ sub hash_lines
 	# there is a second o and... well.  it's just
 	# how i feel now.
 	my $Hoboy = join "\n", map {
-		(my $entry = pK($_->[0]) . ' => ' . $_->[1] . ',') =~ s/^(?=.)/\t/mg;
+		(my $entry = _pK($_->[0]) . ' => ' . $_->[1] . ',') =~ s/^(?=.)/\t/mg;
 		$entry;
 	} sort {
 		$a->[0] cmp $b->[0];
 	} (
-		map ([ $_, pq($H->{$_}) ], keys %$H),
+		map ([ $_, _pq($H->{$_}) ], keys %$H),
 		map ([ $_, $Hauto->{$_} ], keys %$Hauto),
 	);
 	length $Hoboy ? "\n" . $Hoboy . "\n" : $Hoboy;
 }
 
 # What `-i' was told, as comment lines (none, if it was told nothing)
-sub args_comment
+sub _args_comment
 {
 	my ($args) = @_;
 	return '' unless @$args;
@@ -677,7 +677,7 @@ sub args_comment
 # no change, so [4] is true after a bare `name' resets the value, and
 # [5] is true after `name~' resets the sidecar.  [6] is the count of
 # the last bare `name'.
-sub spec_mark
+sub _spec_mark
 {
 	my ($spec, $arg, $at) = @_;
 	my ($key, $car, $aka, $val) = split_opts($arg, prog => $prog);
@@ -696,7 +696,7 @@ sub spec_mark
 # The arguments for the option -`kind' that do what `spec' records, each
 # as [count, words...].  The value of a name and its sidecar do not
 # depend on each other, so one argument can set both.
-sub spec_args
+sub _spec_args
 {
 	my ($kind, $spec) = @_;
 	map {
@@ -714,7 +714,7 @@ sub spec_args
 	} keys %$spec;
 }
 
-sub do_init
+sub _do_init
 {
 	my ($opt) = @_;
 	# The definitions that every configure has.  Each must have a
@@ -782,7 +782,7 @@ EOF
 			# A setting is a value or its default, and -D selects its
 			# file.  The empty name resets every setting by hand:
 			# parse_opts would reset what -D set too.
-			my ($k) = split_S($arg);
+			my ($k) = _split_S($arg);
 			(my $opt_k = $k) =~ tr|/|.|;
 			# A name of a map, or the parent of one: -Svar resets
 			# -Svar.perl, -Svar.perlpath and -Svar.sh.
@@ -833,7 +833,7 @@ EOF
 				exists $H->{$k} or $H->{$k} = undef;
 			}
 		}
-		spec_mark($spec{$kind}, $arg, $at);
+		_spec_mark($spec{$kind}, $arg, $at);
 	}
 	# -Sa=src -Da@ is fine: -D only selects the file of a setting.
 	# -Sa, -Da, -S and -D only restore defaults, so -Sa=src -Da and
@@ -900,12 +900,12 @@ EOF
 		$opt->{P} =~ /\A\w+\z/
 			or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 			"bad preset name: %q"), $opt->{P}));
-		my $file = eval { share_file("presets/$opt->{P}.config") }
+		my $file = eval { _share_file("presets/$opt->{P}.config") }
 			or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 			"no such preset: %q"), $opt->{P}));
-		$preset = slurp($file);
+		$preset = _slurp($file);
 		$preset =~ s/\n*\z/\n/;
-		$render = eval { share_file("presets/$opt->{P}.render") };
+		$render = eval { _share_file("presets/$opt->{P}.render") };
 	}
 	# -Sopt.site_url and -Sopt.base_url: the web preset reads the options
 	# that they name, which @URL_OPTS@ lists in its configure part and
@@ -946,11 +946,11 @@ EOF
 	# JUST-NEEDs them itself.  When both have files, the render needs
 	# nothing of MY/option.mk.
 	{
-		my @var = grep { defined } map { sidecar_path(\%DK, $_) }
+		my @var = grep { defined } map { _sidecar_path(\%DK, $_) }
 			qw( A B a b c );
 		my @opt;
 		if (defined $opt->{url_opts}) {
-			@opt = map { scalar sidecar_path(\%OK, $_) }
+			@opt = map { scalar _sidecar_path(\%OK, $_) }
 				split ' ', $opt->{url_opts};
 		}
 		my $all_opt = @opt && !grep { !defined } @opt;
@@ -992,7 +992,7 @@ EOF
 				"-M$m"));
 			delete $mods{$module};
 		} elsif ($module eq 'RdKw::WwW::GenGenLib'
-			&& !version_ge($min, $GENGENLIB_MIN))
+			&& !_version_ge($min, $GENGENLIB_MIN))
 		{
 			# Without an explicit version, use the required version.
 			$version_given and die _status 0,
@@ -1009,7 +1009,7 @@ EOF
 		# provider is true only when -M asks for it: no preset does.
 		$opt->{provider} = $user{$PROVIDER} && exists $mods{$PROVIDER};
 	}
-	$mods = join "\n", map { "\t\t[ " . pq($_) .  ", " . pq($mods{$_}) . " ],"; } sort keys %mods;
+	$mods = join "\n", map { "\t\t[ " . _pq($_) .  ", " . _pq($mods{$_}) . " ],"; } sort keys %mods;
 	exists $opt->{output}->{render} && !defined $render
 		and die _status 0, $cs->tagmsg($prog => __(
 			"preset does not supply a render output"));
@@ -1022,35 +1022,35 @@ EOF
 	my @Duser = grep { !exists $Dd{$_} && !exists $D{$_} } sort keys %Dx;
 	my %Dauto = map { $_ => $De{ $D{$_} } } keys %D;
 	my $Dhelp = join "\n", (map {
-		my $Dm = 'N__(' . pq($Dm{ $D{$_} }) . ')';
-		my $Dv = '$Dd{' . pK($_) . '}';
+		my $Dm = 'N__(' . _pq($Dm{ $D{$_} }) . ')';
+		my $Dv = '$Dd{' . _pK($_) . '}';
 		(my $name = $_) =~ tr|/|.|;
-		"\t[ " . pq("-D$name") . qq(, $Dm, $Dv ],);
+		"\t[ " . _pq("-D$name") . qq(, $Dm, $Dv ],);
 	} sort keys %D), map {
-		my $Dv = '$Dd{' . pK($_) . '}';
+		my $Dv = '$Dd{' . _pK($_) . '}';
 		(my $name = $_) =~ tr|/|.|;
-		"\t[ " . pq("-D$name") . qq(, "", $Dv ],);
+		"\t[ " . _pq("-D$name") . qq(, "", $Dv ],);
 	} @Duser;
 	# The options of the web preset are there even without a default.
 	my %Oseen;
 	my $Ohelp = join "\n", map {
 		(my $name = $_) =~ tr|/|.|;
-		my $Om = exists $O{$_} ? 'N__(' . pq($Om{ $O{$_} }) . ')' : qq("");
-		my $Ov = '$Od{' . pK($_) . '}';
-		"\t[ " . pq("-O$name") . qq(, $Om, $Ov ],);
+		my $Om = exists $O{$_} ? 'N__(' . _pq($Om{ $O{$_} }) . ')' : qq("");
+		my $Ov = '$Od{' . _pK($_) . '}';
+		"\t[ " . _pq("-O$name") . qq(, $Om, $Ov ],);
 	} grep { !$Oseen{$_}++ } sort keys %Ox, keys %O;
-	my $text = slurp(share_file('configure.in'));
+	my $text = _slurp(_share_file('configure.in'));
 	my %subs = (
 		PROG => $prog,
 		VERSION => $RdKw::WwW::SiteConf::VERSION,
-		ARGS => args_comment([ map { @$_[1 .. $#$_] }
+		ARGS => _args_comment([ map { @$_[1 .. $#$_] }
 			sort { $a->[0] <=> $b->[0] }
 			values(%{ $opt->{said} }),
-			map { spec_args($_, $spec{$_}) } qw( S D O ) ]),
-		DDEF => hash_lines(\%Dx, \%Dauto),
-		ODEF => hash_lines(\%Ox),
-		DKAR => hash_lines(\%DK),
-		OKAR => hash_lines(\%OK),
+			map { _spec_args($_, $spec{$_}) } qw( S D O ) ]),
+		DDEF => _hash_lines(\%Dx, \%Dauto),
+		ODEF => _hash_lines(\%Ox),
+		DKAR => _hash_lines(\%DK),
+		OKAR => _hash_lines(\%OK),
 		MODS => length($mods) ? "\n$mods\n\t" : "",
 		PRESET => $preset,
 		VARHELP => length($Dhelp) ? "$Dhelp\n" : "",
@@ -1094,7 +1094,7 @@ out:	while (my ($name, $dest) = each %out) {
 		if ($name eq 'configure') {
 			$contents = $text;
 		} elsif ($name eq 'render') {
-			$contents = render_text($opt, $render);
+			$contents = _render_text($opt, $render);
 		} else {
 			die "Unreachable";
 		}
@@ -1136,7 +1136,7 @@ out:	while (my ($name, $dest) = each %out) {
 # gives it a file of its own; else undef.  This follows load_mdir: the
 # nearest flag of the name or of a parent turns the file on or off,
 # and the alias of the name itself is the path.
-sub sidecar_path
+sub _sidecar_path
 {
 	my ($K, $name) = @_;
 	my @up = ($name);
@@ -1158,7 +1158,7 @@ sub sidecar_path
 	$aka;
 }
 
-sub version_ge
+sub _version_ge
 {
 	my ($have, $want) = @_;
 	my $ok = eval { version->parse($have) >= version->parse($want) };
@@ -1166,7 +1166,7 @@ sub version_ge
 }
 
 # Generates <preset>.render.
-sub render_text
+sub _render_text
 {
 	my ($opt, $render) = @_;
 	my ($path, $name, $path_q);
@@ -1179,7 +1179,7 @@ sub render_text
 		$name = 'render';
 	}
 	$path_q = RdKw::WwW::SiteConf::Builder::shell_quote($path);
-	my $text = slurp($render);
+	my $text = _slurp($render);
 	my $provider = $opt->{provider};
 	my %sub = (
 		# PATH is a spec, in its HAVE and in Makefile.in: a $ is a $.

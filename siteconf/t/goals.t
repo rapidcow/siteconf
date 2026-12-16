@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 70;
+use Test::More tests => 99;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
@@ -166,5 +166,22 @@ unlink "$dir/Makefile" or die $!;
 is($status, 0, '-o /dev/null') or diag $out;
 ok(!-e "$dir/Makefile", '... writes no Makefile');
 unlike($out, qr/To build/, '... and prints no build command');
+
+# -o names a file relative to ${B}, which may be in a subdirectory or
+# be an intermediate.
+foreach my $o (qw( sub/Deep.mk ./x.mk a/./b.mk site/present )) {
+	($status, $out) = run('-g', '-o', $o, '-t', 'small');
+	is($status, 0, "-o $o") or diag $out;
+	like(slurp($o), qr/^small:/m, "... writes \${B}/$o");
+	like($out, qr/^To build, run: make -f \Q$o\E small$/m, '... and names it in the build command');
+}
+
+# -o must stay inside ${B} and name a file.
+foreach my $o ('..', '.', './', 'sub/..', '../x.mk', 'sub/../x.mk', "$dir/abs.mk", 'trail/') {
+	($status, $out) = run('-g', '-o', $o, '-t', 'small');
+	isnt($status, 0, "-o $o fails");
+	like($out, qr/^E: bad -o file name `\Q$o\E'$/m, '... as a bad -o file name');
+}
+is_deeply([ grep { -e } "$dir/../x.mk", "$dir/$dir/abs.mk", "$dir/trail" ], [], 'a bad -o writes no file');
 
 done_testing;

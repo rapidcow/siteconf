@@ -1,4 +1,4 @@
-.PHONY: make-all make all test install
+.PHONY: make-all make all test xtest install
 
 PERL=	perl
 PROVE=	prove
@@ -46,6 +46,12 @@ test:
 		set -- "$$@" $$m/t; \
 	done; \
 	${PERL} env.pl ${PROVE} "$$@"
+
+xtest:
+	for m in ${MODS}; do \
+		case " ${SKIP} " in *" $$m "*) continue;; esac; \
+		(cd $$m && ${MAKE} xtest) || exit; \
+	done
 
 install:
 	for m in ${MODS}; do \

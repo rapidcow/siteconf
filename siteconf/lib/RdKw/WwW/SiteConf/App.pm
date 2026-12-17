@@ -175,7 +175,7 @@ sub run
 		. join '', map { "$pad$prog $_\n" }
 			"-i [-P preset] [-o [name:]path ...] [-f] [-M[-]module[=version] ...]\n"
 			. "$pad         [-Sopt=val ...] [-Dvar[=val] ...] [-Ovar[=val] ...]",
-			"-g [-A] [-B builddir] [-G generator] [-F manifest] [-R rulebook]\n"
+			"-g [-A] [-B builddir] [-G generator] [-F manifest] [-R makefile]\n"
 			. "$pad         [-o file] [-t [NEED:|WANT:]goal ...] [-Sopt[=val] ...]",
 			"-l [-B builddir] [-F manifest] [-s] [-0[octal]]\n"
 			. "$pad         [-t [goal][:NEED|:WANT] ...]",

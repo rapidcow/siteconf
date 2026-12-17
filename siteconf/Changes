@@ -426,6 +426,17 @@ Revision history of WwW-SiteConf
       in @vars and @opts.
     + Support for origin-agnostic sites, which only use a base_url
       without site_url.  (see GenLib locate...)
+    *** The manifest (F) and the rules (R) are paths from the source
+        tree (A) again, the same for -F, -R and the configured -DF,
+        -DR.  This reverts the change of 0.01_01, under which
+        `siteconf -g' in the build directory and `cd ${A} && siteconf
+        -g -B ${B}' read different files.  ${F} and ${R} in a header
+        or a rule are paths from ${A} too, like every other path.
+        siteconf -l -B also reads -F from ${A}.  An absolute path is
+        unaffected.  A manifest outside ${A} needs -DF and -DR from
+        ${A}, as in -DF=sites-maker/MANIFEST.
+    * ./configure prints `( cd A && siteconf -g -B B )' after configuring,
+      with -DA and -DB as they were given.
 
 
 0.02_03  2026-11-09  RC

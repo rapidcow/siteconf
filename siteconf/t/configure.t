@@ -17,7 +17,7 @@ use File::Temp qw( tempdir );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 146;
+plan tests => 165;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -354,4 +354,66 @@ SKIP: {
 	cmp_ok($status, '==', 0, "everything is okay");
 	like(slurp('MY/config.mk'), qr/^dab=\t\$\{\$\}\{U\+110000\}$/m, '... because escapes are not interpreted >:]');
 	chdir $here or die;
+}
+
+# --- F and R are paths from ${A}: `siteconf -g' in ${B} and
+# `cd ${A} && siteconf -g -B ${B}' read the same files.  The decoys in
+# ${B} are what the current directory would have found.
+{
+	my $here = Cwd::getcwd();
+	mkdir $_ or die "mkdir $_: $!" for qw( fr fr/html fr/alt fr/build );
+	chdir 'fr' or die;
+	($status, $out) = run($script, 'init');
+	is($status, 0, 'init (F and R)') or diag $out;
+	my %file = (
+		'Makefile.in' => "a.txt b.txt:\n\tcp \${<} \${@}\n",
+		'MANIFEST' => "MAKE all\n\tNEED a.txt\n",
+		'alt/rules.in' => "b.txt:\n\tcp \${<} \${@}\n",
+		'alt/MANIFEST' => "MAKE alt\n\tNEED b.txt\n",
+		'html/a.txt' => "# NEED: \${R}\n# NEED: \${F}\na\n",
+		'html/b.txt' => "# NEED: \${R}\n# NEED: \${F}\nb\n",
+		'build/Makefile.in' => "decoy:\n",
+		'build/MANIFEST' => "MAKE decoy\n\tNEED decoy\n",
+	);
+	foreach my $name (sort keys %file) {
+		open my $fh, '>', $name or die "$name: $!";
+		print $fh $file{$name};
+		close $fh or die "$name: $!";
+	}
+
+	($status, $out) = run('configure', '-DB=build');
+	is($status, 0, 'configure from ${A}') or diag $out;
+	like($out, qr/^To generate build script, run: \S+ -g -B build$/m,
+		'... is told to run siteconf -g -B in ${A}');
+	chdir $here or die;
+	($status, $out) = run('fr/configure', '-DA=fr', '-DB=build');
+	is($status, 0, 'configure from outside ${A}') or diag $out;
+	like($out, qr/^To generate build script, run: \( cd fr && \S+ -g -B build \)$/m,
+		'... is told to cd to -DA, then run siteconf -g -B with -DB');
+
+	foreach my $alt ([], [ '-F', 'alt/MANIFEST', '-R', 'alt/rules.in' ]) {
+		my $what = @$alt ? "-F and -R" : 'the configured F and R';
+		my %got;
+		foreach my $from ([ 'fr/build' ], [ 'fr', '-B', 'build' ]) {
+			my ($dir, @B) = @$from;
+			unlink 'fr/build/Makefile', 'fr/build/MY/MANIFEST';
+			chdir $dir or die "$dir: $!";
+			($status, $out) = run($script, '-g', '-q', '-G', 'make', @B, @$alt);
+			chdir $here or die;
+			is($status, 0, "$what: " . join(" ", "siteconf -g", @B) . " in $dir") or diag $out;
+			$got{$dir} = join "\0", map { slurp($_) } 'fr/build/Makefile', 'fr/build/MY/MANIFEST';
+		}
+		is($got{'fr/build'}, $got{fr}, "$what: the same build file from either directory");
+		unlike($got{fr}, qr/decoy/, "$what: nothing is read from the build directory");
+		my $R = @$alt ? 'alt/rules.in' : 'Makefile.in';
+		my $F = @$alt ? 'alt/MANIFEST' : 'MANIFEST';
+		like($got{fr}, qr/^[^#\n]*:.*\.\.\/\Q$R\E\b/m, "$what: \${R} in a header is a path from \${A}");
+		like($got{fr}, qr/^[^#\n]*:.*\.\.\/\Q$F\E\b/m, "$what: \${F} in a header is a path from \${A}");
+	}
+
+	chdir 'fr/build' or die;
+	my $list = capture($^X, $script, '-l', '-B', '.', '-F', 'MANIFEST');
+	is($?, 0, 'siteconf -l -B . -F MANIFEST in ${B}') or diag $list;
+	chdir $here or die;
+	is($list, "a.txt\n", '... reads -F from ${A}');
 }

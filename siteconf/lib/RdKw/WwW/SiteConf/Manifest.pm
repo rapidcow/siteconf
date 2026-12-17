@@ -36,8 +36,8 @@ calls it.  The format is in L<RdKw::WwW::SiteConf::Syntax>.
 =item B<read_manifest> I<sc>, I<file>
 
 The goals in I<file>, as L<RdKw::WwW::SiteConf/read_manifest> returns
-them.  I<sc> supplies C<Rabs> (the project root, which an C<INCLUDE> is
-relative to), C<D> (the definitions of F<MY/config.mk>) and C<S> (the
+them.  I<sc> supplies C<Rabs> (the project root, which I<file> and an
+C<INCLUDE> are relative to), C<D> (the definitions of F<MY/config.mk>) and C<S> (the
 generator options, which may name cleaning rules).  Each may be absent.
 
 =back
@@ -105,16 +105,14 @@ sub _is_clean
 sub read_manifest
 {
 	my ($self, $file) = @_;
-	# GenGenLib reads an INCLUDE from the current directory, as ${A};
-	# so we go there for it, and come back.  (With no project, as when
-	# a test makes us of nothing, there is nowhere to go.)
+	# GenGenLib reads the manifest and each INCLUDE from the current
+	# directory, as ${A}; so we go there for it, and come back.  (With no
+	# project, as when a test makes us of nothing, there is nowhere to go.)
 	my $root = $self->{Rabs};
 	my %D = $self->{D} ? (%{ $self->{D} }, A => '.') : ();
 	my $here;
 	if (defined $root) {
 		$here = _un_fs(getcwd());
-		ref $file or File::Spec->file_name_is_absolute($file)
-			or $file = File::Spec->abs2rel(File::Spec->rel2abs($file, $here), $root);
 		chdir _to_fs($root)
 			or die tagmsg(E => diag(__("cannot find the source tree %q: %m"), $root));
 	}

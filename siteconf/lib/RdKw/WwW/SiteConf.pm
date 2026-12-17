@@ -69,10 +69,9 @@ B<quiet> is true.  When B<strict> is true, a C<WANT> that cannot be
 had is an error (reported even if B<quiet>), as it is for a C<NEED>,
 except that the build is still planned and written without it, and
 L</failed> returns true afterwards.  B<D> overrides F<MY/config.mk> parameters.
-(C<F> and C<R>, whether from here or from there, are paths from the
-current directory, not from the project root.)  B<S> sets the options of
-the generator (C<-S> of C<siteconf -g>): a name, and a value that may be
-undef.  They are not kept anywhere.
+C<F> and C<R>, from B<D> or from F<MY/config.mk>, are paths from the
+project root.  B<S> sets the options of the generator (C<-S> of
+C<siteconf -g>): a name, and a value that may be undef.  They are not kept anywhere.
 
 B<goals> =E<gt> [ ... ] selects manifest goals, in the order given,
 as C<goal>, C<NEED:goal> (both keep NEED and WANT as declared), or
@@ -105,9 +104,9 @@ sub new
 		. "You should ./configure first. ;)"),
 		$conf);
 	my %D = read_make($conf, prog => $self->{prog});
-	# F and R (the manifest and the rules) are external to the project:
-	# paths from where we are, not from the project root.  The header does
-	# not record them: selecting a fork does not change the build file format.
+	# F and R (the manifest and the rules) are paths from the project
+	# root.  The header does not record them: selecting a fork does not
+	# change the build file format.
 	if ($arg{D}) {
 		my $Doverrides = $arg{D};
 		foreach (keys %$Doverrides) {
@@ -326,8 +325,9 @@ sub _bpath
 
 =item B<read_manifest> I<file>
 
-Returns the goals in I<file>, a list of C<{ name, need, want }>
-hash references, where the latter two are lists of C<{ file, line }>.
+Returns the goals in I<file>, a path from the project root, as a list
+of C<{ name, need, want }> hash references, where the latter two are
+lists of C<{ file, line }>.
 You can also give a scalar reference instead of a file name.  It is
 read by L<RdKw::WwW::GenGenLib/read_manifest> (so names are unescaped),
 and then what we cannot have is an error: a reserved goal name, and a

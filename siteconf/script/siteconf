@@ -98,9 +98,8 @@ routing) and F<${B}/MY/option.mk> (I<options>, which alter the
 state of the build, and which whatever is transformed may depend on).
 
 C<siteconf -g> reads those, along with the rules (F<Makefile.in>)
-and the F<MANIFEST> they were pointed at (as seen from where you run
-it: they are not part of the source tree), and writes the build file
-in I<${B}>, and F<MY/MANIFEST>, the goals of the manifest as they were resolved.
+and the F<MANIFEST> they were pointed at (as seen from the source
+tree), and writes the build file in I<${B}>, and F<MY/MANIFEST>, the goals of the manifest as they were resolved.
 See L<RdKw::WwW::SiteConf> for what those look like.
 
 With the C<web> preset (C<-P web>), F<siteconf -i> also writes a plain
@@ -392,17 +391,19 @@ Support for C<-g> was added in 0.0101.
 
 Specifies a different manifest to use.
 Overrides the configured C<F>.  Like it, this is a path from the
-current directory (not from C<${A}>, like everything else).
+source tree, C<${A}>.  With C<-l>, C<${A}> is known only with C<-B>;
+without it, this is a path from the current directory.
 
-Added in 0.0101; support for C<-l> was added in 0.0300.
+Added in 0.0101; support for C<-l> was added in 0.0300.  Since 0.03_00,
+it is a path from C<${A}>.
 
 =item B<-R> I<rulebook>
 
 Specifies a different rulebook to use.
-Overrides the configured C<R>.  This is a path from the
-current directory.
+Overrides the configured C<R>.  Like it, this is a path from the
+source tree, C<${A}>.
 
-Added in 0.0101.
+Added in 0.0101.  Since 0.03_00, it is a path from C<${A}>.
 
 =item B<-l>, B<list>
 

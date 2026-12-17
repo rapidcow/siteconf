@@ -142,8 +142,8 @@ our @DHELP = (
 	[ '-Da', N__('Source directory, from the source tree'), $Dd{a} ],
 	[ '-Db', N__('Target directory, from the build directory'), $Dd{b} ],
 	[ '-Dc', N__('Cache directory, from the build directory'), $Dd{c} ],
-	[ '-DR', N__('Makefile, from the current directory'), $Dd{R} ],
-	[ '-DF', N__('Manifest, from the current directory'), $Dd{F} ],
+	[ '-DR', N__('Makefile, from the source tree'), $Dd{R} ],
+	[ '-DF', N__('Manifest, from the source tree'), $Dd{F} ],
 	[ '-De', N__('Directory marker'), $Dd{e} ],
 @VARHELP@);
 our @OHELP = (@OPTHELP@);
@@ -260,8 +260,6 @@ sub check_core
 	$D->{$name};
 }
 
-# Store the starting directory: for the
-# `siteconf -g' hint after configuring.
 my $start = un_fs(getcwd());
 
 # The first pass: ${A} and ${B} come from the command line and the
@@ -394,18 +392,15 @@ foreach (
 	$report->("MY/$name.km", $res[1]);
 }
 
-# Compute $B for `siteconf -g', as seen from the starting directory
-# (not from the source tree, which is where $D{B} is seen from);
-# an absolute one retains its configured form, like in config.mk.
-my $Brel = File::Spec->file_name_is_absolute($B)
-	? $B : File::Spec->abs2rel($Bdir, $start);
-my $Bcmd = $Brel eq '.' ? '' : " -B " . shell_quote($Brel);
 unless ($shutup) {
+	# The command for `siteconf -g': -DA and -DB as they were given.
+	my $gen = "@PROG@ -g" . ($B eq '.' ? '' : ' -B ' . shell_quote($B));
+	my $cmd = $A eq '.' ? $gen : sprintf('( cd %s && %s )', shell_quote($A), $gen);
 	print STDERR __("Done!"), "\n";
 	print STDERR $cs->diag(__(
 		# HEY!  %s is a command.
 		"To generate build script, run: %s"),
-		"@PROG@ -g$Bcmd"), "\n";
+		$cmd), "\n";
 }
 
 exit $estat;

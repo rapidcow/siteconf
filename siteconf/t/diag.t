@@ -145,7 +145,7 @@ local $ENV{SITECONF_CODESETS} = "filesys:UTF-8";
 make_path("$dir/project/html", "$dir/project/fragments", "$dir/patched");
 write_make("$dir/MY/config.mk", {
 	A => 'project', B => '..', a => 'html', b => 'site', c => 'site', e => '.ok',
-	F => 'patched/MANIFEST', R => 'patched/Makefile.in', data => 'fragments',
+	F => '../patched/MANIFEST', R => '../patched/Makefile.in', data => 'fragments',
 }, prog => 'test');
 put('patched/MANIFEST', <<'M');
 MAKE site

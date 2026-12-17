@@ -167,7 +167,8 @@ put("$A/sites-maker/Makefile.in", join(' ', @conf) . ": \${A}/render\n"
 	. "\tcd \${A:Q} && \${^X:Q} render \${\@:Q} \${B:Q}/\${b:Q}/\${\@:Q}\n");
 chdir "$A/sites-maker" or die;
 
-run('siteconf -i', $^X, $script, qw( -i -q -SA=.. -SB=sites-available -Sa=sites -Sb=. ));
+run('siteconf -i', $^X, $script, qw( -i -q -SA=.. -SB=sites-available -Sa=sites -Sb=.
+	-DR=sites-maker/Makefile.in -DF=sites-maker/MANIFEST ));
 run('./configure', $^X, './configure', '-q');
 run('siteconf -g', $^X, $script, qw( -g -q -G make -B ../sites-available ));
 

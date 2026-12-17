@@ -32,7 +32,7 @@ L<RdKw::WwW::SiteConf/plan> reads it with this module.
 =item B<new> B<D> =E<gt> \%D, B<Babs> =E<gt> I<dir>, B<Rabs> =E<gt> I<dir>[, B<recipe_target> =E<gt> 1 ]
 
 B<D> is the definitions of F<MY/config.mk>, with C<R>, the file to
-read.  B<Babs> and B<Rabs> are the build directory and the project
+read, from the project root.  B<Babs> and B<Rabs> are the build directory and the project
 root, as absolute paths in characters.  When B<recipe_target> is true,
 C<${@}> and C<${@:Q}> in a recipe are runs of their own (see
 L<RdKw::WwW::SiteConf::Builder/recipe_target>).
@@ -584,14 +584,15 @@ sub _augment_error
 		"%s: AUGMENT may only amend dependencies"), $_[0]);
 }
 
-# One file of rules, `file'; `at' is where the INCLUDE (or AUGMENT)
-# that names it is, and `augment' is true for an AUGMENT.
+# One file of rules, `file', from the project root; `at' is where the
+# INCLUDE (or AUGMENT) that names it is, and `augment' is true for an
+# AUGMENT.
 sub _read_rule_file
 {
 	my ($self, $file, $at, $augment) = @_;
 	my $st = $self->{reading};
 	local $_;
-	my $path = _to_fs($file);
+	my $path = _to_fs(File::Spec->rel2abs($file, $self->{Rabs}));
 	open my $fh, '<:encoding(UTF-8)', $path or die tagmsg(E => defined $at
 		? diag(__("%s: cannot open file %q: %m"), $at, $file)
 		: diag(__("cannot open file %q: %m"), $file));

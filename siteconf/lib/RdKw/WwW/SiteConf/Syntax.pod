@@ -12,7 +12,7 @@ Three inputs make up a project, all found from F<MY/config.mk>:
 
 =item F<Makefile.in> (C<R>)
 
-(It is found from the current directory, as F<MANIFEST> is.)
+(It is found from the source tree, as F<MANIFEST> is.)
 
 Transformation rules from C<${a}/FILE> to C<${b}/FILE>.  Rules look
 like those of L<make(1)>, with C<${A}>, C<${B}>, C<${a}>, C<${b}>

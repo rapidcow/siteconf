@@ -203,8 +203,8 @@ check the names in F<MY/config.mk> and stop (or warn) if they are not.
 
 =item C<R> (default F<Makefile.in>)
 
-The transformation rulebook, relative to the directory from which you run
-C<siteconf -g>.  It is not relative to F<configure> or the project root.
+The transformation rulebook, relative to the project root, as C<a> is.
+C<siteconf -g> reads the same file from any directory.
 C<siteconf -g -R path> overrides it for that generation.
 
 =item C<F> (default F<MANIFEST>)
@@ -236,7 +236,9 @@ own>).  Run C<./configure -h> to see the generated script's defaults.
 
 Note that C<siteconf -g -B path> is relative to the current directory,
 whereas C<./configure -DB=path> is relative to the project root.
-F<configure> prints a generation command with the appropriate C<-B>.
+F<configure> prints a generation command that changes into C<-DA> in a
+subshell and passes C<-DB> as C<-B>, as in
+C<( cd src && siteconf -g -B build )>.
 
 =head1 WEB PRESET
 

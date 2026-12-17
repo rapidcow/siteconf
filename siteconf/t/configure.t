@@ -116,7 +116,7 @@ sub cof {
 		foreach my $v ('..', 'x/../..') {
 			($status, $out) = run('configure', '-q', "-D$k=$v");
 			isnt($status, 0, "-D$k=$v is refused");
-			like($out, qr/\$\{$k\} prefix may not climb out of \$\{B\}/,
+			like($out, qr/\$\{$k\} prefix may not climb out of the build directory/,
 				'... and reports the error');
 		}
 	}
@@ -133,7 +133,7 @@ sub cof {
 	foreach my $k (qw( b c )) {
 		($status, $out) = run($script, 'init', '-f', "-S$k=x/../..");
 		isnt($status, 0, "-S$k=x/../.. is refused");
-		like($out, qr/-S$k may not climb out of \$\{B\}/, '... and reports the error');
+		like($out, qr/-S$k may not climb out of the build directory/, '... and reports the error');
 	}
 	($status, $out) = run($script, 'init', '-f', '-Sc=');
 	like($out, qr/-Sc may not be empty/, '-Sc may not be empty');

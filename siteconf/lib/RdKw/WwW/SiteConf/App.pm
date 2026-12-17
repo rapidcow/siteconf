@@ -857,7 +857,7 @@ EOF
 				"-S%s must be a relative path."), $k));
 		grep { $_ eq File::Spec->updir } File::Spec->splitdir($Dx{$k})
 			and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
-				'-S%s may not climb out of ${B}.'), $k));
+				"-S%s may not climb out of the build directory."), $k));
 	}
 	# The names of -Svar.perl and -Svar.sh, as read_make reads them.
 	my (%said);

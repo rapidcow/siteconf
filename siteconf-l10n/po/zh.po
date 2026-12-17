@@ -566,6 +566,11 @@ msgstr "-S%s 不能为空。"
 msgid "-S%s must be a relative path."
 msgstr "-S%s 必须是相对路径。"
 
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:858
+#, perl-format
+msgid "-S%s may not climb out of ${B}."
+msgstr "-S%s 不能跑出 ${B}。"
+
 #. HEY!  %s is the name of the option, such as var.perl,
 #. %Q and %q its value, and the last %s a name that it
 #. could be.

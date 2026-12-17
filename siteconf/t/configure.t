@@ -17,7 +17,7 @@ use File::Temp qw( tempdir );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 142;
+plan tests => 146;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -130,6 +130,11 @@ sub cof {
 	is(cof('.'), 'dd', '-Dc over -Sc');
 	($status, $out) = run($script, 'init', '-f', '-Sc=/abs');
 	isnt($status, 0, '-Sc is relative too');
+	foreach my $k (qw( b c )) {
+		($status, $out) = run($script, 'init', '-f', "-S$k=x/../..");
+		isnt($status, 0, "-S$k=x/../.. is refused");
+		like($out, qr/-S$k may not climb out of \$\{B\}/, '... and reports the error');
+	}
 	($status, $out) = run($script, 'init', '-f', '-Sc=');
 	like($out, qr/-Sc may not be empty/, '-Sc may not be empty');
 	chdir $here or die;

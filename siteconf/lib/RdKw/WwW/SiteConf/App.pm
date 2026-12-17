@@ -855,6 +855,9 @@ EOF
 		File::Spec->file_name_is_absolute($Dx{$k})
 			and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 				"-S%s must be a relative path."), $k));
+		grep { $_ eq File::Spec->updir } File::Spec->splitdir($Dx{$k})
+			and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+				'-S%s may not climb out of ${B}.'), $k));
 	}
 	# The names of -Svar.perl and -Svar.sh, as read_make reads them.
 	my (%said);

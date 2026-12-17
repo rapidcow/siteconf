@@ -390,18 +390,18 @@ Support for C<-g> was added in 0.0101.
 =item B<-F> I<manifest>
 
 Specifies a different manifest to use.
-Overrides the configured C<F>.  Like it, this is a path from the
-source tree, C<${A}>.  With C<-l>, C<${A}> is known only with C<-B>;
+Overrides the configured C<F>.  This is a path relative to
+the project root, C<${A}>.  With C<-l>, C<${A}> is known only with C<-B>;
 without it, this is a path from the current directory.
 
 Added in 0.0101; support for C<-l> was added in 0.0300.  Since 0.03_00,
 it is a path from C<${A}>.
 
-=item B<-R> I<rulebook>
+=item B<-R> I<makefile>
 
-Specifies a different rulebook to use.
-Overrides the configured C<R>.  Like it, this is a path from the
-source tree, C<${A}>.
+Specifies a different makefile to use.
+Overrides the configured C<R>.  This is a path relative to
+the project root, C<${A}>.
 
 Added in 0.0101.  Since 0.03_00, it is a path from C<${A}>.
 

@@ -18,7 +18,7 @@ use RdKw::WwW::GenGenLib qw( write_make );
 
 my $script = script_path();
 $ENV{PERL5LIB} = perl5lib();
-plan tests => 51;
+plan tests => 52;
 
 my $dir = tempdir(CLEANUP => 1);
 sub put
@@ -118,7 +118,7 @@ bad_late(qr/\Asiteconf: BAD: cannot encode file name "x\\x\{d800\}y"/,
 # -B: an INCLUDE is read from ${A}, with what config.mk defines
 mkdir "$dir/$_" or die for qw( build part );
 mkdir "$dir/build/MY" or die;
-write_make("$dir/build/MY/config.mk", { A => '..', p => 'part' }, prog => 'test');
+write_make("$dir/build/MY/config.mk", { A => '..', F => 'INC', p => 'part' }, prog => 'test');
 put('INC', "MAKE all\n\tNEED a\nINCLUDE \${p}/one\n");
 put('part/one', "\tNEED b\n");
 ($out, $err, $ok) = list('-l', '-B', 'build', '-F', 'INC');
@@ -131,6 +131,9 @@ bad(qr/\Asiteconf: INC line 3: bad substitution: \$\{p\}$/, '-B /dev/null: nothi
 		$^X, $script, '-C', 'filesys:UTF-8', '-l', '-F', 'INC');
 	is($out, "a\nb\n", 'no -B: -B . reads MY/config.mk, and -F from ${A}')
 		or diag $err;
+	$out = capture({ dir => "$dir/build", stderr => \$err },
+		$^X, $script, '-C', 'filesys:UTF-8', '-l');
+	is($out, "a\nb\n", 'no -F: the configured F') or diag $err;
 }
 
 # -s: by segments: fewer first, then by code point (never by locale)

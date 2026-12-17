@@ -408,8 +408,8 @@ Added in 0.0101.  Since 0.03_00, it is a path from C<${A}>.
 
 =item B<-l>, B<list>
 
-Print the names that the manifest (F<MANIFEST>, or C<-F>; see C<-B>)
-gives its default goal,
+Print the names that the manifest (C<-F>, else the configured C<F>,
+else F<MANIFEST>; see C<-B>) gives its default goal,
 the first: what it C<NEED>s, then what it C<WANT>s, but not resolved
 (a C<WANT> that would be dropped is still listed), and each once.
 They are relative to C<${a}>, and to C<${B}/${b}> once made.

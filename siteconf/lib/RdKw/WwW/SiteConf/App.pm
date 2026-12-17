@@ -466,7 +466,6 @@ sub _do_list
 				"-0$opt->{0}"));
 		$sep = chr $ord;
 	}
-	my $file = defined $opt->{F} ? $opt->{F} : 'MANIFEST';
 	eval {
 		# -F and an INCLUDE are read from ${A}, with what is configured
 		# in -B.  Without -B, an unconfigured current directory is
@@ -488,6 +487,8 @@ sub _do_list
 		} else {
 			%D = ();
 		}
+		my $file = defined $opt->{F} ? $opt->{F}
+			: defined $D{F} ? $D{F} : 'MANIFEST';
 		my $mf = read_manifest(\%D, $file, { prog => undef });
 		my (%seen, @name);
 		for my $t (@{ $opt->{t} } ? @{ $opt->{t} } : ':') {

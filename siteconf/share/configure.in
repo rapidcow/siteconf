@@ -352,12 +352,16 @@ foreach (qw( a b c R F )) {
 	$D{$_} =~ s{(?<!\A)/+$}{};
 }
 # We create rules under ${b} and ${c}, one parent at a time; that walk
-# ends at `.', so they must be relative.  (${a}, on the other hand, is
-# free to be absolute for foreign source files.)
-foreach (qw( b c )) {
-	File::Spec->file_name_is_absolute($D{$_})
+# ends at `.', so they must be relative and must not contain `..'.
+# (${a}, on the other hand, is free to be absolute for foreign source
+# files.)
+foreach my $k (qw( b c )) {
+	File::Spec->file_name_is_absolute($D{$k})
 		and die status 0, $cs->tagmsg(E => $cs->diag(__(
-		'${%s} prefix must be a relative path.'), $_));
+		'${%s} prefix must be a relative path.'), $k));
+	grep { $_ eq File::Spec->updir } File::Spec->splitdir($D{$k})
+		and die status 0, $cs->tagmsg(E => $cs->diag(__(
+		'${%s} prefix may not climb out of ${B}.'), $k));
 }
 $D{e} =~ m!/! and die status 0, $cs->tagmsg(E => $cs->diag(__(
 	'${%s} may not contain a directory component.'), 'e'));

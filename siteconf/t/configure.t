@@ -17,7 +17,7 @@ use File::Temp qw( tempdir );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 134;
+plan tests => 142;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -112,6 +112,14 @@ sub cof {
 	($status, $out) = run('configure', '-q', '-Dc=/abs');
 	isnt($status, 0, 'c is relative');
 	like($out, qr/\$\{c\} prefix must be a relative path/, '... and reports the error');
+	foreach my $k (qw( b c )) {
+		foreach my $v ('..', 'x/../..') {
+			($status, $out) = run('configure', '-q', "-D$k=$v");
+			isnt($status, 0, "-D$k=$v is refused");
+			like($out, qr/\$\{$k\} prefix may not climb out of \$\{B\}/,
+				'... and reports the error');
+		}
+	}
 
 	chdir $here or die; mkdir 'cs' or die; chdir 'cs' or die;
 	($status, $out) = run($script, 'init', '-Sc=scache');

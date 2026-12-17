@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 277;
+use Test::More tests => 279;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( lines );
@@ -711,6 +711,11 @@ SKIP:	{
 	$dir = project({%f}, c => '/abs');
 	eval { plan_of($dir); };
 	like($@, qr/`c' prefix must be a relative path/, 'c is relative');
+	foreach my $k (qw( b c )) {
+		$dir = project({%f}, $k => '../out');
+		eval { plan_of($dir); };
+		like($@, qr/`$k' prefix may not climb out of the build directory/, "$k=../out is refused");
+	}
 }
 
 # --- a file we make as the source: ${B}/${c}/... or ${B}/${b}/...

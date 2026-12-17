@@ -129,9 +129,11 @@ sub new
 	File::Spec->file_name_is_absolute($D{c})
 		and _die(__(
 			"%q prefix must be a relative path."), 'c');
-	grep { $_ eq '..' } split m!/!, $D{c}
-		and _die(__(
-			"%q prefix may not climb out of the build directory."), 'c');
+	foreach my $k (qw( b c )) {
+		grep { $_ eq File::Spec->updir } File::Spec->splitdir($D{$k})
+			and _die(__(
+				"%q prefix may not climb out of the build directory."), $k);
+	}
 	$D{e} =~ m!/!
 		and _die(__(
 			"%q (directory marker) may not contain a slash."), 'e');

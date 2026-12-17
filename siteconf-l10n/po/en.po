@@ -1323,6 +1323,11 @@ msgstr "cannot mkdir %q: %m"
 msgid "${%s} prefix must be a relative path."
 msgstr "${%s} prefix must be a relative path."
 
+#: ../siteconf/share/configure.in:364
+#, perl-format
+msgid "${%s} prefix may not climb out of ${B}."
+msgstr "${%s} prefix may not climb out of ${B}."
+
 #: ../siteconf/share/configure.in:363
 #, perl-format
 msgid "${%s} may not contain a directory component."

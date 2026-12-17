@@ -111,12 +111,12 @@ sub cof {
 	is(cof('.'), 'temp', '-Dc alone is the default again');
 	($status, $out) = run('configure', '-q', '-Dc=/abs');
 	isnt($status, 0, 'c is relative');
-	like($out, qr/\$\{c\} prefix must be a relative path/, '... and reports the error');
+	like($out, qr/\$\{c\} must be a relative path/, '... and reports the error');
 	foreach my $k (qw( b c )) {
 		foreach my $v ('..', 'x/../..') {
 			($status, $out) = run('configure', '-q', "-D$k=$v");
 			isnt($status, 0, "-D$k=$v is refused");
-			like($out, qr/\$\{$k\} prefix may not climb out of the build directory/,
+			like($out, qr/\$\{$k\} may not climb out of the build directory/,
 				'... and reports the error');
 		}
 	}

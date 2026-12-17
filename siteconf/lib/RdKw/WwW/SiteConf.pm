@@ -145,7 +145,7 @@ sub new
 		or die tagmsg(E => diag(__("cannot find the build directory %q: %m"), $self->{B}));
 	$self->{Rabs} = abs_path(_to_fs($self->_fs($D{A})));
 	defined $self->{Rabs}
-		or die tagmsg(E => diag(__("cannot find the source tree %q: %m"), $D{A}));
+		or die tagmsg(E => diag(__("cannot find the project root %q: %m"), $D{A}));
 	$_ = _un_fs($_) for @$self{qw( Babs Rabs )};
 	$self;
 }

@@ -83,7 +83,7 @@ siteconf - configurable build script generator
 
     siteconf -l [-B builddir] [-F manifest] [-t [goal][:NEED|:WANT] ...] [-0[octal]] [-s]
     siteconf list ...                         # same
-    siteconf -l -0 -F ${B}/MY/MANIFEST -t all |
+    siteconf -l -0 -B /dev/null -F ${B}/MY/MANIFEST -t all |
         tar -c -f site.tar -C ${B}/${b} --null -T -
 
     siteconf -e expr [-e expr ...] [-B builddir] [-Suse[=D=,O]]
@@ -307,11 +307,12 @@ The build directory, as seen from here.  Everything else is derived
 from F<MY/config.mk> there, so it does not matter from where this is
 run.
 
-With C<-l>, it is for C<INCLUDE> in the manifest: its paths are
-expanded with the definitions in F<MY/config.mk> there, and are read
-from C<${A}>.  Without C<-B>, or with F</dev/null>, nothing is read:
-the paths are from the current directory, and may name no variable.
-C<-l> never takes C<-B> to be C<.>.
+With C<-l>, C<-B> defaults to C<.>.  The manifest and each C<INCLUDE>
+in it are read from C<${A}>, and the C<INCLUDE> paths are expanded
+with the configured variables.  If C<-B> is omitted and the current
+directory is not configured, C<-l> uses C<A=.> and no variables.
+With C<-B /dev/null>, nothing is read: the paths are from the current
+directory, and may name no variable.
 
 With C<-e>, F<MY/config.mk> and F<MY/option.mk> are read there.
 
@@ -391,8 +392,8 @@ Support for C<-g> was added in 0.0101.
 
 Specifies a different manifest to use.
 Overrides the configured C<F>.  This is a path relative to
-the project root, C<${A}>.  With C<-l>, C<${A}> is known only with C<-B>;
-without it, this is a path from the current directory.
+the project root, C<${A}>.  With C<-l -B /dev/null>, this is a path
+from the current directory.
 
 Added in 0.0101; support for C<-l> was added in 0.0300.  Since 0.03_00,
 it is a path from C<${A}>.
@@ -407,8 +408,8 @@ Added in 0.0101.  Since 0.03_00, it is a path from C<${A}>.
 
 =item B<-l>, B<list>
 
-Print the names that the manifest (F<MANIFEST>, or C<-F>; nothing is
-configured for this but C<INCLUDE>, with C<-B>) gives its default goal,
+Print the names that the manifest (F<MANIFEST>, or C<-F>; see C<-B>)
+gives its default goal,
 the first: what it C<NEED>s, then what it C<WANT>s, but not resolved
 (a C<WANT> that would be dropped is still listed), and each once.
 They are relative to C<${a}>, and to C<${B}/${b}> once made.
@@ -422,7 +423,7 @@ written; so is one with the separator in it.
 
 To list the files retained by F<siteconf -g>,
 from which every C<WANT> that could not be made is gone, run
-C<< -F MY/MANIFEST -t <goal> >> relative to the build directory.
+C<< -B /dev/null -F MY/MANIFEST -t <goal> >> in the build directory.
 
 Added in 0.0300.
 

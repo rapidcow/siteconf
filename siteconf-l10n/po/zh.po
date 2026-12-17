@@ -53,8 +53,8 @@ msgstr "找不到构建目录 %q：%m"
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:148
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:482
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:117
-msgid "cannot find the source tree %q: %m"
-msgstr "找不到源代码树 %q：%m"
+msgid "cannot find the project root %q: %m"
+msgstr "找不到根目录 %q：%m"
 
 #. HEY!  The first %s is where (a file, or `file' line 3), and
 #. the second is b or c (a variable of config.mk, as in ${b}).

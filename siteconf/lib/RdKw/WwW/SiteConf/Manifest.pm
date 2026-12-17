@@ -114,7 +114,7 @@ sub read_manifest
 	if (defined $root) {
 		$here = _un_fs(getcwd());
 		chdir _to_fs($root)
-			or die tagmsg(E => diag(__("cannot find the source tree %q: %m"), $root));
+			or die tagmsg(E => diag(__("cannot find the project root %q: %m"), $root));
 	}
 	my $mf = eval { RdKw::WwW::GenGenLib::read_manifest(\%D, $file) };
 	my $why = $@;

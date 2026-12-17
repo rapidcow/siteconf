@@ -97,7 +97,7 @@ like(slurp('build/MY/MANIFEST'), qr/\A.*^MAKE all\n\tNEED index\.html\n\tNEED su
 like(slurp('build/MY/MANIFEST'), qr/^MAKE basic\n(?:.*\n)*?\tNEED sub\/index\.html/m, 'WANT that can be had is kept');
 # (what was dropped is a comment, and so is not listed: only what is made)
 my $listed = run('siteconf -l, of what was resolved', $^X, $script,
-	qw( -l -F build/MY/MANIFEST -t all ));
+	qw( -l -B /dev/null -F build/MY/MANIFEST -t all ));
 is($listed, join('', map { "$_\n" } (slurp('build/MY/MANIFEST') =~ /^MAKE all\n((?:[#\t].*\n)*)/m)[0] =~ /^\tNEED (\S+)$/mg),
 	'... is what it NEEDs');
 unlike($listed, qr/extra\/index\.html|ghost\.html/, '... and not what was dropped');

@@ -468,19 +468,25 @@ sub _do_list
 	}
 	my $file = defined $opt->{F} ? $opt->{F} : 'MANIFEST';
 	eval {
-		# With -B, an INCLUDE is read from ${A}, with what is configured
-		# there; without it, there is nothing to read it with.
+		# -F and an INCLUDE are read from ${A}, with what is configured
+		# in -B.  Without -B, an unconfigured current directory is
+		# tolerated with the defaults B=. A=. F=MANIFEST.  -B /dev/null
+		# reads nothing, and leaves them relative to the current directory.
 		my %D;
-		my $B = $opt->{B};
-		if (defined $B && $B ne '/dev/null' && $B ne File::Spec->devnull) {
-			%D = RdKw::WwW::GenGenLib::read_make(
-				File::Spec->catfile($B, 'MY', 'config.mk'), prog => undef);
+		my $B = defined $opt->{B} ? $opt->{B} : '.';
+		if ($B eq '/dev/null' || $B eq File::Spec->devnull) {
+			# Read nothing.
+		} elsif (eval { %D = RdKw::WwW::GenGenLib::load_vars($B, prog => undef); 1; }) {
 			# A is from B, and F from A.  We do not come back.
 			my $root = File::Spec->rel2abs($D{A}, File::Spec->rel2abs($B,
 				$cs->un_fs(Cwd::getcwd())));
 			chdir $cs->to_fs($root, { prog => $prog }) or die $cs->diag(__(
-				"cannot find the source tree %q: %m"), $D{A}) . "\n";
+				"cannot find the project root %q: %m"), $D{A}) . "\n";
 			$D{A} = '.';
+		} elsif (defined $opt->{B}) {
+			die $@;
+		} else {
+			%D = ();
 		}
 		my $mf = read_manifest(\%D, $file, { prog => undef });
 		my (%seen, @name);

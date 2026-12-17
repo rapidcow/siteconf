@@ -53,7 +53,7 @@ msgstr ""
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:148
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:482
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:117
-msgid "cannot find the source tree %q: %m"
+msgid "cannot find the project root %q: %m"
 msgstr ""
 
 #. HEY!  The first %s is where (a file, or `file' line 3), and

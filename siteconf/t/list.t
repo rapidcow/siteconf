@@ -52,30 +52,30 @@ MAKE small
 M
 
 my $resume = Encode::encode('UTF-8' => 'résumé.html');
-my ($out, $err, $ok) = list('-l');
+my ($out, $err, $ok) = list('-l', '-B', '/dev/null');
 ok($ok, '-l') or diag $err;
 is($out, "index.html\n${resume}\nextra/a b.html\n",
 	'... NEEDs, then WANTs, of the default goal; unescaped, once each,'
 	. ' and encoded with the file system encoding');
 is($err, '', '... and no other diagnostics');
-is((list('list'))[0], $out, 'list: the same');
-is((list('-l', '-012'))[0], $out, '-012: the default');
-is((list('-l', '-F', 'MANIFEST'))[0], $out, '-F');
+is((list('list', '-B', '/dev/null'))[0], $out, 'list: the same');
+is((list('-l', '-B', '/dev/null', '-012'))[0], $out, '-012: the default');
+is((list('-l', '-B', '/dev/null', '-F', 'MANIFEST'))[0], $out, '-F');
 
-($out) = list('-l', '-0');
-($_ = $out) =~ s/\0/\n/g; is($_, (list('-l'))[0], '-0: NUL instead');
+($out) = list('-l', '-B', '/dev/null', '-0');
+($_ = $out) =~ s/\0/\n/g; is($_, (list('-l', '-B', '/dev/null'))[0], '-0: NUL instead');
 like($out, qr/\0\z/, '... which ends each name, the last too');
-($out) = list('-l0');
+($out) = list('-l0', '-B', '/dev/null');
 like($out, qr/\A[^\0]+\0[^\0]+\0[^\0]+\0\z/, '-l0: bundled');
-($out) = list('-l', '-072');
+($out) = list('-l', '-B', '/dev/null', '-072');
 like($out, qr/\Aindex\.html:[^:]+:extra\/a b\.html:\z/, '-072: a colon');
 
-is((list('-l', '-t', ':NEED'))[0] =~ tr/\n//, 2, '-t :NEED: what the default needs');
-is((list('-l', '-t', ':WANT'))[0], "extra/a b.html\n", '-t :WANT');
-is((list('-l', '-t', 'small'))[0], "index.html\nx:y\n", '-t goal: both');
-is((list('-l', '-t', 'small:WANT'))[0], "x:y\n", '-t goal:WANT');
-is((list('-l', '-t', 'small:'))[0], "index.html\nx:y\n", '-t goal: (nothing after)');
-is((list('-l', '-t', 'small:WANT', '-t', 'all:WANT', '-t', 'small'))[0],
+is((list('-l', '-B', '/dev/null', '-t', ':NEED'))[0] =~ tr/\n//, 2, '-t :NEED: what the default needs');
+is((list('-l', '-B', '/dev/null', '-t', ':WANT'))[0], "extra/a b.html\n", '-t :WANT');
+is((list('-l', '-B', '/dev/null', '-t', 'small'))[0], "index.html\nx:y\n", '-t goal: both');
+is((list('-l', '-B', '/dev/null', '-t', 'small:WANT'))[0], "x:y\n", '-t goal:WANT');
+is((list('-l', '-B', '/dev/null', '-t', 'small:'))[0], "index.html\nx:y\n", '-t goal: (nothing after)');
+is((list('-l', '-B', '/dev/null', '-t', 'small:WANT', '-t', 'all:WANT', '-t', 'small'))[0],
 	"x:y\nextra/a b.html\nindex.html\n", '-t, more than once: joined, once each');
 
 sub bad
@@ -93,26 +93,27 @@ sub bad_late
 	ok(!$ok && $out eq $sofar, "$what: fails, and lists no more");
 	like($err, $re, "$what: reports the reason");
 }
-bad(qr/\Asiteconf: MANIFEST: missing goal `nope'$/, 'no such goal', '-l', '-t', 'nope');
-bad(qr/`-t all:need': expected NEED or WANT, not `need'/, 'no such type', '-l', '-t', 'all:need');
-bad(qr/-0400: not a valid ASCII octal rune/, 'too big a separator', '-l', '-0400');
+bad(qr/\Asiteconf: MANIFEST: missing goal `nope'$/, 'no such goal', '-l', '-B', '/dev/null', '-t', 'nope');
+bad(qr/`-t all:need': expected NEED or WANT, not `need'/, 'no such type', '-l', '-B', '/dev/null', '-t', 'all:need');
+bad(qr/-0400: not a valid ASCII octal rune/, 'too big a separator', '-l', '-B', '/dev/null', '-0400');
 bad(qr/-0 is not permitted in mode -g \(make\)/, '-0 elsewhere', '-g', '-0');
 bad(qr/-t is not permitted in mode -i \(init\)/, '-t elsewhere', '-i', '-t', 'all');
 my $config = File::Spec->catfile('MY', 'config.mk');
-bad(qr/\Asiteconf: cannot open file `\Q$config\E': /, '-B . is not configured', '-l', '-B', '.');
-bad(qr/\Asiteconf: cannot open file `nope': /, 'no manifest', '-l', '-F', 'nope');
+bad(qr/\Asiteconf: You have not configured! \(no `\Q$config\E'\)/, '-B . is not configured', '-l', '-B', '.');
+is((list('-l'))[0], (list('-l', '-B', '/dev/null'))[0], 'no -B, not configured: A=.');
+bad(qr/\Asiteconf: cannot open file `nope': /, 'no manifest', '-l', '-B', '/dev/null', '-F', 'nope');
 bad_late(qr/x:y' conflicts with record separator -072/, 'a name with the separator',
-	'index.html:', '-l', '-072', '-t', 'small');
+	'index.html:', '-l', '-B', '/dev/null', '-072', '-t', 'small');
 bad_late(qr/\Asiteconf: MANIFEST: cannot encode file name "r\\x\{e9\}sum\\x\{e9\}\.html" in US-ASCII: /,
-	'ASCII cannot encode résumé', "index.html\n", '-C', 'filesys:ascii', '-l');
-($out, $err, $ok) = list('-C', 'filesys:ISO-8859-1', '-l');
+	'ASCII cannot encode résumé', "index.html\n", '-C', 'filesys:ascii', '-l', '-B', '/dev/null');
+($out, $err, $ok) = list('-C', 'filesys:ISO-8859-1', '-l', '-B', '/dev/null');
 ok($ok && $err eq '', 'Latin-1 can encode résumé') or diag $err;
 is($out, Encode::encode('ISO-8859-1', "index.html\nrésumé.html\nextra/a b.html\n"),
 	'... in the requested filesystem encoding');
 put('BAD', "MAKE all\n\tNEED a\n\tNEED x\${U+D800}y\n");
 bad_late(qr/\Asiteconf: BAD: cannot encode file name "x\\x\{d800\}y"/,
 	'a name the file system encoding cannot represent (not even with \x{...})',
-	"a\n", '-l', '-F', 'BAD');
+	"a\n", '-l', '-B', '/dev/null', '-F', 'BAD');
 
 # -B: an INCLUDE is read from ${A}, with what config.mk defines
 mkdir "$dir/$_" or die for qw( build part );
@@ -123,8 +124,14 @@ put('part/one', "\tNEED b\n");
 ($out, $err, $ok) = list('-l', '-B', 'build', '-F', 'INC');
 ok($ok, '-B: INCLUDE with a definition') or diag $err;
 is($out, "a\nb\n", '... goes on with the goal');
-bad(qr/\Asiteconf: INC line 3: bad substitution: \$\{p\}$/, 'no -B: nothing is defined', '-l', '-F', 'INC');
-bad(qr/\Asiteconf: INC line 3: bad substitution: \$\{p\}$/, '-B /dev/null: the same', '-l', '-B', '/dev/null', '-F', 'INC');
+bad(qr/\Asiteconf: INC line 3: bad substitution: \$\{p\}$/, '-B /dev/null: nothing is defined', '-l', '-B', '/dev/null', '-F', 'INC');
+{
+	my $err;
+	my $out = capture({ dir => "$dir/build", stderr => \$err },
+		$^X, $script, '-C', 'filesys:UTF-8', '-l', '-F', 'INC');
+	is($out, "a\nb\n", 'no -B: -B . reads MY/config.mk, and -F from ${A}')
+		or diag $err;
+}
 
 # -s: by segments: fewer first, then by code point (never by locale)
 put('SORT', <<'M');
@@ -139,19 +146,19 @@ MAKE all
 	WANT a/é/x.html
 	WANT a/z/x.html
 M
-($out, $err, $ok) = list('-l', '-s', '-F', 'SORT');
+($out, $err, $ok) = list('-l', '-B', '/dev/null', '-s', '-F', 'SORT');
 ok($ok && $err eq '', '-s') or diag $err;
 my @want = ('Z.html', 'a.html', 'z.html', 'é.html', 'a/x.html', 'b/a.html',
 	'a/b/c.html', 'a/z/x.html', 'a/é/x.html');
 is($out, join('', map { Encode::encode('UTF-8', "$_\n") } @want),
 	'... fewer segments first, then the first segment that differs, by code point');
-($out, $err, $ok) = list('-C', 'filesys:ISO-8859-1', '-l', '-s', '-F', 'SORT');
+($out, $err, $ok) = list('-C', 'filesys:ISO-8859-1', '-l', '-B', '/dev/null', '-s', '-F', 'SORT');
 is($out, join('', map { Encode::encode('ISO-8859-1', "$_\n") } @want), '... in any encoding');
 {
 	local $ENV{LC_ALL} = 'en_US.UTF-8';
-	($out, $err, $ok) = list('-l', '-s', '-F', 'SORT');
+	($out, $err, $ok) = list('-l', '-B', '/dev/null', '-s', '-F', 'SORT');
 	is($out, join('', map { Encode::encode('UTF-8', "$_\n") } @want), '... and in any locale');
 }
-($out, $err, $ok) = list('-l', '-F', 'SORT');
+($out, $err, $ok) = list('-l', '-B', '/dev/null', '-F', 'SORT');
 like($out, qr/\Ab\/a\.html\nz\.html\n/, 'without -s, the order of the manifest');
 bad(qr/-s is not permitted in mode -g \(make\)/, '-s elsewhere', '-g', '-s');

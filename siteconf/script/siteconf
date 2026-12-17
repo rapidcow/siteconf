@@ -423,7 +423,7 @@ written; so is one with the separator in it.
 
 To list the files retained by F<siteconf -g>,
 from which every C<WANT> that could not be made is gone, run
-C<< -B /dev/null -F MY/MANIFEST -t <goal> >> in the build directory.
+C<-B /dev/null -F MY/MANIFEST -t>I<goal> in the build directory.
 
 Added in 0.0300.
 

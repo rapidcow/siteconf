@@ -1216,15 +1216,15 @@ msgstr[0] "缺少 %d 个模块。看来你有活要干了..."
 
 #: ../siteconf/share/configure.in:140
 msgid "Project root, from current directory"
-msgstr "项目根目录，相对于当前目录"
+msgstr "根目录，相对于当前目录"
 
 #: ../siteconf/share/configure.in:141
-msgid "Build directory, from the source tree"
-msgstr "构建目录，相对于源代码树"
+msgid "Build directory, from the project root"
+msgstr "构建目录，相对于根目录"
 
 #: ../siteconf/share/configure.in:142
-msgid "Source directory, from the source tree"
-msgstr "源目录，相对于源代码树"
+msgid "Source directory, from the project root"
+msgstr "源目录，相对于根目录"
 
 #: ../siteconf/share/configure.in:143
 msgid "Target directory, from the build directory"
@@ -1235,12 +1235,12 @@ msgid "Cache directory, from the build directory"
 msgstr "缓存目录，相对于构建目录"
 
 #: ../siteconf/share/configure.in:145
-msgid "Makefile, from the source tree"
-msgstr "转换规则，相对于源代码树"
+msgid "Makefile, from the project root"
+msgstr "转换规则，相对于根目录"
 
 #: ../siteconf/share/configure.in:146
-msgid "Manifest, from the source tree"
-msgstr "清单，相对于源代码树"
+msgid "Manifest, from the project root"
+msgstr "清单，相对于根目录"
 
 #: ../siteconf/share/configure.in:147
 msgid "Directory marker"

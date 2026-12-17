@@ -138,12 +138,12 @@ our %OK = (@OKAR@);
 # returns the format parameters passed to $cs->diag.
 our @DHELP = (
 	[ '-DA', N__('Project root, from current directory'), $Dd{A} ],
-	[ '-DB', N__('Build directory, from the source tree'), $Dd{B} ],
-	[ '-Da', N__('Source directory, from the source tree'), $Dd{a} ],
+	[ '-DB', N__('Build directory, from the project root'), $Dd{B} ],
+	[ '-Da', N__('Source directory, from the project root'), $Dd{a} ],
 	[ '-Db', N__('Target directory, from the build directory'), $Dd{b} ],
 	[ '-Dc', N__('Cache directory, from the build directory'), $Dd{c} ],
-	[ '-DR', N__('Makefile, from the source tree'), $Dd{R} ],
-	[ '-DF', N__('Manifest, from the source tree'), $Dd{F} ],
+	[ '-DR', N__('Makefile, from the project root'), $Dd{R} ],
+	[ '-DF', N__('Manifest, from the project root'), $Dd{F} ],
 	[ '-De', N__('Directory marker'), $Dd{e} ],
 @VARHELP@);
 our @OHELP = (@OPTHELP@);

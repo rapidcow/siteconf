@@ -1179,11 +1179,11 @@ msgid "Project root, from current directory"
 msgstr ""
 
 #: ../siteconf/share/configure.in:141
-msgid "Build directory, from the source tree"
+msgid "Build directory, from the project root"
 msgstr ""
 
 #: ../siteconf/share/configure.in:142
-msgid "Source directory, from the source tree"
+msgid "Source directory, from the project root"
 msgstr ""
 
 #: ../siteconf/share/configure.in:143
@@ -1195,11 +1195,11 @@ msgid "Cache directory, from the build directory"
 msgstr ""
 
 #: ../siteconf/share/configure.in:145
-msgid "Makefile, from the source tree"
+msgid "Makefile, from the project root"
 msgstr ""
 
 #: ../siteconf/share/configure.in:146
-msgid "Manifest, from the source tree"
+msgid "Manifest, from the project root"
 msgstr ""
 
 #: ../siteconf/share/configure.in:147

@@ -27,7 +27,7 @@ siteconf - configurable build script generator
     #   -SB=.       (default)
     #   -SB=build   (CMake style)
     #   -SB=/tmp/writable/build/dir  (read-only checkout)
-    # path to transformation rules, relative to where `siteconf -g' is run
+    # path to transformation rules, relative to $A
     #   -SR=Makefile.in (default)
     # path to top-level manifest, likewise
     #   -SF=MANIFEST  (default)

@@ -1225,12 +1225,12 @@ msgid "Project root, from current directory"
 msgstr "Project root, from current directory"
 
 #: ../siteconf/share/configure.in:141
-msgid "Build directory, from the source tree"
-msgstr "Build directory, from the source tree"
+msgid "Build directory, from the project root"
+msgstr "Build directory, from the project root"
 
 #: ../siteconf/share/configure.in:142
-msgid "Source directory, from the source tree"
-msgstr "Source directory, from the source tree"
+msgid "Source directory, from the project root"
+msgstr "Source directory, from the project root"
 
 #: ../siteconf/share/configure.in:143
 msgid "Target directory, from the build directory"
@@ -1241,12 +1241,12 @@ msgid "Cache directory, from the build directory"
 msgstr "Cache directory, from the build directory"
 
 #: ../siteconf/share/configure.in:145
-msgid "Makefile, from the source tree"
-msgstr "Makefile, from the source tree"
+msgid "Makefile, from the project root"
+msgstr "Makefile, from the project root"
 
 #: ../siteconf/share/configure.in:146
-msgid "Manifest, from the source tree"
-msgstr "Manifest, from the source tree"
+msgid "Manifest, from the project root"
+msgstr "Manifest, from the project root"
 
 #: ../siteconf/share/configure.in:147
 msgid "Directory marker"

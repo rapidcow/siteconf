@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 10:34-0600\n"
+"POT-Creation-Date: 2026-12-17 11:27-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -364,7 +364,7 @@ msgstr "-o 文件名有误：%q"
 msgid "-S%s=%Q: unused by generator %s"
 msgstr "-S%s=%Q：生成器 %s 用不到它"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1325 ../siteconf/share/configure.in:399
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1325 ../siteconf/share/configure.in:401
 msgid "Done!"
 msgstr "完成！"
 
@@ -1336,8 +1336,8 @@ msgstr "${%s} 不能含有目录部分。"
 msgid "Removed %#q"
 msgstr "已删除 %#q"
 
-#. HEY!  %s is a command.
-#: ../siteconf/share/configure.in:402
+#. HEY!  %s is a shell command.
+#: ../siteconf/share/configure.in:404
 #, perl-format
 msgid "To generate build script, run: %s"
 msgstr "要生成构建脚本，请运行：%s"

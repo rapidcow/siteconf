@@ -393,12 +393,14 @@ foreach (
 }
 
 unless ($shutup) {
-	# The command for `siteconf -g': -DA and -DB as they were given.
+	# Re-construct a plausible command to run in
+	# the next step as a hint.  Any -B works, but
+	# doing it this way requires the least work.
 	my $gen = "@PROG@ -g" . ($B eq '.' ? '' : ' -B ' . shell_quote($B));
 	my $cmd = $A eq '.' ? $gen : sprintf('( cd %s && %s )', shell_quote($A), $gen);
 	print STDERR __("Done!"), "\n";
 	print STDERR $cs->diag(__(
-		# HEY!  %s is a command.
+		# HEY!  %s is a shell command.
 		"To generate build script, run: %s"),
 		$cmd), "\n";
 }

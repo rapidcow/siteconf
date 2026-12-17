@@ -343,7 +343,7 @@ Unknown names and empty paths are errors.  Parent directories must exist.
 F<configure> goes in the current directory, or at the path its mapping specifies
 (seen from here, or absolute).  F<render> goes in the project root
 (C<-SA>), and a mapping for it names it as seen from there -- the same
-name that it declares as its C<HAVE> and that the rulebook uses.  Since
+name that it declares as its C<HAVE> and that the makefile uses.  Since
 that name ends up in a C<HAVE>, it may not contain white space (space,
 tab, newline, vertical tab, form feed, carriage return; a no-break space
 is no white space), begin with C<">, or end with C<"> or C<?>.

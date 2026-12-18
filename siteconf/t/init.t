@@ -23,7 +23,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 244 + 27 + 17 + 3 + 17 + 9 + 16;
+plan tests => 248 + 27 + 17 + 3 + 17 + 9 + 16;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 # siteconf init reports the renderer by its host path.
@@ -316,6 +316,7 @@ for my $case (
 			[qw( -Dx=1 -MRdKw::WwW::GenLib=0.0300 )] ],
 		[ [qw( -MRdKw::WwW::GenLib=0.0203 -M-RdKw::WwW::GenLib -Dx=1 )],
 			[qw( -M-RdKw::WwW::GenLib -Dx=1 )] ],
+		[ [qw( -M5.010 -Dx=1 -Mv5.36 )], [qw( -Dx=1 -Mv5.36 )] ],
 		[ [qw( -P web -Ox=1 -P tem )], [qw( -Ox=1 -P tem )],
 			[qw( -o render:/dev/null )] ],
 		[ [qw( -Owww.base_url=a -Oz=1 -Owww.site_url=b -Owww )], [qw( -Oz=1 -Owww )] ],

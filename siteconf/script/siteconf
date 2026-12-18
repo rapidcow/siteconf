@@ -252,7 +252,14 @@ C<INCLUDE>s (or C<PROCESS>es, C<WRAPPER>s, C<INSERT>s) must be declared
 in its header, or in the header of what that declares, and so on; and
 the names are encoded according to CodeSets.
 
-Added in 0.0100.  The C<-M-module> syntax was added in 0.0300.
+C<-M>I<version>, where I<version> starts with a digit or with C<v> and a
+digit (as in C<-M5.010> or C<-Mv5.36>), sets the perl version that
+F<configure> and F<render> C<use> in their headers.  The default is
+5.008, and an earlier I<version> is an error.  A later C<-M>I<version>
+replaces the earlier, and C<-M->I<version> is an error.
+
+Added in 0.0100.  The C<-M-module> and C<-M>I<version> syntaxes were
+added in 0.0300.
 
 =item B<-g>, B<make>
 

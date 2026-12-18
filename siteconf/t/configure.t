@@ -17,7 +17,7 @@ use File::Temp qw( tempdir );
 my $script = script_path();
 eval { require File::ShareDir; 1; }
 	or plan skip_all => 'File::ShareDir required, as by siteconf';
-plan tests => 165;
+plan tests => 177;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 chdir $tmp or die $!;
@@ -88,6 +88,27 @@ like($out, qr/^\s+-Dx\s+\(default: ""\)$/m, 'empty default is shown in -h');
 like($out, qr/^\s+-Oy\s+\(default: 0\)$/m, 'zero default is shown in -h');
 like($out, qr/^\s+-h\s+This help message \(alias: --help, -\?\)$/m,
 	'undef default is hidden in -h');
+
+# -M with the version of the perl that runs us: configure uses it, and runs.
+{
+	my $n = 0;
+	foreach my $want ($], sprintf('%vd', $^V), sprintf('v%vd', $^V)) {
+		$n++;
+		($status, $out) = run($script, 'init', '-o', "perl-$n", "-M$want");
+		is($status, 0, "init -M$want") or diag $out;
+		like(slurp("perl-$n"), qr/^use \Q$want\E;$/m, "... configure uses $want");
+		($status, $out) = run("perl-$n", '-q');
+		is($status, 0, "... and runs under perl $want") or diag $out;
+	}
+	# A perl that is one minor version later is too new for us.
+	my ($rev, $ver) = split /\./, sprintf('%vd', $^V);
+	my $next = sprintf 'v%d.%d.0', $rev, $ver + 1;
+	($status, $out) = run($script, 'init', '-o', 'perl-next', "-M$next");
+	is($status, 0, "init -M$next") or diag $out;
+	($status, $out) = run('perl-next', '-q');
+	isnt($status, 0, "... configure fails under perl $^V");
+	like($out, qr/\Q$next\E required/, '... and says which perl it needs');
+}
 
 # --- c, the cache: -Dc, then -Sc, then temp
 sub cof {

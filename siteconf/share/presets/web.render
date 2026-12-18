@@ -16,7 +16,7 @@
 # https://template-toolkit.org/
 #
 use utf8;
-use 5.008;
+use @MINPERL@;
 use strict;
 use warnings;
 

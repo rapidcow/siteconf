@@ -16,7 +16,7 @@ use File::Temp qw( tempdir );
 
 eval { require Template; 1; } or plan skip_all => 'Template is not installed';
 my $script = script_path();
-plan tests => 41;
+plan tests => 51;
 # The preset comes from the built share
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
 
@@ -82,6 +82,26 @@ foreach (qw( I18N::CodeSets L10N::TextDomain WwW::GenGenLib )) {
 like($out, qr/-M-Template=2: no version for what is dropped/, '... nor with a version');
 ($status, $out) = run($script, 'init', '-q', '-f', '-P', 'tem', '-o', '/dev/null', '-M-');
 like($out, qr/-M-: bad module name/, '... nor nothing');
+
+# -M5.010 and -Mv5.36 set the perl version in the headers of configure and render.
+like($configure, qr/^use 5\.008;$/m, 'configure uses perl 5.008 by default');
+like($render, qr/^use 5\.008;$/m, '... and so does render');
+($status, $out) = run($script, 'init', '-q', '-f', '-P', 'tem', '-o', 'configure:configure.m',
+	'-o', 'render:render.m', '-M5.010', '-Mv5.36');
+is($status, 0, 'init -M5.010 -Mv5.36') or diag $out;
+like(slurp('configure.m'), qr/^use v5\.36;$/m, '... configure uses the later perl version');
+like(slurp('render.m'), qr/^use v5\.36;$/m, '... and so does render');
+foreach (
+	[ '-M-5.010', 'cannot drop core dependencies' ],
+	[ '-M5.010=1', 'bad version' ],
+	[ '-Mv5..1', 'bad version' ],
+	[ '-M5.006', 'version 5\.008 or later is required' ],
+	[ '-M5', 'version 5\.008 or later is required' ],
+) {
+	my ($arg, $why) = @$_;
+	($status, $out) = run($script, 'init', '-q', '-f', '-P', 'tem', '-o', '/dev/null', $arg);
+	like($out, qr/\Q$arg\E: $why/, "$arg: $why");
+}
 
 mkdir 'build' or die "mkdir: $!";
 ($status, $out) = run('configure', '-q', '-DB=build', '-Ogreeting=hello');

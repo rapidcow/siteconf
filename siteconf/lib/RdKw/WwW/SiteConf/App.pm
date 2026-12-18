@@ -77,6 +77,9 @@ use RdKw::WwW::SiteConf::Makefile ();
 # GenGenLib that is locale-aware (and has norm_deps, subs_deps and
 # uproot): what configure and render are written for, and no older
 our $GENGENLIB_MIN = '0.01_00';
+# The perl that configure and render are written for, unless -M5.010 or
+# -Mv5.36 asks for a later one
+our $PERL_MIN = '5.008';
 # Our preferred provider, if (and only if) the user requests it via -M
 our $PROVIDER = 'RdKw::WwW::GenGenLib::Template::Provider';
 
@@ -205,7 +208,9 @@ sub run
 		'M=s'      => sub {
 			push @{ $opt{M} }, $_[1];
 			my ($module) = ($_[1] =~ /\A-?([^=]*)/);
-			$opt{said}->{"M$module"} = [ $seq++, "-M$_[1]" ];
+			# Every perl version shares one key: the last one wins.
+			my $key = ($module =~ /\Av?[0-9]/) ? 'perl' : "M$module";
+			$opt{said}->{$key} = [ $seq++, "-M$_[1]" ];
 		},
 		'B=s'      => \$opt{B},
 		'G=s'      => \$opt{G},
@@ -974,8 +979,25 @@ EOF
 	my (%mods, $mods);
 	my @spec = ($preset =~ /^# USE: (\S+)$/mg, @{ $opt->{M} });
 	my %user;
+	my $minperl = $PERL_MIN;
 	for my $m (@spec) {
 		my ($drop, $module, $min) = $m =~ /\A(-?)([^=]*)(?:=(.*))?\z/s;
+		# A module name cannot start with a digit, so -M5.010 and
+		# -Mv5.36 name the perl version in `use VERSION' instead.
+		if ($module =~ /\Av?[0-9]/) {
+			$drop and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+				"%s: cannot drop core dependencies"), "-M$m"));
+			defined $min || $module !~ /\Av?[0-9][0-9._]*\z/
+			|| !eval { version->parse($module); 1; }
+				and die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+				"%s: bad version"), "-M$m"));
+			_version_ge($module, $PERL_MIN)
+				or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
+				"%s: version %s or later is required"),
+				"-M$m", $PERL_MIN));
+			$minperl = $module;
+			next;
+		}
 		$module =~ /\A\w+(?:::\w+)*\z/
 			or die _status 0, $cs->tagmsg($prog => $cs->diag(__(
 			# HEY!  %s is the option, as -MModule=version (here and
@@ -1011,6 +1033,7 @@ EOF
 		}
 		$user{$module} = 1;
 	}
+	$opt->{minperl} = $minperl;
 	if (defined $render) {
 		# provider is true only when -M asks for it: no preset does.
 		$opt->{provider} = $user{$PROVIDER} && exists $mods{$PROVIDER};
@@ -1049,6 +1072,7 @@ EOF
 	my %subs = (
 		PROG => $prog,
 		VERSION => $RdKw::WwW::SiteConf::VERSION,
+		MINPERL => $opt->{minperl},
 		ARGS => _args_comment([ map { @$_[1 .. $#$_] }
 			sort { $a->[0] <=> $b->[0] }
 			values(%{ $opt->{said} }),
@@ -1192,6 +1216,7 @@ sub _render_text
 		PATH => escape_deps($path, { unicode => 1 }),
 		PATH_Q => $path_q,
 		NAME => $name,
+		MINPERL => $opt->{minperl},
 		# The options of -Sopt.site_url and -Sopt.base_url
 		URL_OPTS => defined $opt->{url_opts} ? $opt->{url_opts} : '',
 		# Header lines, each with its line feed

@@ -79,16 +79,11 @@ is the root of all names: C<-D ''> resets every definition, and
 C<-O ''> every option, without reading the saved ones.  The empty name
 may not have a value.
 
-A value may specify a character as F<Makefile.in> and F<MANIFEST> do:
-C<${U+0020}> (or C<${U+20}>) is a space, C<${U+000A}> a newline, and C<${$}>
-a C<$>.  That is the only way to give what a line cannot hold, and to
-represent a space within a value, as in
-C<-Devil_path='evil${U+20}path'> (here the quotes are for the shell, and
-C<-Devil_path='evil path'> is equivalent).  A C<$> that comes before a C<{>
-must be written C<${$}>, to prevent escape parsing.  The saved files use
-the same: see L</FILES>.
+The values of C<-D> and C<-O> are processed without interpreting
+C<${U+hex}> escapes; this is internal serialization format that
+callers should not have to understand to forward arguments to us.
 
-=head2 Files of their own
+=head2 Sidecar files
 
 A name may also be written to a file of its own, F<${B}/MY/var/>I<name>
 for a definition and F<${B}/MY/opt/>I<name> for an option, with the parts

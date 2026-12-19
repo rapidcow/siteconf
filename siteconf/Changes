@@ -156,16 +156,13 @@ Revision history of WwW-SiteConf
         accepted but mean nothing.  Recipes are unchanged:
         they are text for the shell, and :Q quotes the whole.
     *** The Makefile that -G make and -G gmake write no longer
-        contains `include MY/config.mk': it never used a variable of
-        it (all values are expanded where used), and what
-        it holds is not for make to read.
+        contains `include MY/config.mk' (since it is a superset
+        of Make syntax that Make may not be able to utilize.)
     *** MY/config.mk and MY/option.mk hold any value, as
         defined by GenGenLib: ${U+XXXX} for a character that a line
         cannot hold (a newline, a no-break space, ...), and
-        ${$} for a $ before a {.  -D and -O accept these escapes too,
-        and ${U+20} is a space: -Devil_path='evil${U+20}path'.
-        (A literal ${U+20} is ${$}{U+20}.)  Requires the
-        GenGenLib of this release.
+        ${$} for a $ before a {.  -D and -O do not interpret these
+        escapes.
     *** The build file of -G make, gmake and ninja encodes names
         using the file system encoding, as -l does.  So does every recipe
         in it.  make and ninja read it as bytes.

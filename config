@@ -43,3 +43,5 @@
 	permission = rwx
 [shell "meng69@INFO-COL-A403.ad.wisc.edu"]
 	permission = rwx
+[shell "jackylin0036@gmail.com"]
+	permission = ra

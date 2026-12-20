@@ -1,0 +1,69 @@
+the back-referencing hash has to change
+with it too.
+
+diff-range once more....
+
+ORIG = dab2709732890a7466f2bcb99a5ed9f830b4e904
+HEAD = c78ebca54ea02d17a76454fad0dac92f1a7f4ca8
+ 0: dab27097 =  0: c78ebca5 allow index *.patch
+ 1: 9afc77a9 =  1: 269557a9 shell safety
+ 2: 6ff8fc9e =  2: 8669eba3 opt into template provider
+ 3: 4e807841 =  3: 4be402b4 delete default prefix
+ 4: 7257d49d =  4: d64092e1 suffix-aware preview serv
+ 5: 9336413c =  5: 8fe7ec61 route index.html
+ 6: b5e3c755 =  6: e58ed787 save render patch
+ 7: 6c37c175 =  7: 0b222cf2 abs canon URL
+ 8: 99fe800a =  8: acafaac2 rewrite logic
+ 9: 335e9b68 =  9: c69d61b9 ignore patch files
+10: bc261bf4 = 10: 02a46b62 upgrade from old-home
+11: 7af10105 = 11: a3c52cbe use index.html instead of web directory
+12: 17bbaad1 = 12: e35cde2d fix
+13: 7b05e0a9 = 13: 4817dfb0 factor out nav bar
+14: edf4d823 = 14: 6523a098 DEBUG footer
+15: 1f237818 = 15: a77a960b add games
+16: a4af3a20 = 16: 2af27250 path
+17: 803bc46b = 17: 1ca78712 add HAVE
+18: 5835a8d6 = 18: 4515365f cp to render
+19: 7709db47 ! 19: 45f9233d Revert "$< demo"
+--- a/7709db47c42ec0042dedb9cee1c814cba1d4d8c3	2026-12-20 04:26:57
++++ b/45f9233d445768ada56d75fd9785d2ed622f801a	2026-12-20 04:26:57
+@@ -4,5 +4,5 @@
+ committer ethan <ethan@rapidcow.org> 1797740817 -0600
+ 
+ Revert "$< demo"
+ 
+-This reverts commit 42befd51af8c41e9d352d523c5d0171ed44de175.
++This reverts commit 7badde4ace9da5fc67d743063c9dbbb214a25e15.
+20: 42befd51 = 20: 7badde4a $< demo
+21: 8107a9fc = 21: 3676c43d change webroot
+22: 3d53c8ce = 22: d0829074 boilerplate
+23: 5aeb8896 = 23: 21b21522 (boilerplate...)
+24: 9a910af8 = 24: 810ccce0 init -P web
+25: 6258ea9c = 25: e64ac10e fixup
+26: 611effc2 = 26: 85543174 more relative paths
+27: 7fe37ab8 ! 27: ce2c2121 relative paths
+--- a/7fe37ab8b5be90c0b4eb7ccf8180f032d2a34bd8	2026-12-20 03:55:39
++++ b/ce2c2121aaa1867608a1cc04212929ebe1ce00ba	2026-12-20 03:55:39
+@@ -1,6 +1,6 @@
+ tree 6076a5a88db492e61fff67e3bde6928ada5d8f8f
+ parent [28]
+-author jack <jackylin0036@gmail.com> 1797738939 -0600
+-committer jack <jackylin0036@gmail.com> 1797738939 -0600
++author ethan <ethan@rapidcow.org> 1797738939 -0600
++committer ethan <ethan@rapidcow.org> 1797738939 -0600
+ 
+ relative paths
+28: 420f3da8 = 28: c5311e2b about?
+29: 2c5551ec ! 29: fa463040 preview rule
+--- a/2c5551ec6918c05e7c869cfff54de438c8362f1d	2026-12-20 03:50:24
++++ b/fa4630405193a226b11677db259b6f4248ec5c81	2026-12-20 03:50:24
+@@ -1,6 +1,6 @@
+ tree 3b44ee56eaa9be7d4dd945419eaf6e89e059b244
+ parent [30]
+ author ethan <ethan@rapidcow.org> 1797738488 -0600
+-committer jack <jackylin0036@gmail.com> 1797738624 -0600
++committer ethan <ethan@rapidcow.org> 1797738624 -0600
+ 
+ preview rule
+30: b4e50f5e = 30: b4e50f5e org
+31: 6859d792 = 31: 6859d792 init

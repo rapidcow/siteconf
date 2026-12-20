@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 123;
+use Test::More tests => 131;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
@@ -154,10 +154,23 @@ unlike(slurp('Makefile'), qr/^other:/m, 'unselected goal omitted');
 like(slurp('Makefile'), qr/-t WANT:broken -t small/, 'generation header preserves selectors');
 is_deeply([read_manifest({}, "$dir/MY/MANIFEST")->needed('broken')], ['present'],
 	'resolved manifest contains only buildable files');
+my ($small) = (slurp('MY/MANIFEST') =~ /^(MAKE small\n.*)\z/ms);
 ($status, $out) = run('-g', '-q', '-G', 'gmake', '-t', 'other', '-t', 'WANT:broken');
 is($status, 0, 'selection works with GNU Make too') or diag $out;
 like(slurp('Makefile'), qr/^\.PHONY: [^\n]*\nother:/m, 'first selected goal is the default');
-unlike(slurp('MY/MANIFEST'), qr/^MAKE small/m, 'the resolved manifest has the selected goals only');
+my $resolved = slurp('MY/MANIFEST');
+is_deeply([read_manifest({}, \$resolved)->targets], [qw( small other broken )],
+	'updated goals follow the untouched goal in selection order');
+is(substr($resolved, 0, length($small) + 1), "$small\n", 'the untouched section keeps its comments');
+
+my $keep = "MAKE smaller\n# MAKE other\n\tNEED old\n";
+put('MY/MANIFEST', "  MAKE other\n\tNEED stale\n\n$keep\nMAKE small\n\tNEED stale\n");
+($status, $out) = run('-g', '-q', '-t', 'other,small');
+is($status, 0, 'refresh separated sections') or diag $out;
+my $expected = "$keep\nMAKE other\n\tNEED other.html\n\n$small";
+is(slurp('MY/MANIFEST'), $expected, 'replace exact names and keep one blank line between sections');
+($status, $out) = run('-g', '-q', '-t', 'other,small');
+is(slurp('MY/MANIFEST'), $expected, 'repeating generation preserves spacing') or diag $out;
 ($status, $out) = run('-g', '-t', 'NEED:broken');
 isnt($status, 0, 'CLI NEED still fails on missing requirements');
 like($out, qr/goal `broken' NEEDs `missing'/, 'CLI reports the reason');
@@ -227,5 +240,15 @@ foreach my $o ('..', '.', './', 'sub/..', '../x.mk', 'sub/../x.mk', "$dir/abs.mk
 	like($out, qr/^E: bad -o file name `\Q$o\E'$/m, '... as a bad -o file name');
 }
 is_deeply([ grep { -e } "$dir/../x.mk", "$dir/$dir/abs.mk", "$dir/trail" ], [], 'a bad -o writes no file');
+
+my $bad = "MAKE small\n\tFROB old\n";
+put('MY/MANIFEST', $bad);
+($status, $out) = run('-g', '-q', '-t', 'other');
+is($status, 0, 'an unrelated section is never parsed') or diag $out;
+my $before = slurp('MY/MANIFEST');
+is($before, "$bad\nMAKE other\n\tNEED other.html\n", 'append a new goal after an unrelated section');
+($status, $out) = run('-g', '-q', '-t', 'small');
+isnt($status, 0, 'the manifest parser rejects a malformed selected section') or diag $out;
+is(slurp('MY/MANIFEST'), $before, 'a parse error leaves the resolved manifest intact');
 
 done_testing;

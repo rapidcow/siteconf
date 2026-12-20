@@ -447,6 +447,9 @@ Added in 0.0300.
 =item B<-t> [B<NEED:>|B<WANT:>][I<goal>][B<=>I<alias>]
 
 With C<-g>, generate only the selected goals, in the order requested.
+In F<MY/MANIFEST>, C<-g> removes the old sections for the selected
+goals, keeps the other sections and appends the updated sections
+at the end of the file.
 C<-t goal> and C<-t NEED:goal> keep the manifest's C<NEED> and
 C<WANT> declarations.  C<-t WANT:goal> treats every file in that goal
 as C<WANT>ed, so files that cannot be built are warned about and dropped.

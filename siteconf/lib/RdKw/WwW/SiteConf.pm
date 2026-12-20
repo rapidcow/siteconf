@@ -44,6 +44,7 @@ For the generated F<configure> script, see L<RdKw::WwW::SiteConf::Configure>.
 =cut
 
 use Cwd qw( abs_path );
+use Encode ();
 use File::Basename qw( dirname basename );
 use File::Spec ();
 use RdKw::WwW::GenGenLib 0.01_00 qw(
@@ -1197,6 +1198,37 @@ sub manifest_text
 	$text;
 }
 
+# MY/MANIFEST has no INCLUDEs.  Keep unselected sections verbatim,
+# including comments about files that could not be built.
+sub _updated_manifest
+{
+	my ($self, $path, @goals) = @_;
+	my $fresh = join "\n", map { $self->manifest_text($_) } @goals;
+	my $fs = _to_fs($path);
+	return $fresh unless -e $fs;
+
+	my %update = map { Encode::encode('UTF-8', $_->{name}) => 1 } @goals;
+	open my $fh, '<', $fs or _die(__("cannot open file %q: %m"), $path);
+	my ($keep, $affected, $replace) = ('', '', 0);
+	while (defined(my $line = <$fh>)) {
+		if ($line =~ /^[ \t]*MAKE(?:[ \t]+|:[ \t]*)(\S+)/) {
+			$replace = exists $update{$1};
+		}
+		if ($replace) {
+			$affected .= $line;
+		} else {
+			$keep .= $line;
+		}
+	}
+	close $fh or _die(__("cannot read file %q: %m"), $path);
+	if (length $affected) {
+		RdKw::WwW::GenGenLib::read_manifest({}, \$affected, { prog => $self->{prog} });
+	}
+	return $fresh unless length $keep;
+	$keep =~ s/\n*\z/\n/;
+	Encode::decode('UTF-8', $keep, Encode::FB_CROAK()) . "\n" . $fresh;
+}
+
 =item B<generate> [ I<generator>, [ I<file> ] ]
 
 Writes F<MY/MANIFEST> (the goals, resolved), and the build files of
@@ -1280,7 +1312,7 @@ sub generate
 	# a goal name never has to be a file name.  `siteconf -l -F
 	# MY/MANIFEST -t goal' lists the files of a goal.
 	$self->_report('MY/MANIFEST', write_file("$My/MANIFEST",
-		join("\n", map { $self->manifest_text($_) } @{ $plan->{goals} })));
+		$self->_updated_manifest("$My/MANIFEST", @{ $plan->{goals} })));
 
 	# Record the command line for the header (see
 	# L<RdKw::WwW::SiteConf::Builder/header_comment>): the program and

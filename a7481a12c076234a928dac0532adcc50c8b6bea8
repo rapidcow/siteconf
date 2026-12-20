@@ -1,0 +1,58 @@
+a little bit off... i wrote all of these myself
+so i am retaining authorship over them. >:v
+
+ORIG = 390ea0fc74ec09353a8f09c7f0e4860bec666308
+HEAD = dab2709732890a7466f2bcb99a5ed9f830b4e904
+ 0: 390ea0fc =  0: dab27097 allow index *.patch
+ 1: 327e1156 =  1: 9afc77a9 shell safety
+ 2: 1dfbf135 =  2: 6ff8fc9e opt into template provider
+ 3: d21185eb =  3: 4e807841 delete default prefix
+ 4: 5104377b =  4: 7257d49d suffix-aware preview serv
+ 5: 4b9408f9 =  5: 9336413c route index.html
+ 6: 7f21253e =  6: b5e3c755 save render patch
+ 7: e5c0bdce =  7: 6c37c175 abs canon URL
+ 8: 2e0ef818 =  8: 99fe800a rewrite logic
+ 9: b896a24d =  9: 335e9b68 ignore patch files
+10: 4267ef81 = 10: bc261bf4 upgrade from old-home
+11: 805d1b81 = 11: 7af10105 use index.html instead of web directory
+12: f349ce3b = 12: 17bbaad1 fix
+13: a555a00c = 13: 7b05e0a9 factor out nav bar
+14: 3ea6ce99 = 14: edf4d823 DEBUG footer
+15: 927c31b6 = 15: 1f237818 add games
+16: 1c887a66 = 16: a4af3a20 path
+17: e98da946 = 17: 803bc46b add HAVE
+18: 486fbce3 = 18: 5835a8d6 cp to render
+19: d94dccdd = 19: 7709db47 Revert "$< demo"
+20: 7badde4a = 20: 42befd51 $< demo
+21: 3676c43d = 21: 8107a9fc change webroot
+22: d0829074 = 22: 3d53c8ce boilerplate
+23: 21b21522 = 23: 5aeb8896 (boilerplate...)
+24: 810ccce0 = 24: 9a910af8 init -P web
+25: e64ac10e = 25: 6258ea9c fixup
+26: 85543174 = 26: 611effc2 more relative paths
+27: ce2c2121 ! 27: 7fe37ab8 relative paths
+--- a/ce2c2121aaa1867608a1cc04212929ebe1ce00ba	2026-12-20 03:55:39
++++ b/7fe37ab8b5be90c0b4eb7ccf8180f032d2a34bd8	2026-12-20 03:55:39
+@@ -1,6 +1,6 @@
+ tree 6076a5a88db492e61fff67e3bde6928ada5d8f8f
+ parent [28]
+-author ethan <ethan@rapidcow.org> 1797738939 -0600
+-committer ethan <ethan@rapidcow.org> 1797738939 -0600
++author jack <jackylin0036@gmail.com> 1797738939 -0600
++committer jack <jackylin0036@gmail.com> 1797738939 -0600
+ 
+ relative paths
+28: c5311e2b = 28: 420f3da8 about?
+29: fa463040 ! 29: 2c5551ec preview rule
+--- a/fa4630405193a226b11677db259b6f4248ec5c81	2026-12-20 03:50:24
++++ b/2c5551ec6918c05e7c869cfff54de438c8362f1d	2026-12-20 03:50:24
+@@ -1,6 +1,6 @@
+ tree 3b44ee56eaa9be7d4dd945419eaf6e89e059b244
+ parent [30]
+ author ethan <ethan@rapidcow.org> 1797738488 -0600
+-committer ethan <ethan@rapidcow.org> 1797738624 -0600
++committer jack <jackylin0036@gmail.com> 1797738624 -0600
+ 
+ preview rule
+30: b4e50f5e = 30: b4e50f5e org
+31: 6859d792 = 31: 6859d792 init

@@ -1,7 +1,7 @@
 Revision history of WwW-SiteConf
 
 
-0.03_00  2026-12-16  RC
+0.03_00  2026-12-20  RC
     BIG Unicode (I18N) update!  Due to the sheer size of
     this patch, many items aren't written by me.
 
@@ -436,6 +436,10 @@ Revision history of WwW-SiteConf
         ${A}, as in -DF=sites-maker/MANIFEST.
     * ./configure prints `( cd A && siteconf -g -B B )' after configuring,
       with -DA and -DB as they were given.
+    * siteconf -g only touches the MANIFEST sections with goals
+      that it currently concerns, either implicitly or explicitly
+      via -t.  This should make iterative calls to siteconf -g
+      more usable.  (Hotfix by GPT astra, thanks. :)
 
 
 0.02_03  2026-11-09  RC

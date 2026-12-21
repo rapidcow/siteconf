@@ -199,26 +199,24 @@ my %O = load_opts($B, prog => $prog, lock => $lock{opt}, pick => \@opts,
 # Read is complete; release the locks.
 undef %lock;
 
-check_have(\%D, $apath, $I{HAVE}, prog => $prog);
-
-# Compute the implicit file name of this page by reversing the
-# target name under ${a}, ${B}/${b} or ${B}/${c} from $apath.
-my $implicit;
+# The implicit file name of this page: the target name under ${a},
+# ${B}/${b} or ${B}/${c}, reversed from $apath; or undef.  Only this
+# inference needs HAVE to name $apath, so only this checks it.
+sub impsrc
 {
+	check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 	my $real = File::Spec->canonpath($apath);
 	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
 		my $rel = uproot(File::Spec->canonpath($root),
 			$real, { native => 1 });
-		if (defined $rel && length $rel) {
-			$implicit = $rel;
-			last;
-		}
+		defined $rel && length $rel and return $rel;
 	}
+	undef;
 }
 
 my $file = defined $vpath{file} ? $vpath{file}
 	: defined $I{GIVE} ? $I{GIVE}
-	: $implicit;
+	: impsrc();
 
 # Define Template variables (see also Template::Stash
 # if you want access to these from a plugin/filter).

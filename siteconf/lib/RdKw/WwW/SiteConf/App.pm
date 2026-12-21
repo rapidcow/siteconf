@@ -1236,9 +1236,8 @@ sub _render_text
 # starting at the SOURCE and added to a whitelist that
 # bypasses the regular RELATIVE / ABSOLUTE restrictions.
 # This whitelist can be disabled with ALLOW_DEPS => 0.
-# All file access must be declared with such a dependency
-# header, unless you opt out with CHECK_DEPS => 0, and the
-# SOURCE must HAVE itself, unless CHECK_HAVE => 0.
+# With CHECK_DEPS => 1, all file access must be declared
+# with such a dependency header.
 #
 # By default, any symbolic prefix is permitted, although
 # only the standard `\${a} \${B}/\${b} \${B}/\${c}' are tried
@@ -1257,6 +1256,7 @@ my \$provider = $PROVIDER->new({
 	DEFINITION => \\%D,
 	ENCODING => 'UTF-8',
 	INCLUDE_PATH => [ '.', \$D{a} ],
+	CHECK_DEPS => 1,
 })
 	or die status 0, "[TT] ", $PROVIDER->error(), "\\n";
 my \$tt = Template->new({

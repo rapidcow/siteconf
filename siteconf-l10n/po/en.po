@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 01:21-0600\n"
+"POT-Creation-Date: 2026-12-21 13:56-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -435,15 +435,15 @@ msgid "option %s is not permitted in mode %s"
 msgstr "option %s is not permitted in mode %s"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:174
-#: ../siteconf/share/configure.in:202 ../siteconf/share/presets/tem.render:68
-#: ../siteconf/share/presets/web.render:69
+#: ../siteconf/share/configure.in:202 ../siteconf/share/presets/tem.render:69
+#: ../siteconf/share/presets/web.render:70
 #, perl-format
 msgid "usage: %s"
 msgstr "usage: %s"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:234
-#: ../siteconf/share/configure.in:225 ../siteconf/share/presets/tem.render:65
-#: ../siteconf/share/presets/web.render:66
+#: ../siteconf/share/configure.in:225 ../siteconf/share/presets/tem.render:66
+#: ../siteconf/share/presets/web.render:67
 msgid "too late to -C now."
 msgstr "too late to -C now."
 
@@ -471,8 +471,8 @@ msgstr "missing soft dependencies and -A was requested."
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:437
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:606
-#: ../siteconf/share/presets/tem.render:283
-#: ../siteconf/share/presets/web.render:342
+#: ../siteconf/share/presets/tem.render:299
+#: ../siteconf/share/presets/web.render:367
 msgid "cannot write to stdout: %m"
 msgstr "cannot write to stdout: %m"
 
@@ -1314,7 +1314,8 @@ msgstr "${%s} may not be empty."
 msgid "cannot find ${A} (aka %q): %m"
 msgstr "cannot find ${A} (aka %q): %m"
 
-#: ../siteconf/share/configure.in:287
+#: ../siteconf/share/configure.in:287 ../siteconf/share/presets/tem.render:127
+#: ../siteconf/share/presets/web.render:128
 #, perl-brace-format
 msgid "cannot chdir to ${A} (aka %q): %m"
 msgstr "cannot chdir to ${A} (aka %q): %m"
@@ -1354,18 +1355,18 @@ msgid "To generate build script, run: %s"
 msgstr "To generate build script, run: %s"
 
 #. HEY!  The usage is `./render apath [bpath]', which is one or two arguments.
-#: ../siteconf/share/presets/tem.render:72
-#: ../siteconf/share/presets/web.render:73
+#: ../siteconf/share/presets/tem.render:73
+#: ../siteconf/share/presets/web.render:74
 msgid "need one or two arguments"
 msgstr "need one or two arguments"
 
 #. HEY!  %s is the option, as -v name, and %q a built-in variable.
-#: ../siteconf/share/presets/tem.render:84
-#: ../siteconf/share/presets/web.render:85
+#: ../siteconf/share/presets/tem.render:85
+#: ../siteconf/share/presets/web.render:86
 msgid "%s: cannot set built-in variable %q"
 msgstr "%s: cannot set built-in variable %q"
 
-#: ../siteconf/share/presets/web.render:222
+#: ../siteconf/share/presets/web.render:245
 msgid "cannot infer path for %q"
 msgstr "cannot infer path for %q"
 
@@ -1621,7 +1622,6 @@ msgid "bad substitution: %s"
 msgstr "bad substitution: %s"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:616
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:230
 msgid "%#q: missing HAVE"
 msgstr "%#q: missing HAVE"
 
@@ -1675,69 +1675,68 @@ msgstr "%s: %s takes a file (use # for comments)"
 msgid "%s: expected MAKE, NEED, WANT, JUST-NEED or JUST-WANT, not %q"
 msgstr "%s: expected MAKE, NEED, WANT, JUST-NEED or JUST-WANT, not %q"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:193
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:186
 #, perl-format
 msgid "%s is not supported"
 msgstr "%s is not supported"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:196
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:189
 msgid "SOURCE (the template to process) is required"
 msgstr "SOURCE (the template to process) is required"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:212
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:205
 msgid "ALLOW_PREFIXES: %q is not a symbolic root"
 msgstr "ALLOW_PREFIXES: %q is not a symbolic root"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:225
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:217
 msgid "source %q not found"
 msgstr "source %q not found"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:233
-msgid "%#q: You HAVE %q, but I got %s"
-msgstr "%#q: You HAVE %q, but I got %s"
-
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:273
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:255
 msgid "%q: no such variable %s"
 msgstr "%q: no such variable %s"
 
 #. HEY!  The first %q is a path, and the second is how a
 #. header would write it (${a}/x).
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:316
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:298
 msgid "%q (aka %q)"
 msgstr "%q (aka %q)"
 
 #. HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 #. represents it; the second is an option name, unchanged
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:398
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:380
 #, perl-format
 msgid "undeclared dependency: %s"
 msgstr "undeclared dependency: %s"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:400
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:382
 #, perl-format
 msgid "%s is declared, but forbidden because %s does not permit its root"
 msgstr "%s is declared, but forbidden because %s does not permit its root"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:402
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:384
 #, perl-format
 msgid "%s is declared, but forbidden because %s is unset"
 msgstr "%s is declared, but forbidden because %s is unset"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:407
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:389
 msgid "absolute paths are not allowed (ABSOLUTE is unset)"
 msgstr "absolute paths are not allowed (ABSOLUTE is unset)"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:408
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:390
 msgid "relative paths are not allowed (RELATIVE is unset)"
 msgstr "relative paths are not allowed (RELATIVE is unset)"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:439
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:421
 msgid "while processing %#q: "
 msgstr "while processing %#q: "
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:484
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:466
 msgid "%#q: not a file"
 msgstr "%#q: not a file"
+
+#~ msgid "%#q: You HAVE %q, but I got %s"
+#~ msgstr "%#q: You HAVE %q, but I got %s"
 
 #, perl-format
 #~ msgid "${%s} prefix must be a relative path."

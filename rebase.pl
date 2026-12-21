@@ -55,15 +55,16 @@ foreach my $this (`git rev-list --all`) {
 	}
 }
 
-# Commits whose author and committer must be replaced; the timestamps stay.
-my (%AUTHOR, %COMMITTER) = (
-	'517374a8adc139dc191e8c49cb80be1ca68c8d76' => 'Claude Opus 5.5 (Cloud) <claude@anthropic.com>',
-);
-
 my %refs = map { chomp; split } split /^/, <<MAP;
-8741baa9baf38f280e4dcc551beed78a7e174cef refs/heads/master
-d7af76e6f901785b02e00ebeb8e6b55f83f909a5 refs/tags/siteconf/v0.03_00
-bdc65bba741450ec9c5019b768c4761a5b457b3f refs/tags/siteconf-l10n/v0.03_00
+2e1b9a0f2496db95fdbfa6b3924f0d9d3689254b refs/heads/master
+c1a65f684139896e8602b2cf71716786b0421663 refs/tags/siteconf-doit/v0.03_00
+10d556340fbc5b7e0b7980e427f60c7f744af06f refs/tags/siteconf-l10n/v0.03_00
+ebe6ad1474fdac62d18c6cda99957c8df4208ea2 refs/tags/siteconf-ninja/v0.03_00
+877949d7d3a51f26ae53820c0d2fdceb5dc7405d refs/tags/siteconf-redo/v0.03_00
+0dcc8aad536d74c112c48aa88488c9f8446d7c1c refs/tags/siteconf-task/v0.03_00
+df95c920080bdfcb56833ac7007d0668a37054b3 refs/tags/siteconf/v0.03_00
+90d90ce7edaaad4917386220ddb1b85e35220c70 refs/tags/template-provider/v0.00_00
+b60f6b6fa2fe477b9f9e66cc76e018b24edbaf18 refs/tags/textdomain/v0.00_00
 MAP
 # Annotated tags are their own object (tagger/message/etc.) pointing
 # at a commit via an "object" header, unlike branches and lightweight
@@ -213,39 +214,12 @@ my $i = 1; foreach (@walk) {
 		}
 	}
 
-	# replace_header rewrites $tempfh from the start, so collect the
-	# edits while reading the header and apply them after.
-	seek $tempfh, 0, SEEK_SET;
-	$. = 0;
-	my @edits;
-	while (<$tempfh>) {
-		chomp;
-		last unless 1 .. /^$/;
-		my $new = $_;
-		if (exists $AUTHOR{$this}) {
-			$new =~ s{^author .+ <[^>]*> (\d+ [-+]\d{4})$}
-			         {author $AUTHOR{$this} $1};
-		}
-		if (exists $COMMITTER{$this}) {
-			$new =~ s{^committer .+ <[^>]*> (\d+ [-+]\d{4})$}
-			         {committer $COMMITTER{$this} $1};
-		}
-		$new =~ s{^author Claude Opus 5\.5 \(Cloud\) <noreply\@anthropic\.com> }
-		         {author Claude Opus 5.5 (Cloud) <claude\@anthropic.com> };
-		push @edits, [ $_, $new ] if $new ne $_;
-	}
-	replace_header($tempfh, \$mem, @$_) foreach @edits;
-
-	if ($this eq '1d2ab3b989522c726f6980cff308ad9f3d6185d0') {
-		replace_content($tempfh, \$mem, <<\BODY);
-simplify logic
-BODY
-	}
-
 	my $content = get_all_content($tempfh);
-	# Most contents remain untouched, so probably
-	# do the check first to avoid pipe overhead...
 	my $newbody = $content;
+	if ($this eq 'd5de1ffb3cfc2344da92cffa395f32781d58caef') {
+		$newbody =~ s/\A[^\n]+/Drop CHECK_HAVE; relax HAVE check in general/
+			or die "Missing subject in $this\n";
+	}
 	# %REPLACE at the current instant should be just
 	# right.  (If a commit was ever able to mention a
 	# "future" commit, well.... let's just say, it

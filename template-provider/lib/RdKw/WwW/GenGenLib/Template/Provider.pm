@@ -21,7 +21,7 @@ WwW::GenGenLib::Template::Provider - Template Toolkit provider for declared depe
     use RdKw::WwW::GenGenLib::Template::Provider;
 
     my $provider = RdKw::WwW::GenGenLib::Template::Provider->new({
-        SOURCE => $apath,               # what is to be processed
+        SOURCE => $apath,               # template to process
         DEFINITION => $D,               # MY/config.mk
         INCLUDE_PATH => [ '.', $D->{a} ],
         ENCODING => 'UTF-8',            # (Template's does not get here)

@@ -693,7 +693,7 @@ lexical: it does not resolve filesystem aliases or symbolic links.
 
 Added in 0.0002.  The B<native> option was added in 0.0100.
 
-=item B<decomp> I<D>, I<path>, I<prefix>...[, { B<strict> => 0, B<prog> => 'decomp' }]
+=item B<decomp> I<\%D>, I<path>, I<prefix>...[, { B<strict> => 0, B<prog> => 'decomp' }]
 
 Split the host pathname I<path> into one of the symbolic
 I<prefix>es and the rest.  Each I<prefix> is a specification such

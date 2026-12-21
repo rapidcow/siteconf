@@ -200,8 +200,8 @@ my %O = load_opts($B, prog => $prog, lock => $lock{opt}, pick => \@opts,
 undef %lock;
 
 # The implicit file name of this page: the target name under ${a},
-# ${B}/${b} or ${B}/${c}, reversed from $apath; or undef.  Only this
-# inference needs HAVE to name $apath, so only this checks it.
+# ${B}/${b} or ${B}/${c}; or undef.  The HAVE check is deferred to
+# only if explicit overrides are not found.
 sub impsrc
 {
 	check_have(\%D, $apath, $I{HAVE}, prog => $prog);

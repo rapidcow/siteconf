@@ -206,46 +206,41 @@ my %O = load_opts($B, prog => $prog, lock => $lock{opt}, pick => \@opts,
 # Read is complete; release the locks.
 undef %lock;
 
+# Run it parse_base again--for sanity, and to support non-siteconf
+# configure scripts where the URI path is still glued to site_url.
 if (defined $O{$site_url} || defined $O{$base_url}) {
 	eval { parse_base(@O{$site_url, $base_url}, prog => $prog) }
 		or die $cs->tagmsg(E => $@);
 }
 
 # The implicit file name of this page: the target name under ${a},
-# ${B}/${b} or ${B}/${c}, reversed from $apath; or undef.  Only this
-# inference needs HAVE to name $apath, so only this checks it.  It
-# runs once, and only when the file name is not given.
-my ($implicit, $inferred);
+# ${B}/${b} or ${B}/${c}; or undef.  The HAVE check is deferred to
+# only if explicit overrides are not found.
 sub impsrc
 {
-	$inferred and return $implicit;
 	check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 	my $real = File::Spec->canonpath($apath);
 	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
 		my $rel = uproot(File::Spec->canonpath($root),
 			$real, { native => 1 });
-		if (defined $rel && length $rel) {
-			$implicit = $rel;
-			last;
-		}
+		return $rel if defined $rel && length $rel;
 	}
-	$inferred = 1;
-	$implicit;
+	return;
 }
 
 # A path that is not given is that of the file; -v file comes
 # before PAVE, as the command line comes before the header.
-my $file = defined $vpath{file} ? $vpath{file} : $I{GIVE};
-my $path = defined $vpath{path} ? $vpath{path}
-	: defined $vpath{file} ? undef
-	: $I{PAVE};
-unless (defined $path) {
-	$file = impsrc() unless defined $file;
-	defined $file or die status 0, $cs->tagmsg(E => $cs->diag(__(
-		'cannot infer path for %q'), $apath));
-	$path = file2uri($file, prog => $prog);
-}
-$path =~ s/\A\/+//;
+my $file = defined $vpath{file} ? $vpath{file}
+	: defined $I{GIVE} ? $I{GIVE}
+	: impsrc();
+(my $path = defined $vpath{path} ? $vpath{path}
+	: defined $vpath{file} ? file2uri($vpath{file}, prog => $prog)
+	: defined $I{PAVE} ? $I{PAVE}
+	: defined $I{GIVE} ? file2uri($I{GIVE}, prog => $prog)
+	: defined $file ? file2uri($file, prog => $prog)
+	: die status 0, $cs->tagmsg(E => $cs->diag(__(
+		'cannot infer path for %q'), $apath))
+	) =~ s/\A\/+//;
 
 # Define Template variables (see also Template::Stash
 # if you want access to these from a plugin/filter).
@@ -257,7 +252,7 @@ my %v = (
 		my $me = 'path';
 		@_ <= 1 or die Template::Exception->new(
 			usage => "[% $me([FILE]) %]");
-		@_ or return $path;
+		return $path if @_ == 0;
 		my ($file) = @_;
 		my $out;
 		eval {
@@ -271,7 +266,7 @@ my %v = (
 		my $me = 'file';
 		@_ <= 1 or die Template::Exception->new(
 			usage => "[% $me([PATH]) %]");
-		@_ or return defined $file ? $file : impsrc();
+		return $file if @_ == 0;
 		my ($uri) = @_;
 		my $out;
 		eval {

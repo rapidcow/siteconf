@@ -105,7 +105,7 @@ for (qw( GIVE PAVE )) {
 
 # Lock ${B}/MY state directories to prevent a double-read.
 # (This is a read-only operation, so LOCK_SH is sufficient.)
-my %locks = map {
+my %lock = map {
 	$_ => lock_mdir(
 		File::Spec->catdir($B, 'MY', $_),
 		prog => $prog, shared => 1,
@@ -114,7 +114,7 @@ my %locks = map {
 
 # Definitions are relative to ${A}, but -B, apath and bpath are relative
 # to the caller's directory.  Rebase those before we enter ${A}.
-my %base = load_vars($B, prog => $prog, lock => $locks{var},
+my %base = load_vars($B, prog => $prog, lock => $lock{var},
 	pick => \@vars);
 # Both ends of abs2rel come from getcwd, so a symbolic link in either
 # path cannot make them differ.
@@ -139,9 +139,9 @@ my %base = load_vars($B, prog => $prog, lock => $locks{var},
 my %names = do {
 	my %alias = (var => {}, opt => {});
 	load_vars($B, pick => [], alias => $alias{var},
-		prog => $prog, lock => $locks{var});
+		prog => $prog, lock => $lock{var});
 	load_opts($B, pick => [], alias => $alias{opt},
-		prog => $prog, lock => $locks{opt});
+		prog => $prog, lock => $lock{opt});
 	map { $_ => { reverse %{$alias{$_}} } } keys %alias;
 };
 my %picks = (var => \@vars, opt => \@opts);
@@ -192,19 +192,19 @@ foreach my $verb (qw( JUST-NEED JUST-WANT )) {
 
 # Load configuration parameters and build options,
 # so we can expose them to the template.
-my %D = load_vars($B, prog => $prog, lock => $locks{var}, pick => \@vars,
+my %D = load_vars($B, prog => $prog, lock => $lock{var}, pick => \@vars,
 	optional => [ sort grep { $maybe{var}->{$_} } keys %{$maybe{var}} ]);
 # A missing URL option is undef.  parse_base takes an undef base_url
 # from site_url; with both undef, locate makes only relative paths.
 # Only a picked option can be undef: without the URL options in @opts,
 # they are read only if a JUST-NEED or JUST-WANT names them.
 my %picked = map { $_ => 1 } @opts;
-my %O = load_opts($B, prog => $prog, lock => $locks{opt}, pick => \@opts,
+my %O = load_opts($B, prog => $prog, lock => $lock{opt}, pick => \@opts,
 	optional => [ sort grep { $maybe{opt}->{$_} } keys %{$maybe{opt}} ],
 	nullable => [ grep { $picked{$_} } $site_url, $base_url ]);
 
 # Read is complete; release the locks.
-undef %locks;
+undef %lock;
 
 if (defined $O{$site_url} || defined $O{$base_url}) {
 	eval { parse_base(@O{$site_url, $base_url}, prog => $prog) }

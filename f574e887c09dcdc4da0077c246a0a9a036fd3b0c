@@ -1,0 +1,54 @@
+hands-free range-diff first time!!!  ai can do my
+job and now i'm THRILLED XvX -/j
+
+the script is in commits:diff-range.sh
+
+$ cat commits/diff-range.sh
+#!/bin/sh
+ORIG=2e1b9a0f2496db95fdbfa6b3924f0d9d3689254b
+HEAD=d616e1f72659121e8b30d7373be999c802ab2efb
+
+~/tree/utils/diff-range $ORIG 10 $HEAD
+
+$ ./commits/diff-range.sh
+ORIG = 2e1b9a0f2496db95fdbfa6b3924f0d9d3689254b
+HEAD = d616e1f72659121e8b30d7373be999c802ab2efb
+ 0: 2e1b9a0f =  0: d616e1f7 bump dates of affected packages
+ 1: a64f31b2 =  1: 6add3519 update po
+ 2: 0459c094 =  2: 5d5f8e3a t/lib can come after t
+ 3: c07f1910 =  3: 7abe88f6 redo: sort prereqs in topological order
+ 4: 4261ef49 =  4: 495bedb1 update po offset
+ 5: 49f74c9d =  5: 0879442c *.render: do not rewrite $apath
+ 6: 38dffb23 !  6: 92f373cf windows regression
+--- a/38dffb23dad8eb0455a2923c2caed440ba8c2364	2026-12-21 20:47:02
++++ b/92f373cf18e78b3629a2f7383d60ff1100a86b59	2026-12-21 20:47:02
+@@ -4,9 +4,9 @@
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1797886022 -0600
+ 
+ windows regression
+ 
+-on fd0695561801b9f8b94b309bfeb2230684c036e9
++on 570e33be482927d872cd55f5906a64257d170b74
+ 
+ "C:\hostedtoolcache\windows\strawberry-perl\5.42.3\x64\perl\bin\perl.exe" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib\lib', 'blib\arch')" t/*.t
+ # Testing RdKw::WwW::SiteConf 0.03_00, Perl 5.042003, C:\hostedtoolcache\windows\strawberry-perl\5.42.3\x64\perl\bin\perl.exe
+ # make ($MAKE): C:\hostedtoolcache\windows\strawberry-perl\5.42.3\x64\c\bin\gmake.exe
+ 7: 707eeb07 =  7: 3bbdf0b7 rewrite docs and tests
+ 8: 297bd50d =  8: 49660e08 not quite what i had in mind.
+ 9: cd41da07 =  9: e4985445 Merge branch `master' of macmini:my/project/siteconf
+10: fd069556 = 10: 570e33be regen po
+11: d5de1ffb ! 11: 6a4338b7 tt-provider: Drop CHECK_HAVE, less relax HAVE check in general
+--- a/d5de1ffb3cfc2344da92cffa395f32781d58caef	2026-12-21 19:56:41
++++ b/6a4338b7f4c113f725e2ad4ed4c0974335a6b176	2026-12-21 19:56:41
+@@ -2,9 +2,9 @@
+ parent [12]
+ author Claude Opus 5.5 <claude@anthropic.com> 1797882643 -0600
+ committer Ethan Meng <rapidcow@RCs-Mac-mini.local> 1797883001 -0600
+ 
+-tt-provider: Drop CHECK_HAVE, less relax HAVE check in general
++Drop CHECK_HAVE; relax HAVE check in general
+ 
+ this was the other uncomfortable point i wanted
+ to change for 0.03_00.  i swear this will be it!!!
+ (aside from other stupid things i miss; but
+12: f4098f2c = 12: f4098f2c update po

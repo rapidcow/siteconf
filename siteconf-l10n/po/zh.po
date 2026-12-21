@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 08:25-0600\n"
+"POT-Creation-Date: 2026-12-21 13:56-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -470,8 +470,8 @@ msgstr "缺少软依赖，而且指定了 -A。"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:437
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:606
-#: ../siteconf/share/presets/tem.render:301
-#: ../siteconf/share/presets/web.render:360
+#: ../siteconf/share/presets/tem.render:299
+#: ../siteconf/share/presets/web.render:367
 msgid "cannot write to stdout: %m"
 msgstr "无法写入标准输出：%m"
 
@@ -1360,7 +1360,7 @@ msgstr "需要一个或两个参数"
 msgid "%s: cannot set built-in variable %q"
 msgstr "%s：无法设置内置变量 %q"
 
-#: ../siteconf/share/presets/web.render:240
+#: ../siteconf/share/presets/web.render:245
 msgid "cannot infer path for %q"
 msgstr "无法推断 %q 的路径"
 
@@ -1613,7 +1613,6 @@ msgid "bad substitution: %s"
 msgstr "替换有误：%s"
 
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:616
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:230
 msgid "%#q: missing HAVE"
 msgstr "%#q：缺少 HAVE"
 
@@ -1667,69 +1666,68 @@ msgstr "%s：%s 后面要跟文件名（注释请用 #）"
 msgid "%s: expected MAKE, NEED, WANT, JUST-NEED or JUST-WANT, not %q"
 msgstr "%s：应为 MAKE、NEED、WANT、JUST-NEED 或 JUST-WANT，而不是 %q"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:193
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:186
 #, perl-format
 msgid "%s is not supported"
 msgstr "不支持 %s"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:196
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:189
 msgid "SOURCE (the template to process) is required"
 msgstr "必须给出 SOURCE（要处理的模板）"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:212
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:205
 msgid "ALLOW_PREFIXES: %q is not a symbolic root"
 msgstr "ALLOW_PREFIXES：%q 不是符号根"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:225
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:217
 msgid "source %q not found"
 msgstr "找不到源文件 %q"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:233
-msgid "%#q: You HAVE %q, but I got %s"
-msgstr "%#q：你 HAVE %q，但我拿到的是 %s"
-
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:273
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:255
 msgid "%q: no such variable %s"
 msgstr "%q：没有变量 %s"
 
 #. HEY!  The first %q is a path, and the second is how a
 #. header would write it (${a}/x).
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:316
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:298
 msgid "%q (aka %q)"
 msgstr "%q（又名 %q）"
 
 #. HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 #. represents it; the second is an option name, unchanged
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:398
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:380
 #, perl-format
 msgid "undeclared dependency: %s"
 msgstr "未声明的依赖：%s"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:400
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:382
 #, perl-format
 msgid "%s is declared, but forbidden because %s does not permit its root"
 msgstr "%s 已声明，但 %s 不允许它的根，所以被禁止"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:402
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:384
 #, perl-format
 msgid "%s is declared, but forbidden because %s is unset"
 msgstr "%s 已声明，但没有设置 %s，所以被禁止"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:407
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:389
 msgid "absolute paths are not allowed (ABSOLUTE is unset)"
 msgstr "不允许绝对路径（没有设置 ABSOLUTE）"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:408
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:390
 msgid "relative paths are not allowed (RELATIVE is unset)"
 msgstr "不允许相对路径（没有设置 RELATIVE）"
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:439
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:421
 msgid "while processing %#q: "
 msgstr "处理 %#q 时："
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:484
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:466
 msgid "%#q: not a file"
 msgstr "%#q：不是文件"
+
+#~ msgid "%#q: You HAVE %q, but I got %s"
+#~ msgstr "%#q：你 HAVE %q，但我拿到的是 %s"
 
 #, perl-format
 #~ msgid "${%s} prefix must be a relative path."

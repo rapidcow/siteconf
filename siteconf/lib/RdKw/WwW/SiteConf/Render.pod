@@ -130,8 +130,10 @@ C<${A}/${a}/x.html>, C<$a/x.html>, and C<html/x.html> when C<a> is
 C<html>.  Other definitions may appear too, as in
 C<${a}/${sub}/x.html>.
 
-Both renderers check it too (see L<RdKw::WwW::GenGenLib/check_have>):
-they stop without a C<HAVE>, or with one that does not name I<apath>.
+A renderer checks it too (see L<RdKw::WwW::GenGenLib/check_have>),
+but only when it infers the file from I<apath> (see L</The page's
+path and file>).  It stops without a C<HAVE>, or with one that does
+not name I<apath>.
 A C<HAVE> may use only the definitions that the renderer reads.
 
 =head2 GIVE and PAVE
@@ -185,6 +187,12 @@ The renderer does not read the path from I<bpath>.  A page rendered by
 hand, to any output file, links as it would on the site.  If a rule
 makes a target with another name than its source, give the page a
 C<GIVE>.
+
+The web renderer infers the file only when it needs it: for the path,
+or when the template calls C<file>.  So it does not check the C<HAVE>
+of a page with a C<-v file>, C<GIVE>, C<-v path> or C<PAVE>, unless
+the template calls C<file>.  The tem renderer checks it unless the
+page has a C<-v file> or C<GIVE>.
 
 =head2 NEED and WANT
 
@@ -242,6 +250,7 @@ L<RdKw::WwW::GenGenLib::Template::Provider>:
         DEFINITION => \%D,
         ENCODING => 'UTF-8',
         INCLUDE_PATH => [ '.', $D{a} ],
+        CHECK_DEPS => 1,
     })
 
 Then a template can load only what its header (or the header of
@@ -252,7 +261,7 @@ F<${a}/inc/nav.html>, the C<INCLUDE> above fails:
     undeclared dependency:
     `html/inc/nav.html' (aka `${a}/inc/nav.html')
 
-Add C<CHECK_DEPS =E<gt> 0> to its options to load what is not
+Remove C<CHECK_DEPS =E<gt> 1> from its options to load what is not
 declared, too.  The provider's page lists its other options.
 
 =head2 Declared dependencies outside Template

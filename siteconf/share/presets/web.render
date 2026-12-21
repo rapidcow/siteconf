@@ -211,12 +211,15 @@ if (defined $O{$site_url} || defined $O{$base_url}) {
 		or die $cs->tagmsg(E => $@);
 }
 
-check_have(\%D, $apath, $I{HAVE}, prog => $prog);
-
-# Compute the implicit file name of this page by reversing the
-# target name under ${a}, ${B}/${b} or ${B}/${c} from $apath.
-my $implicit;
+# The implicit file name of this page: the target name under ${a},
+# ${B}/${b} or ${B}/${c}, reversed from $apath; or undef.  Only this
+# inference needs HAVE to name $apath, so only this checks it.  It
+# runs once, and only when the file name is not given.
+my ($implicit, $inferred);
+sub impsrc
 {
+	$inferred and return $implicit;
+	check_have(\%D, $apath, $I{HAVE}, prog => $prog);
 	my $real = File::Spec->canonpath($apath);
 	foreach my $root ($D{a}, "$D{B}/$D{b}", "$D{B}/$D{c}") {
 		my $rel = uproot(File::Spec->canonpath($root),
@@ -226,19 +229,23 @@ my $implicit;
 			last;
 		}
 	}
+	$inferred = 1;
+	$implicit;
 }
 
-my $file = defined $vpath{file} ? $vpath{file}
-	: defined $I{GIVE} ? $I{GIVE}
-	: $implicit;
-(my $path = defined $vpath{path} ? $vpath{path}
-	: defined $vpath{file} ? file2uri($vpath{file}, prog => $prog)
-	: defined $I{PAVE} ? $I{PAVE}
-	: defined $I{GIVE} ? file2uri($I{GIVE}, prog => $prog)
-	: defined $implicit ? file2uri($implicit, prog => $prog)
-	: die status 0, $cs->tagmsg(E => $cs->diag(__(
-		'cannot infer path for %q'), $apath))
-	) =~ s/\A\/+//;
+# A path that is not given is that of the file; -v file comes
+# before PAVE, as the command line comes before the header.
+my $file = defined $vpath{file} ? $vpath{file} : $I{GIVE};
+my $path = defined $vpath{path} ? $vpath{path}
+	: defined $vpath{file} ? undef
+	: $I{PAVE};
+unless (defined $path) {
+	$file = impsrc() unless defined $file;
+	defined $file or die status 0, $cs->tagmsg(E => $cs->diag(__(
+		'cannot infer path for %q'), $apath));
+	$path = file2uri($file, prog => $prog);
+}
+$path =~ s/\A\/+//;
 
 # Define Template variables (see also Template::Stash
 # if you want access to these from a plugin/filter).
@@ -264,7 +271,7 @@ my %v = (
 		my $me = 'file';
 		@_ <= 1 or die Template::Exception->new(
 			usage => "[% $me([PATH]) %]");
-		@_ or return $file;
+		@_ or return defined $file ? $file : impsrc();
 		my ($uri) = @_;
 		my $out;
 		eval {

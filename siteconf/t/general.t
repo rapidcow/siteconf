@@ -16,7 +16,7 @@ use File::Temp qw( tempdir );
 
 eval { require Template; 1; } or plan skip_all => 'Template is not installed';
 my $script = script_path();
-plan tests => 51;
+plan tests => 53;
 # The preset comes from the built share
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
 
@@ -150,6 +150,13 @@ isnt($status, 0, 'a HAVE that is not the source: fails');
 my $d_txt = File::Spec->canonpath('html/d.txt');
 like($out, qr/You HAVE `other\/d\.txt'[^\n]*,\n.*but I got `\Q$d_txt\E'/,
 	'... and reports the error');
+# A file that is given is not inferred, so its HAVE is not checked.
+spew('html/d.txt', "[%# HAVE: other/d.txt: -%]\n[%# GIVE: g.txt: -%]\n[% file %]\n");
+($status, $out) = run('render', '-B', 'build', '--', 'html/d.txt', 'out.txt');
+is($status ? $out : slurp('out.txt'), "g.txt\n", 'with GIVE, HAVE is not checked');
+spew('html/d.txt', "no header\n");
+($status, $out) = run('render', '-B', 'build', '-v', 'file=v.txt', '--', 'html/d.txt', 'out.txt');
+is($status ? $out : slurp('out.txt'), "no header\n", '... nor with -v file');
 
 # Out of the tree: the output has an absolute path, which Template
 # would not have (ABSOLUTE)

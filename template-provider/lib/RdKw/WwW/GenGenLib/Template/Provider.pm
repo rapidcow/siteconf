@@ -25,6 +25,7 @@ WwW::GenGenLib::Template::Provider - Template Toolkit provider for declared depe
         DEFINITION => $D,               # MY/config.mk
         INCLUDE_PATH => [ '.', $D->{a} ],
         ENCODING => 'UTF-8',            # (Template's does not get here)
+        CHECK_DEPS => 1,                # load only what is declared
     }) or die RdKw::WwW::GenGenLib::Template::Provider->error, "\n";
     my $tt = Template->new({ LOAD_TEMPLATES => [ $provider ] });
     $tt->process($apath, \%vars, ...) or die $tt->error, "\n";
@@ -109,7 +110,7 @@ out of the tree may load what it has made, by the name it has.
 
 =item B<CHECK_DEPS>
 
-True (the default) to load only what is declared.  False to load what
+True to load only what is declared.  False (the default) to load what
 is not declared, too, as L<Template::Provider> would.
 
 =item B<RELATIVE_DEPS>, B<ABSOLUTE_DEPS>
@@ -124,12 +125,6 @@ see L<RdKw::WwW::GenGenLib/split_dep>), is as it is configured, and is
 not checked; what follows is, once its variables are substituted.  This
 is about the header only; what a template is given is taken as it is.
 
-=item B<CHECK_HAVE>
-
-True (the default) to require a C<HAVE> declaration in the header of
-B<SOURCE> that resolves to B<SOURCE>.  False to leave that to siteconf,
-which checks it when it writes the build file.
-
 =item B<GRAPH>, B<FOLLOW>
 
 For L<RdKw::WwW::GenGenLib/walk_deps>: the graph to cache headers in,
@@ -138,9 +133,9 @@ not follow what is built, nor what leaves the project root).
 
 =back
 
-No header is read unless L</ALLOW_DEPS>, L</CHECK_DEPS> or
-L</CHECK_HAVE> asks for it.  B<COMPILE_DIR> and B<COMPILE_EXT> are not
-supported: those write files by paths whose encoding this provider does not control.
+No header is read unless L</ALLOW_DEPS> or L</CHECK_DEPS> asks for it.
+B<COMPILE_DIR> and B<COMPILE_EXT> are not supported: those write
+files by paths whose encoding this provider does not control.
 
 =cut
 
@@ -165,8 +160,7 @@ sub _un_fs { un_fs($_[1], { prog => $_[0]->{PROG} }); }
 
 my %default = (
 	ALLOW_DEPS => 1,
-	CHECK_DEPS => 1,
-	CHECK_HAVE => 1,
+	CHECK_DEPS => 0,
 	RELATIVE_DEPS => 0,
 	ABSOLUTE_DEPS => 0,
 );
@@ -178,8 +172,7 @@ my %default = (
 =item B<new> I<\%options>
 
 See L</OPTIONS>.  Dies if B<SOURCE> cannot be found, or its header
-(or what it declares, and so on) names a variable not in B<DEFINITION>, or
-(with L</CHECK_HAVE>) its C<HAVE> is not B<SOURCE>.
+(or what it declares, and so on) names a variable not in B<DEFINITION>.
 
 =cut
 
@@ -216,24 +209,13 @@ sub new
 	$self->{$_} = exists $args->{$_} ? $args->{$_} : $default{$_} for keys %default;
 	$self->{DECLARED} = {};
 	$self->{REFUSED} = {};
-	$self->{ALLOW_DEPS} || $self->{CHECK_DEPS} || $self->{CHECK_HAVE}
-		or return $self;
+	$self->{ALLOW_DEPS} || $self->{CHECK_DEPS} or return $self;
 
 	my $source = $self->_entry;
 	defined $source
 		or die _status 0, tagmsg($prog, diag(__(
 		"source %q not found"), $args->{SOURCE}));
 	my %I = read_deps($source, prog => $prog);
-	if ($self->{CHECK_HAVE}) {
-		defined $I{HAVE}
-			or die _status 0, tagmsg($prog, diag(__(
-			"%#q: missing HAVE"), $source));
-		$self->_norm($I{HAVE}) eq File::Spec->canonpath($source)
-			or die _status 0, tagmsg($prog, diag(__(
-			"%#q: You HAVE %q, but I got %s"),
-			$source, $I{HAVE}, $self->_named($source)));
-	}
-	$self->{ALLOW_DEPS} || $self->{CHECK_DEPS} or return $self;
 
 	# Everything it declares, and what those declare, and so on; but no
 	# variable that we do not have, which would lead somewhere else.

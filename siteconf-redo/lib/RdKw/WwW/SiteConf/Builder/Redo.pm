@@ -74,6 +74,11 @@ C<@> is dropped, a leading C<-> ignores failure, and a C<$$> is a C<$>.
 Directory markers are not made: the directory of a target is made when
 its F<.do> file is written.
 
+Each C<redo-ifchange> names a file after the files of the same list
+that it takes to make it.  A list in that order already is left as it
+is.  JdeBP's redo chooses which names of a C<redo-ifchange> to
+make before it makes any of them, so it would make such a file twice.
+
 A F<.do> file keeps names in shell variables: the build directory,
 seen from where the F<.do> runs, in C<$d>; and the expansion of C<${@}>
 (above), in C<$O>, or, if the F<.do> moves the target to C<$3>, the
@@ -343,6 +348,8 @@ sub emit
 	# -Sarg_max=auto has no other limit.
 	my $max = RdKw::WwW::SiteConf::Builder::parse_arg_max($plan->{opt});
 	my $dir_len = _dir_len($plan->{opt});
+	# The key of the node that makes each name, for _prereqs_first
+	my %key = map { ($plan->{node}->{$_}->{bpath} => $_) } @{ $plan->{order} };
 	my @file;
 
 	# Check for illegal goal names: a file, which redo would take for
@@ -366,7 +373,8 @@ sub emit
 			. " nothing)"),
 			$file));
 		my $text = $target_head . _preamble($v, $target, 'out', $node->{recipe_target});
-		my @need = grep { !/$marker/ } @{ $node->{deps} };
+		my @need = _prereqs_first($plan->{node}, \%key,
+			grep { !/$marker/ } @{ $node->{deps} });
 		$text .= _ifchange($v, $max, $dir_len, $target, @need);
 		# redo-c creates $3 with mkstemp(3), which has the
 		# side-effect of also creating the file with mode 0600
@@ -427,7 +435,8 @@ sub emit
 	foreach my $goal (@{ $plan->{goals} }) {
 		my $name = defined $goal->{select_alias}
 			? $goal->{select_alias} : $goal->{name};
-		my @files = map { $plan->{node}->{$_}->{bpath} } @{ $goal->{files} };
+		my @files = _prereqs_first($plan->{node}, \%key,
+			map { $plan->{node}->{$_}->{bpath} } @{ $goal->{files} });
 		my @do;
 		if (defined $goal->{select}) {
 			defined $alias && $name eq $alias
@@ -698,6 +707,43 @@ sub _preamble
 	# standard output into standard error (which is
 	# normally the terminal in an interactive shell).
 	$text . "exec >&2\n";
+}
+
+# Orders the names of one redo-ifchange so that each comes after the
+# names of the same list that it takes to make it, each as early as
+# that allows.  A list in that order already is left as it is.  JdeBP's
+# redo chooses which names of a redo-ifchange to make before it makes
+# any, and then runs the .do of each one it chose.  Without this order,
+# a file that an earlier name made on the way is made a second time.
+# If it comes out different, the next redo remakes what recorded the
+# first copy.  `node' holds the nodes of the plan, and `key' maps the
+# `bpath' of each node to its key.  A name that no rule makes needs
+# nothing.
+sub _prereqs_first
+{
+	my ($node, $key, @name) = @_;
+	my %in = map { defined $key->{$_} ? ($key->{$_} => 1) : () } @name;
+	my @below = map {
+		my $k = $key->{$_};
+		my (%seen, @todo);
+		@todo = @{ $node->{$k}->{kids} || [] } if defined $k;
+		while (@todo) {
+			my $kid = shift @todo;
+			$seen{$kid}++ and next;
+			push @todo, @{ $node->{$kid}->{kids} || [] };
+		}
+		[ grep { $in{$_} } keys %seen ];
+	} @name;
+	my (%done, @out);
+	my @left = 0 .. $#name;
+	while (@left) {
+		my $n = 0;
+		$n++ while grep { !$done{$_} } @{ $below[$left[$n]] };
+		my $i = splice @left, $n, 1;
+		$done{$key->{$name[$i]}} = 1 if defined $key->{$name[$i]};
+		push @out, $name[$i];
+	}
+	@out;
 }
 
 # Relative dependencies are resolved from the build directory (see

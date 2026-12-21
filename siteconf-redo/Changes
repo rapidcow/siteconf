@@ -34,3 +34,8 @@ Revision history of WwW-SiteConf-Redo
       `W: -G redo: -o supplied but default goal was not requested.'
     * No build command is suggested for an -o that names no .do
       (-o /dev/null, or -o x.mk without a default goal).
+    * Each redo-ifchange names a file after the files of its list
+      that it takes to make it.  A list in that order already is left
+      as it is.  JdeBP's redo chooses what to make in a redo-ifchange
+      before it makes any of it, so a file made on the way to an
+      earlier name was made again.

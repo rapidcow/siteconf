@@ -126,9 +126,11 @@ my %base = load_vars($B, prog => $prog, lock => $lock{var},
 	chdir $cs->to_fs($Adir, { prog => $prog })
 		or die status 0, $cs->tagmsg($prog => $cs->diag(__(
 		'cannot chdir to ${A} (aka %q): %m'), $Adir));
-	$apath = File::Spec->abs2rel(File::Spec->rel2abs($apath, $here),
-		$cs->un_fs(Cwd::getcwd()))
-		unless File::Spec->file_name_is_absolute($apath);
+	# Keep the caller's spelling of apath if we did not move: abs2rel
+	# writes native separators, which messages would show.
+	my $there = $cs->un_fs(Cwd::getcwd());
+	$apath = File::Spec->abs2rel(File::Spec->rel2abs($apath, $here), $there)
+		unless $there eq $here || File::Spec->file_name_is_absolute($apath);
 }
 
 # We treat JUST-NEED or JUST-WANT dependencies prefixed with

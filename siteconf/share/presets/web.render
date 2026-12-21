@@ -161,8 +161,8 @@ foreach my $verb (qw( JUST-NEED JUST-WANT )) {
 		my ($dir, $file) = ($1, substr($spec, $+[0]));
 		my $key = exists $names{$dir}->{$file}
 			? $names{$dir}->{$file} : $file;
-		push @{$picks{$dir}}, $key unless grep
-			{ $_ eq $key } @{$picks{$dir}};
+		push @{ $picks{$dir} }, $key unless grep
+			{ $_ eq $key } @{ $picks{$dir} };
 		if ($verb eq 'JUST-NEED') {
 			$maybe{$dir}->{$key} = 0;
 		} else {

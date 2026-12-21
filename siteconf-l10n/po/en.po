@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 14:56-0600\n"
+"POT-Creation-Date: 2026-12-21 16:04-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -1024,7 +1024,7 @@ msgstr "%s: make cannot represent a line terminator in %q (it ends a command)"
 #. cmd.rm_f, and the second a character, such as U+000A.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:325
 #: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:207
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:537
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:546
 #, perl-format
 msgid "-S%s: a command is one line, and this one has %s in it"
 msgstr "-S%s: a command is one line, and this one has %s in it"
@@ -1079,99 +1079,99 @@ msgstr "%#q: vertical space in recipe"
 msgid "ninja cannot represent %q (with inescapable %s)"
 msgstr "ninja cannot represent %q (with inescapable %s)"
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:314
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:319
 msgid "-G redo: -o supplied but default goal was not requested."
 msgstr "-G redo: -o supplied but default goal was not requested."
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:365
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:372
 msgid "%#q: no recipe to make it (and redo has no way to make nothing)"
 msgstr "%#q: no recipe to make it (and redo has no way to make nothing)"
 
 #. HEY!  %q is the alias of the default goal
 #. (-t =alias), which names its .do file.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:404
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:412
 msgid "-G redo: -o should not be given with alias %q of the default goal"
 msgstr "-G redo: -o should not be given with alias %q of the default goal"
 
 #. HEY!  %s is the name given with -o (e.g. default.do)
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:409
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:420
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:417
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:428
 msgid "redo cannot name the default goal %q: a file has that name"
 msgstr "redo cannot name the default goal %q: a file has that name"
 
 #. HEY!  %s is the name given with -o, for the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:415
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:423
 msgid "redo cannot find %q: the name of a .do file ends in .do"
 msgstr "redo cannot find %q: the name of a .do file ends in .do"
 
 #. HEY!  the second %s is the .do file of the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:436
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:445
 msgid "redo cannot name goal %q: %s is the default goal's"
 msgstr "redo cannot name goal %q: %s is the default goal's"
 
 #. HEY!  %s is the name of a goal, which a .do file
 #. takes its name from.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:442
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:451
 msgid "redo cannot name goal %q: a file has that name"
 msgstr "redo cannot name goal %q: a file has that name"
 
 #. HEY!  the second %s is the .do file of the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:464
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:473
 msgid "redo cannot name cleaning rule %q: %s is the default goal's"
 msgstr "redo cannot name cleaning rule %q: %s is the default goal's"
 
 #. HEY!  %s is the name of a cleaning rule (-Sclean),
 #. which a .do file takes its name from
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:470
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:479
 msgid "redo cannot name cleaning rule %q: a file has that name"
 msgstr "redo cannot name cleaning rule %q: a file has that name"
 
 #. HEY!  %s is the name of a cleaning rule; default.do is what
 #. redo runs for a name that has no .do of its own.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:478
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:487
 msgid ""
 "redo cannot name cleaning rule %q: redo would run its .do for other names"
 msgstr ""
 "redo cannot name cleaning rule %q: redo would run its .do for other names"
 
 #. HEY!  %s is the name of a .do file to be written.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:495
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:504
 msgid "redo cannot write %q: another file has that name"
 msgstr "redo cannot write %q: another file has that name"
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:556
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:565
 msgid "-Ssh: no interpreter to run"
 msgstr "-Ssh: no interpreter to run"
 
 #. HEY!  #! is the first line of a script.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:560
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:569
 msgid "-Ssh: the line of #! cannot contain a line terminator"
 msgstr "-Ssh: the line of #! cannot contain a line terminator"
 
 #. HEY!  %s is the name of a target, or a goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:624
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:633
 msgid "redo cannot name %q: it is not in the build directory"
 msgstr "redo cannot name %q: it is not in the build directory"
 
 #. HEY!  %Q is the value of -Sdir_len, such as lots.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:754
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:800
 msgid "-Sdir_len=%Q: expected a number of bytes"
 msgstr "-Sdir_len=%Q: expected a number of bytes"
 
 #. HEY!  %Q is the value of -Sarg_prefix, such as 1x.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:772
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:818
 msgid "-Sarg_prefix=%Q: bad POSIX shell variable name"
 msgstr "-Sarg_prefix=%Q: bad POSIX shell variable name"
 
 #. HEY!  %s is a target name.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:799
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:845
 msgid "redo cannot encode %q: argument encoding cannot represent it"
 msgstr "redo cannot encode %q: argument encoding cannot represent it"
 
 #. HEY!  %s is a target name.  The encoding of arguments
 #. and the encoding of file names give it different bytes.
 #. Arguments are what is typed after redo.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:807
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:853
 msgid ""
 "redo cannot encode %q: argument and file name encodings disagree on "
 "representation"

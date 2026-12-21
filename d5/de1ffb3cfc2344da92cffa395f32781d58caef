@@ -1,0 +1,23 @@
+prompt here! (note for future rebases, the
+hash xref would need to change with this.)
+
+
+
+yep... also you don't need a version bump. i have "tagged" it (template-provider as well as siteconf if you are concerned about that), but treat it as mutable for now.
+
+one other thing is: i don't really think checking HAVE is necessary, unless we make use of reversing the file name... which is to say, something like `unless exists $I{GIVE} || exists $I{PAVE} || exists $v{file} || exists $v{path}` (see temp/index.html in ~/my/site/old-home/lite.) which leads me to proposing that $implicit:
+
+*  be computed only once: for when file is not inferrable from -v file nor GIVE.
+*  when path is undefined, it can just fall back to the file.
+*  only inferrence needs CHECK_HAVE.
+
+this change would therefore concern a few corners:
+
+*  revert ec89813de1589adfa453ae35c87f3dc4dce77482, make CHECK_DEPS false by default.
+*  instead, add CHECK_DEPS to *.render.
+*  drop CHECK_HAVE, entirely. (no need to add a changelog that it got removed; just remove the relevant entries.)
+*  instead of $implicit, defer the evaluation in a function (e.g. sub impsrc()).
+*  infer path instead from file (which should be equivalent from before: it only consults that when -v file and I{GIVE} are empty.)
+*  only inside the function do you run check_have; so this would leave fully generated files with an inferrable path name alone.
+
+one interesting edge case i had thought of about for tem.render... perhaps the HAVE-check exemption logic should be limited to the precense of a GIVE header / -v file value, though, since PAVE / -v path doesn't really make sense there.

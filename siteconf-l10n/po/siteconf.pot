@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 01:21-0600\n"
+"POT-Creation-Date: 2026-12-21 08:25-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -405,15 +405,15 @@ msgid "option %s is not permitted in mode %s"
 msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:174
-#: ../siteconf/share/configure.in:202 ../siteconf/share/presets/tem.render:68
-#: ../siteconf/share/presets/web.render:69
+#: ../siteconf/share/configure.in:202 ../siteconf/share/presets/tem.render:69
+#: ../siteconf/share/presets/web.render:70
 #, perl-format
 msgid "usage: %s"
 msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:234
-#: ../siteconf/share/configure.in:225 ../siteconf/share/presets/tem.render:65
-#: ../siteconf/share/presets/web.render:66
+#: ../siteconf/share/configure.in:225 ../siteconf/share/presets/tem.render:66
+#: ../siteconf/share/presets/web.render:67
 msgid "too late to -C now."
 msgstr ""
 
@@ -441,8 +441,8 @@ msgstr ""
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:437
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:606
-#: ../siteconf/share/presets/tem.render:283
-#: ../siteconf/share/presets/web.render:342
+#: ../siteconf/share/presets/tem.render:301
+#: ../siteconf/share/presets/web.render:360
 msgid "cannot write to stdout: %m"
 msgstr ""
 
@@ -1266,7 +1266,8 @@ msgstr ""
 msgid "cannot find ${A} (aka %q): %m"
 msgstr ""
 
-#: ../siteconf/share/configure.in:287
+#: ../siteconf/share/configure.in:287 ../siteconf/share/presets/tem.render:127
+#: ../siteconf/share/presets/web.render:128
 #, perl-brace-format
 msgid "cannot chdir to ${A} (aka %q): %m"
 msgstr ""
@@ -1306,18 +1307,18 @@ msgid "To generate build script, run: %s"
 msgstr ""
 
 #. HEY!  The usage is `./render apath [bpath]', which is one or two arguments.
-#: ../siteconf/share/presets/tem.render:72
-#: ../siteconf/share/presets/web.render:73
+#: ../siteconf/share/presets/tem.render:73
+#: ../siteconf/share/presets/web.render:74
 msgid "need one or two arguments"
 msgstr ""
 
 #. HEY!  %s is the option, as -v name, and %q a built-in variable.
-#: ../siteconf/share/presets/tem.render:84
-#: ../siteconf/share/presets/web.render:85
+#: ../siteconf/share/presets/tem.render:85
+#: ../siteconf/share/presets/web.render:86
 msgid "%s: cannot set built-in variable %q"
 msgstr ""
 
-#: ../siteconf/share/presets/web.render:222
+#: ../siteconf/share/presets/web.render:240
 msgid "cannot infer path for %q"
 msgstr ""
 

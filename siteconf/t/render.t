@@ -72,7 +72,7 @@ our @vopt;
 sub render {
 	my ($a, $have, $file, %D) = @_;
 	write_make('B/MY/config.mk', {
-		A => '.', B => '../B', a => $a, b => 'public', c => 'public',
+		A => '../project', B => '../B', a => $a, b => 'public', c => 'public',
 		R => 'Makefile.in', F => 'MANIFEST', e => '.ok', %D }, prog => 'test');
 	my $header = defined $have ? "[%\n# HAVE: $have\n-%]\n" : '';
 	spew("project/$file", $header . $body);
@@ -179,7 +179,7 @@ for my $case (
 	local $body = "[% path %]|[% file %]\n";
 	# Template refuses `../', so this ${B} is in the project.
 	write_make('B/MY/config.mk', {
-		A => '.', B => 'bld', a => 'src', b => 'public', c => 'temp' }, prog => 'test');
+		A => '../project', B => 'bld', a => 'src', b => 'public', c => 'temp' }, prog => 'test');
 	spew('project/bld/temp/t/x.html', "[%# HAVE: \${B}/\${c}/t/x.html: -%]\n$body");
 	my $got = capture({ dir => 'project', stderr => 1 },
 		$^X, 'bin/render-page', '-B', "$tmp/B", 'bld/temp/t/x.html');

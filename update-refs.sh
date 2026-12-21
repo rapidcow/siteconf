@@ -1,0 +1,12 @@
+#!/bin/sh
+git update-ref --stdin <<'EOF'
+update refs/heads/master d616e1f72659121e8b30d7373be999c802ab2efb 2e1b9a0f2496db95fdbfa6b3924f0d9d3689254b
+update refs/tags/siteconf-doit/v0.03_00 a277213574d7cab6a4ce2ad6d2dadc318fc39692 c1a65f684139896e8602b2cf71716786b0421663
+update refs/tags/siteconf-l10n/v0.03_00 c7863aafa3e9f474e514ca638fc1d0305aaeab79 10d556340fbc5b7e0b7980e427f60c7f744af06f
+update refs/tags/siteconf-ninja/v0.03_00 94f6e7c17552eec5c1ad88510affcb4e32f75429 ebe6ad1474fdac62d18c6cda99957c8df4208ea2
+update refs/tags/siteconf-redo/v0.03_00 86cd4507bc9c9d169f4615e74c7d9c95e0a99e3d 877949d7d3a51f26ae53820c0d2fdceb5dc7405d
+update refs/tags/siteconf-task/v0.03_00 84b0a4ef8e53b95d47b81e9c15b71fd58f26eca1 0dcc8aad536d74c112c48aa88488c9f8446d7c1c
+update refs/tags/siteconf/v0.03_00 b4acf26839811ee809f946e95fafc0cdb9d47d7b df95c920080bdfcb56833ac7007d0668a37054b3
+update refs/tags/template-provider/v0.00_00 50c56cd1db23d29bd5347b87c72c420c84284970 90d90ce7edaaad4917386220ddb1b85e35220c70
+update refs/tags/textdomain/v0.00_00 d0df62d171f4afaa1d31f59c428550d4775e7d61 b60f6b6fa2fe477b9f9e66cc76e018b24edbaf18
+EOF

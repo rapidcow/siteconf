@@ -20,7 +20,6 @@ use @MINPERL@;
 use strict;
 use warnings;
 
-use Cwd ();
 use Encode ();
 use File::Spec ();
 use RdKw::I18N::CodeSets ();
@@ -112,27 +111,6 @@ my %lock = map {
 	),
 } qw( var opt );
 
-# Definitions are relative to ${A}, but -B, apath and bpath are relative
-# to the caller's directory.  Rebase those before we enter ${A}.
-my %base = load_vars($B, prog => $prog, lock => $lock{var},
-	pick => \@vars);
-# Both ends of abs2rel come from getcwd, so a symbolic link in either
-# path cannot make them differ.
-{
-	my $here = $cs->un_fs(Cwd::getcwd());
-	$B = File::Spec->rel2abs($B, $here);
-	$bpath = File::Spec->rel2abs($bpath, $here) if defined $bpath;
-	my $Adir = File::Spec->rel2abs($base{A}, $B);
-	chdir $cs->to_fs($Adir, { prog => $prog })
-		or die status 0, $cs->tagmsg($prog => $cs->diag(__(
-		'cannot chdir to ${A} (aka %q): %m'), $Adir));
-	# Keep the caller's spelling of apath if we did not move: abs2rel
-	# writes native separators, which messages would show.
-	my $there = $cs->un_fs(Cwd::getcwd());
-	$apath = File::Spec->abs2rel(File::Spec->rel2abs($apath, $here), $there)
-		unless $there eq $here || File::Spec->file_name_is_absolute($apath);
-}
-
 # We treat JUST-NEED or JUST-WANT dependencies prefixed with
 # `${B}/MY/var/' or `${B}/MY/opt/' as a request to augment
 # the existing %D/%O by an explicit (possibly aliased) name.
@@ -157,6 +135,8 @@ my %maybe = (
 # to is only wanted, so a JUST-NEED there counts as a JUST-WANT.
 my %just = map { $_ => [ @{ $I{$_} || [] } ] } qw( JUST-NEED JUST-WANT );
 {
+	my %base = load_vars($B, prog => $prog, lock => $lock{var},
+		pick => \@vars);
 	my %G;
 	walk_deps(\%base, @{ $I{NEED} || [] },
 		{ prog => $prog, graph => \%G, essential => 1 });

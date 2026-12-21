@@ -36,6 +36,11 @@ as UTF-8.  I<dir> is the build directory (default C<.>), where it reads
 F<MY/config.mk> and F<MY/option.mk> (see
 L<RdKw::WwW::GenGenLib/load_vars>).
 
+The caller is responsible for C<cd -- ${A:Q}>: the renderer does not
+change directory itself.  It takes I<apath> as a path from the project root,
+as a header names files, to infer the page's file from it (see
+L</The page's path and file>).
+
 Templates see the definitions as C<D> and the options as C<O>, with
 the parts of a name as keys, as in C<[% D.a %]> and
 C<[% O.www.site_url %]>.  The renderer reads only the names that it

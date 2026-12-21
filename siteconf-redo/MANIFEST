@@ -5,7 +5,7 @@ README
 lib/RdKw/WwW/SiteConf/Builder/Redo.pm
 t/00-load.t
 t/e2e-redo.t
-t/lib/E2E.pm
-t/lib/Tools.pm
 t/order.t
 t/redo.t
+t/lib/E2E.pm
+t/lib/Tools.pm

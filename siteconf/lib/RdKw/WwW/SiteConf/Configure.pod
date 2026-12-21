@@ -226,8 +226,8 @@ name it, as in C<# NEED: ${bin.perl}>.  Added in 0.03_00.
 The project author sets these defaults with C<siteconf -i -Sname=value>.
 Additional definition defaults use C<-Dname=value>, and option defaults use
 C<-Oname=value>.  The modifiers C<@>, C<!> and C<~> set what has a file of
-its own by default, as in C<siteconf -i -Owww@> (see L</Files of their
-own>).  Run C<./configure -h> to see the generated script's defaults.
+its own by default, as in C<siteconf -i -Owww@> (see L</Sidecar files>).
+Run C<./configure -h> to see the generated script's defaults.
 
 Note that C<siteconf -g -B path> is relative to the current directory,
 whereas C<./configure -DB=path> is relative to the project root.

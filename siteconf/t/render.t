@@ -176,29 +176,29 @@ for my $case (
 	like($got, qr/bad substitution: \$\{a\}/, 'GIVE has no variables');
 }
 
-# Only a file inferred from the source needs HAVE.  With GIVE, PAVE,
-# -v file or -v path, a HAVE that is not the source is not checked,
-# unless the page asks for a file that has to be inferred.
+# The file is inferred from the source unless GIVE or -v file names it,
+# and only that inference needs HAVE.  PAVE and -v path name only the
+# path, so a page with either still needs a HAVE that is the source.
 {
-	local $body = "[% path %]\n";
+	local $body = "[% path %]|[% file %]\n";
 	my ($status, $got) = render('src', "other/x.html\n# GIVE: g.html", 'src/x.html');
-	is($got, "g.html\n", 'with GIVE, HAVE is not checked') or diag "(exit $status)";
-	($status, $got) = render('src', "other/x.html\n# PAVE: p.html", 'src/x.html');
-	is($got, "p.html\n", '... nor with PAVE') or diag "(exit $status)";
+	is($got, "g.html|g.html\n", 'with GIVE, HAVE is not checked') or diag "(exit $status)";
 	{
 		local @vopt = ('-v', 'file=v.html');
 		($status, $got) = render('src', 'other/x.html', 'src/x.html');
-		is($got, "v.html\n", '... nor with -v file') or diag "(exit $status)";
+		is($got, "v.html|v.html\n", '... nor with -v file') or diag "(exit $status)";
+	}
+	($status, $got) = render('src', "other/x.html\n# PAVE: p.html", 'src/x.html');
+	like($got, qr/You HAVE `other\/x\.html'/, 'with PAVE, HAVE is checked');
+	($status, $got) = render('src', "\${a}/x.html\n# PAVE: p.html", 'src/x.html');
+	is($got, "p.html|x.html\n", '... and gives the file') or diag "(exit $status)";
+	{
 		local @vopt = ('-v', 'path=w.html');
 		($status, $got) = render('src', 'other/x.html', 'src/x.html');
-		is($got, "w.html\n", '... nor with -v path') or diag "(exit $status)";
+		like($got, qr/You HAVE `other\/x\.html'/, 'with -v path, HAVE is checked');
+		($status, $got) = render('src', '${a}/x.html', 'src/x.html');
+		is($got, "w.html|x.html\n", '... and gives the file') or diag "(exit $status)";
 	}
-	local $body = "[% path %]|[% file %]|[% file %]\n";
-	($status, $got) = render('src', "other/x.html\n# PAVE: p.html", 'src/x.html');
-	like($got, qr/You HAVE `other\/x\.html'/, '... unless the page asks for its file');
-	($status, $got) = render('src', "\${a}/x.html\n# PAVE: p.html", 'src/x.html');
-	is($got, "p.html|x.html|x.html\n", '... which a HAVE that is the source gives')
-		or diag "(exit $status)";
 }
 {
 	local $body = "[% path %]|[% file %]\n";

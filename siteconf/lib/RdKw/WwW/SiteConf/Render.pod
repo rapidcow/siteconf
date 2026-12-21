@@ -188,11 +188,9 @@ hand, to any output file, links as it would on the site.  If a rule
 makes a target with another name than its source, give the page a
 C<GIVE>.
 
-The web renderer infers the file only when it needs it: for the path,
-or when the template calls C<file>.  So it does not check the C<HAVE>
-of a page with a C<-v file>, C<GIVE>, C<-v path> or C<PAVE>, unless
-the template calls C<file>.  The tem renderer checks it unless the
-page has a C<-v file> or C<GIVE>.
+Both renderers infer the file, and so check the C<HAVE>, unless the
+page has a C<-v file> or a C<GIVE>.  C<-v path> and C<PAVE> name only
+the path, so a page with either still needs a C<HAVE>.
 
 =head2 NEED and WANT
 

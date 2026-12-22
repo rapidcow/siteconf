@@ -229,6 +229,25 @@ take the rest of the list with it:
     # why this source is explicit
         ${a}/site/${.TARGET}
 
+A recipe line may be continued with a backslash too.  One tab is
+removed from the next line.  If no blank is written before the
+backslash, siteconf joins the two lines with nothing in between, so
+C<f> followed by a continuation and C<oo> is C<foo>.  If there are
+blanks before it, a Makefile keeps the continuation as written, for
+readability, and make reads it.  Other generators join the lines and
+keep the blanks.  To have siteconf join the lines with a space in a
+Makefile too, write the space as C<${U+0020}>:
+
+    ${b}/index.html: ${a}/
+            tool --minify${U+0020}\
+            -o ${@:Q}
+
+Do not continue a comment in a recipe.  GNU make gives the shell the
+backslash and the line break, and the shell ends the comment there, so
+the next line runs as a command.  BSD make joins the lines, so the next
+line is part of the comment.  siteconf does not parse the shell, so it
+cannot warn about this.
+
 =item String literals
 
 Where a character may be represented as C<${U+>I<hex>C<}> (in a name, in a

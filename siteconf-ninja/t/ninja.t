@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 25;
+use Test::More tests => 29;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use RdKw::WwW::SiteConf::Builder ();
@@ -47,6 +47,18 @@ like($@, qr/\bx: empty recipe/, '... reports the error');
 $plan->{node}->{x}->{recipe} = [ [ [ word => "a\nb", 'x' ] ] ];
 ok(!eval { RdKw::WwW::SiteConf::Builder::Ninja->_text($plan); 1; }, 'a line feed from an expansion');
 like($@, qr/\bx: vertical space in recipe/, '... is vertical space in the recipe');
+
+$plan->{node}->{x}->{recipe} = [ [ [ text => '# ', 'x' ], [ text => "a\nb", 'x' ] ] ];
+ok(!eval { RdKw::WwW::SiteConf::Builder::Ninja->_text($plan); 1; }, '... also in a comment, as a command may follow it');
+like($@, qr/\bx: vertical space in recipe/, '... with the same error');
+
+$plan->{node}->{x}->{recipe} = [ map { [ [ text => $_, 'x' ] ] }
+	'@# first', 'cp in/x site/x', "-\t# second", 'touch site/x' ];
+like(RdKw::WwW::SiteConf::Builder::Ninja->_text($plan),
+	qr/^  command = \( cp in\/x site\/x \) && \( touch site\/x \)$/m, 'a line with only a comment is dropped');
+$plan->{node}->{x}->{recipe} = [ [ [ text => '# nothing to do', 'x' ] ] ];
+like(RdKw::WwW::SiteConf::Builder::Ninja->_text($plan),
+	qr/^  command = \( : \)$/m, '... and a recipe with only comments runs :');
 
 $plan->{node}->{x}->{recipe} = [ [ [ text => 'cp in/x site/x', 'x' ] ] ];
 $plan->{node}->{x}->{deps} = [ 'in/x', 'a b', 'site/.ok' ];

@@ -74,6 +74,11 @@ C<@> is dropped, a leading C<-> ignores failure, and a C<$$> is a C<$>.
 Directory markers are not made: the directory of a target is made when
 its F<.do> file is written.
 
+Comments in a recipe are kept in the F<.do> file.  A comment after a
+command (C<cp a b # why>) works here, but other generators, such as
+L<RdKw::WwW::SiteConf::Builder::Ninja>, do not support it.  A comment on
+a line of its own is portable.
+
 Each C<redo-ifchange> names a file after the files of the same list
 that it takes to make it.  A list in that order already is left as it
 is.  JdeBP's redo chooses which names of a C<redo-ifchange> to
@@ -385,10 +390,14 @@ sub emit
 		$text .= "rm -f -- \"\$3\"\n" if defined $node->{recipe_target};
 		# The recipe runs from the build directory.
 		$text .= _cd($v);
-		foreach (@cmd) {
+		# Each `)' goes on a line of its own, so that a comment at the
+		# end of a command does not hide it.  A subshell must contain a
+		# command, so a line with only a comment gets a `:'.
+		$text .= join('; ', map {
 			my ($prefix, $line) = @$_;
-			$text .= ($prefix =~ /-/) ? "( $line ) || true\n" : "( $line )\n";
-		}
+			$line = ": $line" if $line =~ /\A#/;
+			($prefix =~ /-/) ? "( $line\n) || true" : "( $line\n)";
+		} @cmd) . "\n";
 		# A recipe using ${@} wrote $3; other recipes wrote the target.
 		$text .= "$mv " . _word($target) . " \"\$$v->{o}\"\n"
 			unless defined $node->{recipe_target};

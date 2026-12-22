@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 279;
+use Test::More tests => 287;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( lines );
@@ -815,10 +815,10 @@ SKIP:	{
 		MANIFEST => $manifest,
 		'html/a.html' => lines( 'JUST-WANT' => [qw[ ${B}/${b}/c.css ]] ),
 	});
-	my ($c_css, $a_html) = map { File::Spec->canonpath($_) } qw( site/c.css html/a.html );
-	is(fold($warn->($dir)), <<MSG, 'a missing WANT in a source header');
-W: target `a.html' WANTs `$c_css' (in header of `$a_html' line 2), but it is missing; going on without it.
-MSG
+	my ($c_css, $a_html, $c_src) = map { File::Spec->canonpath($_) } qw( site/c.css html/a.html html/c.css );
+	# (c.css has a rule: it is not missing, only its source is)
+	like(fold($warn->($dir)), qr/\AW: target `a\.html' WANTs `\Q$c_css\E' \(in header of `\Q$a_html\E' line 2\), but cannot be made:\nW:   source `\Q$c_src\E' is missing \(rule at \S*Makefile\.in'? line 1\)\.\n\z/,
+		'a WANT in a source header that cannot be made, and why');
 
 	$dir = project({
 		MANIFEST => $manifest,
@@ -831,6 +831,45 @@ MSG
 W: target `a.html' WANTs `$mod' (in header of `tool' line 2), but it is missing; going on without it.
 MSG
 		
+}
+
+# --- what cannot be made is traced in full once, and after that only named
+{
+	my $files = sub {
+		my ($verb) = @_;
+		project({
+			MANIFEST => "MAKE all\n\tNEED a.html b.css\n",
+			'html/a.html' => lines( $verb => [qw[ ${B}/${b}/c.css ]] ),
+			'html/b.css' => lines( $verb => [qw[ ${B}/${b}/c.css ]] ),
+			# no html/c.css
+		});
+	};
+	my ($c_css, $a_html, $b_css, $c_src) = map { File::Spec->canonpath($_) }
+		qw( site/c.css html/a.html html/b.css html/c.css );
+	my $gone = qr/source `\Q$c_src\E' is missing/;
+
+	ok(!eval { plan_of($files->('JUST-NEED')); 1; }, 'two NEEDs of the unmakeable: dies');
+	my $err = fold($@);
+	is(scalar(() = $err =~ /$gone/g), 1, '... and why is traced once');
+	like($err, qr/^E: goal `all' NEEDs `a\.html' \(in \S*MANIFEST'? line 2\), but cannot be made:\nE:   NEEDs `\Q$c_css\E' \(in header of `\Q$a_html\E' line 2\), but cannot be made:\nE:     $gone/m,
+		'... in full where it first comes');
+	like($err, qr/^E: goal `all' NEEDs `b\.css' \(in \S*MANIFEST'? line 2\), but cannot be made:\nE:   NEEDs `\Q$c_css\E' \(in header of `\Q$b_css\E' line 2\), but cannot be made \(see trace above\)\.\n/m,
+		'... and only named after that');
+
+	my $warn = '';
+	{
+		open my $save, '>&', \*STDERR or die;
+		close STDERR; open STDERR, '>', \$warn or die;
+		eval { RdKw::WwW::SiteConf->new(B => $files->('JUST-WANT'))->plan; };
+		close STDERR; open STDERR, '>&', $save or die;
+		is($@, '', 'two WANTs of the unmakeable: no failure');
+	}
+	$warn = fold($warn);
+	is(scalar(() = $warn =~ /$gone/g), 1, '... and why is traced once');
+	like($warn, qr/^W: target `a\.html' WANTs `\Q$c_css\E' \(in header of `\Q$a_html\E' line 2\), but cannot be made:\nW:   $gone/m,
+		'... in full where it first comes');
+	like($warn, qr/^W: target `b\.css' WANTs `\Q$c_css\E' \(in header of `\Q$b_css\E' line 2\), but cannot be made \(see trace above\); going on without it\.\n/m,
+		'... and only named after that');
 }
 
 # --- headers of source files we NEED are read, too (like gcc -MM);

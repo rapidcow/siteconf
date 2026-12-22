@@ -179,8 +179,41 @@ sub _soft
 sub _held
 {
 	my ($self, $node, $rank, @mesg) = @_;
-	$self->{hold} or return $self->_soft(@mesg);
+	$self->{hold} or return $self->_soft(_render({}, @mesg));
 	push @{ $self->{hold} }, [ $node, $rank, scalar @{ $self->{hold} }, \@mesg ];
+}
+
+# A message part is a string, or a code reference that takes `shown'
+# (see _trace) and returns one: for a part whose text depends on
+# what has been printed before it.
+sub _render
+{
+	my ($shown, @mesg) = @_;
+	map { ref $_ eq 'CODE' ? $_->($shown) : $_ } @mesg;
+}
+
+# The lines of `cause': a string is as it is, and a hash of a file that
+# cannot be made ({ node => its node, full => what says so, followed by
+# why, short => the same, when that has been said }) is `full' and the
+# causes of its node, each a line deeper, the first time `shown' meets
+# the file, and only `short' after that.  Without `shown', always in
+# full.  A failed file is often had by many (a stray image in a header
+# that every page includes), and its trace need be read but once.
+sub _trace
+{
+	my ($self, $cause, $shown) = @_;
+	ref $cause or return $cause;
+	my $file = $cause->{node}->{file};
+	$shown && $shown->{$file}++ and return $cause->{short};
+	($cause->{full}, map { (my $l = $_) =~ s/^/  /mg; $l; }
+		map { $self->_trace($_, $shown) } @{ $cause->{node}->{why} });
+}
+
+# _trace of `cause', a line each, tagged `tag'
+sub _traced
+{
+	my ($self, $tag, $cause, $shown) = @_;
+	join '', map { tagmsg($tag => $_) } $self->_trace($cause, $shown);
 }
 
 =item B<failed>
@@ -534,7 +567,9 @@ sub _node
 	my @deps = $nosrc ? () : ($apath);
 	my %tree = map { File::Spec->canonpath($D->{$_}) => 1 } qw( b c );
 	my $check = sub {
-		my ($declared, $dep, $from, $just, $soft) = @_;
+		# (`broken', for a soft one: set to the node of
+		# what we make, if that is why we cannot have it)
+		my ($declared, $dep, $from, $just, $soft, $broken) = @_;
 		return 1 if $tree{$dep};
 		if (defined(my $made = $self->_target($dep))) {
 			# Its node is in full, JUST or not: a file we make can only
@@ -543,12 +578,19 @@ sub _node
 			# what it takes to make it is still its own business.
 			my $kid = $self->_node($made, 0);
 			unless ($kid->{ok}) {
-				return 0 if $soft;
-				# A cause per line, each cause deeper than what it breaks:
+				if ($soft) {
+					$$broken = $kid if $broken;
+					return 0;
+				}
+				# A cause per line, each cause deeper than what it breaks
+				# (see _trace):
 				# HEY!  %s is where it was needed (in header of `file').
 				# The same goes for the next two marked strings.
-				$fail->(diag(__("NEEDs %q\n (%s),\n  but cannot be made:"), $dep, $from),
-					map { (my $l = $_) =~ s/^/  /mg; $l; } @{ $kid->{why} });
+				$fail->({ node => $kid,
+					full => diag(__("NEEDs %q\n (%s),\n  but cannot be made:"), $dep, $from),
+					# HEY!  As above, when why it cannot be made was
+					# printed before (in full, at its first mention).
+					short => diag(__("NEEDs %q\n (%s),\n  but cannot be made (see trace above)."), $dep, $from) });
 				return 0;
 			}
 			push @{ $node->{kids} }, $made unless grep { $_ eq $made } @{ $node->{kids} };
@@ -569,8 +611,20 @@ sub _node
 		$check->(@$d[0 .. 3], 0) and push @deps, $d->[1];
 	}
 	foreach my $d (@rwant, @hwant) {
-		if ($check->(@$d[0 .. 3], 1)) {
+		my $kid;
+		if ($check->(@$d[0 .. 3], 1, \$kid)) {
 			push @deps, $d->[1];
+		} elsif ($kid) {
+			# HEY!  As the next, for a file we have a rule for, which
+			# cannot be made: what follows the colon is why, a line each.
+			my $cause = { node => $kid,
+				full => diag(__("target %q WANTs %q\n (%s),\n  but cannot be made:"),
+					$file, $d->[1], $d->[2]),
+				# HEY!  As above, when why was printed before.
+				short => diag(__("target %q WANTs %q\n (%s),\n"
+					. "  but cannot be made (see trace above); going on without it. :("),
+					$file, $d->[1], $d->[2]) };
+			$self->_held($node, 0, sub { $self->_traced(W => $cause, $_[0]) });
 		} else {
 			# HEY!  The %s, in parentheses, is where it
 			# was wanted (in header of `file').  The face
@@ -816,7 +870,8 @@ sub plan
 	# Print warnings from the final planning pass,
 	# in the order of the files they are of, as the errors are.
 	my $held = delete $self->{hold};
-	$self->_soft(@{ $_->[3] }) foreach sort {
+	my %shown;
+	$self->_soft(_render(\%shown, @{ $_->[3] })) foreach sort {
 		$a->[0]->{seq} <=> $b->[0]->{seq} || $a->[1] <=> $b->[1] || $a->[2] <=> $b->[2]
 	} @$held;
 	return $self->_finish($goal, $err, $order);
@@ -850,8 +905,7 @@ sub _goals
 					next;
 				}
 				# One line for the manifest, which has one; else a line each.
-				my $why = join ' ', map { (my $l = $_) =~ s/\A\s+//; $l; } map { split /\n/ } @{ $node->{why} };
-				my $causes = sub { my $p = shift; join '', map { (my $l = $_) =~ s/^/  /mg; tagmsg($p => $l); } @{ $node->{why} }; };
+				my $why = join ' ', map { (my $l = $_) =~ s/\A\s+//; $l; } map { split /\n/ } map { $self->_trace($_) } @{ $node->{why} };
 				my $at = _blame($ent->{input}, $ent->{line});
 				# HEY!  These three are where a goal declares what it NEEDs (or
 				# WANTs), in parentheses after it: %s is `file' line 3, and
@@ -860,16 +914,22 @@ sub _goals
 					: $ent->{vmode} eq 'WANT' ? diag(__("in %s, via WANTed goal %q"), $at, $ent->{via})
 					: diag(__("in %s, via NEEDed goal %q"), $at, $ent->{via});
 				if ($kind eq 'need') {
-					push @err, [ $node->{seq}, scalar @err, tagmsg(E => diag(__(
+					push @err, [ $node->{seq}, scalar @err, { node => $node,
 						# HEY!  the %s is where (as above); what
 						# follows the colon is why, a line each
-						"goal %q NEEDs %q\n (%s),\n  but cannot be made:"),
-						$spec->{name}, $file, $where)) . $causes->('E') ];
+						full => diag(__("goal %q NEEDs %q\n (%s),\n  but cannot be made:"),
+							$spec->{name}, $file, $where),
+						# HEY!  As above, when why was printed before.
+						short => diag(__("goal %q NEEDs %q\n (%s),\n  but cannot be made (see trace above)."),
+							$spec->{name}, $file, $where) } ];
 				} else {
 					push @dropped, [ $file, $why, $ent->{just} ? 1 : 0 ];
-					$self->_held($node, 1, tagmsg(W => diag(__(
-						"goal %q WANTs %q\n (%s),\n  but cannot be made:"),
-						$spec->{name}, $file, $where)), $causes->('W'));
+					my $cause = { node => $node,
+						full => diag(__("goal %q WANTs %q\n (%s),\n  but cannot be made:"),
+							$spec->{name}, $file, $where),
+						short => diag(__("goal %q WANTs %q\n (%s),\n  but cannot be made (see trace above)."),
+							$spec->{name}, $file, $where) };
+					$self->_held($node, 1, sub { $self->_traced(W => $cause, $_[0]) });
 				}
 			}
 		}
@@ -879,7 +939,10 @@ sub _goals
 	}
 	# (what cannot be had comes before what it breaks: a file is done
 	# after what it takes to make it, so in the order they were done)
-	@err = map { $_->[2] } sort { $a->[0] <=> $b->[0] || $a->[1] <=> $b->[1] } @err;
+	# Each file is traced in full once, where it first comes (see _trace).
+	my %shown;
+	@err = map { $self->_traced(E => $_->[2], \%shown) }
+		sort { $a->[0] <=> $b->[0] || $a->[1] <=> $b->[1] } @err;
 	(\@goal, \@err, \@order);
 }
 

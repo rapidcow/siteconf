@@ -34,6 +34,12 @@ failure.  For clean-up there is C<ninja -t clean>.  A command of
 F<build.ninja> is one line, so a vertical space in a recipe (from an
 expansion) is an error, and so is a recipe that is empty.
 
+A recipe line with only a comment is dropped, and a recipe with only
+comments runs C<:>.  A comment after a command (C<cp a b # why>) is not
+supported: it would hide the rest of the one-line command from the
+shell, which then reports a syntax error.  Put the comment on a line of
+its own.
+
 Each directory has a marker whose name is C<.ok> by default and can be set
 with C<-Se>, which the rule C<mkdir_marker> makes: C<[ -d >I<dir>C< ] ||
 mkdir -- >I<dir>, then C<< > >>I<marker>.  With C<-Smkpath=1> there are no
@@ -155,6 +161,11 @@ NINJA
 		my @cmd = RdKw::WwW::SiteConf::Builder::recipe_to_shell($node->{recipe});
 		@cmd or die _status 0, tagmsg(E => diag(__(
 			"%#q: empty recipe"), $file));
+		# A comment would hide the rest of the one-line command.  If an
+		# expansion brings a line feed into it, what follows is a
+		# command, so it is kept for the error below.
+		@cmd = grep { $_->[1] !~ /\A#.*\z/ } @cmd;
+		@cmd or @cmd = ([ '', ':' ]);
 		# A command of build.ninja is one line.
 		grep { $_->[1] =~ /[\n\cK\f\r]/ } @cmd
 			and die _status 0, tagmsg(E => diag(__(

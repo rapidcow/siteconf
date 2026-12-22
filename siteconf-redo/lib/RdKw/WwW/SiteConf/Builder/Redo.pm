@@ -74,6 +74,11 @@ C<@> is dropped, a leading C<-> ignores failure, and a C<$$> is a C<$>.
 Directory markers are not made: the directory of a target is made when
 its F<.do> file is written.
 
+Comments in a recipe are kept in the F<.do> file.  A comment after a
+command (C<cp a b # why>) works here, but other generators, such as
+L<RdKw::WwW::SiteConf::Builder::Ninja>, do not support it.  A comment on
+a line of its own is portable.
+
 Each C<redo-ifchange> names a file after the files of the same list
 that it takes to make it.  A list in that order already is left as it
 is.  JdeBP's redo chooses which names of a C<redo-ifchange> to

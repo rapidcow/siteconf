@@ -12,3 +12,6 @@ Revision history of WwW-SiteConf-Ninja
       -Smkpath=1 makes no markers; each command begins
       with `mkdir -p -- DIR &&'.  Use -Scmd.mkdir and
       -Scmd.mkdir_p to override them.
+    * A recipe line with only a comment is dropped.  It hid the rest
+      of the command, which was a syntax error.  A comment after a
+      command is still not supported.

@@ -15,3 +15,6 @@ Revision history of WwW-SiteConf-Ninja
     * A recipe line with only a comment is dropped.  It hid the rest
       of the command, which was a syntax error.  A comment after a
       command is still not supported.
+    * -Scmd.noop sets the command of a recipe with only comments (:),
+      and -Scmd.true the one that runs when a line with a leading `-'
+      fails (true).

@@ -35,10 +35,10 @@ F<build.ninja> is one line, so a vertical space in a recipe (from an
 expansion) is an error, and so is a recipe that is empty.
 
 A recipe line with only a comment is dropped, and a recipe with only
-comments runs C<:>.  A comment after a command (C<cp a b # why>) is not
-supported: it would hide the rest of the one-line command from the
-shell, which then reports a syntax error.  Put the comment on a line of
-its own.
+comments runs C<:> (see C<cmd.noop> under L</options>).  A comment after
+a command (C<cp a b # why>) is not supported: it would hide the rest of
+the one-line command from the shell, which then reports a syntax error.
+Put the comment on a line of its own.
 
 Each directory has a marker whose name is C<.ok> by default and can be set
 with C<-Se>, which the rule C<mkdir_marker> makes: C<[ -d >I<dir>C< ] ||
@@ -66,6 +66,11 @@ They change with siteconf: they are not a stable interface.
 =over
 
 =item B<options>
+
+C<cmd.noop>, the command of a recipe with only comments (C<:> by
+default), and C<cmd.true>, the command that runs when a recipe line with
+a leading C<-> fails (C<true> by default).  Both must succeed, or the
+target fails.
 
 C<mkpath>, C<cmd.mkdir> and C<cmd.mkdir_p>, as for
 L<RdKw::WwW::SiteConf::Builder::Make/Options>, but a C<@>, C<-> or C<+>
@@ -105,7 +110,7 @@ sub _fs { RdKw::WwW::SiteConf::Builder::fs_text($_[0]); }
 
 # Every string from the plan goes through _fs, so the result is bytes
 # throughout.  Make.pm reports the reason.
-sub options { qw( mkpath cmd.mkdir cmd.mkdir_p ); }
+sub options { qw( mkpath cmd.mkdir cmd.mkdir_p cmd.noop cmd.true ); }
 
 sub default_output { 'build.ninja'; }
 
@@ -131,6 +136,8 @@ sub _text
 	my @dirs = $mkpath ? () : @{ $plan->{dirs} };
 	my $mkdir = _cmd($plan->{opt}, 'cmd.mkdir' => q(mkdir --));
 	my $mkdir_p = _cmd($plan->{opt}, 'cmd.mkdir_p' => q(mkdir -p --));
+	my $noop = _cmd($plan->{opt}, 'cmd.noop' => ':');
+	my $true = _cmd($plan->{opt}, 'cmd.true' => 'true');
 
 	my $out = "#\n# build.ninja!\n" . RdKw::WwW::SiteConf::Builder::header_comment($plan) . "#\n" . <<NINJA;
 ninja_required_version = 1.3
@@ -165,12 +172,11 @@ NINJA
 		# expansion brings a line feed into it, what follows is a
 		# command, so it is kept for the error below.
 		@cmd = grep { $_->[1] !~ /\A#.*\z/ } @cmd;
-		@cmd or @cmd = ([ '', ':' ]);
 		# A command of build.ninja is one line.
 		grep { $_->[1] =~ /[\n\cK\f\r]/ } @cmd
 			and die _status 0, tagmsg(E => diag(__(
 				"%#q: vertical space in recipe"), $file));
-		my $command = _command(@cmd);
+		my $command = @cmd ? _command($true, @cmd) : "( $noop )";
 		my ($dir) = $node->{bpath} =~ m{\A(.*)/};
 		if ($mkpath and defined $dir) {
 			_check_vertical_space($dir);
@@ -246,14 +252,17 @@ sub _check_vertical_space
 sub _escape { (my $b = $_[0]) =~ s/([ :\$])/\$$1/g; $b; }
 
 # The commands of recipe_to_shell as one command of ninja.  Each command
-# is grouped, so that `|| true' is not for what came before.  Ninja
+# is grouped, so that `|| $true' is not for what came before.  Ninja
 # reads a `$' as its own, so each `$' for the shell is written `$$'.
+# _cmd has already done so in $true.
 sub _command
 {
-	(my $s = join ' && ', map {
-		($_->[0] =~ /-/) ? "( ( $_->[1] ) || true )" : "( $_->[1] )"
-	} @_) =~ s/\$/\$\$/g;
-	$s;
+	my ($true, @cmd) = @_;
+	join ' && ', map {
+		my ($prefix, $line) = @$_;
+		$line =~ s/\$/\$\$/g;
+		($prefix =~ /-/) ? "( ( $line ) || $true )" : "( $line )";
+	} @cmd;
 }
 
 1;

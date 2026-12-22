@@ -123,7 +123,7 @@ $out = run(q(siteconf -g -G redo -Sclean=clean -Spurge=purge -Sarg_prefix=sc_), 
 ok(-x 'build/clean.do' && -x 'build/purge.do', '-Sclean -Spurge: clean.do and purge.do');
 like(slurp('build/all.do'), qr/^redo-ifchange [^\n]*\nredo-ifchange /m,
 	'-Sarg_max=40: all.do runs redo-ifchange more than once');
-like(slurp('build/site/robots.txt.do'), qr/^sc_O=\$\{3##\*\/\}\n.*^rm -f -- "\$3"\n.* build\/site\/\$sc_O \)\n\z/ms, '-Sarg_prefix=sc_: $sc_O');
+like(slurp('build/site/robots.txt.do'), qr/^sc_O=\$\{3##\*\/\}\n.*^rm -f -- "\$3"\n.* build\/site\/\$sc_O\n\)\n\z/ms, '-Sarg_prefix=sc_: $sc_O');
 run('redo all', $redo, 'build/all');
 ok(-f 'build/site/robots.txt', '... redo all');
 run('redo clean', $redo, 'build/clean');

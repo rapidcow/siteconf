@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 29;
+use Test::More tests => 32;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use RdKw::WwW::SiteConf::Builder ();
@@ -15,7 +15,7 @@ use RdKw::WwW::SiteConf::Builder::Ninja;
 sub cmd
 {
 	my @line = map { [ map { ref $_ ? $_ : [ text => $_, 'x' ] } @$_ ] } @_;
-	RdKw::WwW::SiteConf::Builder::Ninja::_command(
+	RdKw::WwW::SiteConf::Builder::Ninja::_command('true',
 		RdKw::WwW::SiteConf::Builder::recipe_to_shell(\@line));
 }
 
@@ -59,6 +59,16 @@ like(RdKw::WwW::SiteConf::Builder::Ninja->_text($plan),
 $plan->{node}->{x}->{recipe} = [ [ [ text => '# nothing to do', 'x' ] ] ];
 like(RdKw::WwW::SiteConf::Builder::Ninja->_text($plan),
 	qr/^  command = \( : \)$/m, '... and a recipe with only comments runs :');
+{
+	local $plan->{opt} = { 'cmd.noop' => 'echo $HOME', 'cmd.true' => ' echo $? ' };
+	like(RdKw::WwW::SiteConf::Builder::Ninja->_text($plan),
+		qr/^  command = \( echo \$\$HOME \)$/m, '-Scmd.noop: a $ is the shell\'s');
+	$plan->{node}->{x}->{recipe} = [ [ [ text => '-rm $$x', 'x' ] ] ];
+	like(RdKw::WwW::SiteConf::Builder::Ninja->_text($plan),
+		qr/^  command = \( \( rm \$\$x \) \|\| echo \$\$\? \)$/m, '-Scmd.true: likewise');
+}
+is_deeply([ sort(RdKw::WwW::SiteConf::Builder::Ninja->options) ],
+	[ qw( cmd.mkdir cmd.mkdir_p cmd.noop cmd.true mkpath ) ], 'options');
 
 $plan->{node}->{x}->{recipe} = [ [ [ text => 'cp in/x site/x', 'x' ] ] ];
 $plan->{node}->{x}->{deps} = [ 'in/x', 'a b', 'site/.ok' ];

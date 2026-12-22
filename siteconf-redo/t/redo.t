@@ -4,7 +4,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 115;
+use Test::More tests => 116;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use File::Spec;
@@ -294,6 +294,11 @@ SKIP: {
 ) || true; ( echo b
 )
 EOF
+	{
+		local $plan->{opt} = { 'cmd.noop' => 'true', 'cmd.true' => ' : ' };
+		like(files($plan)->{'site/x.do'}, qr/^\); \( true # alone\n\); \( true # ignored\n\) \|\| :; \( echo b$/m,
+			'-Scmd.noop and -Scmd.true');
+	}
 	my $file = File::Spec->catfile(tempdir(CLEANUP => 1), 'x.sh');
 	open my $fh, '>', $file or die "$file: $!";
 	print $fh "set -e\n$cmd";
@@ -428,7 +433,7 @@ EOF
 		'a .do is not written over a target');
 }
 
-is_deeply([ sort $class->options ], [ qw( arg_max arg_prefix clean cmd.mv_f cmd.rm_f dir_len literal_target purge sh ) ], 'options');
+is_deeply([ sort $class->options ], [ qw( arg_max arg_prefix clean cmd.mv_f cmd.noop cmd.rm_f cmd.true dir_len literal_target purge sh ) ], 'options');
 
 is_deeply([ $class->build_command('redo', 'build', undef, 'all') ], [ qw[ ( cd build && redo all ) ] ], 'to build: cd to B, then redo the goal');
 is_deeply([ $class->build_command('redo', '.', undef, 'a b') ], [ 'redo', "'a b'" ], '... quoted, in B already');

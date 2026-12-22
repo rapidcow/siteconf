@@ -42,3 +42,6 @@ Revision history of WwW-SiteConf-Redo
     * The `)' after each command of a recipe goes on a line of its own.
       A comment at the end of a command hid it, and the .do was a
       syntax error.  A recipe line with only a comment runs `:'.
+    * -Scmd.noop sets the command in front of a comment on a line of
+      its own (:), and -Scmd.true the one that runs when a line with
+      a leading `-' fails (true).

@@ -173,6 +173,16 @@ are directly interpolated so you may include arbitrary shell code.
 The value is validated as described in L<RdKw::WwW::SiteConf::Builder/parse_cmd_option>;
 namely, it may not span multiple lines.
 
+=item C<cmd.noop>
+
+=item C<cmd.true>
+
+The command that goes in front of a comment on a line of its own (C<:>
+by default), since a subshell must contain a command; and the one that
+runs when a recipe line with a leading C<-> fails (C<true> by default).
+Both must succeed, or the F<.do> stops there.  They are validated as
+L</cmd.mv_f> is.
+
 =item C<literal_target>
 
 Without it, or with C<-Sliteral_target=0> or no value, C<${@}> in a
@@ -210,7 +220,7 @@ They change with siteconf: they are not a stable interface.
 =item B<options>
 
 L</arg_prefix>, C<clean>, C<purge>, L</arg_max>, L</dir_len>,
-C<cmd.rm_f>, C<cmd.mv_f>, L</sh> and L</literal_target>.
+C<cmd.rm_f>, C<cmd.mv_f>, L</cmd.noop>, L</cmd.true>, L</sh> and L</literal_target>.
 
 =item B<recipe_target> I<options>
 
@@ -294,7 +304,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 sub _status { $! = 0; $? = shift; @_; }
 
-sub options { qw( arg_prefix clean purge arg_max dir_len cmd.rm_f cmd.mv_f sh literal_target ); }
+sub options { qw( arg_prefix clean purge arg_max dir_len cmd.rm_f cmd.mv_f cmd.noop cmd.true sh literal_target ); }
 
 # True if ${@} in a recipe expands to $3 (see DESCRIPTION and _target).
 # -Sliteral_target=1 makes ${@} the target's own path instead.
@@ -349,6 +359,8 @@ sub emit
 	# The commands of -S go in as they are: a .do is a shell script.
 	my $mv = _cmd($plan->{opt}, 'cmd.mv_f' => q(mv -f --));
 	my $rm = _cmd($plan->{opt}, 'cmd.rm_f' => q(rm -f --));
+	my $noop = _cmd($plan->{opt}, 'cmd.noop' => ':');
+	my $true = _cmd($plan->{opt}, 'cmd.true' => 'true');
 	# Each redo-ifchange runs with the names as separate arguments, so
 	# -Sarg_max=auto has no other limit.
 	my $max = RdKw::WwW::SiteConf::Builder::parse_arg_max($plan->{opt});
@@ -392,11 +404,11 @@ sub emit
 		$text .= _cd($v);
 		# Each `)' goes on a line of its own, so that a comment at the
 		# end of a command does not hide it.  A subshell must contain a
-		# command, so a line with only a comment gets a `:'.
+		# command, so a line with only a comment gets $noop.
 		$text .= join('; ', map {
 			my ($prefix, $line) = @$_;
-			$line = ": $line" if $line =~ /\A#/;
-			($prefix =~ /-/) ? "( $line\n) || true" : "( $line\n)";
+			$line = "$noop $line" if $line =~ /\A#/;
+			($prefix =~ /-/) ? "( $line\n) || $true" : "( $line\n)";
 		} @cmd) . "\n";
 		# A recipe using ${@} wrote $3; other recipes wrote the target.
 		$text .= "$mv " . _word($target) . " \"\$$v->{o}\"\n"

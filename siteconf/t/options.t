@@ -14,6 +14,7 @@ use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
 use TestPaths qw( script_path perl5lib );
 BEGIN { $ENV{LANGUAGE} = 'C'; }
+use RdKw::I18N::CodeSets::Functions qw( qq_ascii );
 use RdKw::WwW::GenGenLib qw( write_make );
 use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder ();
@@ -222,9 +223,8 @@ PM
 	my $vv = capture({ stderr => 1 }, $^X, "-MLocal::Patch=$lib", $script, '-VV');
 	like($vv, qr/^generator broken many needs-dep tmp$/m, '-VV: the generators');
 	like($vv, qr/^argv:\S* env:\S* filesys:/m, '... and the codesets');
-	# -VVV writes the path "quoted", in which `\' is `\\'.
-	(my $quoted = $lib) =~ s/\\/\\\\/g;
+	my $many = qq_ascii("$lib/RdKw/WwW/SiteConf/Builder/Many.pm");
 	like(capture({ stderr => 1 }, $^X, "-MLocal::Patch=$lib", $script, '-VVV'),
-		qr/^generator many "\Q$quoted\E\/RdKw\/WwW\/SiteConf\/Builder\/Many\.pm"$/m,
+		qr/^generator many \Q$many\E$/m,
 		'-VVV: where each generator is');
 }

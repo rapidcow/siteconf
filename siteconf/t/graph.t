@@ -17,6 +17,7 @@ use File::Path qw( make_path );
 use File::Spec;
 use File::Temp qw( tempdir );
 use RdKw::I18N::CodeSets ();
+use RdKw::I18N::CodeSets::Functions qw( qq_ascii qq_unicode );
 use RdKw::WwW::GenGenLib qw( write_make escape_dep );
 use RdKw::WwW::SiteConf;
 use RdKw::WwW::SiteConf::Builder ();
@@ -75,10 +76,8 @@ sub slashed
 	$plan;
 }
 my $manifest = "MAKE all\n\tNEED a.html\n";
-# What separates directories in a host path, as a message names it
-my $S = qr{[\\/]};
-# ... and as a "quoted" name has it, in which `\' is `\\'
-my $QS = qr{(?:/|\\\\)};
+# The source of a.html as a host path, which is how a message names it
+my $a_html = File::Spec->canonpath('html/a.html');
 
 # --- continued target and dependency lists (including tab indentation)
 {
@@ -270,7 +269,8 @@ MK
 		# no html/c.css
 	});
 	ok(!eval { plan_of($dir); 1; }, 'NEED of the unmakeable: dies');
-	like(fold($@), qr/^E: goal `all' NEEDs `a\.html' \(in \S*MANIFEST'? line 2\), but cannot be made:\nE:   NEEDs `site${S}c\.css' \(in header of `html${S}a\.html' line 2\), but cannot be made:\nE:     source `html${S}c\.css' is missing \(rule at \S*Makefile\.in'? line 1\)\.\n/m,
+	my ($c_css, $c_src) = map { File::Spec->canonpath($_) } qw( site/c.css html/c.css );
+	like(fold($@), qr/^E: goal `all' NEEDs `a\.html' \(in \S*MANIFEST'? line 2\), but cannot be made:\nE:   NEEDs `\Q$c_css\E' \(in header of `\Q$a_html\E' line 2\), but cannot be made:\nE:     source `\Q$c_src\E' is missing \(rule at \S*Makefile\.in'? line 1\)\.\n/m,
 		'... and why, a cause per line, deeper as it goes');
 
 	$dir = project({
@@ -289,8 +289,8 @@ sub bad {
 	ok(!eval { plan_of($dir); 1; }, "$what: dies");
 	like($@, $re, "$what: reports the reason");
 }
-bad(lines( HAVE => [qw[ a.html ]] ), qr/^.+: You HAVE `a\.html'.*\n^.+: but I got `html${S}a\.html'/m, 'HAVE is the path from the root');
-bad(lines( HAVE => [qw[ ${A}/${a}/b.html ]] ), qr/but I got `html${S}a\.html'/, 'HAVE of another file');
+bad(lines( HAVE => [qw[ a.html ]] ), qr/^.+: You HAVE `a\.html'.*\n^.+: but I got `\Q$a_html\E'/m, 'HAVE is the path from the root');
+bad(lines( HAVE => [qw[ ${A}/${a}/b.html ]] ), qr/but I got `\Q$a_html\E'/, 'HAVE of another file');
 bad(lines( NEED => [qw[ ${b}/b.css ]] ), qr/\$\{b\} is relative to \$\{B\}/, 'bare ${b}');
 bad(lines( NEED => [qw[ $b/b.css ]] ), qr/\$\{b\} is relative to \$\{B\}/, 'bare $b');
 bad(lines( NEED => [qw[ ${z}/b.css ]] ), qr/no such variable \$\{z\}/, 'no such variable');
@@ -381,11 +381,12 @@ bad(lines( NEED => [qw[ MY/option.mk ]] ), qr/\(is it `\$\{B\}\/MY\/option\.mk'\
 	delete $g{'gen/lib/Mod.pm'};
 	$dir = project(\%g);
 	eval { plan_of($dir); };
-	like(fold($@), qr/NEEDs `gen${S}lib${S}Mod\.pm' \(in header of `gen${S}tool' line 3\), which we don't seem to have/, 'tools: a missing NEED is fatal');
+	my ($mod, $tool) = map { File::Spec->canonpath($_) } qw( gen/lib/Mod.pm gen/tool );
+	like(fold($@), qr/NEEDs `\Q$mod\E' \(in header of `\Q$tool\E' line 3\), which we don't seem to have/, 'tools: a missing NEED is fatal');
 
 	$dir = project({ %f, 'gen/tool' => lines( HAVE => [qw[ gen/other ]] ) });
 	eval { plan_of($dir); };
-	like($@, qr/gen${S}tool: You HAVE `gen\/other'.*\nE: but I got `gen${S}tool' from the rule for `a\.html' \(\S*Makefile\.in'? line 1\)\?/, 'tools: HAVE must agree');
+	like($@, qr/\Q$tool\E: You HAVE `gen\/other'.*\nE: but I got `\Q$tool\E' from the rule for `a\.html' \(\S*Makefile\.in'? line 1\)\?/, 'tools: HAVE must agree');
 
 	$dir = project({ %f, 'gen/tool' => "\x00\x01\x02# NEED: nowhere\n" x 4 });
 	$plan = eval { plan_of($dir) };
@@ -517,7 +518,8 @@ SKIP:	{
 		'html/s.scss' => lines( HAVE => [qw[ ${A}/${a}/s.css ]] ),
 	});
 	eval { plan_of($dir); };
-	like($@, qr/You HAVE .*s\.css.*but I got `html${S}s\.scss'/s, 'a HAVE of another');
+	my $s_scss = File::Spec->canonpath('html/s.scss');
+	like($@, qr/You HAVE .*s\.css.*but I got `\Q$s_scss\E'/s, 'a HAVE of another');
 
 	# the source is missing
 	$dir = project({
@@ -525,7 +527,7 @@ SKIP:	{
 		'Makefile.in' => "s.css: \${a}/s.scss\n\ttrue\n",
 	});
 	eval { plan_of($dir); };
-	like($@, qr/source `html${S}s\.scss' is missing/, 'diagnostic identifies the missing source');
+	like($@, qr/source `\Q$s_scss\E' is missing/, 'diagnostic identifies the missing source');
 
 	# ... according to CodeSets names: "quoted" if not ASCII, and with
 	# \x{...} under diag ascii (the files are UTF-8, as are the names)
@@ -537,17 +539,19 @@ SKIP:	{
 			'Makefile.in' => Encode::encode('UTF-8',
 				"r\x{e9}sum\x{e9}.css: \${a}/r\x{e9}sum\x{e9}.scss\n\ttrue\n"),
 		});
+		my $src = File::Spec->canonpath("html/r\x{e9}sum\x{e9}.scss");
+		my ($unicode, $ascii) = (qq_unicode($src, 'UTF-8'), qq_ascii($src));
 		my $cs = RdKw::I18N::CodeSets->locale->new(filesys => 'UTF-8', stderr => 'UTF-8');
 		{
 			local $RdKw::I18N::CodeSets::LOCALE = $cs->new(diag => 'unicode');
 			eval { plan_of($dir); };
-			like($@, qr/source "html${QS}r\x{e9}sum\x{e9}\.scss" is missing/,
+			like($@, qr/source \Q$unicode\E is missing/,
 				'a name that is not ASCII is "quoted"');
 		}
 		{
 			local $RdKw::I18N::CodeSets::LOCALE = $cs->new(diag => 'ascii');
 			eval { plan_of($dir); };
-			like($@, qr/source "html${QS}r\\x\{e9\}sum\\x\{e9\}\.scss" is missing/,
+			like($@, qr/source \Q$ascii\E is missing/,
 				'... and formatted in ASCII under diag ascii');
 			like($@, qr/\A[\x00-\x7f]*\z/, '... as is everything else');
 		}
@@ -585,7 +589,8 @@ SKIP:	{
 		'html/p.html' => '', 'html/q.html' => '',
 	});
 	eval { plan_of($abs); };
-	like($@, qr{NEEDs `${S}html${S}q\.html'}, '${A}//${a}/ is not a source');
+	my $q_html = File::Spec->canonpath('/html/q.html');
+	like($@, qr/NEEDs `\Q$q_html\E'/, '${A}//${a}/ is not a source');
 
 	# ${A}/ in front: an ordinary prerequisite, and ${a}/${@} is still implied
 	foreach my $form ('${A}/${a}/${@:S/.html$/.md/}', '$A/$a/${@:R}.md') {
@@ -815,7 +820,7 @@ SKIP:	{
 		MANIFEST => $manifest,
 		'html/a.html' => lines( 'JUST-WANT' => [qw[ ${B}/${b}/c.css ]] ),
 	});
-	my ($c_css, $a_html, $c_src) = map { File::Spec->canonpath($_) } qw( site/c.css html/a.html html/c.css );
+	my ($c_css, $c_src) = map { File::Spec->canonpath($_) } qw( site/c.css html/c.css );
 	# (c.css has a rule: it is not missing, only its source is)
 	like(fold($warn->($dir)), qr/\AW: target `a\.html' WANTs `\Q$c_css\E' \(in header of `\Q$a_html\E' line 2\), but cannot be made:\nW:   source `\Q$c_src\E' is missing \(rule at \S*Makefile\.in'? line 1\)\.\n\z/,
 		'a WANT in a source header that cannot be made, and why');
@@ -844,8 +849,8 @@ MSG
 			# no html/c.css
 		});
 	};
-	my ($c_css, $a_html, $b_css, $c_src) = map { File::Spec->canonpath($_) }
-		qw( site/c.css html/a.html html/b.css html/c.css );
+	my ($c_css, $b_css, $c_src) = map { File::Spec->canonpath($_) }
+		qw( site/c.css html/b.css html/c.css );
 	my $gone = qr/source `\Q$c_src\E' is missing/;
 
 	ok(!eval { plan_of($files->('JUST-NEED')); 1; }, 'two NEEDs of the unmakeable: dies');
@@ -905,9 +910,10 @@ MSG
 		'html/t/z' => lines( NEED => [qw[ ${A}/html/t/gone ]] ),
 	});
 	my $plan = eval { plan_of($dir) };
-	like(fold($@), qr/NEEDs `html${S}t${S}gone' \(in header of `html${S}t${S}z' line 2\)/,
+	my ($gone, $z) = map { File::Spec->canonpath($_) } qw( html/t/gone html/t/z );
+	like(fold($@), qr/NEEDs `\Q$gone\E' \(in header of `\Q$z\E' line 2\)/,
 		'what a NEED of a NEED NEEDs is missing: that is a failure');
-	is(scalar(() = $@ =~ /NEEDs `html${S}t${S}gone'/g), 1, '... reported once');
+	is(scalar(() = $@ =~ /NEEDs `\Q$gone\E'/g), 1, '... reported once');
 
 	# all of it soft stays soft
 	$dir = project({

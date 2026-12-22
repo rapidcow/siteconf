@@ -68,7 +68,7 @@ run('siteconf -g -G redo, again', $^X, $script, qw( -g -q -G redo -B build -t al
 ok(-x 'build/basic.do', '... even one that was there, and is the same');
 run('redo basic', $redo, 'build/basic');
 ok(-f 'build/site/sub/index.html', 'redo basic: sub built');
-like(slurp('build/site/sub/index.html.do'), qr{^O=sub/\$\{3##\*/\}\n(?:.*\n)*.* build/site/\$O \)\n\z}m,
+like(slurp('build/site/sub/index.html.do'), qr{^O=sub/\$\{3##\*/\}\n(?:.*\n)*.* build/site/\$O\n\)\n\z}m,
 	'the recipe writes $3, and there is no mv');
 ok(!grep({ !-f && -s _; } map { "build/site/$_" } qw( index.html sub/index.html )), '... and redo makes the target of it');
 ok(!-e 'build/site/robots.txt', 'redo basic: only the subset');
@@ -142,7 +142,7 @@ ok(!-e 'build/site/robots.txt', 'redo purge: gone too');
 # -Sliteral_target=1: the recipe writes the target, which goes to $3
 $out = run(q(siteconf -g -G redo -Sliteral_target=1), $^X, $script,
 	qw( -g -G redo -B build -t all -Sliteral_target=1 ), @Ssh);
-like(slurp('build/site/robots.txt.do'), qr{^\( cd -- \.\. && cp html/robots\.txt build/site/robots\.txt \)\nmv -f -- site/robots\.txt "\$o"$}m,
+like(slurp('build/site/robots.txt.do'), qr{^\( cd -- \.\. && cp html/robots\.txt build/site/robots\.txt\n\)\nmv -f -- site/robots\.txt "\$o"$}m,
 	'-Sliteral_target=1: the recipe writes the target');
 run('redo all, -Sliteral_target=1', $redo, 'build/all');
 ok(-f 'build/site/robots.txt' && -f 'build/site/sub/index.html', '... and redo all makes it');

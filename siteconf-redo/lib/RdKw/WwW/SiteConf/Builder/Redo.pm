@@ -385,10 +385,14 @@ sub emit
 		$text .= "rm -f -- \"\$3\"\n" if defined $node->{recipe_target};
 		# The recipe runs from the build directory.
 		$text .= _cd($v);
-		foreach (@cmd) {
+		# Each `)' goes on a line of its own, so that a comment at the
+		# end of a command does not hide it.  A subshell must contain a
+		# command, so a line with only a comment gets a `:'.
+		$text .= join('; ', map {
 			my ($prefix, $line) = @$_;
-			$text .= ($prefix =~ /-/) ? "( $line ) || true\n" : "( $line )\n";
-		}
+			$line = ": $line" if $line =~ /\A#/;
+			($prefix =~ /-/) ? "( $line\n) || true" : "( $line\n)";
+		} @cmd) . "\n";
 		# A recipe using ${@} wrote $3; other recipes wrote the target.
 		$text .= "$mv " . _word($target) . " \"\$$v->{o}\"\n"
 			unless defined $node->{recipe_target};

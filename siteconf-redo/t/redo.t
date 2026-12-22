@@ -4,10 +4,11 @@
 
 use strict;
 use warnings;
-use Test::More tests => 112;
+use Test::More tests => 115;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use File::Spec;
+use File::Temp qw( tempdir );
 use RdKw::WwW::SiteConf::Builder::Redo;
 
 use FindBin;
@@ -60,9 +61,9 @@ like($do, qr/^case \$3 in \/\*\) o=\$3 ;; \*\) o=\$\{PWD\}\/\$3 ;; esac\n\Q@{[ B
 	'keeps $3, and finds the build directory from where the .do is');
 like($do, qr/^redo-ifchange "\$d"in\/x "\$d"'a b' "\$d"\.\/-o\ncd -- "\$\{d:-\.\}"\n/m,
 	'needs what it needs (quoted), but not the marker; then goes to the build directory');
-like($do, qr/^\( cd \.\. && cp in\/x site\/x \)$/m, 'a command of its own, @ dropped');
-like($do, qr/^\( rm junk \$HOME \) \|\| true$/m, '- ignores failure; $$ is $');
-like($do, qr/^\( sed 's:a:b:' \tq \)$/m, 'a backslash joins lines');
+like($do, qr/^\( cd \.\. && cp in\/x site\/x\n\); /m, 'a command of its own, @ dropped');
+like($do, qr/^\); \( rm junk \$HOME\n\) \|\| true; /m, '- ignores failure; $$ is $');
+like($do, qr/; \( sed 's:a:b:' \tq\n\)$/m, 'a backslash joins lines');
 like($do, qr/\nmv -f -- site\/x "\$o"\n\z/, 'the target is moved to $3');
 is($f->{'all.do'} =~ /\n(set -e\ncase .*\nexec >&2\nredo-ifchange .*\n)\z/ && $1, <<EOF,
 set -e
@@ -155,13 +156,13 @@ SKIP: {
 	like($do, qr/^set -e\nO=d\/\$\{3##\*\/\}\n/m, '... $O is the expansion of ${@}: its directory, and the last part of $3');
 	unlike($do, qr/\bo=/, '... and there is no $o');
 	like($do, qr/^rm -f -- "\$3"\ncd -- /m, '... $3, which a redo may have made already: it is the recipe\'s to make');
-	like($do, qr/^\( convert in\/y png:\$O \)\n\( cp in\/y site\/"\$O" \)\n\z/m,
+	like($do, qr/^\( convert in\/y png:\$O\n\); \( cp in\/y site\/"\$O"\n\)\n\z/m,
 		'... ${@} is $O, ${@:Q} is "$O", and there is no mv');
-	like($f->{'site/a b/$z.do'}, qr/^O='a b\/'\$\{3##\*\/\}\n(?:.*\n)*\( touch site\/"\$O" \)\n\z/m,
+	like($f->{'site/a b/$z.do'}, qr/^O='a b\/'\$\{3##\*\/\}\n(?:.*\n)*\( touch site\/"\$O"\n\)\n\z/m,
 		'... with its directory quoted');
 	local $plan->{opt} = { arg_prefix => 'sc_', 'cmd.mv_f' => 'mv -v --' };
 	$do = files($plan)->{'site/d/y.png.do'};
-	like($do, qr/^sc_O=d\/\$\{3##\*\/\}\n(?:.*\n)*\( convert in\/y png:\$sc_O \)/m, '... -Sarg_prefix: $sc_O');
+	like($do, qr/^sc_O=d\/\$\{3##\*\/\}\n(?:.*\n)*\( convert in\/y png:\$sc_O\n\)/m, '... -Sarg_prefix: $sc_O');
 	like(files($plan)->{'site/x.do'}, qr/\nmv -v -- site\/x "\$sc_o"\n\z/,
 		'... and a recipe that does not reference ${@} writes the target, moved by -Scmd.mv_f');
 }
@@ -274,8 +275,33 @@ SKIP: {
 }
 {
 	local $plan->{node}->{x}->{recipe} = [ [ [ text => 'echo ', 'x' ], [ word => "a\nb", 'x' ] ] ];
-	like(files($plan)->{'site/x.do'}, qr/^\( echo 'a\nb' \)$/m,
+	like(files($plan)->{'site/x.do'}, qr/^\( echo 'a\nb'\n\)$/m,
 		'a line feed from an expansion stays in its command');
+}
+{
+	local $plan->{node}->{x}->{recipe} = [
+		[ [ text => 'echo a # trailing', 'x' ] ],
+		[ [ text => '@# alone', 'x' ] ],
+		[ [ text => '-# ignored', 'x' ] ],
+		[ [ text => 'echo b', 'x' ] ],
+	];
+	my $do = files($plan)->{'site/x.do'};
+	my ($cmd) = ($do =~ /^(\( echo a.*^\)\n)/ms);
+	is($cmd, <<\EOF, 'a comment does not hide the `)\', and a `:\' runs where there is only a comment');
+( echo a # trailing
+); ( : # alone
+); ( : # ignored
+) || true; ( echo b
+)
+EOF
+	my $file = File::Spec->catfile(tempdir(CLEANUP => 1), 'x.sh');
+	open my $fh, '>', $file or die "$file: $!";
+	print $fh "set -e\n$cmd";
+	close $fh or die "$file: $!";
+	my $sh = redo_sh();
+	$sh = $bin_sh unless defined $sh;
+	is(`$sh $file`, "a\nb\n", '... and the shell runs every command');
+	is($?, 0, '... without an error');
 }
 
 {

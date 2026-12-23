@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 39;
+use Test::More tests => 42;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
@@ -108,11 +108,15 @@ unlike($out, qr/^[EW]:/m, '... and produces no warnings or errors');
 like(slurp('Makefile'), qr/options: -A -t other/, '... recording -A in the header of the build file');
 
 # --- a target that WANTs what is missing
-($status, $out) = run('-gA', '-t', 'soft');
-like($out, qr/^W: target `soft\.html' WANTs `gone'$/m, '-A: a WANT of a target is reported');
-unlike($out, qr/going on without it/, '... without the line that we go on');
-($status, $out) = run('-g', '-t', 'soft');
-like($out, qr/^W:   but it is missing\.\nW:   \.\.\. going on without it\. :\($/m, '... which is there without -A');
+foreach my $mode ('-g', '-gA') {
+	($status, $out) = run($mode, '-t', 'soft');
+	like($out, qr/^W:   but it is missing\.\nW:   \.\.\. going on without it\. :\($/m, "$mode: we go on without a WANT of a target");
+}
+foreach my $mode ('-gn', '-gAn') {
+	($status, $out) = run($mode, '-t', 'soft');
+	like($out, qr/^W: target `soft\.html' WANTs `gone'$/m, "$mode: a WANT of a target is reported");
+	unlike($out, qr/going on without it/, '... but we do not go on');
+}
 
 # --- a generator that fails
 $before = snapshot();

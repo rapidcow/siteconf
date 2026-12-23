@@ -617,8 +617,8 @@ sub _node
 	# i added it because "W" felt like a weak indication
 	# of a soft dep failing....
 	my $going_on = tagmsg(W => "  " . __("... going on without it. :("));
-	# With -A, it is a failure, though the rest is still written.
-	my @going_on = $self->{strict} ? () : $going_on;
+	# With -n, nothing is written, so we do not go on.
+	my @going_on = $self->{dry} ? () : $going_on;
 	foreach my $d (@rwant, @hwant) {
 		my $kid;
 		if ($check->(@$d[0 .. 3], 1, \$kid)) {

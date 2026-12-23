@@ -176,9 +176,9 @@ sub run
 		my $pad = ' ' x _width($before);
 		"$before$prog [-C codeset ...] [-q] [-i|-g|-l|-V] [<args>]$after\n"
 		. join '', map { "$pad$prog $_\n" }
-			"-i [-P preset] [-o [name:]path ...] [-f] [-M[-]module[=version] ...]\n"
+			"-i [-fn] [-P preset] [-o [name:]path ...] [-M[-]module[=version] ...]\n"
 			. "$pad         [-Sopt=val ...] [-Dvar[=val] ...] [-Ovar[=val] ...]",
-			"-g [-A] [-B builddir] [-G generator] [-F manifest] [-R makefile]\n"
+			"-g [-An] [-B builddir] [-G generator] [-F manifest] [-R makefile]\n"
 			. "$pad         [-o file] [-t [NEED:|WANT:]goal ...] [-Sopt[=val] ...]",
 			"-l [-B builddir] [-F manifest] [-s] [-0[octal]]\n"
 			. "$pad         [-t [goal][:NEED|:WANT] ...]",
@@ -230,6 +230,7 @@ sub run
 		'q|quiet'  => \$opt{q},
 		'A'        => \$opt{A},
 		'f|force'  => \$opt{f},
+		'n|nono'   => \$opt{n},
 		# Reject misplaced -C arguments
 		'C:s'      => sub { die _status 0, $cs->tagmsg($prog => __("too late to -C now.")); },
 	);
@@ -354,7 +355,7 @@ sub run
 		}
 		return _do_init(\%opt);
 	} elsif ($opt{mode} eq 'list') {
-		foreach (qw( A P f G R o )) {
+		foreach (qw( A P f G R n o )) {
 			defined $opt{$_} and _not_for_us("-$_", '-l (list)');
 		}
 		foreach (qw( M )) {
@@ -366,7 +367,7 @@ sub run
 		grep { $_->[0] eq 'S' } @{ $opt{defs} } and _not_for_us('-S', '-l (list)');
 		return _do_list(\%opt);
 	} elsif ($opt{mode} eq 'expand') {
-		foreach (qw( 0 A P f G R F o s )) {
+		foreach (qw( 0 A P f G R F n o s )) {
 			defined $opt{$_} and _not_for_us("-$_", '-e');
 		}
 		foreach (qw( M t )) {
@@ -409,6 +410,7 @@ sub run
 			B => $opt{B},
 			quiet => $opt{q},
 			strict => $opt{A},
+			dry => $opt{n},
 			prog => $prog,
 			goals => $opt{t},
 			S => $S,
@@ -416,7 +418,7 @@ sub run
 		$sc->generate($opt{G}, $opt{o});
 
 		if ($sc->failed()) {
-			die _status 0, $cs->tagmsg(E => $cs->diag(__(
+			die _status 1 << 8, $cs->tagmsg(E => $cs->diag(__(
 				"missing soft dependencies and -A was requested."
 			)));
 		}
@@ -1115,11 +1117,6 @@ out:	while (my ($name, $dest) = each %out) {
 				"\n" unless $opt->{q};
 			next out;
 		}
-		if ($exists && !(-l $dest_fs || unlink $dest_fs)) {
-			print STDERR $cs->tagmsg($prog => $cs->diag(__(
-				"cannot remove %q: %m"), $dest))
-				unless $opt->{q};
-		}
 		my $contents;
 		if ($name eq 'configure') {
 			$contents = $text;
@@ -1127,6 +1124,24 @@ out:	while (my ($name, $dest) = each %out) {
 			$contents = _render_text($opt, $render);
 		} else {
 			die "Unreachable";
+		}
+		if ($opt->{n}) {
+			# Fail as open would if the parent directory is missing.
+			-e $cs->to_fs(dirname($dest), { prog => $prog })
+				or die $cs->tagmsg($prog => $cs->diag(__(
+					"cannot create file %q: %m"), $dest));
+			$written{$name} = 1;
+			print STDERR $cs->diag(
+				# HEY!  These are "Overwrote" and "Wrote" (see
+				# below) with -n, which writes nothing.
+				$exists ? __("Would overwrite %#q") : __("Would write %#q"), $dest),
+				"\n" unless $opt->{q};
+			next out;
+		}
+		if ($exists && !(-l $dest_fs || unlink $dest_fs)) {
+			print STDERR $cs->tagmsg($prog => $cs->diag(__(
+				"cannot remove %q: %m"), $dest))
+				unless $opt->{q};
 		}
 		open my $fh, '>:encoding(UTF-8)', $dest_fs
 			or die $cs->tagmsg($prog => $cs->diag(__(

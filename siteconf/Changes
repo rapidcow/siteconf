@@ -33,8 +33,11 @@ Revision history of WwW-SiteConf
     * render reads its options with Getopt::Long (-B, -C; still
       -- before the files), not Getopt::Std.
     + siteconf -g -A: a WANT that cannot be had is reported even
-      with -q, the exit status is 1, and nothing is written.
-      Not for -i or -l.
+      with -q, and the exit status is 1, though the build file is
+      still written without it.  Not for -i or -l.
+    + siteconf -n (--nono), for -i and -g: write nothing, and
+      report what would be written.  The exit status is the same,
+      so siteconf -gAn checks that every WANT can be had.
     * siteconf -g writes MY/MANIFEST only after the generator
       succeeds.
     + siteconf -VV: prints even more versions.

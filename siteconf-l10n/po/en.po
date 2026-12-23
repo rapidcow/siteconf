@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 03:36+0000\n"
+"POT-Creation-Date: 2026-12-22 22:21-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -364,48 +364,48 @@ msgid_plural "%d problems; no Makefile for you."
 msgstr[0] "%d problem; no Makefile for you."
 msgstr[1] "%d problems; no Makefile for you."
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1023
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1024
 msgid "-t: alias %q should not be a reserved goal name"
 msgstr "-t: alias %q should not be a reserved goal name"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1026
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1027
 msgid "-t: rule %q should name one goal only"
 msgstr "-t: rule %q should name one goal only"
 
 #. HEY!  the first %s is a name that is of a goal (or a
 #. cleaning rule), and the second the file (it may be written
 #. in other bytes: the file system and the arguments can differ)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1053
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1054
 msgid "%q is the name of a rule, and a file (%q) is as well"
 msgstr "%q is the name of a rule, and a file (%q) is as well"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1109
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1110
 msgid "%q: expected a goal name"
 msgstr "%q: expected a goal name"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1114
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1115
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:333
 msgid "%#q: missing goal %q"
 msgstr "%#q: missing goal %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1161
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1162
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:511
 msgid "%q: expected NEED or WANT, not %q"
 msgstr "%q: expected NEED or WANT, not %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1164
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1165
 msgid "%q: alias %q should be a goal name"
 msgstr "%q: alias %q should be a goal name"
 
 #. HEY!  The first %s is the name of the option, such as
 #. clean, %Q its value, such as clean-&, and %q the name of
 #. the rule.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1220
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1221
 msgid "-S%s=%Q: %q is also the name of a goal or another rule"
 msgstr "-S%s=%Q: %q is also the name of a goal or another rule"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1277
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1451
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1278
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1452
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:634
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:598
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
@@ -416,8 +416,8 @@ msgstr "-S%s=%Q: %q is also the name of a goal or another rule"
 msgid "cannot open file %q: %m"
 msgstr "cannot open file %q: %m"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1289
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1454
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1290
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1455
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:637
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:680
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
@@ -429,46 +429,46 @@ msgstr "cannot read file %q: %m"
 
 #. HEY!  The first %s is the generator, and the
 #. second the name it was asked to write (with -o).
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1337
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1338
 msgid "generator %s writes a file for each target, and cannot name them %q"
 msgstr "generator %s writes a file for each target, and cannot name them %q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1347
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1353
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1348
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1354
 msgid "bad -o file name %q"
 msgstr "bad -o file name %q"
 
 #. HEY!  The first %s is the name of an option, such as
 #. clean, %Q its value, such as x, and the last %s the
 #. generator, such as ninja.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1369
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1370
 msgid "-S%s=%Q: unused by generator %s"
 msgstr "-S%s=%Q: unused by generator %s"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1422 ../siteconf/share/configure.in:401
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1423 ../siteconf/share/configure.in:401
 msgid "Done!"
 msgstr "Done!"
 
 #. HEY!  %s is a command line in Bourne shell syntax.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1424
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1425
 #, perl-format
 msgid "To build, run: %s"
 msgstr "To build, run: %s"
 
 #. HEY!  %s is the system error message.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1477
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1478
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1035
 msgid "cannot create directory %q: %s"
 msgstr "cannot create directory %q: %s"
 
 #. HEY!  These are ``Wrote'' and ``Updated'' (see below) with
 #. -n, which writes nothing.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1488
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1489
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1140
 msgid "Would write %#q"
 msgstr "Would Wrote %#q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1489
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1490
 msgid "Would update %#q"
 msgstr "Would update %#q"
 
@@ -479,13 +479,13 @@ msgstr "Would update %#q"
 #. is considered to be our files, so it is
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1500
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1501
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1167
 #: ../siteconf/share/configure.in:377
 msgid "Wrote %#q"
 msgstr "Wrote %#q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1501 ../siteconf/share/configure.in:378
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1502 ../siteconf/share/configure.in:378
 msgid "Updated %#q"
 msgstr "Updated %#q"
 

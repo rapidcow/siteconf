@@ -990,7 +990,8 @@ sub _finish
 			"%d problem; no Makefile for you.",
 			"%d problems; no Makefile for you.",
 			$count), $count));
-		die _status 0, @err;
+		# With -A, 1 is for a WANT (see App.pm).
+		die _status +(1 + !!$self->{strict}) << 8, @err;
 	}
 
 	# Every file hangs off the marker of its parent directory (and

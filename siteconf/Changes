@@ -38,6 +38,8 @@ Revision history of WwW-SiteConf
     + siteconf -n (--nono), for -i and -g: write nothing, and
       report what would be written.  The exit status is the same,
       so siteconf -gAn checks that every WANT can be had.
+    * siteconf -g: if a NEED cannot be had, the exit status is 1, or
+      2 with -A.  It was 255, as it still is for other errors.
     * siteconf -g writes MY/MANIFEST only after the generator
       succeeds.
     + siteconf -VV: prints even more versions.

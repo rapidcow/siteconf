@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 44;
+use Test::More tests => 55;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
@@ -126,8 +126,26 @@ $before = snapshot();
 like($out, qr/^E: -Scmd\.touch: no command to run$/m, 'the generator fails');
 is_deeply(snapshot(), $before, '... and nothing is written');
 
-($status, $out) = run('-gA', '-t', 'NEED:broken');
-isnt($status, 0, '-A and a NEED that cannot be had: still an error');
+# --- the exit status of a NEED that cannot be had, and of other errors
+foreach my $case ([ '-g', 1 ], [ '-gn', 1 ], [ '-gq', 1 ], [ '-gA', 2 ], [ '-gAn', 2 ], [ '-gAq', 2 ]) {
+	my ($mode, $want) = @$case;
+	($status, $out) = run($mode, '-t', 'NEED:broken');
+	is($status, $want, "$mode: a NEED that cannot be had") or diag $out;
+}
+put('Syntax', "MAKE all\n\tNOPE present\n");
+put('Syntax.in', "present\n");
+put('html/syntax', "# NEED: \${nope}/x\n");
+put('Header', "MAKE all\n\tNEED syntax\n");
+put('Header.in', "syntax:\n\tcp\n");
+foreach my $case ([ 'MANIFEST', '-F', 'Syntax' ], [ 'Makefile.in', '-R', 'Syntax.in' ],
+	[ 'a header', '-F', 'Header', '-R', 'Header.in' ])
+{
+	my ($what, @args) = @$case;
+	foreach my $mode ('-g', '-gA') {
+		($status, $out) = run($mode, @args);
+		is($status, 255, "$mode: a syntax error in $what") or diag $out;
+	}
+}
 
 for my $mode ('-i', '-l') {
 	($status, $out) = run($mode, '-A');

@@ -23,7 +23,7 @@ use RdKw::WwW::SiteConf::Builder ();
 
 my $root = getcwd();
 my $script = script_path();
-plan tests => 248 + 27 + 17 + 3 + 17 + 9 + 16;
+plan tests => 248 + 27 + 17 + 3 + 17 + 9 + 16 + 11;
 local $ENV{PERL5LIB} = perl5lib();
 my $tmp = tempdir(CLEANUP => 1);
 # siteconf init reports the renderer by its host path.
@@ -70,6 +70,25 @@ is($status, 0, 'suppressed configure is not a failure');
 like($out, qr/Not changing \Q$render_page\E/, 'existing renderer reported');
 is(slurp('project/bin/render-page'), "custom renderer\n", 'existing renderer preserved');
 ok(!-e 'configure', 'configure suppressed');
+
+# --- -n: nothing is written, and the exit status is as without it
+($status, $out) = invoke('init', '-n', '-P', 'web', '-SA=project', '-o', 'configure:tools/nono', '-o', 'render:bin/nono');
+is($status, 0, '-n: init succeeds') or diag $out;
+like($out, qr/^Would write tools\/nono$/m, '... and reports what it would write');
+ok(!-e 'tools/nono' && !-e 'project/bin/nono', '... but writes nothing');
+my $setup = slurp('tools/setup');
+($status, $out) = invoke('init', '-n', '-Otitle=changed', '-o', 'tools/setup');
+is($status, 1, '-n: an existing configure gives status 1');
+like($out, qr/^Not changing tools\/setup$/m, '... and is reported');
+($status, $out) = invoke('init', '--nono', '-f', '-Otitle=changed', '-o', 'tools/setup');
+is($status, 0, '-n -f: an existing configure is no failure') or diag $out;
+like($out, qr/^Would overwrite tools\/setup$/m, '... and is reported');
+is(slurp('tools/setup'), $setup, '... but stays as it was');
+($status, $out) = invoke('init', '-n', '-o', 'nowhere/configure');
+isnt($status, 0, '-n: the parent directory must exist');
+like($out, qr/cannot create file/, '... and it reports the error');
+($status, $out) = invoke('init', '-nq', '-o', 'tools/nono');
+is("$status$out", '0', '-nq: only the status');
 
 my $nullmode = (stat '/dev/null')[2];
 ($status, $out) = invoke('init', '-P', 'web', '-o', 'render:/dev/null');

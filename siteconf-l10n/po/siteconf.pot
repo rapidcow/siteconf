@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 16:04-0600\n"
+"POT-Creation-Date: 2026-12-23 03:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,38 +20,38 @@ msgstr ""
 
 #. HEY!  Keep a winky face in the translation ;)
 #. Match load_vars so an unconfigured project gets the same diagnostic.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:104
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:106
 msgid ""
 "You have not configured!  (no %q)\n"
 "You should ./configure first. ;)"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:120
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:122
 msgid "%q: %q is missing.  Try reconfiguring."
 msgstr ""
 
 #. HEY!  %q is a variable of config.mk: `b' or `c', which are where
 #. what we make goes (the target tree, and the cache)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:126
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:131
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:128
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:133
 msgid "%q prefix must be a relative path."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:135
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:137
 msgid "%q prefix may not climb out of the build directory."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:139
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:141
 msgid "%q (directory marker) may not contain a slash."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:146
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:148
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:122
 msgid "cannot find the build directory %q: %m"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:149
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:488
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:151
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:493
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:117
 msgid "cannot find the project root %q: %m"
 msgstr ""
@@ -59,12 +59,12 @@ msgstr ""
 #. HEY!  The first %s is where (a file, or `file' line 3), and
 #. the second is b or c (a variable of config.mk, as in ${b}).
 #. Leave the ${...}s alone: they are what is written in a header.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:245
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:280
 #, perl-brace-format
 msgid "%1$s: %2$q: ${%3$s} is relative to ${B}; use ${B}/${%3$s}."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:265
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:300
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:311
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:391
 #, perl-format
@@ -72,151 +72,178 @@ msgid "bad rune: %s"
 msgstr ""
 
 #. HEY!  the last %s is the variable, as ${name}
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:273
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:308
 msgid "%s: %q: no such variable %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:277
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:312
 msgid "%s: stray $ in %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:282
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:317
 #, perl-format
 msgid "%s: empty path"
 msgstr ""
 
 #. HEY!  %s is the files, as `a' -> `b' -> `a'
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:368
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:403
 #, perl-format
 msgid "dependency cycle: %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:394
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:429
 msgid "%q: %q is reserved for directory markers. (Set -De to change it.)"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:416
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:451
 msgid ""
 "no rule to make it\n"
 " (%q)."
 msgstr ""
 
 #. HEY!  the %s is where the rule is (e.g. `file' line 3)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:422
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:457
 msgid ""
 "source %q is missing\n"
 " (rule at %s)."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:423
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:458
 msgid "source %q is missing."
 msgstr ""
 
 #. HEY!  Keep the question mark: we are as puzzled as
 #. anyone.  The (aka %q) is the expanded HAVE path.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:443
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:478
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:626
 msgid ""
 "You HAVE %q (aka %q),\n"
 "but I got %q?"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:445
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:480
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:628
 msgid ""
 "You HAVE %q,\n"
 "but I got %q?"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:455
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:490
 #, perl-format
 msgid "prerequisite in %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:457
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:492
 #, perl-format
 msgid "WANT: in %s"
 msgstr ""
 
-#. HEY!  %s is where it was needed (in header of `file').
-#. The same goes for the next two marked strings.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:550
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:592
 msgid ""
 "NEEDs %q\n"
 " (%s),\n"
 "  but cannot be made:"
 msgstr ""
 
+#. HEY!  As above, when why it cannot be made was
+#. printed before (in full, at its first mention).
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:595
+msgid ""
+"NEEDs %q\n"
+" (%s),\n"
+"  but cannot be made (see trace above)."
+msgstr ""
+
 #. HEY!  The last %q is the name it may have meant: a
 #. header references MY/option.mk, when it is ${B}/MY/option.mk
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:562
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:606
 msgid ""
 "NEEDs %q\n"
 " (%s),\n"
 "  which we don't seem to have (is it %q?)"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:564
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:608
 msgid ""
 "NEEDs %q\n"
 " (%s),\n"
 "  which we don't seem to have."
 msgstr ""
 
-#. HEY!  The %s, in parentheses, is where it
-#. was wanted (in header of `file').  The face
-#. is yours to keep; i added it because "W"
-#. felt like a weak indication of a soft dep
-#. failing....
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:580
+#. HEY!  This is a line of its own, after a file that
+#. we cannot have and why.  The face is yours to keep;
+#. i added it because "W" felt like a weak indication
+#. of a soft dep failing....
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:619
+msgid "... going on without it. :("
+msgstr ""
+
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:630
 msgid ""
 "target %q WANTs %q\n"
 " (%s),\n"
-"  but it is missing; going on without it. :("
+"  but cannot be made:"
+msgstr ""
+
+#. HEY!  As above, when why was printed before.
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:633
+msgid ""
+"target %q WANTs %q\n"
+" (%s),\n"
+"  but cannot be made (see trace above)."
+msgstr ""
+
+#. HEY!  The %s, in parentheses, is where it
+#. was wanted (in header of `file').
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:639
+msgid ""
+"target %q WANTs %q\n"
+" (%s),\n"
+"  but it is missing."
 msgstr ""
 
 #. HEY!  The first %q is the file we make, and the %s
 #. where it is wanted (`Makefile.in' line 3).
 #. HEY!  The %q is the file of ${B}/MY, as it is written,
 #. and the %s where it is wanted (`Makefile.in' line 3).
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:606
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:625
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:663
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:682
 msgid "%q (WANTed in %s)"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:607
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:626
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:664
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:683
 msgid "%q (NEEDed in %s)"
 msgstr ""
 
 #. HEY!  %s is where the rule for it is (`Makefile.in' line 5)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:609
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:666
 #, perl-format
 msgid "(made by %s)"
 msgstr ""
 
 #. HEY!  This is the %s of the two above: %q is the
 #. file containing the header reference, and %d the line.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:639
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:696
 msgid "header of %q line %d"
 msgstr ""
 
 #. HEY!  This is where a NEED (or a WANT) was declared, and is
 #. printed in parentheses after the dependency: %q is the file,
 #. and %d the line in it
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:665
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:722
 msgid "in header of %q line %d"
 msgstr ""
 
 #. HEY!  As above, for a tool of the rule; the last %s
 #. is where the rule is (`file' line 3)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:740
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:797
 msgid ""
 "%#q: You HAVE %q (aka %q),\n"
 "but I got %q from the rule for %q (%s)?"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:743
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:800
 msgid ""
 "%#q: You HAVE %q,\n"
 "but I got %q from the rule for %q (%s)?"
@@ -225,100 +252,116 @@ msgstr ""
 #. HEY!  These three are where a goal declares what it NEEDs (or
 #. WANTs), in parentheses after it: %s is `file' line 3, and
 #. %q the goal that has that line (which this goal includes)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:859
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:916
 #, perl-format
 msgid "in %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:860
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:917
 msgid "in %s, via WANTed goal %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:861
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:918
 msgid "in %s, via NEEDed goal %q"
 msgstr ""
 
 #. HEY!  the %s is where (as above); what
 #. follows the colon is why, a line each
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:866
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:923
 msgid ""
 "goal %q NEEDs %q\n"
 " (%s),\n"
 "  but cannot be made:"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:871
+#. HEY!  As above, when why was printed before.
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:926
+msgid ""
+"goal %q NEEDs %q\n"
+" (%s),\n"
+"  but cannot be made (see trace above)."
+msgstr ""
+
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:931
 msgid ""
 "goal %q WANTs %q\n"
 " (%s),\n"
 "  but cannot be made:"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:902
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:933
+msgid ""
+"goal %q WANTs %q\n"
+" (%s),\n"
+"  but cannot be made (see trace above)."
+msgstr ""
+
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:968
 msgid "cannot NEED/WANT a file we make:"
 msgstr ""
 
 #. HEY!  "I" is siteconf: it or configure writes these
 #. files under ${B}/MY, and no rule makes them.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:910
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:976
 msgid "cannot NEED/WANT a file I make:"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:916
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:982
 msgid "Please use JUST-NEED or JUST-WANT instead."
 msgstr ""
 
 #. HEY!  "no soup for you!" (Seinfeld) but with Makefile
 #. Claude contributed this wording.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:924
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:990
 #, perl-format
 msgid "%d problem; no Makefile for you."
 msgid_plural "%d problems; no Makefile for you."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:957
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1023
 msgid "-t: alias %q should not be a reserved goal name"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:960
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1026
 msgid "-t: rule %q should name one goal only"
 msgstr ""
 
 #. HEY!  the first %s is a name that is of a goal (or a
 #. cleaning rule), and the second the file (it may be written
 #. in other bytes: the file system and the arguments can differ)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:987
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1053
 msgid "%q is the name of a rule, and a file (%q) is as well"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1043
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1109
 msgid "%q: expected a goal name"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1048
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1114
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:333
 msgid "%#q: missing goal %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1095
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:506
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1161
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:511
 msgid "%q: expected NEED or WANT, not %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1098
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1164
 msgid "%q: alias %q should be a goal name"
 msgstr ""
 
 #. HEY!  The first %s is the name of the option, such as
 #. clean, %Q its value, such as clean-&, and %q the name of
 #. the rule.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1154
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1220
 msgid "-S%s=%Q: %q is also the name of a goal or another rule"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1211
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:629
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1277
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1451
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:634
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:598
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:643
@@ -328,8 +371,9 @@ msgstr ""
 msgid "cannot open file %q: %m"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1223
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:632
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1289
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1454
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:637
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:680
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:646
@@ -340,36 +384,47 @@ msgstr ""
 
 #. HEY!  The first %s is the generator, and the
 #. second the name it was asked to write (with -o).
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1268
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1337
 msgid "generator %s writes a file for each target, and cannot name them %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1278
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1284
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1347
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1353
 msgid "bad -o file name %q"
 msgstr ""
 
 #. HEY!  The first %s is the name of an option, such as
 #. clean, %Q its value, such as x, and the last %s the
 #. generator, such as ninja.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1300
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1369
 msgid "-S%s=%Q: unused by generator %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1357 ../siteconf/share/configure.in:401
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1422 ../siteconf/share/configure.in:401
 msgid "Done!"
 msgstr ""
 
 #. HEY!  %s is a command line in Bourne shell syntax.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1359
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1424
 #, perl-format
 msgid "To build, run: %s"
 msgstr ""
 
 #. HEY!  %s is the system error message.
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1376
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1477
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1035
 msgid "cannot create directory %q: %s"
+msgstr ""
+
+#. HEY!  These are ``Wrote'' and ``Updated'' (see below) with
+#. -n, which writes nothing.
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1488
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1140
+msgid "Would write %#q"
+msgstr ""
+
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1489
+msgid "Would update %#q"
 msgstr ""
 
 #. HEY!  ``Wrote'' created the file, and
@@ -379,13 +434,13 @@ msgstr ""
 #. is considered to be our files, so it is
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1392
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1149
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1500
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1167
 #: ../siteconf/share/configure.in:377
 msgid "Wrote %#q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1393 ../siteconf/share/configure.in:378
+#: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1501 ../siteconf/share/configure.in:378
 msgid "Updated %#q"
 msgstr ""
 
@@ -411,132 +466,132 @@ msgstr ""
 msgid "usage: %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:234
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:235
 #: ../siteconf/share/configure.in:225 ../siteconf/share/presets/tem.render:65
 #: ../siteconf/share/presets/web.render:66
 msgid "too late to -C now."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:328
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:329
 #, perl-format
 msgid "conflicting modes: %s and %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:332
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:333
 #: ../siteconf/share/configure.in:227
 msgid "too many arguments"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:341
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:342
 msgid "unknown output name: %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:343
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:344
 msgid "empty output path"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:420
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:425
 msgid "missing soft dependencies and -A was requested."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:437
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:606
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:442
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:611
 #: ../siteconf/share/presets/tem.render:281
 #: ../siteconf/share/presets/web.render:344
 msgid "cannot write to stdout: %m"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:470
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:475
 msgid "%#q: not a valid ASCII octal rune"
 msgstr ""
 
 #. HEY!  the %s is the separator, as the option that
 #. specifies it: -0 for a NUL, -012 for a newline
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:518
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:523
 msgid "%q: %q conflicts with record separator %s"
 msgstr ""
 
 #. HEY!  %Q is the value of -Suse, such as D=,O, and %q
 #. is the first faulty import statement of this list.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:550
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:555
 msgid "-Suse=%Q: bad import statement %q"
 msgstr ""
 
 #. HEY!  %Q is the value of -Suse, %q one name in it, and
 #. the last %s a name that it could be.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:562
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:567
 msgid "-Suse=%Q: %q should be a name, such as %s"
 msgstr ""
 
 #. HEY!  The first %s is where, as -e `${x}', and the
 #. second the encoding of the standard output.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:600
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:605
 #, perl-format
 msgid "%s: the value should be representable in %s (stdout)"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:619
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:624
 msgid "cannot find %q (is WwW-SiteConf installed?)"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:749
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:754
 msgid "Perl interpreter"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:750
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:755
 msgid "Configured Perl interpreter"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:770
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:775
 msgid "Bourne shell"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:778
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:783
 msgid "Absolute base URL"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:779
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:784
 msgid "Host-relative base URL"
 msgstr ""
 
 #. HEY!  The first %s is the name of the option, such as
 #. x, and the second %s the names that it may be.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:809
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:814
 #, perl-format
 msgid "-S%s: no such setting (valid: %s)"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:833
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:838
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:725
 msgid "%q conflicts with defined name %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:838
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:843
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:730
 msgid "%q conflicts with reserved name %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:852
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:889
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:899
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:937
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:857
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:894
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:904
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:942
 #, perl-format
 msgid "conflicting options: %s and %s"
 msgstr ""
 
 #. HEY!  %s is the name of an option, such as a.
 #. The next message is the same.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:860
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:865
 #, perl-format
 msgid "-S%s may not be empty."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:865
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:870
 #, perl-format
 msgid "-S%s must be a relative path."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:868
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:873
 #, perl-format
 msgid "-S%s may not climb out of the build directory."
 msgstr ""
@@ -544,65 +599,77 @@ msgstr ""
 #. HEY!  %s is the name of the option, such as var.perl,
 #. %Q and %q its value, and the last %s a name that it
 #. could be.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:883
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:932
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:888
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:937
 msgid "-S%s=%Q: %q should be a name, such as %s"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:913
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:918
 msgid "bad preset name: %q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:916
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:921
 msgid "no such preset: %q"
 msgstr ""
 
 #. HEY!  %s is the name of the option, such as
 #. opt.site_url.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:951
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:956
 #, perl-format
 msgid "-S%s needs the web preset (-P web)."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:989
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1019
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:994
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1024
 #, perl-format
 msgid "%s: cannot drop core dependencies"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:993
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1013
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:998
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1018
 #, perl-format
 msgid "%s: bad version"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:996
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1028
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1001
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1033
 #, perl-format
 msgid "%s: version %s or later is required"
 msgstr ""
 
 #. HEY!  %s is the option, as -MModule=version (here and
 #. in the next four)
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1005
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1010
 #, perl-format
 msgid "%s: bad module name"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1008
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1013
 #, perl-format
 msgid "%s: no version for what is dropped"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1044
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1049
 msgid "preset does not supply a render output"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1114
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1119
 msgid "Not changing %#q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1120
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1135
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1151
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:394
+msgid "cannot create file %q: %m"
+msgstr ""
+
+#. HEY!  These are "Overwrote" and "Wrote" (see
+#. below) with -n, which writes nothing.
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1140
+msgid "Would overwrite %#q"
+msgstr ""
+
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1146
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:996
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1012
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1024
@@ -610,19 +677,14 @@ msgstr ""
 msgid "cannot remove %q: %m"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1133
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:394
-msgid "cannot create file %q: %m"
-msgstr ""
-
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1136
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1154
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:411
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:413
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:415
 msgid "cannot write file %q: %m"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1139
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1157
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:408
 msgid "cannot chmod file %q: %m"
 msgstr ""
@@ -632,19 +694,19 @@ msgstr ""
 #. the file is simply created.  I don't know why
 #. Claude felt the need to clarify this; this
 #. seems pretty clear to me. :/
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1149
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1167
 msgid "Overwrote %#q"
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1154
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1172
 msgid "You already have configure."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1155
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1173
 msgid "You already have configure at %q."
 msgstr ""
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1157
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1175
 msgid ""
 "Pass -o /dev/null if you did mean to not generate configure,\n"
 "or -f to overwrite the existing one."
@@ -987,8 +1049,8 @@ msgstr ""
 #. HEY!  The first %s is the name of the option, such as
 #. cmd.rm_f, and the second a character, such as U+000A.
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Builder/Make.pm:325
-#: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:207
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:546
+#: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:224
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:567
 #, perl-format
 msgid "-S%s: a command is one line, and this one has %s in it"
 msgstr ""
@@ -1028,111 +1090,111 @@ msgstr ""
 msgid "%#q: no recipe to make it"
 msgstr ""
 
-#: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:157
+#: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:170
 msgid "%#q: empty recipe"
 msgstr ""
 
-#: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:161
+#: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:178
 msgid "%#q: vertical space in recipe"
 msgstr ""
 
 #. HEY!  %s is a Unicode character (e.g., U+000A)
-#: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:230
+#: ../siteconf-ninja/lib/RdKw/WwW/SiteConf/Builder/Ninja.pm:247
 msgid "ninja cannot represent %q (with inescapable %s)"
 msgstr ""
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:319
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:334
 msgid "-G redo: -o supplied but default goal was not requested."
 msgstr ""
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:372
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:389
 msgid "%#q: no recipe to make it (and redo has no way to make nothing)"
 msgstr ""
 
 #. HEY!  %q is the alias of the default goal
 #. (-t =alias), which names its .do file.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:412
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:433
 msgid "-G redo: -o should not be given with alias %q of the default goal"
 msgstr ""
 
 #. HEY!  %s is the name given with -o (e.g. default.do)
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:417
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:428
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:438
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:449
 msgid "redo cannot name the default goal %q: a file has that name"
 msgstr ""
 
 #. HEY!  %s is the name given with -o, for the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:423
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:444
 msgid "redo cannot find %q: the name of a .do file ends in .do"
 msgstr ""
 
 #. HEY!  the second %s is the .do file of the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:445
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:466
 msgid "redo cannot name goal %q: %s is the default goal's"
 msgstr ""
 
 #. HEY!  %s is the name of a goal, which a .do file
 #. takes its name from.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:451
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:472
 msgid "redo cannot name goal %q: a file has that name"
 msgstr ""
 
 #. HEY!  the second %s is the .do file of the default goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:473
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:494
 msgid "redo cannot name cleaning rule %q: %s is the default goal's"
 msgstr ""
 
 #. HEY!  %s is the name of a cleaning rule (-Sclean),
 #. which a .do file takes its name from
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:479
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:500
 msgid "redo cannot name cleaning rule %q: a file has that name"
 msgstr ""
 
 #. HEY!  %s is the name of a cleaning rule; default.do is what
 #. redo runs for a name that has no .do of its own.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:487
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:508
 msgid ""
 "redo cannot name cleaning rule %q: redo would run its .do for other names"
 msgstr ""
 
 #. HEY!  %s is the name of a .do file to be written.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:504
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:525
 msgid "redo cannot write %q: another file has that name"
 msgstr ""
 
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:565
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:586
 msgid "-Ssh: no interpreter to run"
 msgstr ""
 
 #. HEY!  #! is the first line of a script.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:569
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:590
 msgid "-Ssh: the line of #! cannot contain a line terminator"
 msgstr ""
 
 #. HEY!  %s is the name of a target, or a goal.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:633
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:654
 msgid "redo cannot name %q: it is not in the build directory"
 msgstr ""
 
 #. HEY!  %Q is the value of -Sdir_len, such as lots.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:800
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:821
 msgid "-Sdir_len=%Q: expected a number of bytes"
 msgstr ""
 
 #. HEY!  %Q is the value of -Sarg_prefix, such as 1x.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:818
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:839
 msgid "-Sarg_prefix=%Q: bad POSIX shell variable name"
 msgstr ""
 
 #. HEY!  %s is a target name.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:845
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:866
 msgid "redo cannot encode %q: argument encoding cannot represent it"
 msgstr ""
 
 #. HEY!  %s is a target name.  The encoding of arguments
 #. and the encoding of file names give it different bytes.
 #. Arguments are what is typed after redo.
-#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:853
+#: ../siteconf-redo/lib/RdKw/WwW/SiteConf/Builder/Redo.pm:874
 msgid ""
 "redo cannot encode %q: argument and file name encodings disagree on "
 "representation"
@@ -1618,62 +1680,62 @@ msgstr ""
 msgid "%s: expected MAKE, NEED, WANT, JUST-NEED or JUST-WANT, not %q"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:186
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:189
 #, perl-format
 msgid "%s is not supported"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:189
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:192
 msgid "SOURCE (the template to process) is required"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:205
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:208
 msgid "ALLOW_PREFIXES: %q is not a symbolic root"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:217
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:220
 msgid "source %q not found"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:255
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:266
 msgid "%q: no such variable %s"
 msgstr ""
 
 #. HEY!  The first %q is a path, and the second is how a
 #. header would write it (${a}/x).
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:298
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:309
 msgid "%q (aka %q)"
 msgstr ""
 
 #. HEY!  the first (or only) %s is a name, as "%q (aka %q)"
 #. represents it; the second is an option name, unchanged
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:380
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:401
 #, perl-format
 msgid "undeclared dependency: %s"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:382
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:403
 #, perl-format
 msgid "%s is declared, but forbidden because %s does not permit its root"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:384
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:405
 #, perl-format
 msgid "%s is declared, but forbidden because %s is unset"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:389
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:410
 msgid "absolute paths are not allowed (ABSOLUTE is unset)"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:390
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:411
 msgid "relative paths are not allowed (RELATIVE is unset)"
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:421
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:445
 msgid "while processing %#q: "
 msgstr ""
 
-#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:466
+#: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:490
 msgid "%#q: not a file"
 msgstr ""

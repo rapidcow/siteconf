@@ -62,14 +62,15 @@ use RdKw::I18N::CodeSets qw( MAX_RUNE );
 use RdKw::I18N::CodeSets::Functions qw( diag to_argv tagmsg );
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
-=item B<new> B<B> =E<gt> I<dir>[, B<D> =E<gt> { ... }, B<S> =E<gt> { ... }, B<goals> =E<gt> [ ... ], B<quiet> =E<gt> 1, B<strict> =E<gt> 1 ]
+=item B<new> B<B> =E<gt> I<dir>[, B<D> =E<gt> { ... }, B<S> =E<gt> { ... }, B<goals> =E<gt> [ ... ], B<quiet> =E<gt> 1, B<strict> =E<gt> 1, B<dry> =E<gt> 1 ]
 
 I<dir> is the build directory, as seen from the current directory.
 F<MY/config.mk> there must exist.  Warnings are not printed when
 B<quiet> is true.  When B<strict> is true, a C<WANT> that cannot be
-had is an error (reported even if B<quiet>), as it is for a C<NEED>,
-except that the build is still planned and written without it, and
-L</failed> returns true afterwards.  B<D> overrides F<MY/config.mk> parameters.
+had is reported even if B<quiet>, and L</failed> returns true
+afterwards; the build is still planned and written without it.  When
+B<dry> is true, L</generate> writes nothing, and reports what it would
+write.  B<D> overrides F<MY/config.mk> parameters.
 C<F> and C<R>, from B<D> or from F<MY/config.mk>, are paths from the
 project root.  B<S> sets the options of the generator (C<-S> of
 C<siteconf -g>): a name, and a value that may be undef.  They are not kept anywhere.
@@ -90,6 +91,7 @@ sub new
 		B => defined $arg{B} && length $arg{B} ? $arg{B} : '.',
 		quiet => $arg{quiet},
 		strict => $arg{strict},
+		dry => $arg{dry},
 		goals => [ @{ $arg{goals} || [] } ],
 		prog => defined $arg{prog} ? $arg{prog} : 'siteconf',
 		# the options of the backend (-S), each a name and a value that may
@@ -610,6 +612,13 @@ sub _node
 	foreach my $d (@rdep, @hneed) {
 		$check->(@$d[0 .. 3], 0) and push @deps, $d->[1];
 	}
+	# HEY!  This is a line of its own, after a file that
+	# we cannot have and why.  The face is yours to keep;
+	# i added it because "W" felt like a weak indication
+	# of a soft dep failing....
+	my $going_on = tagmsg(W => "  " . __("... going on without it. :("));
+	# With -n, nothing is written, so we do not go on.
+	my @going_on = $self->{dry} ? () : $going_on;
 	foreach my $d (@rwant, @hwant) {
 		my $kid;
 		if ($check->(@$d[0 .. 3], 1, \$kid)) {
@@ -621,20 +630,14 @@ sub _node
 				full => diag(__("target %q WANTs %q\n (%s),\n  but cannot be made:"),
 					$file, $d->[1], $d->[2]),
 				# HEY!  As above, when why was printed before.
-				short => diag(__("target %q WANTs %q\n (%s),\n"
-					. "  but cannot be made (see trace above); going on without it. :("),
+				short => diag(__("target %q WANTs %q\n (%s),\n  but cannot be made (see trace above)."),
 					$file, $d->[1], $d->[2]) };
-			$self->_held($node, 0, sub { $self->_traced(W => $cause, $_[0]) });
+			$self->_held($node, 0, sub { $self->_traced(W => $cause, $_[0]) }, @going_on);
 		} else {
 			# HEY!  The %s, in parentheses, is where it
-			# was wanted (in header of `file').  The face
-			# is yours to keep; i added it because "W"
-			# felt like a weak indication of a soft dep
-			# failing....
-			$self->_held($node, 0, tagmsg(W => diag(__("target %q WANTs %q\n"
-				. " (%s),\n"
-				. "  but it is missing; going on without it. :("),
-				$file, $d->[1], $d->[2])));
+			# was wanted (in header of `file').
+			$self->_held($node, 0, tagmsg(W => diag(__("target %q WANTs %q\n (%s),\n  but it is missing."),
+				$file, $d->[1], $d->[2])), @going_on);
 		}
 	}
 
@@ -1303,6 +1306,9 @@ redo, the names of many files)).  The F</dev/null>
 I<file> suppresses writing.  The files that would not change are
 left intact, inode and mtime.
 
+Nothing is written if the plan or I<generator> fails, or if B<dry> was
+given to L</new>.
+
 The options of the generator are those supplied in B<S> to L</new>.
 Each generator knows some (see its own page); one that it does not
 know is reported as unused, if it has a value.  A name has parts joined
@@ -1370,12 +1376,6 @@ sub generate
 		? $builder->recipe_target(\%S) : undef;
 	my $plan = $self->plan;
 	$plan->{opt} = \%S;
-	my $My = "$self->{B}/MY";
-	# Write all the resolved goals to the one file MY/MANIFEST, so that
-	# a goal name never has to be a file name.  `siteconf -l -F
-	# MY/MANIFEST -t goal' lists the files of a goal.
-	$self->_report('MY/MANIFEST', write_file("$My/MANIFEST",
-		$self->_updated_manifest("$My/MANIFEST", @{ $plan->{goals} })));
 
 	# Record the command line for the header (see
 	# L<RdKw::WwW::SiteConf::Builder/header_comment>): the program and
@@ -1400,15 +1400,17 @@ sub generate
 	$plan->{o} = defined $out && length $out;
 	$self->_warn($builder->warnings($plan)) if $builder->can('warnings');
 	my @file = grep { defined $_->[0] } $builder->emit($plan, $outfile);
+	# Write all the resolved goals to the one file MY/MANIFEST, so that
+	# a goal name never has to be a file name.  `siteconf -l -F
+	# MY/MANIFEST -t goal' lists the files of a goal.
+	my $manifest = "$self->{B}/MY/MANIFEST";
+	my $resolved = $self->_updated_manifest($manifest, @{ $plan->{goals} });
+	# Only writing itself may fail from here on.
+	$self->_write('MY/MANIFEST', $resolved);
 	foreach my $file (@file) {
 		my ($name, $text, $exec) = @$file;
-		my $path = "$self->{B}/$name";
-		# _mkpath never creates ${B} itself: new dies unless
-		# ${B}/MY/config.mk exists.  It creates only directories
-		# under ${B}, such as site/ for site/x.do of redo.
-		_mkpath(dirname($path));
-		$self->_report($name, write_file($path, $text, raw => 1,
-			($exec ? (mode => 0777) : ())));
+		$self->_write($name, $text, raw => 1,
+			($exec ? (mode => 0777) : ()));
 	}
 
 	# Hint to build the default goal or the first goal, by its rule.
@@ -1416,13 +1418,49 @@ sub generate
 	my @cmd = $builder->build_command($G, $self->{B},
 		$has_output_path ? $outfile : undef,
 		$rule ? $rule->{name} : undef, $plan);
-	unless ($self->failed()) {
+	unless ($self->failed() || $self->{dry}) {
 		$self->_warn(__("Done!") . "\n");
 		# HEY!  %s is a command line in Bourne shell syntax.
 		$self->_warn(diag(__("To build, run: %s"), "@cmd") . "\n")
 			if @file && @cmd;
 	}
 	$plan;
+}
+
+# Write the file `name' of ${B} and report it, or with -n, only report it.
+# The options are those of write_file.
+sub _write
+{
+	my ($self, $name, $text, %opt) = @_;
+	my $path = "$self->{B}/$name";
+	$self->{dry} and return $self->_report($name, _would_write($path, $text, %opt));
+	# _mkpath never creates ${B} itself: new dies unless
+	# ${B}/MY/config.mk exists.  It creates only directories
+	# under ${B}, such as site/ for site/x.do of redo.
+	_mkpath(dirname($path));
+	$self->_report($name, write_file($path, $text, %opt));
+}
+
+# What write_file would return, without writing: 2 for a new file, 1 for
+# one that would change, and 0 for one that would not
+sub _would_write
+{
+	my ($path, $text, %opt) = @_;
+	my $fs = _to_fs($path);
+	-e $fs or return 2;
+	open my $fh, '<:raw', $fs or _die(__("cannot open file %q: %m"), $path);
+	my $have = do { local $/; <$fh>; };
+	defined $have or $have = '';
+	close $fh or _die(__("cannot read file %q: %m"), $path);
+	unless ($opt{raw}) {
+		$text = Encode::encode('UTF-8', $text);
+		$have =~ s/\r\n/\n/g if $^O eq 'MSWin32';
+	}
+	$have eq $text or return 1;
+	# MSWin32 has no permission bits to compare.
+	return 0 if $^O eq 'MSWin32';
+	my $mode = defined $opt{mode} ? $opt{mode} : 0666;
+	((stat $fs)[2] & 07777) == ($mode & ~umask) ? 0 : 1;
 }
 
 sub _mkpath
@@ -1444,6 +1482,13 @@ sub _report
 {
 	my ($self, $name, $what) = @_;
 	return unless $what;
+	if ($self->{dry}) {
+		# HEY!  These are ``Wrote'' and ``Updated'' (see below) with
+		# -n, which writes nothing.
+		$self->_warn(diag($what > 1 ? __("Would write %#q")
+			: __("Would update %#q"), $name) . "\n");
+		return;
+	}
 	$self->_warn(diag($what > 1
 		# HEY!  ``Wrote'' created the file, and
 		# ``Updated'' overwrote it.   (The phrasing

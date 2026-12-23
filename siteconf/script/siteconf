@@ -299,12 +299,11 @@ reset the name, and modifiers are accepted.
 
 =item B<-A>
 
-With C<-g>, require everything: a C<WANT> that cannot be had is an
-error, as a C<NEED> is, and not a warning (C<E:> in place of C<W:>,
-and reported even with C<-q>).  The build file is still written, without
-what was left out (as it would be without C<-A>), but the exit status
-is 1.  So C<siteconf -gA> succeeds only if all of the manifest could
-be had, and C<siteconf -gAt static> only if all of C<static> could.
+With C<-g>, require everything.  If a C<WANT> cannot be had, it is
+reported even with C<-q>, the exit status is 1, and no file is written:
+F<MY/MANIFEST> and the build files stay as they were.  So
+C<siteconf -gA> succeeds only if all of the manifest could be had, and
+C<siteconf -gAt static> only if all of C<static> could.
 (The comment in the build file that records how it was generated has
 C<-A> too.)  A boolean; not for C<-i> or C<-l>.
 

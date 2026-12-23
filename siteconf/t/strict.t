@@ -1,16 +1,17 @@
 #!perl
 #
 # t/strict.t - siteconf -g -A: every WANT that
-# cannot be had is an error.
+# cannot be had is a failure, and then nothing is written.
 
 use strict;
 use warnings;
-use Test::More tests => 19;
+use Test::More tests => 26;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
 use TestPaths qw( script_path perl5lib );
 
+use File::Find qw( find );
 use File::Path qw( make_path );
 use File::Temp qw( tempdir );
 use RdKw::WwW::GenGenLib qw( write_make );
@@ -37,10 +38,13 @@ MAKE small
     WANT absent
 MAKE other
     NEED other.html
+MAKE soft
+    NEED soft.html
 M
-put('Makefile.in', "present other.html partial: \n\tcp \${a}/\${\@} \${b}/\${\@}\n");
+put('Makefile.in', "present other.html partial soft.html: \n\tcp \${a}/\${\@} \${b}/\${\@}\n");
 put('html/present', 'present');
 put('html/other.html', 'other');
+put('html/soft.html', "# WANT: gone\n");
 put('html/partial', "# NEED: missing-dependency\n");
 write_make("$dir/MY/config.mk", {
 	A => '.', B => '.', a => 'html', b => 'site', c => 'site', e => '.ok',
@@ -50,19 +54,31 @@ sub run {
 	my $out = capture({ dir => $dir, stderr => 1 }, $^X, $script, @_);
 	($? >> 8, $out);
 }
-
+# Every file in the project, with its contents
+sub snapshot {
+	my %file;
+	find({ no_chdir => 1, wanted => sub {
+		-f $_ or return;
+		(my $name = $_) =~ s!\A\Q$dir\E/!!;
+		$file{$name} = slurp($name);
+	} }, $dir);
+	\%file;
+}
 
 my ($status, $out) = run('-g', '-t', 'small');
 cmp_ok($status, '==', 0, 'without -A, a dropped WANT is no failure') or diag $out;
 like($out, qr/^W:.*goal `small' WANTs `absent'/m, '... but a warning');
 unlike($out, qr/^E:/m, '... and no error');
 
+my $before = snapshot();
 ($status, $out) = run('-gA', '-t', 'small');
 cmp_ok($status, '!=', 0, '-gA: a dropped WANT sets the exit status');
 like($out, qr/^W:.*goal `small' WANTs `absent'/m, '... as an error');
 like($out, qr/^W:/m, '... still a warning');
-like(slurp('Makefile'), qr/^small: site\/present$/m, 'the build file is still written, without it');
-like(slurp('Makefile'), qr/options: -A -t small/, '... recording -A in its header');
+is_deeply(snapshot(), $before, '... and the build file and MY/MANIFEST are as they were');
+($status, $out) = run('-gA', '-t', 'small', '-o', 'New.mk');
+cmp_ok($status, '!=', 0, '-gA -o: a dropped WANT sets the exit status');
+is_deeply(snapshot(), $before, '... and no file is made');
 
 ($status, $out) = run('-gAqt', 'small');
 cmp_ok($status, '!=', 0, '-q does not hide the failure') or diag $out;
@@ -75,6 +91,20 @@ like($out, qr/^W:.*goal `broken' WANTs `partial'/m, '... reports dropped files')
 ($status, $out) = run('-gA', '-t', 'other');
 is($status, 0, '-A is fine if every WANT could be had') or diag $out;
 unlike($out, qr/^[EW]:/m, '... and produces no warnings or errors');
+like(slurp('Makefile'), qr/options: -A -t other/, '... recording -A in the header of the build file');
+
+# --- a target that WANTs what is missing
+($status, $out) = run('-gA', '-t', 'soft');
+like($out, qr/^W: target `soft\.html' WANTs `gone'$/m, '-A: a WANT of a target is reported');
+unlike($out, qr/going on without it/, '... and we do not go on without it');
+($status, $out) = run('-g', '-t', 'soft');
+like($out, qr/^W:   but it is missing\.\nW:   \.\.\. going on without it\. :\($/m, '... as we do without -A');
+
+# --- a generator that fails
+$before = snapshot();
+($status, $out) = run('-g', '-t', 'other', '-Scmd.touch=@');
+like($out, qr/^E: -Scmd\.touch: no command to run$/m, 'the generator fails');
+is_deeply(snapshot(), $before, '... and nothing is written');
 
 ($status, $out) = run('-gA', '-t', 'NEED:broken');
 isnt($status, 0, '-A and a NEED that cannot be had: still an error');

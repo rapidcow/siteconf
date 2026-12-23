@@ -822,7 +822,7 @@ SKIP:	{
 	});
 	my ($c_css, $c_src) = map { File::Spec->canonpath($_) } qw( site/c.css html/c.css );
 	# (c.css has a rule: it is not missing, only its source is)
-	like(fold($warn->($dir)), qr/\AW: target `a\.html' WANTs `\Q$c_css\E' \(in header of `\Q$a_html\E' line 2\), but cannot be made:\nW:   source `\Q$c_src\E' is missing \(rule at \S*Makefile\.in'? line 1\)\.\n\z/,
+	like(fold($warn->($dir)), qr/\AW: target `a\.html' WANTs `\Q$c_css\E' \(in header of `\Q$a_html\E' line 2\), but cannot be made:\nW:   source `\Q$c_src\E' is missing \(rule at \S*Makefile\.in'? line 1\)\.\nW:   \.\.\. going on without it\.\n\z/,
 		'a WANT in a source header that cannot be made, and why');
 
 	$dir = project({
@@ -833,7 +833,8 @@ SKIP:	{
 	});
 	my $mod = File::Spec->canonpath('gen/Mod.pm');
 	is(fold($warn->($dir)), <<MSG, '... and in the header of a tool');
-W: target `a.html' WANTs `$mod' (in header of `tool' line 2), but it is missing; going on without it.
+W: target `a.html' WANTs `$mod' (in header of `tool' line 2), but it is missing.
+W:   ... going on without it.
 MSG
 		
 }
@@ -873,7 +874,7 @@ MSG
 	is(scalar(() = $warn =~ /$gone/g), 1, '... and why is traced once');
 	like($warn, qr/^W: target `a\.html' WANTs `\Q$c_css\E' \(in header of `\Q$a_html\E' line 2\), but cannot be made:\nW:   $gone/m,
 		'... in full where it first comes');
-	like($warn, qr/^W: target `b\.css' WANTs `\Q$c_css\E' \(in header of `\Q$b_css\E' line 2\), but cannot be made \(see trace above\); going on without it\.\n/m,
+	like($warn, qr/^W: target `b\.css' WANTs `\Q$c_css\E' \(in header of `\Q$b_css\E' line 2\), but cannot be made \(see trace above\)\.\nW:   \.\.\. going on without it\.\n/m,
 		'... and only named after that');
 }
 

@@ -418,7 +418,7 @@ sub run
 		$sc->generate($opt{G}, $opt{o});
 
 		if ($sc->failed()) {
-			die _status 1 << 8, $cs->tagmsg(E => $cs->diag(__(
+			$opt{q} ? exit 1 : die _status 1 << 8, $cs->tagmsg(E => $cs->diag(__(
 				"missing soft dependencies and -A was requested."
 			)));
 		}

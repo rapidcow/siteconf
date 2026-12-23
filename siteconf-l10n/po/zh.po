@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:19-0600\n"
+"POT-Creation-Date: 2026-12-23 03:36+0000\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -51,7 +51,7 @@ msgid "cannot find the build directory %q: %m"
 msgstr "找不到构建目录 %q：%m"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:151
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:490
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:493
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Manifest.pm:117
 msgid "cannot find the project root %q: %m"
 msgstr "找不到根目录 %q：%m"
@@ -388,7 +388,7 @@ msgid "%#q: missing goal %q"
 msgstr "%#q：缺少目标 %q"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1161
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:508
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:511
 msgid "%q: expected NEED or WANT, not %q"
 msgstr "%q：应为 NEED 或 WANT，而不是 %q"
 
@@ -405,7 +405,7 @@ msgstr "-S%s=%Q：%q 也是某个目标或另一条规则的名字"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1277
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1451
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:631
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:634
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:598
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:643
@@ -417,7 +417,7 @@ msgstr "无法打开文件 %q：%m"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1289
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1454
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:634
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:637
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:680
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:646
@@ -463,7 +463,7 @@ msgstr "无法创建目录 %q：%s"
 #. HEY!  These are ``Wrote'' and ``Updated'' (see below) with
 #. -n, which writes nothing.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1488
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1137
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1140
 msgid "Would write %#q"
 msgstr "会写入 %#q"
 
@@ -479,7 +479,7 @@ msgstr "会更新 %#q"
 #. assumed that the state prior to updating is
 #. consistent with the state now.)
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:1500
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1164
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1167
 #: ../siteconf/share/configure.in:377
 msgid "Wrote %#q"
 msgstr "已写入 %#q"
@@ -534,107 +534,111 @@ msgstr "未知的输出名：%q"
 msgid "empty output path"
 msgstr "输出路径为空"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:439
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:608
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:425
+msgid "missing soft dependencies and -A was requested."
+msgstr "缺少软依赖，而且指定了 -A。"
+
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:442
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:611
 #: ../siteconf/share/presets/tem.render:281
 #: ../siteconf/share/presets/web.render:344
 msgid "cannot write to stdout: %m"
 msgstr "无法写入标准输出：%m"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:472
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:475
 msgid "%#q: not a valid ASCII octal rune"
 msgstr "%#q：不是有效的 ASCII 八进制码位"
 
 #. HEY!  the %s is the separator, as the option that
 #. specifies it: -0 for a NUL, -012 for a newline
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:520
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:523
 msgid "%q: %q conflicts with record separator %s"
 msgstr "%q：%q 中有记录分隔符（%s）"
 
 #. HEY!  %Q is the value of -Suse, such as D=,O, and %q
 #. is the first faulty import statement of this list.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:552
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:555
 msgid "-Suse=%Q: bad import statement %q"
 msgstr "-Suse=%Q：无效导入语句 %q"
 
 #. HEY!  %Q is the value of -Suse, %q one name in it, and
 #. the last %s a name that it could be.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:564
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:567
 msgid "-Suse=%Q: %q should be a name, such as %s"
 msgstr "-Suse=%Q：%q 应为名字，如 %s"
 
 #. HEY!  The first %s is where, as -e `${x}', and the
 #. second the encoding of the standard output.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:602
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:605
 #, perl-format
 msgid "%s: the value should be representable in %s (stdout)"
 msgstr "%s：值应能以 %s 编码表示（标准输出）"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:621
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:624
 msgid "cannot find %q (is WwW-SiteConf installed?)"
 msgstr "找不到 %q（WwW-SiteConf 安装了吗？）"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:751
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:754
 msgid "Perl interpreter"
 msgstr "Perl 解释器"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:752
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:755
 msgid "Configured Perl interpreter"
 msgstr "配置的 Perl 解释器"
 
 # Bourne shell is not translatable QvQ
 # i could try saying ``伯恩命令解释器'' but
 # i swear nobody will understand that lmfao
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:772
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:775
 msgid "Bourne shell"
 msgstr "Bourne shell"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:780
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:783
 msgid "Absolute base URL"
 msgstr "绝对基础 URL"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:781
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:784
 msgid "Host-relative base URL"
 msgstr "相对于主机的基础 URL"
 
 #. HEY!  The first %s is the name of the option, such as
 #. x, and the second %s the names that it may be.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:811
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:814
 #, perl-format
 msgid "-S%s: no such setting (valid: %s)"
 msgstr "-S%s：没有这项设置（有效设置为 %s）"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:835
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:838
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:725
 msgid "%q conflicts with defined name %q"
 msgstr "%q 与已定义的名称 %q 冲突"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:840
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:843
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:730
 msgid "%q conflicts with reserved name %q"
 msgstr "%q 与保留名称 %q 冲突"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:854
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:891
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:901
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:939
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:857
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:894
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:904
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:942
 #, perl-format
 msgid "conflicting options: %s and %s"
 msgstr "选项冲突：%s 和 %s"
 
 #. HEY!  %s is the name of an option, such as a.
 #. The next message is the same.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:862
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:865
 #, perl-format
 msgid "-S%s may not be empty."
 msgstr "-S%s 不能为空。"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:867
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:870
 #, perl-format
 msgid "-S%s must be a relative path."
 msgstr "-S%s 必须是相对路径。"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:870
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:873
 #, perl-format
 msgid "-S%s may not climb out of the build directory."
 msgstr "-S%s 不能跑出构建目录。"
@@ -642,77 +646,77 @@ msgstr "-S%s 不能跑出构建目录。"
 #. HEY!  %s is the name of the option, such as var.perl,
 #. %Q and %q its value, and the last %s a name that it
 #. could be.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:885
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:934
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:888
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:937
 msgid "-S%s=%Q: %q should be a name, such as %s"
 msgstr "-S%s=%Q：%q 应为名字，如 %s"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:915
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:918
 msgid "bad preset name: %q"
 msgstr "预设名有误：%q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:918
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:921
 msgid "no such preset: %q"
 msgstr "没有这个预设：%q"
 
 #. HEY!  %s is the name of the option, such as
 #. opt.site_url.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:953
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:956
 #, perl-format
 msgid "-S%s needs the web preset (-P web)."
 msgstr "-S%s 需要 web 预设（-P web）。"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:991
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1021
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:994
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1024
 #, perl-format
 msgid "%s: cannot drop core dependencies"
 msgstr "%s：不能去掉核心依赖"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:995
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1015
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:998
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1018
 #, perl-format
 msgid "%s: bad version"
 msgstr "%s：版本有误"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:998
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1030
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1001
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1033
 #, perl-format
 msgid "%s: version %s or later is required"
 msgstr "%s：需要版本 %s 或更高版本"
 
 #. HEY!  %s is the option, as -MModule=version (here and
 #. in the next four)
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1007
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1010
 #, perl-format
 msgid "%s: bad module name"
 msgstr "%s：模块名有误"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1010
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1013
 #, perl-format
 msgid "%s: no version for what is dropped"
 msgstr "%s：去掉的模块不能带版本"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1046
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1049
 msgid "preset does not supply a render output"
 msgstr "该预设不提供 render 输出"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1116
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1119
 msgid "Not changing %#q"
 msgstr "不更改 %#q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1132
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1148
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1135
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1151
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:394
 msgid "cannot create file %q: %m"
 msgstr "无法创建文件 %q：%m"
 
 #. HEY!  These are "Overwrote" and "Wrote" (see
 #. below) with -n, which writes nothing.
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1137
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1140
 msgid "Would overwrite %#q"
 msgstr "会覆盖 %#q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1143
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1146
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:996
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1012
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:1024
@@ -720,14 +724,14 @@ msgstr "会覆盖 %#q"
 msgid "cannot remove %q: %m"
 msgstr "无法删除 %q：%m"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1151
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1154
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:411
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:413
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:415
 msgid "cannot write file %q: %m"
 msgstr "无法写入文件 %q：%m"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1154
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1157
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:408
 msgid "cannot chmod file %q: %m"
 msgstr "无法修改文件 %q 的权限：%m"
@@ -737,19 +741,19 @@ msgstr "无法修改文件 %q 的权限：%m"
 #. the file is simply created.  I don't know why
 #. Claude felt the need to clarify this; this
 #. seems pretty clear to me. :/
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1164
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1167
 msgid "Overwrote %#q"
 msgstr "已覆盖 %#q"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1169
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1172
 msgid "You already have configure."
 msgstr "你已经有 configure 了。"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1170
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1173
 msgid "You already have configure at %q."
 msgstr "你已经在 %q 有 configure 了。"
 
-#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1172
+#: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:1175
 msgid ""
 "Pass -o /dev/null if you did mean to not generate configure,\n"
 "or -f to overwrite the existing one."
@@ -1797,9 +1801,6 @@ msgstr "处理 %#q 时："
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:490
 msgid "%#q: not a file"
 msgstr "%#q：不是文件"
-
-#~ msgid "missing soft dependencies and -A was requested."
-#~ msgstr "缺少软依赖，而且指定了 -A。"
 
 #~ msgid "%#q: You HAVE %q, but I got %s"
 #~ msgstr "%#q：你 HAVE %q，但我拿到的是 %s"

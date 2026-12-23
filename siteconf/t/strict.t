@@ -5,7 +5,7 @@
 
 use strict;
 use warnings;
-use Test::More tests => 42;
+use Test::More tests => 44;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use E2E qw( capture );
@@ -97,6 +97,8 @@ like(slurp('Makefile'), qr/options: -A -t small/, '... recording -A in its heade
 ($status, $out) = run('-gAqt', 'small');
 cmp_ok($status, '!=', 0, '-q does not hide the failure') or diag $out;
 like($out, qr/^W:.*goal `small' WANTs `absent'/m, '... nor the warning');
+is($status, 1, '... and the exit status is 1');
+unlike($out, qr/^E:/m, '... but it hides the reason for it');
 
 ($status, $out) = run('-gA', '-t', 'WANT:broken');
 cmp_ok($status, '!=', 0, '-A with a WANT: goal');

@@ -300,7 +300,8 @@ reset the name, and modifiers are accepted.
 =item B<-A>
 
 With C<-g>, require everything.  If a C<WANT> cannot be had, it is
-reported even with C<-q>, and the exit status is 1.  The build file is
+reported even with C<-q>, and the exit status is 1 (see
+L</EXIT STATUS>).  The build file is
 still written, without what was left out (as it would be without C<-A>).
 Use C<-An> to check without writing anything.  So
 C<siteconf -gA> succeeds only if all of the manifest could be had, and
@@ -599,6 +600,23 @@ are in the order of the manifest.
 Added in 0.0300.
 
 =back
+
+=head1 EXIT STATUS
+
+With C<-g>, the exit status tells what could not be had:
+
+                                    without -A    with -A
+    everything could be had         0             0
+    a WANT could not                0             1
+    a NEED could not                1             2
+    any other error                 255           255
+
+A C<NEED> or C<WANT> of a file we make, where C<JUST-NEED> or
+C<JUST-WANT> is required, counts as a C<NEED> that could not be had.
+Other errors include a syntax error in F<MANIFEST>, F<Makefile.in> or a
+header.  C<-n> and C<-q> do not change the status.
+
+See B<-e> and B<-f> for the status of C<-e> and C<-i>.
 
 =head1 ENVIRONMENT
 

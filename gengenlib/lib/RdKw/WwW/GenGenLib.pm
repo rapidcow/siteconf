@@ -173,7 +173,7 @@ but for what a line, a shell reading it, or a person reading it could
 take for something else.  A character that is a control, a format
 character (a zero-width joiner, a bidirectional override), a private use
 or surrogate code point, or any white space (even a no-break space)
-is C<${U+XXXX}>, and so is a space at either end of the value or next to
+is C<${U+>I<hex>C<}>, and so is a space at either end of the value or next to
 another space.  A space with something else on both sides is just a space,
 and every other character, including those of any script, is itself.
 A C<$> is C<${$}> if a C<{> comes next, so that it cannot be taken for the
@@ -190,7 +190,7 @@ Added in 0.0100.  EXPERIMENTAL.
 
 =item B<unescape_var> I<text>
 
-The inverse of L</escape_vars>: C<${U+XXXX}> (one to eight hexadecimal
+The inverse of L</escape_vars>: C<${U+>I<hex>C<}> (one to eight hexadecimal
 digits, and C<u+> will do) is the character of that code point, and
 C<${$}> is a C<$>.  Anything else, a C<$> that comes before a C<{>
 included, is itself.
@@ -213,7 +213,7 @@ string that is not closed are errors.  Nothing else is special in
 there, so C<$> and C<}> are as they are.
 
 A string uses the syntax C<${"..."}> in a value or a name, where it is the
-same as C<${U+hex}> for each of its characters, or the C<"..."> alone,
+same as C<${U+>I<hex>C<}> for each of its characters, or the C<"..."> alone,
 where the caller enables string literals.  L</unescape_vars> and L</norm_deps>
 read C<${"..."}>; a string that is malformed is left as it is by
 the former.  The code point of C<\x{...}> may be written
@@ -738,16 +738,16 @@ the first argument.
 A variable is C<${name}>, where the name is anything up to
 the closing brace (there are no escapes in there), or C<$n>
 for a single word character as it is in L<siteconf(1)>; and
-C<$$> is a literal C<$>.  C<${U+hex}> is not a variable
+C<$$> is a literal C<$>.  C<${U+>I<hex>C<}> is not a variable
 but a character, by its code point: 1 to 8 hex digits, in any
 case (and so is the C<U>), up to C<FFFFFFFF> (it fits an unsigned
 32-bit int; Unicode validity is not checked); it is normalized to
-C<${U+hex}>, in capitals and of at least 4 digits, and the
+C<${U+>I<hex>C<}>, in capitals and of at least 4 digits, and the
 character is what L</subs_deps> gives (see L</escape_deps>).  A string,
 C<${"..."}>, is escaped with the same rules as L</escape_deps>:
 C<${"hello world"}> is C<hello${U+0020}world>.  Any
 other C<$> is malformed: a trailing one, an unterminated C<${>,
-an empty C<${}>, a C<${U+hex}> that is no code point, a C<$>
+an empty C<${}>, a C<${U+>I<hex>C<}> that is no code point, a C<$>
 before a C<}> or a C<.>, and so on.  The optional B<strict>
 option decides whether to die on malformed input, or to
 replace unpaired dollar signs
@@ -760,7 +760,7 @@ B<strict> takes precedence: malformed input still dies even
 with B<pass_thru> enabled.  Defaults to B<pass_thru> => 0.
 
 Added in 0.0002.  The option B<pass_thru> was added in 0.0003,
-and the C<${U+hex}> escapes were added in 0.0100.
+and the C<${U+>I<hex>C<}> escapes were added in 0.0100.
 
 =item B<subs_dep> I<\%D>, I<spec>, [ B<strict> => 0, B<on_missing> => 'vanish' ]
 
@@ -806,7 +806,7 @@ nothing is special about C<.> there: C<x-${a}/y>
 is F<x-./y>, and C<${B}/${p}> is just
 C<< enroot($B) . $p >>.
 
-A C<${U+...}> is its character, and is nothing more:
+A C<${U+>I<hex>C<}> is its character, and is nothing more:
 C<${U+002E}${U+002E}/> is F<../> as much as C<../> is,
 and C<${U+002F}> is a slash like any other.
 These character escapes were added in 0.0100.
@@ -826,7 +826,7 @@ scalar context, the first).
 
 What is safe is left as it is: letters and digits (in ASCII), and
 C</ . _ - + @>.  A C<$> is C<${$}>, and anything else is
-C<${U+hex}>, its code point (as in C<${U+0020}> for a space,
+C<${U+>I<hex>C<}>, its code point (as in C<${U+0020}> for a space,
 or C<${U+003A}> for a colon).  That is any metacharacter (of the
 shell, make, a header line) and any comment character, whether or
 not it means anything where the name is going: C<;>, C<#>, C<:>,

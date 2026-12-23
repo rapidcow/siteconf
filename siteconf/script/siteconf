@@ -605,11 +605,11 @@ Added in 0.0300.
 
 With C<-g>, the exit status tells what could not be had:
 
-                                    without -A    with -A
-    everything could be had         0             0
-    a WANT could not                0             1
-    a NEED could not                1             2
-    any other error                 255           255
+                      without -A    with -A
+    everything ok     0             0
+    unmet WANTs       0             1
+    unmet NEEDs       1             2
+    any other error   255           255
 
 A C<NEED> or C<WANT> of a file we make, where C<JUST-NEED> or
 C<JUST-WANT> is required, counts as a C<NEED> that could not be had.

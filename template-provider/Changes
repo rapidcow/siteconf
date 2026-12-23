@@ -40,3 +40,7 @@ Revision history of WwW-GenGenLib-Template-Provider
     + access NAME: the file that fetch and load would load
       for NAME, and whether they may: (path, undef), or
       (undef, what is wrong), or nothing if it is not there.
+      Unless there is an error, a third value says whether
+      it may be missing: 1 if it is only wanted (reached
+      through a WANT or JUST-WANT alone), 0 if it is needed,
+      undef if it is not declared (or not found by name).

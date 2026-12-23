@@ -42,10 +42,13 @@ L<RdKw::WwW::GenGenLib/read_deps>) names what it C<NEED>s and C<WANT>s (and
 what it C<JUST-NEED>s and C<JUST-WANT>s, which are declared too, but not
 read), and those name theirs, and so on (see
 L<RdKw::WwW::GenGenLib/walk_deps>): those are its I<declared dependencies>,
-as the build file has them. (Which is which does not matter: a C<NEED> is a
-declaration, and it is not for us to check that it is there.)  A declared
-dependency may be loaded through any equivalent path (L</ALLOW_DEPS>), and
-what is not declared need not be loaded at all (L</CHECK_DEPS>).
+as the build file has them.  A declared dependency may be loaded through
+any equivalent path (L</ALLOW_DEPS>), and what is not declared need not be
+loaded at all (L</CHECK_DEPS>).  A C<NEED> is a declaration, and it is not
+for us to check that it is there; but which is which is known, for a
+caller that would go on without what is only wanted (see L</access>):
+what is reached through C<NEED>s (and C<JUST-NEED>s) alone is needed,
+and the rest only wanted, as siteconf has it.
 
 What C<INCLUDE>, C<PROCESS>, C<WRAPPER> and C<INSERT> are given is
 taken as it is, and naively: a name that is absolute, or begins with
@@ -220,26 +223,34 @@ sub new
 	# Everything it declares, and what those declare, and so on; but no
 	# variable that we do not have, which would lead somewhere else.
 	my $follow = $args->{FOLLOW} || \&follow_ok;
+	my %walk = (
+		prog => $prog,
+		graph => $args->{GRAPH} || {},
+		follow => sub {
+			$self->_norm($_[1]);
+			$self->_allowed_root($_[1]) && $follow->(@_);
+		},
+	);
+	# What it NEEDs, and what those NEED, and so on, is needed; the rest
+	# is only wanted.  (The walks share a graph, so the second reads
+	# only what the first did not: what is reached through a WANT.)
+	my %hard = map { $self->_norm($_) => 1 }
+		walk_deps($self->{DEFINITION}, @{ $I{NEED} || [] }, { %walk, essential => 1 }),
+		norm_deps(@{ $I{'JUST-NEED'} || [] });
 	my @all = walk_deps($self->{DEFINITION},
-		@{ $I{NEED} || [] }, @{ $I{WANT} || [] },
-		{
-			prog => $prog,
-			graph => $args->{GRAPH} || {},
-			follow => sub {
-				$self->_norm($_[1]);
-				$self->_allowed_root($_[1]) && $follow->(@_);
-			},
-		});
+		@{ $I{NEED} || [] }, @{ $I{WANT} || [] }, \%walk);
 	# A JUST-NEED or JUST-WANT is declared as well, but is not read.
 	push @all, norm_deps(@{ $I{'JUST-NEED'} || [] }, @{ $I{'JUST-WANT'} || [] });
+	# Each is 2 if needed, and 1 if only wanted.  The source (whose
+	# HAVE names it) is needed by definition.
 	$self->{SOURCE_PATH} = File::Spec->canonpath($source);
-	$self->{DECLARED}->{ $self->{SOURCE_PATH} } = 1;
+	$self->{DECLARED}->{ $self->{SOURCE_PATH} } = 2;
 	for my $spec (@all) {
 		my $path = $self->_norm($spec);
 		if (defined(my $why = $self->_unreasonable($spec))) {
 			$self->{REFUSED}->{$path} = $why;
 		} else {
-			$self->{DECLARED}->{$path} = 1;
+			$self->{DECLARED}->{$path} = $hard{$path} ? 2 : 1;
 		}
 	}
 	$self;
@@ -351,19 +362,29 @@ context, the path (absolute, resolved by L<Cwd/abs_path>) and
 C<undef>, or C<undef> and what is wrong.  Both are C<undef> if there
 is no such file.
 
-    my ($path, $error) = $provider->access("./$file");
+Unless there is an error, a third value says whether the file may be
+missing: true (1) if it is declared only as wanted (a C<WANT> or
+C<JUST-WANT>, or reached only through one), false (0) if it is needed
+(B<SOURCE> is), and C<undef> if it is not declared, or no file
+answers to I<name> at all (a name that B<INCLUDE_PATH> does not
+have).  Only true lets a caller go on without the file: what is not
+known to be wanted is taken to be needed.
+
+    my ($path, $error, $soft) = $provider->access("./$file");
     defined $error and die "$file: $error\n";
-    defined $path or die "$file: not found\n";
+    defined $path or $soft or die "$file: not found\n";
 
 =cut
 
 sub access
 {
 	my ($self, $name, $tag) = @_;
-	my $path;
+	my ($path, $soft);
 	if ($name eq $self->{SOURCE}) {
+		# (needed: see new)
+		$soft = 0;
 		$path = $self->_entry;
-		defined $path or return;
+		defined $path or return (undef, undef, $soft);
 	} else {
 		my $kind = _kind($name);
 		$path = $kind ? $name : $self->_resolve($name);
@@ -389,11 +410,14 @@ sub access
 				? __("absolute paths are not allowed (ABSOLUTE is unset)")
 				: __("relative paths are not allowed (RELATIVE is unset)"));
 		}
-		-f $self->_to_fs($path) or return;
+		# Whether it may be missing: only what is only wanted may
+		# be, and of what is not declared, nothing is known.
+		$soft = !defined $declared ? undef : $declared == 1 ? 1 : 0;
+		-f $self->_to_fs($path) or return (undef, undef, $soft);
 	}
 	my $abs = Cwd::abs_path($self->_to_fs($path));
 	defined $abs or return (undef, diag('%q: %m', $path));
-	($self->_un_fs($abs), undef);
+	($self->_un_fs($abs), undef, $soft);
 }
 
 =item B<fetch> I<name>

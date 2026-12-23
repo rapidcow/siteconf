@@ -19,7 +19,7 @@ eval {
 	require Template::Constants;
 	1;
 } or plan skip_all => 'Template is not installed';
-plan tests => 81;
+plan tests => 103;
 require RdKw::WwW::GenGenLib::Template::Provider;
 Template::Constants->import(qw( STATUS_ERROR STATUS_DECLINED ));
 my $P = 'RdKw::WwW::GenGenLib::Template::Provider';
@@ -329,14 +329,43 @@ unlink File::Spec->canonpath('site/allowed');
 # --- access: errors from fetch and load, for a caller of its own
 spew('site/entry', "[%#\n# NEED: \${inc}/allowed\n-%]\n");
 $p = provider(CHECK_DEPS => 1);
-is_deeply([ $p->access('./include/allowed') ], [ "$top/w/include/allowed", undef ],
-	'access: the path, and no error');
-is_deeply([ $p->access('allowed') ], [ "$top/w/include/allowed", undef ], '... by any name');
+is_deeply([ $p->access('./include/allowed') ], [ "$top/w/include/allowed", undef, 0 ],
+	'access: the path, no error, and that it is needed');
+is_deeply([ $p->access('allowed') ], [ "$top/w/include/allowed", undef, 0 ], '... by any name');
 my ($path, $error) = $p->access('./include/secret');
 ok(!defined $path && $error =~ /^undeclared dependency: `\Q$inc_secret\E'/, '... or an error')
 	or diag $error;
 ($path, $error) = $p->access('ghost');
 ok(!defined $path && !defined $error, '... or neither, if there is none');
+
+# --- access: whether it may be missing (only what is only wanted may)
+spew('include/hard', "# NEED: \${inc}/both\n# WANT: \${inc}/w-of-n\n");
+spew('include/soft', "# NEED: \${inc}/n-of-w\n");
+spew('include/both', '');
+spew('site/entry', "[%#\n# HAVE: \${a}/entry\n"
+	. "# NEED: \${inc}/hard \${inc}/gone-hard\n"
+	. "# WANT: \${inc}/soft \${inc}/gone-soft \${inc}/both\n"
+	. "# JUST-NEED: \${inc}/jn\n# JUST-WANT: \${inc}/jw\n-%]\n");
+for my $strict (0, 1) {
+	my $how = $strict ? ' (CHECK_DEPS)' : '';
+	$p = provider(CHECK_DEPS => $strict);
+	my $at = sub { [ $p->access("./include/$_[0]") ] };
+	is_deeply($at->('hard'), [ "$top/w/include/hard", undef, 0 ], "a NEED is needed$how");
+	is_deeply($at->('gone-hard'), [ undef, undef, 0 ], '... and missing, it is still known to be');
+	is_deeply($at->('soft'), [ "$top/w/include/soft", undef, 1 ], 'a WANT is only wanted');
+	is_deeply($at->('gone-soft'), [ undef, undef, 1 ], '... and may be missing');
+	is_deeply($at->('n-of-w'), [ undef, undef, 1 ], 'what a WANT NEEDs is only wanted');
+	is_deeply($at->('w-of-n'), [ undef, undef, 1 ], 'what a NEED WANTs is only wanted');
+	is_deeply($at->('both'), [ "$top/w/include/both", undef, 0 ], 'NEEDed anywhere is needed, though WANTed too');
+	is_deeply($at->('jn'), [ undef, undef, 0 ], 'a JUST-NEED is needed');
+	is_deeply($at->('jw'), [ undef, undef, 1 ], 'a JUST-WANT is only wanted');
+	is_deeply([ $p->access('entry') ], [ "$top/w/site/entry", undef, 0 ], 'SOURCE is needed');
+}
+is_deeply([ $p->access('ghost') ], [], 'what no name finds: nothing at all');
+$p = provider();
+is_deeply([ $p->access('secret') ], [ "$top/w/include/secret", undef, undef ],
+	'not declared (no CHECK_DEPS): nothing known');
+unlink File::Spec->canonpath("include/$_") for qw( hard soft both );
 
 # --- ENCODING reaches the provider (Template's own does not)
 spew('include/allowed', "caf\x{e9}");

@@ -130,9 +130,11 @@ the directory of F<Taskfile.yml>.  A file that needs no others has no
 C<sources>.
 
 Task names the file of a checksum after the C<label> of the task, with
-C<-> for each character but an ASCII letter or digit.  Each C<label>
-therefore ends with a hash of the path, so that F<out/a-b> and
-F<out/a.b> do not share a checksum.
+C<-> for each character but an ASCII letter or digit.  The C<label> is
+therefore a digest of the path (see L</label_digest>), so that
+F<out/a-b> and F<out/a.b> do not share a checksum, and a long path does
+not make a file name that is too long.  Task prints the C<label> in place
+of the task name; search F<Taskfile.yml> for it to find the file.
 
 Task reads C<sources> as glob patterns.  The names are quoted, but Task
 puts the path of the directory of F<Taskfile.yml> in front of them
@@ -142,6 +144,15 @@ does not rebuild a file when they change.
 
 Task's own C<timestamp> method is not supported: after a recipe fails,
 the next run of Task 3.55 treats its file as up to date.
+
+=item C<label_digest>
+
+The digest of the path in each C<label> of C<-Smethod=checksum>: C<MD5>
+(the default), C<SHA1> or C<SHA256>.  The C<label> is this name, a C<->
+and the digest in the base32 of Douglas Crockford, in upper case, such as
+C<MD5-0C8YVJTMHJMT8ZRNYHHTZCNHD4>.  C<SHA1> and C<SHA256> require
+L<Digest::SHA>, which comes with Perl 5.10 or later.  Changing it changes
+every C<label>, so Task runs each recipe again.
 
 =item C<cmd.mkdir>
 
@@ -187,8 +198,8 @@ They change with siteconf: they are not a stable interface.
 
 =item B<options>
 
-C<clean>, C<purge>, C<arg_max>, C<mkpath>, C<method>, C<sh> and the
-C<cmd.> options.
+C<clean>, C<purge>, C<arg_max>, C<mkpath>, C<method>,
+C<label_digest>, C<sh> and the C<cmd.> options.
 
 =item B<default_output>
 
@@ -207,7 +218,6 @@ else C<-d> I<builddir> unless it is C<.>), and I<goal> if it is.
 
 =cut
 
-use Digest::MD5 qw( md5_hex );
 use Encode ();
 use RdKw::I18N::CodeSets::Functions qw( diag tagmsg );
 # Use the same gettext domain as SiteConf.pm.
@@ -217,7 +227,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 sub _status { $! = 0; $? = shift; @_; }
 
-sub options { qw( clean purge arg_max mkpath method cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch sh ); }
+sub options { qw( clean purge arg_max mkpath method label_digest cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch sh ); }
 
 sub default_output { 'Taskfile.yml'; }
 
@@ -299,11 +309,43 @@ sub _glob_quote
 	$s;
 }
 
-# The label of the task of a file, which names its checksum in .task
-sub _label
+# Bytes in the base32 of Crockford, which has one case, so that two labels
+# are two files even if the file system ignores case.  Zero bits fill the
+# last digit.
+sub _base32
 {
-	my ($s) = @_;
-	_file_task($s) . ' #' . substr(md5_hex(Encode::encode('UTF-8', $s)), 0, 8);
+	my $bits = unpack 'B*', $_[0];
+	$bits .= '0' x (-length($bits) % 5);
+	join '', map { substr '0123456789ABCDEFGHJKMNPQRSTVWXYZ', oct("0b$_"), 1 } $bits =~ /(.{5})/g;
+}
+
+# The digests of -Slabel_digest, as git-annex names them
+my %DIGEST = (
+	MD5 => [ 'Digest::MD5', 'md5' ],
+	SHA1 => [ 'Digest::SHA', 'sha1' ],
+	SHA256 => [ 'Digest::SHA', 'sha256' ],
+);
+
+# The function that makes the label of the task of a file, which names its
+# checksum in .task
+sub _parse_label_digest
+{
+	my ($opt) = @_;
+	my $v = $opt ? $opt->{label_digest} : undef;
+	$v = 'MD5' unless defined $v && length $v;
+	my $digest = $DIGEST{$v}
+		or die _status 0, tagmsg(E => diag(__(
+			# HEY!  %Q is the value of -Slabel_digest, such as CRC32.
+			"-Slabel_digest=%Q should be MD5, SHA1 or SHA256"), $v));
+	my ($module, $function) = @$digest;
+	(my $file = "$module.pm") =~ s{::}{/}g;
+	eval { require $file; 1; }
+		or die _status 0, tagmsg(E => diag(__(
+			# HEY!  The first %s is a digest, such as SHA1, and the second
+			# the Perl module that computes it, such as Digest::SHA.
+			"-Slabel_digest=%s: %s is required"), $v, $module));
+	my $code = $module->can($function);
+	sub { "$v-" . _base32($code->(Encode::encode('UTF-8', $_[0]))); };
 }
 
 # Whether -Smethod selects checksums
@@ -354,6 +396,7 @@ sub _text
 	# markers to make)
 	my $mkpath = $opt && $opt->{mkpath} ? 1 : 0;
 	my $checksum = _parse_method($opt);
+	my $label = $checksum ? _parse_label_digest($opt) : undef;
 	my @dirs = $mkpath ? () : @{ $plan->{dirs} };
 	my %made = map { $_ => 1 } (map { $plan->{node}->{$_}->{bpath} } @{ $plan->{order} }),
 		map { $_->{marker} } @dirs;
@@ -425,7 +468,7 @@ sub _text
 		my $t = _operand($target);
 		my @source = $checksum ? @need : ();
 		my @older = $checksum ? () : @need;
-		$tasks .= "    label: " . _qq_yaml(_label($target)) . "\n"
+		$tasks .= "    label: " . _qq_yaml($label->($target)) . "\n"
 			. qq(    method: "checksum"\n)
 			. "    sources: " . _list(map { _template(_glob_quote(_name($_))) } @source) . "\n"
 			if @source;

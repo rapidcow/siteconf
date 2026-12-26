@@ -5,7 +5,7 @@
 use utf8;
 use strict;
 use warnings;
-use Test::More tests => 59;
+use Test::More tests => 66;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use RdKw::I18N::CodeSets;
@@ -106,11 +106,37 @@ like(eval { $class->_text($plan) } || $@, qr/^E: -Smethod=.*timestamp.* should b
 	'-Smethod=timestamp is an error');
 $plan->{opt} = { method => 'checksum' };
 $text = $class->_text($plan);
-like($text, qr/^    label: "file:site\/x #[0-9a-f]{8}"\n    method: "checksum"\n    sources: \["in\/x", "y"\]\n    status: \["\[ -e site\/x \]"\]\n/m,
+like($text, qr/^    label: "MD5-0C8YVJTMHJMT8ZRNYHHTZCNHD4"\n    method: "checksum"\n    sources: \["in\/x", "y"\]\n    status: \["\[ -e site\/x \]"\]\n/m,
 	'-Smethod=checksum: what it needs (but the marker) as sources');
 like($text, qr/^  "file:y":\n    status: \["\[ -e y \]"\]\n    cmds:/m, '... and no method if it needs nothing');
-isnt(RdKw::WwW::SiteConf::Builder::Task::_label('茶.html'),
-	RdKw::WwW::SiteConf::Builder::Task::_label('雪.html'), '... and a label for each path');
+my $label = RdKw::WwW::SiteConf::Builder::Task::_parse_label_digest({});
+isnt($label->('茶.html'), $label->('雪.html'), '... and a label for each path');
+foreach my $v (undef, '', 'MD5') {
+	$plan->{opt} = { method => 'checksum', label_digest => $v };
+	is($class->_text($plan), $text, '-Slabel_digest' . (defined $v ? "=$v" : '') . ': the default');
+}
+$plan->{opt} = { method => 'checksum', label_digest => 'CRC32' };
+like(eval { $class->_text($plan) } || $@, qr/^E: -Slabel_digest=.*CRC32.* should be MD5, SHA1 or SHA256$/m,
+	'-Slabel_digest=CRC32 is an error');
+SKIP: {
+	eval { require Digest::SHA; 1; } or skip 'no Digest::SHA', 2;
+	my %sha = (
+		SHA1 => 'SHA1-SVQ2YXJGNX0SA261YA60QBZ2F2AWGTGT',
+		SHA256 => 'SHA256-7TZPW9TPZ2D01ZHGZ4CX5P0NVFDHRV41GFSX8W7TPBQ8NTMF9QY0',
+	);
+	foreach my $v (sort keys %sha) {
+		$plan->{opt} = { method => 'checksum', label_digest => $v };
+		like($class->_text($plan), qr/^    label: "$sha{$v}"$/m, "-Slabel_digest=$v");
+	}
+}
+{
+	local @INC = sub { die "hidden\n" if $_[1] eq 'Digest/SHA.pm'; return; };
+	local %INC = %INC;
+	delete $INC{'Digest/SHA.pm'};
+	$plan->{opt} = { method => 'checksum', label_digest => 'SHA1' };
+	like(eval { $class->_text($plan) } || $@, qr/^E: -Slabel_digest=SHA1: Digest::SHA is required$/m,
+		'... which requires Digest::SHA');
+}
 $plan->{opt} = {};
 
 # --- host paths with `\' between directories, as on MSWin32

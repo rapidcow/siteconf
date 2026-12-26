@@ -1,11 +1,11 @@
 #!perl
 #
-# t/doit.t - dodo.py: escapes, the options footer, and doit building
+# t/doit.t - dodo.py: escapes, and doit building
 # targets with names from plain ASCII up to Unicode and a C0 control
 
 use strict;
 use warnings;
-use Test::More tests => 31;
+use Test::More tests => 28;
 
 use Cwd qw( getcwd );
 use File::Spec;
@@ -26,16 +26,6 @@ unlike($file->[1], qr/[^\x00-\x7f]/, 'ASCII only');
 like($file->[1], qr/\\u8336.*\\U0001f40d/, 'code point escapes');
 is(RdKw::WwW::SiteConf::Builder::Doit::_literal("\a\b\t\n\x0b\f\r\x1b\\n"),
 	q{'\a\b\t\n\v\f\r\x1b\\\\n'}, 'short escapes and literal backslash');
-unlike($file->[1], qr/^options = /m, 'no footer without options');
-for my $case (
-	[ { clean => '', mode => 'cmdline', arg_prefix => undef, no_chdir => undef, purge => undef },
-	  q(-Smode=cmdline -Sarg_prefix=arg -Sno_chdir=1 -Sclean=clean -Spurge=purge) ],
-	[ { mode => 'cmdline', arg_prefix => '', no_chdir => '0' },
-	  q(-Smode=cmdline -Sarg_prefix= -Sno_chdir=0) ],
-) {
-	my ($configured) = $backend->emit({ %$plan, opt => $case->[0] }, 'dodo.py');
-	like($configured->[1], qr/^options = '\Q$case->[1]\E'\n\z/m, 'normalized options at EOF');
-}
 # Each name adds to the one before it what a file system or a code page
 # is likelier to refuse, so a failure shows the first step that broke.
 my @run = (

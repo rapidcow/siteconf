@@ -23,8 +23,7 @@ products. Use C<-o name.py> to choose another module and C<doit -f name.py>
 to load it.
 
 The module is ASCII. Python string literals escape non-ASCII characters
-with Unicode escapes. When backend options are supplied, the module ends
-with an C<options> string containing their normalized C<-S> arguments.
+with Unicode escapes.
 Python uses its filesystem encoding for file names
 and for the arguments to the shell. By default each recipe line runs in a fresh shell.
 
@@ -369,19 +368,6 @@ PY
     sys.exit(bool(warnings))
 PY
 	}
-	my %value = (%$opt, mode => $mode, no_chdir => $no_chdir ? 1 : 0);
-	$value{arg_prefix} = $prefix if $mode eq 'cmdline';
-	for my $key (qw(clean purge)) {
-		$value{$key} = $key unless defined $value{$key} && length $value{$key};
-	}
-	my @options;
-	for my $key ($class->options) {
-		next unless exists $opt->{$key};
-		my $arg = "-S$key";
-		$arg .= "=$value{$key}" if defined $value{$key};
-		push @options, RdKw::WwW::SiteConf::Builder::shell_quote($arg);
-	}
-	$out .= "\noptions = " . _literal(join ' ', @options) . "\n" if @options;
 	[ $file, $out ];
 }
 

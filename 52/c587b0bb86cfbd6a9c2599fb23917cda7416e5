@@ -1,0 +1,15 @@
+hmm.... then i am less inclined then keeping the original filenames. there is just too little entropy. file names can easily exceed that limit.
+
+do we need reversibility, is probably going to be my question for one: a hash is already deterministic, and you can look it up in the Taskfile. so i'd say not.
+
+the other thing is, MD5 may be enough for some circumstances, but people might want to choose. so i think it might be nice to do:
+
+MD5-<...>
+
+and if you choose `-Slabel_digest=SHA1`, it would require Digest::SHA and die (?) with "E: Digest::SHA required". (SHA256 would then be basically an option.)
+
+the names are the same as git-annex.
+
+another thing is that i think we can use crowford base32 (which uses upper case canonically too, so we can follow that...) this maintains readability and cross-platform-ability.
+
+the lack of entropy is the only concern i have; i think. with such a restricted alphabet, the preceding prefix doesn't do much in deduplicating (or rather, easily violate the max length of a single file path :x (vim backup and xdg trash implementation and certain file index does this, but i am not a big fan of those... the length of the file path quite ironically makes them the opposite of readable, at least to me....))

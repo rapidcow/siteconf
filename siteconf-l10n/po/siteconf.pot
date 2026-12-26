@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 05:11-0600\n"
+"POT-Creation-Date: 2026-12-26 05:30-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1086,7 +1086,7 @@ msgid "-Sarg_prefix needs a shell identifier and -Smode=cmdline"
 msgstr ""
 
 #: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:334
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:468
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:488
 msgid "%#q: no recipe to make it"
 msgstr ""
 
@@ -1200,7 +1200,7 @@ msgid ""
 "representation"
 msgstr ""
 
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:266
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:278
 msgid ""
 "task cannot name %q: it is not UTF-8 in the encoding of this locale, and "
 "Taskfile.yml is UTF-8"
@@ -1208,30 +1208,31 @@ msgstr ""
 
 #. HEY!  %Q is the value of -Slabel_digest, such as MD5.
 #. %s is a comma-separated list of valid digest algorithms.
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:342
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:354
 msgid "-Slabel_digest=%Q: unknown digest algorithm (should be %s)"
 msgstr ""
 
 #. HEY!  The first %s is a digest, such as SHA1, and the second
 #. the Perl module that implements it, such as Digest::SHA.
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:351
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:363
 msgid "-Slabel_digest=%Q: %s is required for this digest algorithm"
 msgstr ""
 
-#. HEY!  %Q is the value of -Smethod, such as timestamp.
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:365
-msgid "-Smethod=%Q: invalid method (should be none or checksum)"
+#. HEY!  %Q is the value of -Smethod, such as mtime.
+#. %s is a comma-separated list of valid methods.
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:379
+msgid "-Smethod=%Q: invalid method (should be %s)"
 msgstr ""
 
 #. HEY!  %s is the name of the option, such as cmd.rm_f.
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:387
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:401
 #, perl-format
 msgid ""
 "-S%s: task cannot run it: it is not UTF-8 in the encoding of this locale, "
 "and Taskfile.yml is UTF-8"
 msgstr ""
 
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:491
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:514
 msgid ""
 "%#q: task cannot run its recipe: it is not UTF-8, and Taskfile.yml is UTF-8"
 msgstr ""

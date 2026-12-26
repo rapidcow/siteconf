@@ -338,8 +338,8 @@ sub _parse_label_digest
 		my $valid = join ', ', sort keys %DIGEST;
 		die _status 0, tagmsg(E => diag(__(
 			# HEY!  %Q is the value of -Slabel_digest, such as MD5.
-			# %s is a comma-separated list of valid digests.
-			"-Slabel_digest=%Q: unknown digest (should be %s)"),
+			# %s is a comma-separated list of valid digest algorithms.
+			"-Slabel_digest=%Q: unknown digest algorithm (should be %s)"),
 			$v, $valid));
 	}
 	my ($module, $function) = @$digest;
@@ -347,8 +347,8 @@ sub _parse_label_digest
 	eval { require $file; 1; }
 		or die _status 0, tagmsg(E => diag(__(
 			# HEY!  The first %s is a digest, such as SHA1, and the second
-			# the Perl module that computes it, such as Digest::SHA.
-			"-Slabel_digest=%s: %s is required for this digest"),
+			# the Perl module that implements it, such as Digest::SHA.
+			"-Slabel_digest=%Q: %s is required for this digest algorithm"),
 			$v, $module));
 	my $code = $module->can($function);
 	sub { "$v-" . _base32($code->(Encode::encode('UTF-8', $_[0]))); };
@@ -362,7 +362,8 @@ sub _parse_method
 	$v =~ /\A(?:none|checksum)\z/
 		or die _status 0, tagmsg(E => diag(__(
 			# HEY!  %Q is the value of -Smethod, such as timestamp.
-			"-Smethod=%Q should be none or checksum"), $v));
+			"-Smethod=%Q: invalid method (should be none or checksum)"),
+			$v));
 	$v eq 'checksum';
 }
 

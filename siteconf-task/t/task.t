@@ -102,7 +102,7 @@ foreach my $v (undef, '', '0', 'none') {
 	is($class->_text($plan), $none, '-Smethod' . (defined $v ? "=$v" : '') . ': the default');
 }
 $plan->{opt} = { method => 'timestamp' };
-like(eval { $class->_text($plan) } || $@, qr/^E: -Smethod=.*timestamp.* should be none or checksum$/m,
+like(eval { $class->_text($plan) } || $@, qr/^E: -Smethod="timestamp": invalid method \(should be none or checksum\)$/m,
 	'-Smethod=timestamp is an error');
 $plan->{opt} = { method => 'checksum' };
 $text = $class->_text($plan);
@@ -134,7 +134,7 @@ SKIP: {
 	local %INC = %INC;
 	delete $INC{'Digest/SHA.pm'};
 	$plan->{opt} = { method => 'checksum', label_digest => 'SHA1' };
-	like(eval { $class->_text($plan) } || $@, qr/^E: -Slabel_digest=SHA1: Digest::SHA is required\b/m,
+	like(eval { $class->_text($plan) } || $@, qr/^E: -Slabel_digest="SHA1": Digest::SHA is required\b/m,
 		'... which requires Digest::SHA');
 }
 $plan->{opt} = {};

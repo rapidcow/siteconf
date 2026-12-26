@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 03:01-0600\n"
+"POT-Creation-Date: 2026-12-26 05:11-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -1139,7 +1139,7 @@ msgid "-Sarg_prefix needs a shell identifier and -Smode=cmdline"
 msgstr "-Sarg_prefix 需要一个 shell 标识符，以及 -Smode=cmdline"
 
 #: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:334
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:357
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:468
 msgid "%#q: no recipe to make it"
 msgstr "%#q：没有生成它的配方"
 
@@ -1253,15 +1253,32 @@ msgid ""
 "representation"
 msgstr "redo 无法编码 %q：参数编码与文件名编码对它的表示不一致"
 
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:225
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:266
 msgid ""
 "task cannot name %q: it is not UTF-8 in the encoding of this locale, and "
 "Taskfile.yml is UTF-8"
 msgstr ""
 "task 无法命名 %q：它在本区域设置的编码中不是 UTF-8，而 Taskfile.yml 是 UTF-8"
 
+#. HEY!  %Q is the value of -Slabel_digest, such as MD5.
+#. %s is a comma-separated list of valid digest algorithms.
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:342
+msgid "-Slabel_digest=%Q: unknown digest algorithm (should be %s)"
+msgstr "-Slabel_digest=%Q：未知摘要算法（应为 %s）"
+
+#. HEY!  The first %s is a digest, such as SHA1, and the second
+#. the Perl module that implements it, such as Digest::SHA.
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:351
+msgid "-Slabel_digest=%Q: %s is required for this digest algorithm"
+msgstr "-Slabel_digest=%s：此摘要算法依赖于 %s"
+
+#. HEY!  %Q is the value of -Smethod, such as timestamp.
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:365
+msgid "-Smethod=%Q: invalid method (should be none or checksum)"
+msgstr "-Smethod=%Q：非法 method（应为 none 或 checksum）"
+
 #. HEY!  %s is the name of the option, such as cmd.rm_f.
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:278
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:387
 #, perl-format
 msgid ""
 "-S%s: task cannot run it: it is not UTF-8 in the encoding of this locale, "
@@ -1270,7 +1287,7 @@ msgstr ""
 "-S%s：task 无法运行它：它在本区域设置的编码中不是 UTF-8，而 Taskfile.yml 是 "
 "UTF-8"
 
-#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:373
+#: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:491
 msgid ""
 "%#q: task cannot run its recipe: it is not UTF-8, and Taskfile.yml is UTF-8"
 msgstr "%#q：task 无法运行它的配方：配方不是 UTF-8，而 Taskfile.yml 是 UTF-8"

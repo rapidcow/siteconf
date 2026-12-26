@@ -116,7 +116,7 @@ foreach my $v (undef, '', 'MD5') {
 	is($class->_text($plan), $text, '-Slabel_digest' . (defined $v ? "=$v" : '') . ': the default');
 }
 $plan->{opt} = { method => 'checksum', label_digest => 'CRC32' };
-like(eval { $class->_text($plan) } || $@, qr/^E: -Slabel_digest=.*CRC32.* should be MD5, SHA1 or SHA256$/m,
+like(eval { $class->_text($plan) } || $@, qr/^E: -Slabel_digest="CRC32": unknown digest\b/m,
 	'-Slabel_digest=CRC32 is an error');
 SKIP: {
 	eval { require Digest::SHA; 1; } or skip 'no Digest::SHA', 2;
@@ -134,7 +134,7 @@ SKIP: {
 	local %INC = %INC;
 	delete $INC{'Digest/SHA.pm'};
 	$plan->{opt} = { method => 'checksum', label_digest => 'SHA1' };
-	like(eval { $class->_text($plan) } || $@, qr/^E: -Slabel_digest=SHA1: Digest::SHA is required$/m,
+	like(eval { $class->_text($plan) } || $@, qr/^E: -Slabel_digest=SHA1: Digest::SHA is required\b/m,
 		'... which requires Digest::SHA');
 }
 $plan->{opt} = {};

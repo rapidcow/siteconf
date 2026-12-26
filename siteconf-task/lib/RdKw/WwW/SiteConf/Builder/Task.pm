@@ -333,17 +333,23 @@ sub _parse_label_digest
 	my ($opt) = @_;
 	my $v = $opt ? $opt->{label_digest} : undef;
 	$v = 'MD5' unless defined $v && length $v;
-	my $digest = $DIGEST{$v}
-		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  %Q is the value of -Slabel_digest, such as CRC32.
-			"-Slabel_digest=%Q should be MD5, SHA1 or SHA256"), $v));
+	my $digest;
+	unless ($digest = $DIGEST{$v}) {
+		my $valid = join ', ', sort keys %DIGEST;
+		die _status 0, tagmsg(E => diag(__(
+			# HEY!  %Q is the value of -Slabel_digest, such as MD5.
+			# %s is a comma-separated list of valid digests.
+			"-Slabel_digest=%Q: unknown digest (should be %s)"),
+			$v, $valid));
+	}
 	my ($module, $function) = @$digest;
 	(my $file = "$module.pm") =~ s{::}{/}g;
 	eval { require $file; 1; }
 		or die _status 0, tagmsg(E => diag(__(
 			# HEY!  The first %s is a digest, such as SHA1, and the second
 			# the Perl module that computes it, such as Digest::SHA.
-			"-Slabel_digest=%s: %s is required"), $v, $module));
+			"-Slabel_digest=%s: %s is required for this digest"),
+			$v, $module));
 	my $code = $module->can($function);
 	sub { "$v-" . _base32($code->(Encode::encode('UTF-8', $_[0]))); };
 }

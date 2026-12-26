@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 22:21-0600\n"
+"POT-Creation-Date: 2026-12-26 03:01-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1068,24 +1068,24 @@ msgstr ""
 msgid "make cannot name %q (with inescapable %s)"
 msgstr ""
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:219
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:218
 #, perl-format
 msgid "%s: NUL in shell command"
 msgstr ""
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:234
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:233
 msgid "%q: doit needs an output name of the form name.py"
 msgstr ""
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:243
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:242
 msgid "unknown recipe mode %q"
 msgstr ""
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:255
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:254
 msgid "-Sarg_prefix needs a shell identifier and -Smode=cmdline"
 msgstr ""
 
-#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:335
+#: ../siteconf-doit/lib/RdKw/WwW/SiteConf/Builder/Doit.pm:334
 #: ../siteconf-task/lib/RdKw/WwW/SiteConf/Builder/Task.pm:357
 msgid "%#q: no recipe to make it"
 msgstr ""

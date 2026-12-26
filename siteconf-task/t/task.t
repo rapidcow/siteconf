@@ -5,7 +5,7 @@
 use utf8;
 use strict;
 use warnings;
-use Test::More tests => 43;
+use Test::More tests => 59;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use RdKw::I18N::CodeSets;
@@ -94,6 +94,47 @@ $plan->{opt} = { 'cmd.touch' => "\x{e9}" };
 like(eval { $class->_text($plan) } || $@, qr/^E: -Scmd.touch: task cannot run it: it is not UTF-8/m, '... and so is one that is not UTF-8');
 codesets('filesys:UTF-8,argv:UTF-8');
 $plan->{opt} = {};
+
+# --- -Smethod
+my $none = $class->_text($plan);
+foreach my $v (undef, '', '0', 'none') {
+	$plan->{opt} = { method => $v };
+	is($class->_text($plan), $none, '-Smethod' . (defined $v ? "=$v" : '') . ': the default');
+}
+$plan->{opt} = { method => 'timestamp' };
+like(eval { $class->_text($plan) } || $@, qr/^E: -Smethod=.*timestamp.* should be none or checksum$/m,
+	'-Smethod=timestamp is an error');
+$plan->{opt} = { method => 'checksum' };
+$text = $class->_text($plan);
+like($text, qr/^    label: "file:site\/x #[0-9a-f]{8}"\n    method: "checksum"\n    sources: \["in\/x", "y"\]\n    status: \["\[ -e site\/x \]"\]\n/m,
+	'-Smethod=checksum: what it needs (but the marker) as sources');
+like($text, qr/^  "file:y":\n    status: \["\[ -e y \]"\]\n    cmds:/m, '... and no method if it needs nothing');
+isnt(RdKw::WwW::SiteConf::Builder::Task::_label('茶.html'),
+	RdKw::WwW::SiteConf::Builder::Task::_label('雪.html'), '... and a label for each path');
+$plan->{opt} = {};
+
+# --- host paths with `\' between directories, as on MSWin32
+{
+	local $RdKw::WwW::SiteConf::Builder::BACKSLASH_DIRS = 1;
+	my %node = %{ $plan->{node} };
+	local $plan->{node} = { %node, x => { %{ $node{x} }, bpath => 'site\\x', deps => [ 'in\\x', 'y' ] } };
+	local $plan->{opt} = { mkpath => 1 };
+	$text = $class->_text($plan);
+	like($text, qr/^    status: \["\[ -e site\/x \]", "\[ ! in\/x -nt site\/x \]"/m, 'a path is written with /');
+	like($text, qr/^      - "mkdir -p -- site"$/m, '... and -Smkpath=1 finds its directory');
+	$plan->{opt} = { method => 'checksum' };
+	like($class->_text($plan), qr/^    sources: \["in\/x", "y"\]$/m, '... and so are the sources');
+}
+
+my %glob = (
+	'a b (1) & c/é.x' => 'a b (1) & c/é.x',
+	'[a]*' => q('['a']*'),
+	q(it's) => q(it"'"s),
+	'**/$x' => q('**'/'$'x),
+	"a\\b\n" => qq(a'\\'b'\n'),
+);
+is(RdKw::WwW::SiteConf::Builder::Task::_glob_quote($_), $glob{$_}, "sources: $glob{$_}")
+	for sort keys %glob;
 
 is(join(' ', $class->build_command('task', '.', undef, 'all')), 'task all', 'build: task goal');
 is(join(' ', $class->build_command('task', 'b d', 'T.yml', 'a=b')), q(task -t 'b d/T.yml' goal:a%3db), '... -t, and the goal as written');

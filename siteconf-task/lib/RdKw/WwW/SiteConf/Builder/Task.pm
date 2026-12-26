@@ -45,11 +45,9 @@ newer, as make decides.  A needed file that does not exist does not
 make the task run.  Task runs these with its own shell after the
 C<deps>.  Its C<[> reads C<[ ! -n -nt x ]> as some other test, so
 a name that does not begin with a letter, a digit, C<_>, C<.> or C</>
-is written C<./>I<name> there.  Task's
-C<sources> and C<generates> are not used: with them, Task 3.54 took
-a file whose recipe had failed to be up to date on the next run, and
-did not make F<out/a-b> again after its source changed, when the task
-of F<out/a.b> was checked first.
+is written C<./>I<name> there.  Task's C<method>, C<sources> and
+C<generates> are not used, except with C<-Smethod=checksum> (see
+L</OPTIONS>).
 
 =item *
 
@@ -117,6 +115,34 @@ arguments.
 With C<-Smkpath=1>, there are no marker tasks, and the C<cmds> of
 a file begin with C<mkdir -p --> I<dir> (see L</DESCRIPTION>).
 
+=item C<method>
+
+How a file is checked against the files it needs.  With C<none>, the
+default, it is out of date if one of them is newer (see
+L</DESCRIPTION>).  C<-Smethod>, C<-Smethod=> and C<-Smethod=0> mean the
+same.
+
+With C<checksum>, it is out of date if their contents have changed
+since its recipe last ran.  Its task has C<method: checksum> and
+the files it needs, except the marker, as C<sources>.  C<status> only
+checks that the file exists.  Task keeps the checksums in F<.task>, in
+the directory of F<Taskfile.yml>.  A file that needs no others has no
+C<sources>.
+
+Task names the file of a checksum after the C<label> of the task, with
+C<-> for each character but an ASCII letter or digit.  Each C<label>
+therefore ends with a hash of the path, so that F<out/a-b> and
+F<out/a.b> do not share a checksum.
+
+Task reads C<sources> as glob patterns.  The names are quoted, but Task
+puts the path of the directory of F<Taskfile.yml> in front of them
+without quoting it.  If that path contains a character special to
+the shell, such as C<[>, C<{>, C<$> or C<'>, Task may find no sources, and
+does not rebuild a file when they change.
+
+Task's own C<timestamp> method is not supported: after a recipe fails,
+the next run of Task 3.55 treats its file as up to date.
+
 =item C<cmd.mkdir>
 
 The command that makes a directory, in the task of the directory's
@@ -161,7 +187,8 @@ They change with siteconf: they are not a stable interface.
 
 =item B<options>
 
-C<clean>, C<purge>, C<arg_max>, C<mkpath> and the C<cmd_> options.
+C<clean>, C<purge>, C<arg_max>, C<mkpath>, C<method>, C<sh> and the
+C<cmd.> options.
 
 =item B<default_output>
 
@@ -180,6 +207,7 @@ else C<-d> I<builddir> unless it is C<.>), and I<goal> if it is.
 
 =cut
 
+use Digest::MD5 qw( md5_hex );
 use Encode ();
 use RdKw::I18N::CodeSets::Functions qw( diag tagmsg );
 # Use the same gettext domain as SiteConf.pm.
@@ -189,7 +217,7 @@ our @ISA = qw( RdKw::WwW::SiteConf::Builder );
 
 sub _status { $! = 0; $? = shift; @_; }
 
-sub options { qw( clean purge arg_max mkpath cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch sh ); }
+sub options { qw( clean purge arg_max mkpath method cmd.mkdir cmd.mkdir_p cmd.rm_f cmd.touch sh ); }
 
 sub default_output { 'Taskfile.yml'; }
 
@@ -214,12 +242,15 @@ sub _decode_utf8
 }
 
 # A name as Task reads it: the bytes that the file system (or argv)
-# encoding produces, which must be UTF-8 since the file is
+# encoding produces, which must be UTF-8 since the file is.  A file is a
+# host path in the plan, and is written with `/' between directories, as
+# for make (see slash_path).
 sub _name
 {
 	my ($s, $argv) = @_;
 	my $b = $argv ? RdKw::WwW::SiteConf::Builder::argv_text($s)
-		: RdKw::WwW::SiteConf::Builder::fs_text($s);
+		: RdKw::WwW::SiteConf::Builder::fs_text(
+			RdKw::WwW::SiteConf::Builder::slash_path($s));
 	my $c = _decode_utf8($b);
 	defined $c or die _status 0, tagmsg(E => diag(__(
 		"task cannot name %q: it is not UTF-8 in the encoding of this"
@@ -258,6 +289,35 @@ sub _quote { RdKw::WwW::SiteConf::Builder::shell_quote($_[0]); }
 # could be an operator is ./name
 sub _operand { _quote($_[0] =~ m{\A[^A-Za-z0-9_./]} ? "./$_[0]" : $_[0]); }
 
+# A name as a pattern of `sources' that matches only itself.  Task puts a
+# backslash before each space, &, ( and ), so these stay outside the
+# quotes.  On MSWin32 it reads a backslash as a slash, so none is used.
+sub _glob_quote
+{
+	my ($s) = @_;
+	$s =~ s{(')|([^A-Za-z0-9_./\- &()'\x80-\x{10ffff}]+)}{defined $1 ? q("'") : "'$2'"}ge;
+	$s;
+}
+
+# The label of the task of a file, which names its checksum in .task
+sub _label
+{
+	my ($s) = @_;
+	_file_task($s) . ' #' . substr(md5_hex(Encode::encode('UTF-8', $s)), 0, 8);
+}
+
+# Whether -Smethod selects checksums
+sub _parse_method
+{
+	my ($opt) = @_;
+	my $v = ($opt && $opt->{method}) || 'none';
+	$v =~ /\A(?:none|checksum)\z/
+		or die _status 0, tagmsg(E => diag(__(
+			# HEY!  %Q is the value of -Smethod, such as timestamp.
+			"-Smethod=%Q should be none or checksum"), $v));
+	$v eq 'checksum';
+}
+
 # A YAML scalar: always double-quoted, so that none of it reads as
 # anything but a string (a plain NULL is null to Task, and crashes it)
 sub _qq_yaml
@@ -293,6 +353,7 @@ sub _text
 	# (with -Smkpath=1, each task makes its directory, and there are no
 	# markers to make)
 	my $mkpath = $opt && $opt->{mkpath} ? 1 : 0;
+	my $checksum = _parse_method($opt);
 	my @dirs = $mkpath ? () : @{ $plan->{dirs} };
 	my %made = map { $_ => 1 } (map { $plan->{node}->{$_}->{bpath} } @{ $plan->{order} }),
 		map { $_->{marker} } @dirs;
@@ -359,10 +420,17 @@ sub _text
 		$tasks .= "\n  " . _qq_yaml(_file_task($target)) . ":\n";
 		my @dep = map { _file_task(_name($_)) } grep { $made{$_} } @need, @mark;
 		$tasks .= "    deps: " . _list(@dep) . "\n" if @dep;
-		# Up to date if it is there, and nothing it needs is newer
+		# Up to date if it is there, and nothing it needs is newer (or,
+		# with -Smethod=checksum, has changed)
 		my $t = _operand($target);
+		my @source = $checksum ? @need : ();
+		my @older = $checksum ? () : @need;
+		$tasks .= "    label: " . _qq_yaml(_label($target)) . "\n"
+			. qq(    method: "checksum"\n)
+			. "    sources: " . _list(map { _template(_glob_quote(_name($_))) } @source) . "\n"
+			if @source;
 		$tasks .= "    status: " . _list(map { _template($_) } "[ -e $t ]",
-			map { "[ ! " . _operand(_name($_)) . " -nt $t ]" } @need) . "\n    cmds:\n";
+			map { "[ ! " . _operand(_name($_)) . " -nt $t ]" } @older) . "\n    cmds:\n";
 		my ($dir) = $target =~ m{\A(.*)/};
 		$tasks .= "      - " . _qq_yaml(_template("$cmd{mkdir_p} " . _quote($dir))) . "\n"
 			if $mkpath and defined $dir;

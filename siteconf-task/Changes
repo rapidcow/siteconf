@@ -11,3 +11,5 @@ Revision history of WwW-SiteConf-Task
       -Scmd.mkdir, -Scmd.touch, -Scmd.mkdir_p and -Scmd.rm_f set the
       commands (mkdir --, touch --, mkdir -p --, rm -f --).
     * Up-to-date checks use [ ... ], as the Makefile does.
+      -Smethod=checksum compares the contents of the needed files
+      instead of their times, with Task's sources and .task.

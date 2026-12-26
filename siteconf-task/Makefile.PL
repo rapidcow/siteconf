@@ -22,6 +22,7 @@ my %WriteMakefileArgs = (
 		'RdKw::WwW::SiteConf::Builder' => '0.03_00',
 		'RdKw::I18N::CodeSets' => '0',
 		'RdKw::L10N::TextDomain' => '0',
+		'Digest::MD5' => '0',
 		'Encode' => '0',
 	},
 	dist  => { COMPRESS => 'gzip -9f', SUFFIX => 'gz' },

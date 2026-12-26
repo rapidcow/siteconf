@@ -46,8 +46,7 @@ make the task run.  Task runs these with its own shell after the
 C<deps>.  Its C<[> reads C<[ ! -n -nt x ]> as some other test, so
 a name that does not begin with a letter, a digit, C<_>, C<.> or C</>
 is written C<./>I<name> there.  Task's C<method>, C<sources> and
-C<generates> are not used, except with C<-Smethod=checksum> (see
-L</OPTIONS>).
+C<generates> are not used, except as described for L</method>.
 
 =item *
 
@@ -129,12 +128,27 @@ checks that the file exists.  Task keeps the checksums in F<.task>, in
 the directory of F<Taskfile.yml>.  A file that needs no others has no
 C<sources>.
 
+With C<timestamp>, it is out of date if one of them is newer than the
+last time Task checked it.  Its task has C<method: timestamp>, with
+C<sources> and C<status> as for C<checksum>.  Task keeps that time as
+the modification time of a file in F<.task>.  The modification time of
+the output is not used, so a recipe can set it, for example to the date
+of a document.  Task records the time before it runs the recipe: if the
+recipe fails and the output exists, the next run of Task 3.55 treats it as
+up to date.  Run C<task --force> after such a failure.
+If a recipe sets an old time on a file that another file needs, the
+other file is not made again when the first one is.  Use C<checksum>
+there.
+
 Task names the file of a checksum after the C<label> of the task, with
 C<-> for each character but an ASCII letter or digit.  The C<label> is
 therefore a digest of the path (see L</label_digest>), so that
 F<out/a-b> and F<out/a.b> do not share a checksum, and a long path does
 not make a file name that is too long.  Task prints the C<label> in place
 of the task name; search F<Taskfile.yml> for it to find the file.
+Task names the file of a timestamp after the task itself.  With
+C<timestamp>, the task is therefore C<file:> and the digest, and its
+C<label> has the path.
 
 Task reads C<sources> as glob patterns.  The names are quoted, but Task
 puts the path of the directory of F<Taskfile.yml> in front of them
@@ -142,17 +156,15 @@ without quoting it.  If that path contains a character special to
 the shell, such as C<[>, C<{>, C<$> or C<'>, Task may find no sources, and
 does not rebuild a file when they change.
 
-Task's own C<timestamp> method is not supported: after a recipe fails,
-the next run of Task 3.55 treats its file as up to date.
-
 =item C<label_digest>
 
-The digest of the path in each C<label> of C<-Smethod=checksum>: C<MD5>
-(the default), C<SHA1> or C<SHA256>.  The C<label> is this name, a C<->
+The digest of the path in each C<label> of C<-Smethod=checksum>, and in
+each task name of C<-Smethod=timestamp>: C<MD5> (the default), C<SHA1> or
+C<SHA256>.  It is written as this name, a C<->
 and the digest in the base32 of Douglas Crockford, in upper case, such as
 C<MD5-0C8YVJTMHJMT8ZRNYHHTZCNHD4>.  C<SHA1> and C<SHA256> require
 L<Digest::SHA>, which comes with Perl 5.10 or later.  Changing it changes
-every C<label>, so Task runs each recipe again.
+each of these names, so Task runs each recipe again.
 
 =item C<cmd.mkdir>
 
@@ -326,8 +338,8 @@ my %DIGEST = (
 	SHA256 => [ 'Digest::SHA', 'sha256' ],
 );
 
-# The function that makes the label of the task of a file, which names its
-# checksum in .task
+# The function that makes a digest of a path, which names the checksum or
+# the timestamp of the file in .task
 sub _parse_label_digest
 {
 	my ($opt) = @_;
@@ -354,17 +366,19 @@ sub _parse_label_digest
 	sub { "$v-" . _base32($code->(Encode::encode('UTF-8', $_[0]))); };
 }
 
-# Whether -Smethod selects checksums
+# The method of -Smethod
 sub _parse_method
 {
 	my ($opt) = @_;
 	my $v = ($opt && $opt->{method}) || 'none';
-	$v =~ /\A(?:none|checksum)\z/
+	my @valid = qw( none checksum timestamp );
+	grep { $_ eq $v } @valid
 		or die _status 0, tagmsg(E => diag(__(
-			# HEY!  %Q is the value of -Smethod, such as timestamp.
-			"-Smethod=%Q: invalid method (should be none or checksum)"),
-			$v));
-	$v eq 'checksum';
+			# HEY!  %Q is the value of -Smethod, such as mtime.
+			# %s is a comma-separated list of valid methods.
+			"-Smethod=%Q: invalid method (should be %s)"),
+			$v, join(', ', @valid)));
+	$v;
 }
 
 # A YAML scalar: always double-quoted, so that none of it reads as
@@ -402,8 +416,14 @@ sub _text
 	# (with -Smkpath=1, each task makes its directory, and there are no
 	# markers to make)
 	my $mkpath = $opt && $opt->{mkpath} ? 1 : 0;
-	my $checksum = _parse_method($opt);
-	my $label = $checksum ? _parse_label_digest($opt) : undef;
+	my $method = _parse_method($opt);
+	my $digest = ($method eq 'none') ? undef : _parse_label_digest($opt);
+	# The task of a file that is not a marker.  Task names a checksum
+	# after the label of its task, but a timestamp after the task itself.
+	my $file_task = sub {
+		my ($name) = @_;
+		($method eq 'timestamp') ? 'file:' . $digest->($name) : _file_task($name);
+	};
 	my @dirs = $mkpath ? () : @{ $plan->{dirs} };
 	my %made = map { $_ => 1 } (map { $plan->{node}->{$_}->{bpath} } @{ $plan->{order} }),
 		map { $_->{marker} } @dirs;
@@ -425,7 +445,7 @@ sub _text
 		my $name = _name($goal->{name}, 1);
 		$tasks .= "\n  " . _qq_yaml(_task_name($name, $first)) . ":\n";
 		$tasks .= qq(    aliases: ["default"]\n) if $first && $name ne 'default';
-		$tasks .= "    deps: " . _list(map { _file_task(_name($plan->{node}->{$_}->{bpath})) }
+		$tasks .= "    deps: " . _list(map { $file_task->(_name($plan->{node}->{$_}->{bpath})) }
 			@{ $goal->{files} }) . "\n";
 		$first = 0;
 	}
@@ -467,16 +487,19 @@ sub _text
 		my @cmd = RdKw::WwW::SiteConf::Builder::recipe_to_shell($node->{recipe});
 		@cmd or die _status 0, tagmsg(E => diag(__("%#q: no recipe to make it"), $file));
 
-		$tasks .= "\n  " . _qq_yaml(_file_task($target)) . ":\n";
-		my @dep = map { _file_task(_name($_)) } grep { $made{$_} } @need, @mark;
+		$tasks .= "\n  " . _qq_yaml($file_task->($target)) . ":\n";
+		my @dep = ((map { $file_task->(_name($_)) } grep { $made{$_} } @need),
+			(map { _file_task(_name($_)) } @mark));
 		$tasks .= "    deps: " . _list(@dep) . "\n" if @dep;
-		# Up to date if it is there, and nothing it needs is newer (or,
-		# with -Smethod=checksum, has changed)
+		# Up to date if it is there, and nothing it needs is newer, which
+		# Task finds from the sources if there is a method
 		my $t = _operand($target);
-		my @source = $checksum ? @need : ();
-		my @older = $checksum ? () : @need;
-		$tasks .= "    label: " . _qq_yaml($label->($target)) . "\n"
-			. qq(    method: "checksum"\n)
+		my @source = ($method eq 'none') ? () : @need;
+		my @older = ($method eq 'none') ? @need : ();
+		$tasks .= "    label: "
+			. _qq_yaml(($method eq 'checksum') ? $digest->($target) : _file_task($target)) . "\n"
+			if @source || $method eq 'timestamp';
+		$tasks .= "    method: " . _qq_yaml($method) . "\n"
 			. "    sources: " . _list(map { _template(_glob_quote(_name($_))) } @source) . "\n"
 			if @source;
 		$tasks .= "    status: " . _list(map { _template($_) } "[ -e $t ]",

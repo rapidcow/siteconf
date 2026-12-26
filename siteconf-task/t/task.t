@@ -5,7 +5,7 @@
 use utf8;
 use strict;
 use warnings;
-use Test::More tests => 66;
+use Test::More tests => 69;
 # Pin LANGUAGE to C so gettext does not translate the messages matched below.
 BEGIN { $ENV{LANGUAGE} = 'C'; }
 use RdKw::I18N::CodeSets;
@@ -101,9 +101,16 @@ foreach my $v (undef, '', '0', 'none') {
 	$plan->{opt} = { method => $v };
 	is($class->_text($plan), $none, '-Smethod' . (defined $v ? "=$v" : '') . ': the default');
 }
+$plan->{opt} = { method => 'mtime' };
+like(eval { $class->_text($plan) } || $@, qr/^E: -Smethod="mtime": invalid method \(should be none, checksum, timestamp\)$/m,
+	'-Smethod=mtime is an error');
 $plan->{opt} = { method => 'timestamp' };
-like(eval { $class->_text($plan) } || $@, qr/^E: -Smethod="timestamp": invalid method \(should be none or checksum\)$/m,
-	'-Smethod=timestamp is an error');
+$text = $class->_text($plan);
+like($text, qr/^  "file:MD5-0C8YVJTMHJMT8ZRNYHHTZCNHD4":\n    deps: \["file:MD5-[0-9A-Z]{26}", "file:site\/\.ok"\]\n    label: "file:site\/x"\n    method: "timestamp"\n    sources: \["in\/x", "y"\]\n    status: \["\[ -e site\/x \]"\]\n/m,
+	'-Smethod=timestamp: the digest is in the name of the task');
+like($text, qr/^  "all":\n    aliases: \["default"\]\n    deps: \["file:MD5-0C8YVJTMHJMT8ZRNYHHTZCNHD4"\]\n/m, '... and in the deps of a goal');
+like($text, qr/^  "file:MD5-[0-9A-Z]{26}":\n    label: "file:y"\n    status: \["\[ -e y \]"\]\n    cmds:/m,
+	'... and no method if it needs nothing');
 $plan->{opt} = { method => 'checksum' };
 $text = $class->_text($plan);
 like($text, qr/^    label: "MD5-0C8YVJTMHJMT8ZRNYHHTZCNHD4"\n    method: "checksum"\n    sources: \["in\/x", "y"\]\n    status: \["\[ -e site\/x \]"\]\n/m,

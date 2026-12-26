@@ -13,5 +13,7 @@ Revision history of WwW-SiteConf-Task
     * Up-to-date checks use [ ... ], as the Makefile does.
       -Smethod=checksum compares the contents of the needed files
       instead of their times, with Task's sources and .task.
-      -Slabel_digest is the digest that names a checksum there: MD5,
+      -Smethod=timestamp compares their times with the last run instead
+      of the output, so a recipe can set the time of its output.
+      -Slabel_digest is the digest that names a file in .task: MD5,
       SHA1 or SHA256 (the last two require Digest::SHA).

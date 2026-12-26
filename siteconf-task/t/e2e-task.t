@@ -16,7 +16,7 @@ use RdKw::WwW::SiteConf::Builder::Task;
 my $script = E2E::setup();
 my $task = task_cmd();
 task_check($task);
-plan tests => 23;
+plan tests => 34;
 
 run('siteconf -i', $^X, $script, qw( -i -P web -Owww.site_url=https://example.test/ -SB=build -q
 	-MRdKw::WwW::GenLib=0 ));
@@ -40,34 +40,45 @@ ok(-d 'build/.task/checksum', 'checksum: .task');
 unlike(run('task again, by checksum', $task, '-d', 'build', 'basic'), qr/^task: \[/m, 'checksum: incremental');
 
 # Names special to a glob or to a template, and names that Task would
-# keep one checksum for
-{
+# keep one checksum or timestamp for.  The recipe sets an old time on its
+# output, which only a method allows.
+foreach my $method (qw( checksum timestamp )) {
 	my @name = ('[a] {b}', q(it's $x & (y)), '{{z}}', 'p-q', 'p.q');
 	my $plan = {
 		prog => 'test', D => { e => '.ok' }, dirs => [], clean => [],
 		goals => [ { name => 'all', files => [ @name ] } ], order => [ @name ],
-		opt => { method => 'checksum' },
+		opt => { method => $method },
 		node => { map { $_ => {
 			bpath => "out-$_", deps => [ "in-$_", 'in' ],
-			recipe => [ [ [ text => 'cat ' ], [ word => "in-$_" ], [ text => ' in >' ], [ word => "out-$_" ] ] ],
+			recipe => [
+				[ [ text => 'cat ' ], [ word => "in-$_" ], [ text => ' in >' ], [ word => "out-$_" ] ],
+				[ [ text => 'touch -t 200001010000 ' ], [ word => "out-$_" ] ],
+			],
 		} } @name },
 	};
-	mkdir 'names' or die "mkdir: $!";
+	mkdir $method or die "mkdir: $!";
+	my $now = time;
 	my $put = sub {
-		my ($path, $text) = @_;
-		open my $fh, '>', "names/$path" or die "$path: $!";
+		my ($path, $text, $age) = @_;
+		open my $fh, '>', "$method/$path" or die "$path: $!";
 		print $fh $text;
 		close $fh or die "$path: $!";
+		utime $now - $age, $now - $age, "$method/$path" or die "$path: $!";
 	};
-	$put->("in-$_", "$_\n") foreach @name;
-	$put->('in', "1\n");
-	$put->('Taskfile.yml', RdKw::WwW::SiteConf::Builder::Task->_text($plan));
-	run('task, special names', $task, '-d', 'names');
-	$put->('in', "2\n");
-	run('task, after a source changes', $task, '-d', 'names');
-	is(join('', map { slurp("names/out-$_") } @name), join('', map { "$_\n2\n" } @name),
-		'checksum: each file is made again');
-	unlike(run('task again, special names', $task, '-d', 'names'), qr/^task: \[/m, 'checksum: ... and once');
+	$put->("in-$_", "$_\n", 300) foreach @name;
+	$put->('in', "1\n", 300);
+	$put->('Taskfile.yml', RdKw::WwW::SiteConf::Builder::Task->_text($plan), 300);
+	run("task, -Smethod=$method", $task, '-d', $method);
+	unlike(run('task again', $task, '-d', $method), qr/^task: \[/m, "$method: up to date, with an old output");
+	# As if Task had run 200 seconds ago, so that the test need not sleep
+	my @state = glob "$method/.task/$method/*";
+	is(scalar @state, scalar @name, "$method: a file in .task for each");
+	utime $now - 200, $now - 200, @state;
+	$put->('in', "2\n", 100);
+	run('task, after a source changes', $task, '-d', $method);
+	is(join('', map { slurp("$method/out-$_") } @name), join('', map { "$_\n2\n" } @name),
+		"$method: each file is made again");
+	unlike(run('task again', $task, '-d', $method), qr/^task: \[/m, "$method: ... and once");
 }
 
 E2E::done();

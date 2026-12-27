@@ -340,8 +340,9 @@ Revision history of WwW-SiteConf
         lists in @VARS and @OPTS, and checks that HAVE names apath
         (check_have).  The page's file name is `file', from -v file,
         GIVE, or apath under ${a}, ${B}/${b} or ${B}/${c}.  The web
-        renderer's page has a URI path, `path', from -v path, -v file,
-        PAVE, GIVE, or apath; without one it stops.  location,
+        renderer's page has a URI path, `path', from -v path, PAVE,
+        or the file; without one, path and any locate relative to
+        the page are errors.  location,
         target, file2uri and uri2file are replaced by path, file,
         path(FILE) and file(PATH); setpath, setfile, escape(NAME)
         and expand(SPEC) are new.  A template passes options as one

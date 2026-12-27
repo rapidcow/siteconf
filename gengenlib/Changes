@@ -63,6 +63,9 @@ Revision history of WwW-GenGenLib
         "vim:set ft=tt2html:" shouldn't initiate a header.)
     + read_deps: GIVE (a file name) and PAVE (a URI path) are
       fields, each with one name, at most once in a header.
+    + read_deps: PROVIDE, REQUIRE, PRECEDE and SUCCEED (service
+      names and their order) are fields, each with a list of names.
+      Nothing uses them yet.
     + read_make, write_make: the name . is the empty name, which
       parse_opts and save_mdir use as the root of all names.
       (Think about the root servers of the domain name system (DNS).)
@@ -155,7 +158,9 @@ Revision history of WwW-GenGenLib
       load_vars and load_opts always call it.
     + uproot now has a native => 1 option that (hopefully) doesn't
       completely break on MSWin32 (strawberry).
-    + uproot($root, undef) is now undef.
+    + uproot($root, undef) is now undef, without a warning.
+    *** uproot returns undef in list context too, where it used to
+        return the empty list.
     + decomp(\%D, PATH, PREFIX...): the longest PREFIX (as \%D
       expands it) that a host PATH is under, without its trailing
       slashes, and the rest of PATH with / separators, unescaped.

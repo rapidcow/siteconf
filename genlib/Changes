@@ -8,7 +8,7 @@ Revision history of WwW-GenLib
 
     + file2uri and uri2file convert between file names
       (character-based Unicode strings) and URI paths, with
-      UTF-8 escapes.
+      UTF-8 escapes.  Both pass undef through.
 
     + parse_base takes prog => NAME, the prefix of its error
       messages (which was always `parse_base').  Prefixes are
@@ -57,7 +57,9 @@ Revision history of WwW-GenLib
         rejects any usage of `//', while setting it to the empty string
         makes it degrade to a `/' URL (which would not be optional then).)
         BASE is now optional (may be undefined), and relative forms
-        of locate die without it.
+        of locate die without it.  (These include `/./' and `//../',
+        but not `/' and `//'.  An undef BASE used to be the same as
+        the empty string, which is the root of the site.)
 
 
 0.02_03  2026-11-09  RC

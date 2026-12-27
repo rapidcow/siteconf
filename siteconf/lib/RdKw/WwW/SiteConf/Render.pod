@@ -156,26 +156,20 @@ characters, and any variable is an error:
 
 The web renderer gives a page a I<path>, its URI path in the site,
 which every path that C<locate> returns is relative to.  Both
-renderers give it a I<file>, its file name in the site, which may be
+renderers give it a I<file>, its file name in the site.  Either may be
 undefined.  The first of these that is there is the path:
 
 =over
 
 =item 1. C<-v path=PATH>
 
-=item 2. C<-v file=FILE>, as a URI path (via L<RdKw::WwW::GenLib/file2uri>)
+=item 2. C<PAVE>
 
-=item 3. C<PAVE>
-
-=item 4. C<GIVE>, as a URI path
-
-=item 5. I<apath> under C<${a}>, C<${B}/${b}> or C<${B}/${c}>, in this
-order, as a URI path
+=item 3. The file (see below), as a URI path (via L<RdKw::WwW::GenLib/file2uri>)
 
 =back
 
-If none is, the web renderer stops.  The first of these that is there
-is the file:
+The first of these that is there is the file:
 
 =over
 
@@ -186,6 +180,14 @@ is the file:
 =item 3. I<apath> under C<${a}>, C<${B}/${b}> or C<${B}/${c}>, in this order
 
 =back
+
+C<-v file> replaces a C<GIVE>, but it does not change the path of a page
+with a C<PAVE>.
+
+A page with neither a path nor a file still renders, unless it uses
+its path: C<path> without an argument fails with C<undefined path>, and
+a C<locate> that is relative to the page fails with C<undefined base>
+(see L</Links with locate>).
 
 So F<html/blog/post.html>, with C<a> C<html>, is C<blog/post.html>.
 The renderer does not read the path from I<bpath>.  A page rendered by
@@ -351,7 +353,8 @@ C<O>:
 =item C<path>, C<path(FILE)>
 
 The page's path (see L</The page's path and file>), as a URI path:
-C<blog/r%C3%A9sum%C3%A9.html> for F<blog/résumé.html>.  With an
+C<blog/r%C3%A9sum%C3%A9.html> for F<blog/résumé.html>.  It is an error
+if the page has no path.  With an
 argument, I<FILE> as a URI path (L<RdKw::WwW::GenLib/file2uri>).
 
 =item C<file>, C<file(PATH)>
@@ -421,13 +424,15 @@ A path without a leading C</>, C<./> or C<../> is from the root of the
 site.  The result is relative to the page, so the built site works at
 any C<www.base_url>, and from a C<file:> URL.
 
-A path that begins with C<./> or C<../> is from the page, and passes
-through as a relative path.  Use it for a file next to the page whose
+A path that begins with C<./> or C<../> is relative to the current page.
+So is the result, which is the empty string if the path is the page
+itself.  Use it for a file next to the page whose
 place in the site does not matter, such as an image in the same
 directory:
 
     [% locate('./pic.png') %]        pic.png
     [% locate('../x.css') %]         ../x.css
+    [% locate('./post.html') %]      (the empty string)
 
 A path that begins with C</> is from C<www.base_url>, and one that
 begins with C<//> is from C<www.site_url> and C<www.base_url>:
@@ -454,8 +459,10 @@ C<O.www.site_url _ O.www.base_url>.
 Without C<www.base_url>, the base URL is the path of C<www.site_url>.
 Without either, C<locate('/x')> fails with C<undefined base_url>.
 Without C<www.site_url>, C<locate('//x')> fails with
-C<undefined site_url>.  Both are C<locate> exceptions, which a
-C<TRY> ... C<CATCH locate> block can handle.
+C<undefined site_url>.  If the page has no path, C<locate('x')>,
+C<locate('./x')> and C<locate('/./x')> fail with C<undefined base>, while
+C<locate('/x')> and C<locate('//x')> need no path.  All of these are
+C<locate> exceptions, which a C<TRY> ... C<CATCH locate> block can handle.
 
 =head2 Names that are not ASCII
 

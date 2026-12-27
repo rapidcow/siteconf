@@ -5,7 +5,7 @@
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 66;
+use Test::More tests => 89;
 
 use RdKw::WwW::GenLib qw( locate relapath joinpath );
 
@@ -144,6 +144,8 @@ is (joinpath('b/%62/a', '%2E/%61'), 'b/%62/%2E/%61',
 	is(locate($O{site_url}, $O{base_url}, $L, './c.html'), 'c.html', 'manual "./" relative path');
 	is(locate($O{site_url}, $O{base_url}, $L, './%2E/c.html'), '%2E/c.html', 'a literal dot is percent-encoded as %2E');
 	is(locate($O{site_url}, $O{base_url}, $L, '../c.html'), '../c.html', 'manual "../" relative path');
+	is(locate($O{site_url}, $O{base_url}, $L, './b.html'), '', '... and "./" to the page itself is empty');
+	is(locate($O{site_url}, $O{base_url}, $L, '../a/c.html'), 'c.html', '... and "../" back into its directory is short');
 	is(locate('', '/', $L, '//c.html'), '/c.html', 'locate: empty site_url');
 	is(locate(undef, '/', $L, '/c.html'), '/c.html', 'locate: /c.html needs no site_url');
 	is(eval { locate(undef, '/', $L, '//c.html') }, undef, 'locate: //c.html needs a site_url');
@@ -153,4 +155,21 @@ is (joinpath('b/%62/a', '%2E/%61'), 'b/%62/%2E/%61',
 	is(eval { locate(undef, undef, $L, '/c.html') }, undef, 'locate: /c.html needs a base_url');
 	is($@, "undefined base_url\n", '... and says so');
 	is(locate(undef, undef, $L, 'c.html'), '../c.html', 'locate: c.html needs neither');
+
+	# An undef base is an error where the result depends on it.  It is
+	# not the empty base, which is the root of the site.
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_; };
+	foreach my $spec ('c.html', '', '.', './c.html', '../c.html', '/./c.html', '//../c.html') {
+		is(eval { locate($O{site_url}, $O{base_url}, undef, $spec) }, undef, "locate: `$spec' needs a base");
+		is($@, "undefined base\n", '... and dies with the reason');
+	}
+	is(locate($O{site_url}, $O{base_url}, undef, '/c.html'), '/c.html', 'locate: /c.html needs no base');
+	is(locate($O{site_url}, $O{base_url}, undef, '//c.html'), 'https://example.test/c.html', '... nor does //c.html');
+	is(locate($O{site_url}, $O{base_url}, undef, '/a/', './c.html'), '/a/c.html',
+		'... nor a ./c.html that follows /a/');
+	is(locate($O{site_url}, $O{base_url}, '', 'c.html'), 'c.html', 'locate: the empty base is the root');
+	is(eval { locate(undef, $O{base_url}, undef, '//./c.html') }, undef, 'locate: //./c.html needs a site_url and a base');
+	is($@, "undefined site_url\n", '... and reports site_url first');
+	is(join('', @warnings), '', 'locate with an undef base does not warn');
 }

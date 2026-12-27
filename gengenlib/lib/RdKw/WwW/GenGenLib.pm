@@ -555,6 +555,17 @@ C<GIVE> and C<PAVE> each take one name, as C<HAVE> does, and are
 returned the same way (a string, not a list).  More than one is an
 error.
 
+=item *
+
+C<PROVIDE>, C<REQUIRE>, C<PRECEDE> and C<SUCCEED> are about services
+(daemons), and are returned as lists, like C<NEED>.  C<PROVIDE> is the
+name of the service in this file, or its names.  C<REQUIRE> is the
+services that it depends on.  The other two only set an order: this
+service comes before those that it C<PRECEDE>s, and after those that it
+C<SUCCEED>s.  They are not build dependencies: L</walk_deps> does not
+follow them, and nothing else in this distribution uses them yet.
+Added in 0.0100.
+
 =back
 
 This function returns a hash map.  So:
@@ -583,7 +594,8 @@ A header line is a comment (in any of the styles listed in the
 source, after nothing but blanks and punctuation, as in C<[%- # NEED: ...>),
 blanks, a field name and a colon.  A comment after code, as in
 C<x = 1  # NEED: ...>, is not a header line.  The fields are C<HAVE>, C<GIVE>, C<PAVE>, C<NEED>, C<WANT>,
-C<JUST-NEED> (or C<JUST>) and C<JUST-WANT>, in capitals; a field of any other name (C<USE:>, C<vim:>, C<Have:>)
+C<JUST-NEED> (or C<JUST>), C<JUST-WANT>, C<PROVIDE>, C<REQUIRE>, C<PRECEDE>
+and C<SUCCEED>, in capitals; a field of any other name (C<USE:>, C<vim:>, C<Have:>)
 is ignored: it neither ends the header nor
 begins one.  The names a field lists are separated by blanks (spaces
 and tabs) and by nothing else, so a no-break space is part of a name.
@@ -691,7 +703,9 @@ updir component, or if either argument is drive-relative.  An empty
 I<root> is the current directory, as C<"."> is.  The comparison is
 lexical: it does not resolve filesystem aliases or symbolic links.
 
-Since 0.0100, C<uproot($root, undef)> is undef.
+Since 0.0100, C<uproot($root, undef)> is undef.  An undef result is
+one value in list context too, so a call can be an argument of another
+function, as in C<file2uri(uproot('www', $file), prog =E<gt> $prog)>.
 
 Added in 0.0002.  The B<native> option was added in 0.0100.
 

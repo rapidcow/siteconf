@@ -5,7 +5,7 @@
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 73;
+use Test::More tests => 86;
 use Cwd qw( getcwd );
 use File::Spec ();
 use FindBin;
@@ -98,6 +98,25 @@ is(uproot('site', File::Spec->rel2abs(File::Spec->catfile('site', 'x', 'y')), { 
 is(uproot($root, $root, { native => 1 }), '', 'native uproot identifies an absolute root with itself');
 is(uproot('C:base', 'C:base/x', { native => 1 }), $^O eq 'MSWin32' ? undef : 'x',
 	'native uproot treats drive-relative names according to the host');
+
+# An undef path stays undef under any root, without a warning.  In
+# particular it is not '', which means that the path is the root.
+{
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_; };
+	foreach my $base ('', '.', '/', 'site') {
+		is(uproot($base, undef), undef, "uproot('$base', undef) is undef");
+		is(uproot($base, undef, { native => 1 }), undef, "native uproot('$base', undef) is undef");
+	}
+	is(join('', @warnings), '', 'uproot of an undef path does not warn');
+}
+
+# No match is one undef in list context too.  With an empty list, the
+# arguments after a call such as f(uproot(...), prog => 'x') would shift.
+is_deeply([ uproot('www', 'etc/rc') ], [ undef ], 'uproot in list context: another root');
+is_deeply([ uproot('.', '/etc/rc') ], [ undef ], '... an absolute path under the identity root');
+is_deeply([ uproot('/', 'etc/rc') ], [ undef ], '... a relative path under /');
+is_deeply([ uproot('www', 'etc/rc', { native => 1 }) ], [ undef ], '... another root, native');
 
 # decomp: the longest of the prefixes, with the rest as uproot gives it
 {

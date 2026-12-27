@@ -173,8 +173,7 @@ my $header_field = qr{
 				# part of a word, in the case of REMember.)
 	(?: (?:I|ME) [ \t+] )?	# Optional English first-person pronouns.
 	([A-Za-z._-]+)		# The field: any name, in any case (ours
-				# are HAVE, GIVE, PAVE, NEED, WANT, JUST and
-				# JUST-NEED/WANT, and only so)
+				# are the %header_names, and only so)
 	[\t ]* :		# ... mandatory starting with ":"
 	(?=			# with exceptions for:
 	$			#   * EOL termination;
@@ -314,19 +313,19 @@ sub uproot
 	return _uproot_native($base, $path) if $kwds->{native};
 	if ($base eq '' || $base eq '.') {
 		return $path unless $path =~ /\A\//;
-		return;
+		return undef;
 	}
 	$base =~ s/\/\z//;
 	# The lone root slash "/" may be mistaken for a
 	# courteous trailing slash, but it's really not.
 	if ($base eq '' && $path !~ /\A\//) {
-		return;
+		return undef;
 	}
 	return "" if ($path eq $base);
 	if ($path =~ s/\A\Q$base\E\///) {
 		return $path;
 	}
-	return;
+	return undef;
 }
 
 # Whether a host pathname is relative, has no volume, and has no updir.
@@ -347,17 +346,17 @@ sub _uproot_native
 	foreach my $arg ($base, $path) {
 		next if File::Spec->file_name_is_absolute($arg);
 		my ($volume) = File::Spec->splitpath($arg);
-		return if length $volume;
+		return undef if length $volume;
 	}
 	$base = File::Spec->curdir unless length $base;
 	# Refuse a relative path with an updir before abs2rel
 	# sees it: File::Spec 3.33 of perl 5.14 computes
 	# abs2rel('../x', '.') as `x', so a climb would pass
 	# for a match there.
-	return unless File::Spec->file_name_is_absolute($path)
+	return undef unless File::Spec->file_name_is_absolute($path)
 		|| _relative_host_path($path);
 	my $rel = File::Spec->abs2rel($path, $base);
-	return unless _relative_host_path($rel);
+	return undef unless _relative_host_path($rel);
 	return '' if $rel eq File::Spec->curdir;
 	my (undef, $directories) = File::Spec->splitpath($rel, 1);
 	join '/', File::Spec->splitdir($directories);

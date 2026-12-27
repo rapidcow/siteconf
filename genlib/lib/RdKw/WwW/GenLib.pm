@@ -84,6 +84,10 @@ needs I<base_url>, and one that begins with C<//> needs I<site_url> as
 well.  Without them, C<locate> dies with C<undefined site_url> or
 C<undefined base_url>, in that order.  The message has no prefix.
 
+I<base> may be undef too, if I<spec> begins with C</> or C<//> and does
+not go on with a C<.> or C<..> segment.  Any other I<spec> is relative
+to I<base>, and C<locate> dies with C<undefined base> without it.
+
 I<base> and I<spec> are URI paths, so a character that is not ASCII
 must be escaped (L</file2uri> does this).  I<base> is from the root of
 the site, such as C<blog/post.html>.  What I<spec> is from depends on
@@ -142,7 +146,7 @@ or site-relative specification are supported since 0.0203.
 Since 0.03_00, I<site_url> and I<base_url> are the first two arguments,
 in place of the options hash.  An undef I<site_url> or I<base_url> is
 an error where a I<spec> needs it: it is no longer the empty string or
-C</>.
+C</>.  Likewise, an undef I<base> is no longer the empty string.
 
 =cut
 
@@ -334,6 +338,7 @@ a Unicode string (not the octets the file system uses), and
 its characters are written as UTF-8 escapes: C<r\x{e9}> gives
 C<r%C3%A9>.  It dies if I<file> cannot be encoded as UTF-8
 (e.g. a lone surrogate) or if it is an absolute path.
+An undef I<file> gives undef.
 
 B<os> is the system whose file names I<file> follows, as
 in L<URI::file>; it defaults to C<'Unix'>; pass C<$^O>
@@ -379,7 +384,7 @@ in your operating system's representation.)
 Escapes are decoded as UTF-8, in either case of hex digits.
 Die if I<uri> names no file on B<os> (e.g. C<a%2Fb>, a name
 with a slash in it), if the escapes are not UTF-8 (e.g. C<r%E9>),
-or if the file path is absolute.
+or if the file path is absolute.  An undef I<uri> gives undef.
 
 Added in 0.03_00.
 

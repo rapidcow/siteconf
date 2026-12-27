@@ -24,7 +24,7 @@ for my $m (qw( Template RdKw::WwW::GenLib )) {
 	eval "require $m; 1" or plan skip_all => "$m is not installed";
 }
 my $script = script_path();
-plan tests => 60 + 3 + 29;
+plan tests => 80 + 3 + 29;
 # The preset comes from the built share (not from an installed one, which
 # is what File::ShareDir would find if the build is not in front)
 local $ENV{PERL5LIB} = join ':', project_root() . '/blib/lib', perl5lib();
@@ -66,9 +66,11 @@ write_make('B/MY/option.mk', { 'www/site_url' => 'https://example.test', 'www/ba
 
 # Render project/$file, whose header HAVEs $have, with ${a} set to $a
 # Include the remaining definitions from %D.  The page contains $body.
-# Returns (exit status, output or error).
+# Returns (exit status, output or error).  The output comes after any
+# warnings, so that a test of the output fails if there are some.
 our $body = "[% path %]|[% locate('y.html') %]\n";
 our @vopt;
+our $renderer = 'bin/render-page';
 sub render {
 	my ($a, $have, $file, %D) = @_;
 	write_make('B/MY/config.mk', {
@@ -78,9 +80,9 @@ sub render {
 	spew("project/$file", $header . $body);
 	unlink 'project/out.html';
 	my $err = capture({ dir => 'project', stderr => 1 },
-		$^X, 'bin/render-page', '-B', "$tmp/B", @vopt, $file, 'out.html');
+		$^X, $renderer, '-B', "$tmp/B", @vopt, $file, 'out.html');
 	my $status = $? >> 8;
-	return ($status, $status ? $err : slurp('project/out.html'));
+	return ($status, $status ? $err : $err . slurp('project/out.html'));
 }
 
 # A page whose HAVE declaration resolves to its source: the path is
@@ -151,8 +153,8 @@ for my $case (
 		'path, file, locate, path(FILE) and file(PATH)') or diag "(exit $status)";
 }
 
-# what names the page, from the most preferred: -v path, -v file, PAVE,
-# GIVE, and the source under ${a}, ${B}/${b} or ${B}/${c}
+# The file is, from the most preferred: -v file, GIVE, or the source under
+# ${a}, ${B}/${b} or ${B}/${c}.  The path is -v path, PAVE, or that of the file.
 {
 	# The rest of the header follows HAVE.
 	local $body = "[% path %]|[% file %]|[% locate('y.html') %]\n";
@@ -163,7 +165,8 @@ for my $case (
 	{
 		local @vopt = ('-v', 'file=v/f.html');
 		($status, $got) = render('src', $have, 'src/x.html');
-		is($got, "v/f.html|v/f.html|../y.html\n", '-v file names both');
+		is($got, "paved/p%7E.html|v/f.html|../y.html\n", '-v file replaces GIVE, but not PAVE')
+			or diag "(exit $status)";
 		local @vopt = ('-v', 'file=v/f.html', '-v', 'path=w/p.html');
 		($status, $got) = render('src', $have, 'src/x.html');
 		is($got, "w/p.html|v/f.html|../y.html\n", '... and -v path the path');
@@ -171,6 +174,12 @@ for my $case (
 	local $body = "[% path %]|[% file %]\n";
 	($status, $got) = render('src', "\${a}/x.html\n# GIVE: given/g\${U+0020}x.html", 'src/x.html');
 	is($got, "given/g%20x.html|given/g x.html\n", 'GIVE alone names the path too');
+	{
+		local @vopt = ('-v', 'file=v/f x.html');
+		($status, $got) = render('src', "\${a}/x.html\n# GIVE: given/g.html", 'src/x.html');
+		is($got, "v/f%20x.html|v/f x.html\n", '... and so does -v file, without PAVE')
+			or diag "(exit $status)";
+	}
 	local $body = "[% path %]\n";
 	($status, $got) = render('src', "\${a}/x.html\n# GIVE: \${a}/x.html", 'src/x.html');
 	like($got, qr/bad substitution: \$\{a\}/, 'GIVE has no variables');
@@ -209,11 +218,74 @@ for my $case (
 	my $got = capture({ dir => 'project', stderr => 1 },
 		$^X, 'bin/render-page', '-B', "$tmp/B", 'bld/temp/t/x.html');
 	is($got, "t/x.html|t/x.html\n", 'a source under ${B}/${c}, to the standard output');
+}
 
-	spew('project/elsewhere/x.html', "[%# HAVE: elsewhere/x.html: -%]\n$body");
-	$got = capture({ dir => 'project', stderr => 1 },
-		$^X, 'bin/render-page', '-B', "$tmp/B", 'elsewhere/x.html');
-	like($got, qr/cannot infer path for `elsewhere\/x\.html'/, 'no path: fails, and says why');
+# A source elsewhere has neither a file nor a path.  That is an error only
+# for bare path, and for a locate that is relative to the page.
+{
+	my @elsewhere = ('src', 'elsewhere/x.html', 'elsewhere/x.html');
+	local $body = "[% file.defined ? 'file' : 'no file' %]|[% locate('/y.html') %]|[% locate('//y.html') %]|[% path('a b') %]\n";
+	my ($status, $got) = render(@elsewhere);
+	is($got, "no file|/y.html|https://example.test/y.html|a%20b\n",
+		'without a path, a page that does not need it') or diag "(exit $status)";
+
+	local $body = "[% path %]\n";
+	($status, $got) = render(@elsewhere);
+	isnt($status, 0, '... but bare path fails');
+	like($got, qr/path error - undefined path$/m, '... and reports the error');
+	foreach my $spec ('y.html', './y.html', '/./y.html') {
+		local $body = "[% locate('$spec') %]\n";
+		($status, $got) = render(@elsewhere);
+		isnt($status, 0, "... and locate of $spec fails");
+		like($got, qr/locate error - undefined base$/m, '... and reports the error');
+	}
+
+	local $body = "[% setpath('a/b.html') %][% path %]|[% locate('y.html') %]\n";
+	($status, $got) = render(@elsewhere);
+	is($got, "a/b.html|../y.html\n", 'setpath gives a path to a page without one')
+		or diag "(exit $status)";
+	local $body = "[% path %]|[% file.defined ? 'file' : 'no file' %]\n";
+	($status, $got) = render('src', "elsewhere/x.html\n# PAVE: a/p.html", 'elsewhere/x.html');
+	is($got, "a/p.html|no file\n", '... as does PAVE, which gives no file') or diag "(exit $status)";
+	local @vopt = ('-v', 'path=a/w.html');
+	($status, $got) = render(@elsewhere);
+	is($got, "a/w.html|no file\n", '... and -v path') or diag "(exit $status)";
+}
+
+# A site may patch the renderer with its own rule from file to path.  Here,
+# pages are under www/, and any other file has no path.  The rule is in one
+# place: it applies to every file, and to no path that is given.
+{
+	my $render = slurp('project/bin/render-page');
+	$render =~ s/^(\t: file2uri\()\$file(, prog => \$prog\);)$/$1uproot('www', \$file)$2/m
+		or die "Cannot patch the renderer's path";
+	spew('project/bin/render-www', $render);
+	local $renderer = 'bin/render-www';
+	local $body = "[% path %]|[% file %]|[% locate('y.html') %]\n";
+	my @page = ('.', '${a}/www/art/x.html', 'www/art/x.html');
+	my ($status, $got) = render(@page);
+	is($got, "art/x.html|www/art/x.html|../y.html\n", 'www/ rule: the source') or diag "(exit $status)";
+	($status, $got) = render('.', "\${a}/www/x.html\n# GIVE: www/art/g.html", 'www/x.html');
+	is($got, "art/g.html|www/art/g.html|../y.html\n", '... GIVE') or diag "(exit $status)";
+	($status, $got) = render('.', "\${a}/www/x.html\n# PAVE: www/p.html", 'www/x.html');
+	is($got, "www/p.html|www/x.html|../y.html\n", '... PAVE is taken as it is') or diag "(exit $status)";
+	{
+		local @vopt = ('-v', 'file=www/art/v.html');
+		($status, $got) = render(@page);
+		is($got, "art/v.html|www/art/v.html|../y.html\n", '... -v file') or diag "(exit $status)";
+		local @vopt = ('-v', 'path=www/w.html');
+		($status, $got) = render(@page);
+		is($got, "www/w.html|www/art/x.html|../y.html\n", '... -v path is taken as it is') or diag "(exit $status)";
+	}
+
+	local $body = "[% file %]|[% locate('/y.html') %]\n";
+	($status, $got) = render('.', '${a}/etc/rc', 'etc/rc');
+	is($got, "etc/rc|/y.html\n", '... a file that is not a page renders without a path') or diag "(exit $status)";
+	($status, $got) = render('src', 'elsewhere/x.html', 'elsewhere/x.html');
+	is($got, "|/y.html\n", '... and so does a source without a file') or diag "(exit $status)";
+	local $body = "[% path %]\n";
+	($status, $got) = render('.', '${a}/etc/rc', 'etc/rc');
+	like($got, qr/path error - undefined path$/m, '... until it asks for its path');
 }
 
 # the page can set its own path and file; it has escape and expand, and -v sets

@@ -5,7 +5,7 @@
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 23;
+use Test::More tests => 26;
 
 use RdKw::WwW::GenLib qw( file2uri uri2file relapath );
 
@@ -44,6 +44,15 @@ ok (!eval { uri2file('r%E9'); 1; }, 'Latin-1 escape dies');
 like ($@, qr/\Auri2file: cannot decode file name "r\\x\{e9\}" in UTF-8: .+\n\z/,
 	'... identifies the input and reports the reason');
 is (uri2file(file2uri("\x{4e2d}/$resume")), "\x{4e2d}/$resume", 'round trip');
+
+# undef passes through, as one value in list context.
+{
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_; };
+	is_deeply ([ file2uri(undef, prog => 'E') ], [ undef ], 'file2uri of undef is undef');
+	is_deeply ([ uri2file(undef, prog => 'E') ], [ undef ], 'uri2file of undef is undef');
+	is (join('', @warnings), '', '... without a warning');
+}
 
 # What relapath compares is the URI.
 is (relapath(file2uri("\x{4e2d}/"), file2uri("\x{4e2d}/$resume")), '.',

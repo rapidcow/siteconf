@@ -6,10 +6,11 @@ use 5.008;
 use strict;
 use warnings;
 
-use Test::More tests => 6;
+use Test::More tests => 11;
 use Errno qw( EACCES ENOENT );
 use IO::Handle ();
 use RdKw::I18N::CodeSets;
+use RdKw::I18N::CodeSets::Functions qw( qq_unicode tagmsg );
 
 my $cs = RdKw::I18N::CodeSets->new(stderr => 'UTF-8');
 my $input = "one\ntwo\nthree\n";
@@ -46,4 +47,20 @@ my $encoding = $cs->can('encoding');
 		is($fh->input_line_number, 10 + $nr, 'line number still refers to caller handle');
 		$. = $nr;
 	}
+}
+
+{
+	local $RdKw::I18N::CodeSets::LOCALE = $cs;
+	local $@ = 'caller error';
+	is(tagmsg('test', $@), "test: caller error\n", 'tagmsg accepts $@ directly');
+	my $line = <$other>;
+	my $nr = $.;
+	is(tagmsg('test', $.), "test: $nr\n", 'tagmsg accepts $. directly');
+	local $^E = EACCES;
+	my $error = "$^E";
+	is(tagmsg('test', $^E), "test: $error\n", 'tagmsg accepts $^E directly');
+	local $? = 512;
+	is(RdKw::I18N::CodeSets::qq_unicode($?), '"512"', 'qq_unicode quotes the original $?');
+	$? = 512;
+	is(qq_unicode($?), '"512"', 'the exported qq_unicode quotes the original $?');
 }

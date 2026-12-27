@@ -19,6 +19,11 @@ Revision history of WwW-GenLib
       An empty result still means path and base are the same.
       (This makes relapath a true inverse of joinpath.)
 
+    ! BUG ! relapath no longer returns a path that begins with a
+      slash, which is the root of the host in a web browser.  So
+      locate('./') is "./" (it was "/"), and locate('.//x') is
+      ".//x" (it was "/x").
+
     *** parse_base now allows any URI scheme for BASE_URL
         (not just https? and file).
 

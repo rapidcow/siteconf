@@ -209,7 +209,8 @@ slashes are no longer collapsed.
 Since 0.03_00, if I<path> is the directory that I<base> is in, the
 result is C<.> rather than the empty string (which, like in a web
 browser, means I<base> itself).  So I<base> joined with the result
-is always I<path>.
+is always I<path>.  For the same reason, the result never begins with a
+slash: C<a//> from C<a/b> is C<./>, and C<a//x> is C<.//x>.
 
 =cut
 
@@ -272,8 +273,16 @@ COMM:	while () {
 	# join('/', '') is indistinguisable from join('/', ()),
 	# even if the latter stores a difference by one segment:
 	# between @path as a directory and @base as a file in
-	# that directory.  In that case, eplace @rest with ('.').
-	@rest = ('.') if !$upupup && @rest == 1 && $rest[0] eq '';
+	# that directory.  In that case, replace @rest with ('.').
+	#
+	# More empty segments would make the result begin with a
+	# slash, which a web browser takes for the root of the host.
+	# `.' stands for the first of them if there is nothing else,
+	# as `..' does above; it has to precede them if a name follows.
+	if (!$upupup && @rest && $rest[0] eq '') {
+		shift @rest unless grep { length } @rest;
+		unshift @rest, '.';
+	}
 	join '/', ('..') x $upupup, @rest;
 }
 

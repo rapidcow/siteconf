@@ -5,7 +5,7 @@
 use 5.006;
 use strict;
 use warnings;
-use Test::More tests => 89;
+use Test::More tests => 107;
 
 use RdKw::WwW::GenLib qw( locate relapath joinpath );
 
@@ -93,6 +93,22 @@ is (relapath('archive//', $deep), '../../archive//', 'extra slash after a name')
 is (relapath('archive///', $deep), '../../archive///', 'many slashes after a name');
 is (relapath('a//b/', $deep), '../../a//b/', 'inner empty segment is kept');
 
+# Empty segments in the directory of base: the result has a dot in
+# front, since one that begins with a slash is from the root of the host.
+foreach my $case (
+	# [path, base, result]
+	['a//', 'a/b', './'],
+	['a///', 'a/b', './/'],
+	['a//x', 'a/b', './/x'],
+	['a//x/', 'a/b', './/x/'],
+	['a//', 'a/', './'],
+	['/', 'index.html', './'],
+) {
+	my ($path, $base, $want) = @$case;
+	is (relapath($path, $base), $want, "relapath('$path', '$base') has a dot in front");
+	is (joinpath($base, $want), $path, '... and joinpath reverses it');
+}
+
 # For a fixed BASE, relapath(., BASE) is the right inverse of
 # joinpath(BASE, .):
 #
@@ -144,6 +160,12 @@ is (joinpath('b/%62/a', '%2E/%61'), 'b/%62/%2E/%61',
 	is(locate($O{site_url}, $O{base_url}, $L, './c.html'), 'c.html', 'manual "./" relative path');
 	is(locate($O{site_url}, $O{base_url}, $L, './%2E/c.html'), '%2E/c.html', 'a literal dot is percent-encoded as %2E');
 	is(locate($O{site_url}, $O{base_url}, $L, '../c.html'), '../c.html', 'manual "../" relative path');
+	is(locate($O{site_url}, $O{base_url}, $L, '.'), '.', '"." is the directory of the page');
+	is(locate($O{site_url}, $O{base_url}, $L, './.'), '.', '... and so is "./."');
+	is(locate($O{site_url}, $O{base_url}, $L, './'), './', '"./" keeps its slash');
+	is(locate($O{site_url}, $O{base_url}, $L, '././'), './', '... and so does "././"');
+	is(locate($O{site_url}, $O{base_url}, $L, './/x'), './/x', '... and ".//x", both slashes');
+	is(locate($O{site_url}, $O{base_url}, 'index.html', '../'), './', '"../" stops at the root, and keeps its slash');
 	is(locate($O{site_url}, $O{base_url}, $L, './b.html'), '', '... and "./" to the page itself is empty');
 	is(locate($O{site_url}, $O{base_url}, $L, '../a/c.html'), 'c.html', '... and "../" back into its directory is short');
 	is(locate('', '/', $L, '//c.html'), '/c.html', 'locate: empty site_url');

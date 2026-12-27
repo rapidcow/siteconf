@@ -5,10 +5,6 @@ Revision history of WwW-SiteConf
     BIG Unicode (I18N) update!  Due to the sheer size of
     this patch, many items aren't written by me.
 
-    Note that this (along with other siteconf-*) modules lack
-    testing for Win32 (the tests currently fail, in fact), and
-    will probably remain that way until I get more time on it.
-
     *** Perl 5.8 is required, and so is GenGenLib 0.0100.
         Two new modules are required ([RdKw::]I18N::CodeSets and
         [RdKw::]L10N::TextDomain, the former requires Encode::Locale.)

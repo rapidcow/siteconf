@@ -1,0 +1,23 @@
+prompt here...
+
+oh yeah i did remove s/\A\/+//. i can't remember where it came from, or who uses it. i amended the commit message to say that. yes i mean to drop it, testing it is unnecessary though? if you already have test for
+
+on top of that file2uri and uri2file also pass through undef :) check.... (i did not update any POD docs, though changelog / Since VERSION notes aren't necessary, since both modules are new to this tag of genlib. oh and tests too. :)
+
+the "infer" ... is dropped; that is expected.
+
+-- (i thought the prompt disappeared but apparently
+-- it was a merely shadowed by an overlay that re-
+-- appeared after i submitted this new one?  no idea. :/))
+
+yikes my messages are gone uhh....
+
+*  leading slash strip?  yes intentional. i amended the commit to say that: basically i can't recall any consumer that relies on this. the leading slash is rather archaic. (and the PAVE header is *definitely* way after HAVE exists.)
+*  the changelog details are good, thanks.
+*  regarding warnings: i think locate did not warn anyways. like i noted, perl 5.12 retained length(undef) as undef. your tests are nonetheless for the older 5.10 and 5.008 though.
+*  i don't think you have to touch *.po; no new strings to translate, and the old string is genuinely unused now.
+
+a few new things i added since the two commits...
+
+*  the unary genlib functions (file2uri and uri2file) also pass undef through.
+*  new headers (you don't need to test these. documenting is enough.)

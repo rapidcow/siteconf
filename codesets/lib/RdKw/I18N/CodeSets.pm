@@ -1174,10 +1174,10 @@ chained to prepend more messages.
 
 sub tagmsg
 {
+	my ($self, $prog, $mesg, %opt) = @_;
 	local ($!, $^E, $@, $?, $.);
 	local $_ = $_;
 	local $/ = "\n";
-	my ($self, $prog, $mesg, %opt) = @_;
 	my $fmt = defined $opt{fmt} ? $opt{fmt} : "%#q: ";
 	chomp $mesg;
 	return "$mesg$/" unless defined $prog && length $prog;
@@ -1320,9 +1320,9 @@ character is preserved.  Return undef if I<string> is undef.
 # (This is inspired by Python str.isprintable())
 sub qq_unicode
 {
+	my ($s, $enc) = @_;
 	local ($!, $^E, $@, $?, $.);
 	local ($_, $/) = ($_, $/);
-	my ($s, $enc) = @_;
 	return undef unless defined $s;
 	my $q = CAN_REGEX_SURROGATE() ? _qq_unicode($s, $enc)
 		: _by_surrogate(sub { _qq_unicode($_[0], $enc) }, \&_qq_surrogate, $s);

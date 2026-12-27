@@ -216,9 +216,7 @@ my $file = defined $vpath{file} ? $vpath{file}
 	: defined $I{GIVE} ? $I{GIVE}
 	: impsrc();
 (my $path = defined $vpath{path} ? $vpath{path}
-	: defined $vpath{file} ? file2uri($vpath{file}, prog => $prog)
 	: defined $I{PAVE} ? $I{PAVE}
-	: defined $I{GIVE} ? file2uri($I{GIVE}, prog => $prog)
 	: defined $file ? file2uri($file, prog => $prog)
 	: die status 0, $cs->tagmsg(E => $cs->diag(__(
 		'cannot infer path for %q'), $apath))

@@ -179,10 +179,9 @@ sub _gettext
 {
 	my ($domain, $name, $nstr) = @_;
 	sub {
-		local ($!, $^E, $@, $?, $.);
-		local $_ = $_;
-		local $/ = $/;
 		my @arg = @_;
+		local ($!, $^E, $@, $?, $.);
+		local ($_, $/) = ($_, $/);
 		$arg[$_] = Encode::encode('UTF-8', $arg[$_], $CHECK)
 			foreach 0 .. $nstr - 1;
 		Encode::decode('UTF-8',

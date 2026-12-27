@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 05:30-0600\n"
+"POT-Creation-Date: 2026-12-27 03:11-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -66,7 +66,7 @@ msgstr "%1$s：%2$q：${%3$s} 是相对于 ${B} 的；请写 ${B}/${%3$s}。"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:300
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:311
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:391
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:411
 #, perl-format
 msgid "bad rune: %s"
 msgstr "非法码位：%s"
@@ -119,7 +119,7 @@ msgstr "缺少源文件 %q。"
 #. HEY!  Keep the question mark: we are as puzzled as
 #. anyone.  The (aka %q) is the expanded HAVE path.
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:478
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:626
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:646
 msgid ""
 "You HAVE %q (aka %q),\n"
 "but I got %q?"
@@ -128,7 +128,7 @@ msgstr ""
 "但我拿到的是 %q？"
 
 #: ../siteconf/lib/RdKw/WwW/SiteConf.pm:480
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:628
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:648
 msgid ""
 "You HAVE %q,\n"
 "but I got %q?"
@@ -410,7 +410,7 @@ msgstr "-S%s=%Q：%q 也是某个目标或另一条规则的名字"
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:150
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:643
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:895
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:182
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:201
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:183
 msgid "cannot open file %q: %m"
 msgstr "无法打开文件 %q：%m"
@@ -421,7 +421,7 @@ msgstr "无法打开文件 %q：%m"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/Makefile.pm:680
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:174
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Core.pm:646
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:264
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:283
 #: ../gengenlib/lib/RdKw/WwW/GenGenLib/Manifest.pm:199
 msgid "cannot read file %q: %m"
 msgstr "无法读取文件 %q：%m"
@@ -541,7 +541,7 @@ msgstr "缺少软依赖，而且指定了 -A。"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:442
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:611
 #: ../siteconf/share/presets/tem.render:281
-#: ../siteconf/share/presets/web.render:344
+#: ../siteconf/share/presets/web.render:347
 msgid "cannot write to stdout: %m"
 msgstr "无法写入标准输出：%m"
 
@@ -1454,40 +1454,37 @@ msgstr "需要一个或两个参数"
 msgid "%s: cannot set built-in variable %q"
 msgstr "%s：无法设置内置变量 %q"
 
-#: ../siteconf/share/presets/web.render:224
-msgid "cannot infer path for %q"
-msgstr "无法推断 %q 的路径"
-
-#. HEY!  %s is the name, site_url or base_url.
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:159 ../genlib/lib/RdKw/WwW/GenLib.pm:163
+#: ../siteconf/share/presets/web.render:237
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:164 ../genlib/lib/RdKw/WwW/GenLib.pm:174
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:177 ../genlib/lib/RdKw/WwW/GenLib.pm:184
 #, perl-format
 msgid "undefined %s"
 msgstr "未定义的 %s"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:349 ../genlib/lib/RdKw/WwW/GenLib.pm:389
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:375 ../genlib/lib/RdKw/WwW/GenLib.pm:416
 msgid "absolute path"
 msgstr "绝对路径"
 
 #. HEY! %#q is the operating system.
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:385
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:412
 msgid "%q: URI not representable in %#q"
 msgstr "%q：此 URI 无法表示为 %#q 的文件名"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:435
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:462
 msgid "missing site_url"
 msgstr "缺少 site_url"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:443
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:470
 msgid "site_url has no URI scheme: %q"
 msgstr "site_url 没有 URI 协议：%q"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:456
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:483
 msgid "base_url must begin with a slash"
 msgstr "base_url 必须以斜杠开头"
 
 #. HEY!  the first %q is the path of site_url, and the
 #. second is base_url
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:461
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:488
 msgid ""
 "site_url has a nonempty path (%q), and\n"
 "is inconsistent with base_url (%q)"
@@ -1495,7 +1492,7 @@ msgstr ""
 "site_url 的路径不为空（%q），\n"
 "与 base_url（%q）不一致"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:467
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:494
 msgid ""
 "base_url cannot be inferred from site_url,\n"
 "as the latter has an empty path"
@@ -1503,7 +1500,7 @@ msgstr ""
 "无法从 site_url 推断出 base_url，\n"
 "因为后者的路径为空"
 
-#: ../genlib/lib/RdKw/WwW/GenLib.pm:473
+#: ../genlib/lib/RdKw/WwW/GenLib.pm:500
 msgid "base_url lacks a trailing slash"
 msgstr "base_url 缺少末尾的斜杠"
 
@@ -1655,14 +1652,14 @@ msgstr "附属文件 %q（属于 %q）不应位于附属文件 %q（属于 %q）
 #. in... "you HAVE too many.  The hell are
 #. you tryin' to be, the whole universe?"
 #. Like that.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:221
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:240
 msgid "%#q line %d: You HAVE too many."
 msgstr "%#q 第 %d 行：你 HAVE 太多了。(ಠ_ಠ)"
 
 #. HEY!  With this sentence I was thinking of
 #. "you give too much; have some dignity for
 #. yourself..."
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:231
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:250
 msgid "%#q line %d: You GIVE too much."
 msgstr "%#q 第 %d 行：你 GIVE 得太多了。(ಠ_ಠ)"
 
@@ -1673,40 +1670,40 @@ msgstr "%#q 第 %d 行：你 GIVE 得太多了。(ಠ_ಠ)"
 #. It also reminds me of Robert Frost's "Two roads"
 #. but two to us is goddamn *two* many!  (Only if
 #. there's actually two paths though.)
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:245
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:264
 msgid "%#q line %d: two many PAVEments"
 msgid_plural "%#q line %d: too many PAVEments"
 msgstr[0] "%#q 第 %d 行：PAVE 的路太多了"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:390
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:406
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:410
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:426
 msgid "cannot normalize %q: %s"
 msgstr "无法规范化 %q：%s"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:412
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:432
 msgid "cannot normalize %q: bad string after ${"
 msgstr "无法规范化 %q：${ 之后的字符串有误"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:423
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:443
 msgid "cannot normalize %q: trailing $"
 msgstr "无法规范化 %q：末尾有 $"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:426
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:446
 msgid "cannot normalize %q: unterminated or empty ${"
 msgstr "无法规范化 %q：有未闭合或为空的 ${"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:428
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:448
 msgid "stray $ in %q"
 msgstr "%q 中有多余的 $"
 
 #. HEY!  A substitution is ``bad'' if its variable is undefined,
 #. or if only escapes are allowed and it references a variable.
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:455
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:475
 #, perl-format
 msgid "bad substitution: %s"
 msgstr "替换有误：%s"
 
-#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:616
+#: ../gengenlib/lib/RdKw/WwW/GenGenLib/Deps.pm:636
 msgid "%#q: missing HAVE"
 msgstr "%#q：缺少 HAVE"
 
@@ -1819,6 +1816,9 @@ msgstr "处理 %#q 时："
 #: ../template-provider/lib/RdKw/WwW/GenGenLib/Template/Provider.pm:490
 msgid "%#q: not a file"
 msgstr "%#q：不是文件"
+
+#~ msgid "cannot infer path for %q"
+#~ msgstr "无法推断 %q 的路径"
 
 #~ msgid "%#q: You HAVE %q, but I got %s"
 #~ msgstr "%#q：你 HAVE %q，但我拿到的是 %s"

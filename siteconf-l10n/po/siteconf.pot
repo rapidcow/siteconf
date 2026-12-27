@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 03:48-0600\n"
+"POT-Creation-Date: 2026-12-27 03:49-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -497,7 +497,7 @@ msgstr ""
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:442
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:611
 #: ../siteconf/share/presets/tem.render:281
-#: ../siteconf/share/presets/web.render:347
+#: ../siteconf/share/presets/web.render:346
 msgid "cannot write to stdout: %m"
 msgstr ""
 
@@ -1397,8 +1397,7 @@ msgstr ""
 msgid "%s: cannot set built-in variable %q"
 msgstr ""
 
-#. HEY!  %s is "path" here.
-#: ../siteconf/share/presets/web.render:237
+#: ../siteconf/share/presets/web.render:236
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:164 ../genlib/lib/RdKw/WwW/GenLib.pm:174
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:177 ../genlib/lib/RdKw/WwW/GenLib.pm:184
 #, perl-format

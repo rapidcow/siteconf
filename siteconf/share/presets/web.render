@@ -233,7 +233,6 @@ my %v = (
 			defined $path
 			or die Template::Exception->new(
 				$me => $cs->diag(__(
-				# HEY!  %s is "path" here.
 				"undefined %s"), 'path')
 			);
 			return $path;

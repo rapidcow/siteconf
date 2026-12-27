@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WwW-SiteConf\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 03:48-0600\n"
+"POT-Creation-Date: 2026-12-27 03:49-0600\n"
 "PO-Revision-Date: 2026-11-18 12:00-0600\n"
 "Last-Translator: Claude (machine draft, needs review)\n"
 "Language-Team: none\n"
@@ -541,7 +541,7 @@ msgstr "缺少软依赖，而且指定了 -A。"
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:442
 #: ../siteconf/lib/RdKw/WwW/SiteConf/App.pm:611
 #: ../siteconf/share/presets/tem.render:281
-#: ../siteconf/share/presets/web.render:347
+#: ../siteconf/share/presets/web.render:346
 msgid "cannot write to stdout: %m"
 msgstr "无法写入标准输出：%m"
 
@@ -1454,8 +1454,7 @@ msgstr "需要一个或两个参数"
 msgid "%s: cannot set built-in variable %q"
 msgstr "%s：无法设置内置变量 %q"
 
-#. HEY!  %s is "path" here.
-#: ../siteconf/share/presets/web.render:237
+#: ../siteconf/share/presets/web.render:236
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:164 ../genlib/lib/RdKw/WwW/GenLib.pm:174
 #: ../genlib/lib/RdKw/WwW/GenLib.pm:177 ../genlib/lib/RdKw/WwW/GenLib.pm:184
 #, perl-format

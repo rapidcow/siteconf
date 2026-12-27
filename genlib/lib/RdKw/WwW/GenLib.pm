@@ -353,6 +353,7 @@ sub _cs_utf8 { $cs_utf8 ||= RdKw::I18N::CodeSets->new(filesys => 'UTF-8'); }
 sub file2uri
 {
 	my ($file, %kwds) = @_;
+	return undef unless defined $file;
 	my $os = !exists $kwds{os} ? 'Unix' :
 		defined $kwds{os} ? $kwds{os} : $^O;
 	my $prog = exists $kwds{prog} ? $kwds{prog} : 'file2uri';
@@ -387,6 +388,7 @@ Added in 0.03_00.
 sub uri2file
 {
 	my ($uri, %kwds) = @_;
+	return undef unless defined $uri;
 	my $os = !exists $kwds{os} ? 'Unix' :
 		defined $kwds{os} ? $kwds{os} : $^O;
 	my $prog = exists $kwds{prog} ? $kwds{prog} : 'uri2file';

@@ -88,6 +88,26 @@ use RdKw::I18N::CodeSets::Functions qw( diag tagmsg to_fs );
 # Use the same gettext domain as GenGenLib.pm.
 use RdKw::L10N::TextDomain ':module' => 'RdKw::WwW::SiteConf::L10N';
 
+my %header_names = map { $_ => 1 } (
+	# dep (build dependency subsystem):
+	'HAVE', # (1) physical file name
+	'WANT', # (*) recursive soft dependency
+	'NEED', # (*) recursive hard dependency
+	'JUST', # alias of JUST-NEED
+	'JUST-WANT',  # (*) shallow soft dependency
+	'JUST-NEED',  # (*) shallow hard dependency
+
+	# www (web document routing subsystem):
+	'GIVE', # (1) abstract file name
+	'PAVE', # (1) document URI path
+
+	# run (daemon service subsystem):
+	'PROVIDE',  # (+) service name
+	'REQUIRE',  # (*) service dependency
+	'PRECEDE',  # (*) service to order after me
+	'SUCCEED',  # (*) service to order before me
+);
+
 # A header line, as read_deps sees it: a comment, then a field
 # name and a colon.  What other tools put in their headers looks like
 # this too, and should, so that the one does not end the other's.
@@ -194,7 +214,7 @@ sub read_deps
 			# What is not ours (USE:, vim:, NEED-ONLY: for now,
 			# and HAVE in any other case) is skipped: it does not
 			# end the header, nor does it begin one.
-			unless ($type =~ /\A(?:HAVE|GIVE|PAVE|WANT|NEED|JUST|JUST-WANT|JUST-NEED)\z/) {
+			unless ($header_names{$type}) {
 				last if !$onit && ($nosy && $. > $nosy);
 				next;
 			}

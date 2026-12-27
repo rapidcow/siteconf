@@ -184,8 +184,8 @@ my $header_field = qr{
 
 sub read_deps
 {
-	local ($_, $.);
 	my ($file, %opt) = @_;
+	local ($_, $.);
 	my $missing_ok = $opt{forgive_missing};
 	my $prog = _getprog(\%opt, 'read_deps');
 	my $onit = 0;

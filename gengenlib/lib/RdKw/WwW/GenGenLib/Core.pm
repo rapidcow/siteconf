@@ -138,8 +138,8 @@ sub _cmp_names
 
 sub read_make
 {
-	local ($_, $.);
 	my ($file, %opt) = @_;
+	local ($_, $.);
 	my $prog = _getprog(\%opt, 'read_make');
 	my $missing_ok = $opt{forgive_missing};
 	my $kwds = { prog => $prog };

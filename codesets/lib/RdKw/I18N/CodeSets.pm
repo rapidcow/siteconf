@@ -1193,8 +1193,8 @@ sub tagmsg
 # set, so we decode it here.
 sub _strerror
 {
-	local $!;
 	my ($errno) = @_;
+	local $!;
 	$! = $errno;
 	my $msg = do { use if $] >= 5.022, locale => ':messages'; "$!"; };
 	return $msg if Encode::is_utf8($msg) || $msg !~ /[^\x00-\x7f]/;

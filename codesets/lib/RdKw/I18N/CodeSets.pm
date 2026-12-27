@@ -372,12 +372,10 @@ while, and no longer:
 sub locale
 {
 	# Preserve error status for diagnostics that include the system error.
-	local ($!, $^E, $@, $?, $.);
-	local $_ = $_;
-	local $/ = $/;
 	my $class = shift;
 	if (@_) {
 		my ($cs) = @_;
+		local $@;
 		Carp::croak('locale: not a ' . __PACKAGE__)
 			unless ref $cs && eval { $cs->isa(__PACKAGE__) };
 		$LOCALE = $cs;
@@ -1015,10 +1013,9 @@ a fallback.
 
 sub diag_name
 {
-	local ($!, $^E, $@, $?, $.);
-	local $_ = $_;
-	local $/ = $/;
 	my ($self, $name, %opt) = @_;
+	local ($!, $^E, $@, $?, $.);
+	local ($_, $/);
 	return undef unless defined $name;
 	# A surrogate fails both tests below, but before Perl 5.14 the
 	# tests die on it.
@@ -1114,10 +1111,9 @@ with, and the more so if it dies.
 sub diag
 {
 	my $errno = 0 + $!;
-	local ($!, $^E, $@, $?, $.);
-	local $_ = $_;
-	local $/ = $/;
 	my ($self, $format, @args) = @_;
+	local ($!, $^E, $@, $?, $.);
+	local ($_, $/);
 	my $enc = $self->encoding('stderr');
 	# Expand %m and %% before sprintf, and number the remaining conversions.
 	# Give each conversion its own argument because %1$q and %1$s format
@@ -1325,8 +1321,7 @@ character is preserved.  Return undef if I<string> is undef.
 sub qq_unicode
 {
 	local ($!, $^E, $@, $?, $.);
-	local $_ = $_;
-	local $/ = $/;
+	local ($_, $/) = ($_, $/);
 	my ($s, $enc) = @_;
 	return undef unless defined $s;
 	my $q = CAN_REGEX_SURROGATE() ? _qq_unicode($s, $enc)

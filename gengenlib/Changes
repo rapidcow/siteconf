@@ -105,7 +105,8 @@ Revision history of WwW-GenGenLib
         is not read, so block comments work (<!-- ... : -->).
         A colon in a name is ${U+003A}.
     - Tests encode diagnostics using the locale encoding, escaping
-      unrepresentable characters as \x{...} to avoid Wide character warnings.
+      unrepresentable characters as \x{...} to avoid Wide character
+      warnings.
     * System errors are formatted with %m of diag instead of "$!".
     *** write_make and read_make hold any value.  What a line
         cannot hold is ${U+XXXX} (and a $ before a { is ${$},
@@ -117,7 +118,8 @@ Revision history of WwW-GenGenLib
         refuses a value with a newline.  Files that have none of
         these are the same as before.
     + escape_make, unescape_make: that, for those who want to
-      apply the escaping themselves (it is far less than escape_dep does).
+      apply the escaping themselves (it is far less than what
+      escape_dep does).
     + read_make takes a prog, as write_make does: what it is
       called when it cannot encode a file name for the system.
     + write_file takes raw => 1: the text is bytes, and is

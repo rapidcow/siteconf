@@ -38,8 +38,8 @@ Revision history of WwW-SiteConf
     + siteconf -n (--nono), for -i and -g: write nothing, and
       report what would be written.  The exit status is the same,
       so siteconf -gAn checks that every WANT can be had.
-    * siteconf -g: if a NEED cannot be had, the exit status is 1, or
-      2 with -A.  It was 255, as it still is for other errors.
+    * siteconf -g: if a NEED cannot be had, the exit status is 1,
+      or 2 with -A.  It was 255, as it still is for other errors.
     * siteconf -g writes MY/MANIFEST only after the generator
       succeeds.
     + siteconf -VV: prints even more versions.
@@ -49,8 +49,8 @@ Revision history of WwW-SiteConf
       and WANTs (the default one, both, if omitted), once
       each, unescaped, and encoded with the file system encoding
       (a name it cannot is an error, not \x{...}), each
-      ended by a newline, or the separator specified by -0 (a NUL; -072, :),
-      for tar --null -T or xargs -0.
+      ended by a newline, or the separator specified by -0
+      (a NUL; -072, :), for tar --null -T or xargs -0.
     + MANIFEST: a NEED or WANT is unescaped as a header is
       (${$}, ${U+hex}; read by GenGenLib's read_manifest);
       what that comes to is checked as it was.  A $ in one
@@ -96,10 +96,8 @@ Revision history of WwW-SiteConf
     * Messages are written using the locale encoding, with \x{...} for
       characters it cannot represent, by siteconf, configure and render
       (configure wrote UTF-8, and siteconf whatever perl had).
-    * configure always checks for Encode::Locale, and for
-      GenGenLib 0.0100 (or a later one, if requested with -M).  render
-      decodes its arguments and names its files for Template
-      as the locale does.
+    * configure, render: all arguments and file names are decoded
+      Unicode strings.
     *** configure and render are written for GenGenLib 0.0100
         or later, and for nothing older:
         -MRdKw::WwW::GenGenLib=VERSION is an error for a VERSION
@@ -113,8 +111,8 @@ Revision history of WwW-SiteConf
         name now, as it is to read_deps (GenGenLib 0.0100), so
         render paths may contain one.  So are :T, :S and the
         like, and ninja's recipes.
-    + Prerequisites in Makefile.in may specify NEED:x (the same as
-      x) or WANT:x (kept if it can be had, dropped with a
+    + Prerequisites in Makefile.in may specify NEED:x (the same
+      as x) or WANT:x (kept if it can be had, dropped with a
       warning if not, like a WANT in a header).  In capitals,
       with no space after the colon; any other prefix is an
       error (NEED:NEED: for a file with the name `NEED:').
@@ -227,14 +225,15 @@ Revision history of WwW-SiteConf
       every setting, and a modifier in -S is an error, in any mode.
     *** -Dclean is gone, and so is the clean rule unless asked for.
         -g takes -S, the options of the generator.  -Sclean makes the
-        opposite of `make': the rule `clean' removes the files that the
-        first goal names, and not what is made on the way, nor the
-        cache); -Spurge is the same and takes those too (and the two
-        may be had together).  -Sclean=NAME,NAME... names the
-        rules; & in a name is a goal (a rule for each), and a lone & is
-        none.  The names of goals and rules are encoded as an argument
-        is, not as a file name is.  Without -t, -g generates the first
-        goal only, as a bare make makes it; -t takes goal,goal too.
+        opposite of `make': the rule `clean' removes the files that
+        the first goal names, and not what is made on the way, nor
+        the cache); -Spurge is the same and takes those too (and the
+        two may be had together).  -Sclean=NAME,NAME... names the
+        rules; & in a name is a goal (a rule for each), and a lone
+        & is none.  The names of goals and rules are encoded as an
+        argument is, not as a file name is.  Without -t, -g generates
+        the first goal only, as a bare make makes it; -t takes a
+        comma-separated list of goals too.
         -g writes one MY/MANIFEST (a block for each goal), not a
         MY/MANIFEST.GOAL for each: read a goal back with -l -F
         MY/MANIFEST -t GOAL.  Old MY/MANIFEST.* are not removed.
@@ -246,19 +245,20 @@ Revision history of WwW-SiteConf
       -A, -t and -S on a line of their own (`# options: -A -t core
       -Sclean'), -S glued to its name=value as -i writes it.  It
       leaves out -o (the file may be moved) and -F and -R (a
-      fork of the manifest or rules is the same build).  It is ASCII: an
-      argument that is not printable ASCII is quoted as Perl would
-      quote it ("r\x{e9}sum\x{e9}", "a\nb"), so a line break in one is
-      no longer an error.
-    * Dependency failures are reported in parts, one per line (what, then where
-      in parentheses, then why), with a period at the end.  A goal diagnostic
-      includes the manifest line of what it cannot have, and the goal it
-      includes that has the line (`via WANTed goal media'); a name
-      from a header, the line it is on (`in header of FILE line
-      3', from the new lines option of read_deps).  A file
-      that a goal includes twice is reported once (a NEED first).
-      Warnings and errors are reported in the order of the files they
-      are of: what cannot be had before what goes without it.
+      fork of the manifest or rules is the same build).  It is ASCII:
+      an argument that is not printable ASCII is quoted as Perl
+      would quote it ("r\x{e9}sum\x{e9}", "a\nb"), so a line break
+      in one is no longer an error.
+    * Dependency failures are reported in parts, one per line
+      (what, then where in parentheses, then why), with a period
+      at the end.  A goal diagnostic includes the manifest line
+      of what it cannot have, and the goal it includes that has
+      the line ("via WANTed goal media"); a name from a header,
+      the line it is on ("in header of FILE line 3", from the new
+      lines option of read_deps).  A file that a goal includes
+      twice is reported once (a NEED first).  Warnings and errors
+      are reported in the order of the files they are of: what
+      cannot be had before what goes without it.
     *** :Q is only a mark for the backend to quote by bytes (and
         write $ in it as $$).  It must be the last modifier, and
         is an error in a prerequisite, a variable assignment, and
@@ -267,9 +267,9 @@ Revision history of WwW-SiteConf
     + :S/old/new/: a backslash begins \a \b \t \n \v \f \r \e \s
       or \x{hex}, as in a string literal.  Any other letter or
       digit after one is an error (it kept its backslash).
-    *** The text of a recipe and a variable that is not quoted are not
-        refused where the file system's bytes are ASCII's: that is
-        what the author wrote.  A name still is.
+    *** The text of a recipe and a variable that is not quoted are
+        not refused where the file system's bytes are ASCII's:
+        that is what the author wrote.  A name still is.
     * The headers of config.mk ("configured by") and of a resolved
       MANIFEST ("resolved by") are gone.
 
@@ -302,11 +302,11 @@ Revision history of WwW-SiteConf
       and with redo is all.do (unless set by -o).  -o /dev/null
       writes no build file (only MY/MANIFEST).
     + -g -t [NEED:|WANT:][goal]=alias: the rule of the goal is
-      named alias in the build file.  -t site=site/all makes the goal site
-      by `make site/all'.  With no goal (-t =top), it is the default
-      goal, the first of the manifest, named top.  An alias must be
-      a goal name, and no file, goal, cleaning rule or reserved name.
-      The header records -t goal=alias.
+      named alias in the build file.  -t site=site/all makes the
+      goal site by `make site/all'.  With no goal (-t =top), it is
+      the default goal, the first of the manifest, named top.  An
+      alias must be a goal name, and no file, goal, cleaning rule
+      or reserved name.  The header records -t goal=alias.
     * -g -o takes the whole argument as the file name; only -i reads
       a name: prefix.  So -g -o render:x writes `render:x'.
     * RdKw::WwW::SiteConf::App implements siteconf: App->run takes the

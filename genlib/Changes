@@ -1,7 +1,7 @@
 Revision history of WwW-GenLib
 
 
-0.03_00  2026-12-12  RC
+0.03_00  2026-12-26  RC
     *** Perl 5.008 is required, and so are
         RdKw::I18N::CodeSets, RdKw::L10N::TextDomain,
         and the version pragmatic module.
@@ -56,6 +56,8 @@ Revision history of WwW-GenLib
         (It is worth noting that setting SITE_URL to undef effectively
         rejects any usage of `//', while setting it to the empty string
         makes it degrade to a `/' URL (which would not be optional then).)
+        BASE is now optional (may be undefined), and relative forms
+        of locate die without it.
 
 
 0.02_03  2026-11-09  RC

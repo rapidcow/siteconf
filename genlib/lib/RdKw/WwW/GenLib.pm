@@ -27,7 +27,7 @@ WwW::GenLib - static web site generation library
     # but it doesn't hurt to check again...
     parse_base($O{'www/site_url'}, $O{'www/base_url'});
 
-    # The page html/blog/r\x{e9}sum\x{e9}.html, below ${a}
+    # In file ${a}/html/blog/r\x{e9}sum\x{e9}.html...
     my $path = file2uri("blog/r\x{e9}sum\x{e9}.html");
     locate($O{'www/site_url'}, $O{'www/base_url'}, $path, 'index.html');
         # ../index.html
@@ -151,32 +151,43 @@ sub locate
 	my ($site_url, $base_url, $base, $spec, @spec) = @_;
 	defined $spec or $spec = '';
 
-	if ($spec =~ s!\A/(/?)!!) {
-		my $slash = !!$1;
-		!$slash || defined $site_url
-			or die _status 0, tagmsg(undef, diag(__(
-				# HEY!  %s is the name, site_url or base_url.
-				"undefined %s"), 'site_url'));
-		defined $base_url
-			or die _status 0, tagmsg(undef, diag(__(
-				# HEY!  %s is the name, site_url or base_url.
-				"undefined %s"), 'base_url'));
-		(my $burl = $base_url) =~ s/\A\///;
-		my $path = '/' . joinpath($burl, '.')
-			. joinpath(($spec =~ /\A\.\.?(?:\/|\z)/)
-				? ($base, $spec, @spec)
-				: ($spec, @spec));
-		if ($slash) {
-			return $site_url . $path;
-		}
-		return $path;
+	unless ($spec =~ s!\A/(/?)!!) {
+		# render's path inference may fail (or set to
+		# undef intentionally for non-WWW documents).
+		# It is an error to relative links then; so do
+		# not let relapath see it.
+		defined $base or die _status 0, tagmsg(undef,
+			diag(__("undefined %s"), 'base'));
+		my $path = ($spec =~ /\A\.\.?(?:\/|\z)/)
+			? joinpath($base, $spec, @spec)
+			: joinpath("", $spec, @spec);
+		return relapath($path => $base);
 	}
 
-	# Relative path passthrough
-	my $path = ($spec =~ /\A\.\.?(?:\/|\z)/)
-		? joinpath($base, $spec, @spec)
-		: joinpath("", $spec, @spec);
-	relapath($path => $base);
+	my $slash = !!$1;
+	!$slash || defined $site_url
+		or die _status 0, tagmsg(undef,
+		diag(__("undefined %s"), 'site_url'));
+	defined $base_url
+		or die _status 0, tagmsg(undef,
+		diag(__("undefined %s"), 'base_url'));
+	(my $burl = $base_url) =~ s/\A\///;
+	my $path = '/' . joinpath($burl, '.')
+		. joinpath( do {
+			if ($spec =~ /\A\.\.?(?:\/|\z)/) {
+				# Reject undef $base here too.
+				defined $base or die _status 0, tagmsg(undef,
+					diag(__("undefined %s"), 'base'));
+				($base, $spec, @spec);
+			}
+			else {
+				($spec, @spec);
+			}
+		} );
+	if ($slash) {
+		return $site_url . $path;
+	}
+	return $path;
 }
 
 =item B<relapath> I<path>, I<base>

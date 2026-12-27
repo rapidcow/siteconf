@@ -653,8 +653,8 @@ slash isn't the only character), and the empty string
 or C<"."> is the identity which preserves I<path>.
 
 The variadic form is defined by a left-fold on the
-binary form.  That is, C<enroot(A, B, C)> is computed
-as C<enroot(enroot(A, B), C)>.  When no paths are
+binary form.  That is, C<enroot($A, $B, $C)> is computed
+as C<enroot(enroot($A, $B), $C)>.  When no paths are
 provided, B<enroot> simply appends a trailing slash
 to I<root>.
 
@@ -673,7 +673,7 @@ if I<root> and I<path> are equivalent modulo at
 most one trailing slash, undef if I<root> and
 I<path> are unrelated, and a non-empty string if
 I<root> is a prefix of I<path> such that
-C<enroot(root, uproot(root, path))> equals
+C<enroot($root, uproot($root, $path))> equals
 C<path>.  A leading slash is part of the root: a
 relative root never contains an absolute path, nor
 the other way around.  (What is returned is merely
@@ -690,6 +690,8 @@ undef if I<path> is outside I<root>, if the relative path has an
 updir component, or if either argument is drive-relative.  An empty
 I<root> is the current directory, as C<"."> is.  The comparison is
 lexical: it does not resolve filesystem aliases or symbolic links.
+
+Since 0.0100, C<uproot($root, undef)> is undef.
 
 Added in 0.0002.  The B<native> option was added in 0.0100.
 

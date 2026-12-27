@@ -290,6 +290,7 @@ sub uproot
 {
 	my $kwds = _getkwds(\@_);
 	my ($base, $path) = @_;
+	return undef unless defined $path;
 	return _uproot_native($base, $path) if $kwds->{native};
 	if ($base eq '' || $base eq '.') {
 		return $path unless $path =~ /\A\//;

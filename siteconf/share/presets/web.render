@@ -215,12 +215,10 @@ sub impsrc
 my $file = defined $vpath{file} ? $vpath{file}
 	: defined $I{GIVE} ? $I{GIVE}
 	: impsrc();
-(my $path = defined $vpath{path} ? $vpath{path}
+my $path = defined $vpath{path} ? $vpath{path}
 	: defined $I{PAVE} ? $I{PAVE}
 	: defined $file ? file2uri($file, prog => $prog)
-	: die status 0, $cs->tagmsg(E => $cs->diag(__(
-		'cannot infer path for %q'), $apath))
-	) =~ s/\A\/+//;
+	: undef;
 
 # Define Template variables (see also Template::Stash
 # if you want access to these from a plugin/filter).
@@ -232,7 +230,15 @@ my %v = (
 		my $me = 'path';
 		@_ <= 1 or die Template::Exception->new(
 			usage => "[% $me([FILE]) %]");
-		return $path if @_ == 0;
+		if (@_ == 0) {
+			defined $path
+			or die Template::Exception->new(
+				# HEY!  %s is path here.
+				$me => $cs->diag(__(
+				"undefined %s"), 'path')
+			);
+			return $path;
+		}
 		my ($file) = @_;
 		my $out;
 		eval {

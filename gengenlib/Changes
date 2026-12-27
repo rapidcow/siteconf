@@ -1,7 +1,7 @@
 Revision history of WwW-GenGenLib
 
 
-0.01_00  2026-12-16  RC
+0.01_00  2026-12-26  RC
     *** Perl 5.008 is required.
     *** I18N::CodeSets is required.
     *** L10N::TextDomain is required.
@@ -155,6 +155,7 @@ Revision history of WwW-GenGenLib
       load_vars and load_opts always call it.
     + uproot now has a native => 1 option that (hopefully) doesn't
       completely break on MSWin32 (strawberry).
+    + uproot($root, undef) is now undef.
     + decomp(\%D, PATH, PREFIX...): the longest PREFIX (as \%D
       expands it) that a host PATH is under, without its trailing
       slashes, and the rest of PATH with / separators, unescaped.

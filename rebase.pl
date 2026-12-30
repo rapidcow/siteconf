@@ -1,4 +1,5 @@
 #!/usr/bin/env perl
+# $Id: rebase.pl 2026-12-21 17:10:13 -0600 codex $
 
 use 5.010;
 use strict;

@@ -1,4 +1,5 @@
 #!/bin/sh
+# $Id: update-refs.sh 2026-12-21 17:13:32 -0600 codex $
 git update-ref --stdin <<'EOF'
 update refs/heads/master d616e1f72659121e8b30d7373be999c802ab2efb 2e1b9a0f2496db95fdbfa6b3924f0d9d3689254b
 update refs/tags/siteconf-doit/v0.03_00 a277213574d7cab6a4ce2ad6d2dadc318fc39692 c1a65f684139896e8602b2cf71716786b0421663

@@ -1,4 +1,5 @@
 #!/usr/bin/env perl
+# $Id: rename.pl 2026-12-08 00:25:52 -0600 claude $
 # usage: perl rename.pl [-n] < rebase.txt
 #
 # Run this inside the notes checkout, where each note is a file named
